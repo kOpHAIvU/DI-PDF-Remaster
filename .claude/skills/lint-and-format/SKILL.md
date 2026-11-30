@@ -31,7 +31,7 @@ Groups, separated by a blank line and alphabetized case-insensitively:
 
 ```ts
 import { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'next/navigation';
 
 import { Loading } from '~/components/Loading';
 import { useTranslation } from '~/hooks/useTranslation';
@@ -54,7 +54,7 @@ Frontend (`di_pdf_viewer`):
 - `no-console`: only `console.warn` / `console.error` are allowed.
 - `import/no-unresolved`: error. `@vulh/dsys` resolves through the `dsys` submodule alias, so run `git submodule update --init` if it fails.
 - `jsx-a11y/no-noninteractive-element-interactions`: error for keyboard/mouse-down handlers on non-interactive elements.
-- `@typescript-eslint/no-explicit-any`: warn (off in `*.d.ts` and `setupProxy.ts`).
+- `@typescript-eslint/no-explicit-any`: warn (off in `*.d.ts`).
 - Un-awaited promises: write `void doThing()`. `sonarjs/void-use` is off for exactly this.
 
 Backend (`di_pdf_backend`, type-checked rules):

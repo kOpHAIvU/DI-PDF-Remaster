@@ -16,8 +16,15 @@ const ensureLanguageLoaded = async (language: LANGUAGES) => {
   }
 };
 
-/** Call once before rendering the app (see `src/index.tsx`). */
-export async function initI18n() {
+let initPromise: Promise<typeof i18n> | null = null;
+
+/** Loads translations before the app renders (see `src/app/providers.tsx`). Safe to call more than once. */
+export function initI18n() {
+  initPromise ??= initI18nOnce();
+  return initPromise;
+}
+
+async function initI18nOnce() {
   const language = getLanguage();
 
   await i18n.use(initReactI18next).init({

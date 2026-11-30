@@ -1,4 +1,4 @@
-import { faCheck, faGlobe, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
+import { faGlobe, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import {
   Avatar,
   AvatarFallback,
@@ -8,14 +8,17 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Heading,
   Icon,
   Text,
 } from '@vulh/dsys';
+import Image from 'next/image';
 
-import logo from '~/assets/images/logo.png';
+import logo from '~/assets/svg/di-pdf-logo-v2.svg';
 import { LANGUAGE_OPTIONS, LANGUAGES } from '~/constants/language';
 import { useAuth } from '~/contexts/AuthContext';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
@@ -38,12 +41,13 @@ function LanguageMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {LANGUAGE_OPTIONS.map(({ code, label }) => (
-          <DropdownMenuItem key={code} onClick={() => void changeLanguage(code as LANGUAGES)}>
-            <Icon icon={faCheck} className={code === current.code ? undefined : 'invisible'} />
-            {label}
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuRadioGroup value={current.code} onValueChange={(code) => void changeLanguage(code as LANGUAGES)}>
+          {LANGUAGE_OPTIONS.map(({ code, label }) => (
+            <DropdownMenuRadioItem key={code} value={code}>
+              {label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -62,7 +66,7 @@ function Header() {
   return (
     <header className="fixed top-0 z-10 flex h-[60px] w-full items-center gap-2 border-b bg-card px-2 sm:px-4">
       <Button variant="ghost" className="h-auto gap-2 px-2 py-1" onClick={() => goHome()}>
-        <img className="size-9" src={logo} alt={t('app.brand')} />
+        <Image className="size-9" src={logo} alt={t('app.brand')} priority />
         <Heading level={1} size="md" asChild>
           <span className="hidden sm:inline">{t('app.brand')}</span>
         </Heading>

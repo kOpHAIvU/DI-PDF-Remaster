@@ -1,4 +1,14 @@
-import { Avatar, AvatarFallback, AvatarImage, cn, Text } from '@vulh/dsys';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from '@vulh/dsys';
 
 import { useAuth } from '~/contexts/AuthContext';
 import { useTranslation } from '~/hooks/useTranslation';
@@ -12,20 +22,22 @@ export function UserInfoRow({ user, trailing, className }: UserInfoRowProps) {
   const { profile } = useAuth();
 
   return (
-    <div className={cn('flex min-h-12 items-center gap-3', className)}>
-      <Avatar className="size-8">
-        <AvatarImage src={getAvatarUrl(user?.avatar)} alt="" />
-        <AvatarFallback />
-      </Avatar>
-      <div className="flex min-w-0 flex-col">
-        <Text weight="semibold" className="truncate">
+    <Item size="sm" className={className ?? 'min-h-12 flex-nowrap px-0 py-2'}>
+      <ItemMedia>
+        <Avatar className="size-8">
+          <AvatarImage src={getAvatarUrl(user?.avatar)} alt="" />
+          <AvatarFallback />
+        </Avatar>
+      </ItemMedia>
+      <ItemContent className="min-w-0 gap-0">
+        <ItemTitle className="block w-full truncate font-semibold">
           {orFallback(user?.fullName, t('common.noName'))} {user && user._id === profile?._id && t('common.you')}
-        </Text>
-        <Text variant="muted" size="xs" className="truncate">
+        </ItemTitle>
+        <ItemDescription className="truncate text-xs">
           {orFallback(user?.gmail, t('common.notAvailable'))}
-        </Text>
-      </div>
-      {trailing}
-    </div>
+        </ItemDescription>
+      </ItemContent>
+      {trailing && <ItemActions>{trailing}</ItemActions>}
+    </Item>
   );
 }

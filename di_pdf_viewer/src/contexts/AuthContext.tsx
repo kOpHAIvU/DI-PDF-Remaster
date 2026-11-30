@@ -1,3 +1,5 @@
+'use client';
+
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { useAuthToken } from '~/hooks/useAuthToken';

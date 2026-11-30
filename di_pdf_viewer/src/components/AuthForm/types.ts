@@ -1,7 +1,7 @@
-import { Input } from '@vulh/dsys';
+import { InputGroupInput } from '@vulh/dsys';
 import { ComponentProps, ReactNode } from 'react';
 
-export type InputProps = ComponentProps<typeof Input>;
+export type InputProps = ComponentProps<typeof InputGroupInput>;
 
 export interface FormFieldProps extends Omit<InputProps, 'id'> {
   id: string;

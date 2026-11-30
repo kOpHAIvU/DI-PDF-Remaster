@@ -70,6 +70,7 @@
     }
   },
   "viewer": {
+    "annotationTools": "Annotation tools",
     "shape": "Shape",
     "type": "Type",
     "zoomIn": "Zoom in",

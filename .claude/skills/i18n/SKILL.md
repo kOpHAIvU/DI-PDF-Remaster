@@ -15,7 +15,7 @@ Languages: `en` (default and fallback) and `vi`, defined in `src/constants/langu
 | `public/i18n/translation-en.json` | English strings |
 | `public/i18n/translation-vi.json` | Vietnamese strings, **same keys** |
 | `src/constants/language.ts` | Supported languages and storage key |
-| `src/localization/index.ts` | `initI18n()` (called from `src/index.tsx`) and `changeLanguage()` |
+| `src/localization/index.ts` | `initI18n()` (called once from `src/app/providers.tsx`) and `changeLanguage()` |
 | `src/localization/loadTranslation.ts` | Fetches the JSON from `/i18n/` |
 | `src/utils/language.ts` | Picks the language: stored choice → browser language → English |
 | `src/hooks/useTranslation.ts` | App-wide hook, single `translation` namespace |

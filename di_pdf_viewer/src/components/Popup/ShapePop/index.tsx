@@ -41,6 +41,7 @@ export function ShapePop({ instance, selectedAnnot }: ShapePopProps) {
     <Card className="w-full gap-2 p-3 shadow-xl md:w-[280px]">
       <SectionLabel>{t('annotation.style')}</SectionLabel>
       <SegmentedToggle
+        label={t('annotation.style')}
         value={selectedStyle}
         onChange={setSelectedStyle}
         options={[

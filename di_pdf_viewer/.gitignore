@@ -25,3 +25,9 @@ yarn-error.log*
 
 # Apryse WebViewer runtime, copied from node_modules by scripts/copy-webviewer.js
 /public/lib/webviewer
+
+# Next.js
+/.next
+/out
+next-env.d.ts
+*.tsbuildinfo

@@ -1,6 +1,6 @@
 # Login Scenarios
 
-This document lists every way a user can log in to DI PDF and every result each one can produce, as the code behaves today.
+This document lists every way a user can log in to DI-PDF and every result each one can produce, as the code behaves today.
 
 There are three ways in: **email and password**, **Google OAuth**, and the **email activation link**. Session and route behaviour after login is covered in section D.
 
@@ -9,7 +9,7 @@ There are three ways in: **email and password**, **Google OAuth**, and the **ema
 | Area | Files |
 |---|---|
 | Backend | `di_pdf_backend/src/auth/auth.controller.ts`, `auth.service.ts`, `passport/*`, `di_pdf_backend/src/module/user/user.service.ts` (`handleActiveAccount`) |
-| Frontend | `di_pdf_viewer/src/pages/SignIn`, `pages/Active`, `layout/AuthLayout`, `contexts/AuthContext.tsx`, `services/authService.ts`, `utils/authToken.ts`, `utils/validation.ts` |
+| Frontend | `di_pdf_viewer/src/views/SignIn`, `views/Active`, `layout/AuthLayout`, `contexts/AuthContext.tsx`, `services/authService.ts`, `utils/authToken.ts`, `utils/validation.ts` |
 
 **Token storage:** the frontend keeps the JWT in the `DITokens` cookie (`utils/authToken.ts`) and sends it as `Authorization: Bearer <token>`. How long the JWT itself lasts is set by `JWT_ACCESS_TOKEN_EXPIRED`.
 
@@ -99,7 +99,7 @@ The registration email links here. A successful activation also signs the user i
 
 | # | Issue | Where | Scenarios |
 |---|---|---|---|
-| 1 | No message when the account doesn't exist, the password is wrong, or the network fails. `LOGIN_FIELD_ERRORS` doesn't map those messages, and it maps `Gmail has been used.`, which login never returns | `di_pdf_viewer/src/pages/SignIn/index.tsx` | A4, A7, A9 |
+| 1 | No message when the account doesn't exist, the password is wrong, or the network fails. `LOGIN_FIELD_ERRORS` doesn't map those messages, and it maps `Gmail has been used.`, which login never returns | `di_pdf_viewer/src/views/SignIn/index.tsx` | A4, A7, A9 |
 | 2 | Login applies the sign-up password-strength rules, so anyone whose password doesn't meet them can't log in from the form | `SignIn/index.tsx` → `getPasswordError` | A3 |
 | 3 | Cancelling Google, or any Google failure, shows the "default-account" message | `unauthorized-exception.filter.ts`, `google.strategy.ts` | B4, B5 |
 | 4 | Session lengths differ by login method: 10 days for email/password, 30 minutes for Google and activation | `SignIn` (`SESSION_DAYS`), `Active` (`ACTIVATION_SESSION_MS`) | A10, B1, C1 |

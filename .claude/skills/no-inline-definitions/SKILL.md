@@ -15,9 +15,9 @@ in both apps, so code that breaks it fails `npm run lint`.
 | App | Files |
 |---|---|
 | `di_pdf_backend` | `src/**/*.service.ts`, `*.module.ts`, `*.controller.ts`, `*.gateway.ts`, `src/main.ts` |
-| `di_pdf_viewer` | every `.tsx` under `src/components/`, `src/pages/`, `src/layout/`, plus `src/App.tsx` and `src/services/*.ts` (except `types.ts` / `constants.ts`) |
+| `di_pdf_viewer` | every `.tsx` under `src/components/`, `src/views/`, `src/layout/`, `src/app/` (except `src/app/layout.tsx`, whose `metadata` and `next/font` loader are Next.js conventions) and `src/services/*.ts` (except `types.ts` / `constants.ts`) |
 
-Not covered: hooks, contexts, utils, DTOs, schemas, `src/index.tsx`, and the vendored `dsys/` package.
+Not covered: hooks, contexts, utils, DTOs, schemas, config files, and the vendored `dsys/` package.
 
 ## What is not allowed at the top level of those files
 
