@@ -2,7 +2,7 @@
 
 This document lists every way a document can be shared or opened in DI-PDF, and every result each one can produce, as the code behaves today.
 
-There are two ways to share: **inviting a user** (`sharedWith`) and **share links** (`sharedLink` tokens, which only work while the file is public). Sections A–E cover the sharing endpoints, F covers the annotation endpoints, and G covers live collaboration and related edge cases.
+There are two ways to share: **inviting a user** (`sharedWith`) and **share links** (`sharedLink` tokens, which only work while the file is public). Sections A–E cover the sharing endpoints, F covers the annotation endpoints, and G covers live collaboration and related edge cases. What each role sees inside the viewer is in [viewer-and-annotations.md](./viewer-and-annotations.md), and the socket protocol and caches are in [collaboration-and-caching.md](./collaboration-and-caching.md).
 
 **Source files**
 

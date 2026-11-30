@@ -2,7 +2,7 @@
 
 This document lists every way a user can log in to DI-PDF and every result each one can produce, as the code behaves today.
 
-There are three ways in: **email and password**, **Google OAuth**, and the **email activation link**. Session and route behaviour after login is covered in section D.
+There are three ways in: **email and password**, **Google OAuth**, and the **email activation link**. Session and route behaviour after login is covered in section D. Creating an account (the sign-up form, the activation email and its resend cooldown) is covered in [signup-scenarios.md](./signup-scenarios.md).
 
 **Source files**
 
@@ -105,5 +105,5 @@ The registration email links here. A successful activation also signs the user i
 | 4 | Session lengths differ by login method: 10 days for email/password, 30 minutes for Google and activation | `SignIn` (`SESSION_DAYS`), `Active` (`ACTIVATION_SESSION_MS`) | A10, B1, C1 |
 | 5 | The JWT is passed in the URL query string, and `googleCallback` logs the full `req` and the token | `auth.controller.ts` | B1, B2 |
 | 6 | Opening an expired activation link permanently deletes the account | `user.service.ts` → `handleActiveAccount` | C3 |
-| 7 | `/auth/activate` with no parameters spins forever | `pages/Active/index.tsx` | C4 |
+| 7 | `/auth/activate` with no parameters spins forever | `views/Active/index.tsx` | C4 |
 | 8 | `LocalStrategy`, `LocalAuthGuard` and `AuthService.validateUser` aren't used by any route | `auth/passport/local.*` | n/a |
