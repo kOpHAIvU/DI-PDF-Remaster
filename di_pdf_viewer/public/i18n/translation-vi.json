@@ -53,6 +53,8 @@
     "dropToUpload": "Kéo và thả các tập tin PDF vào đây để tải lên",
     "recentDocuments": "Các tài liệu gần đây",
     "total": "Tổng {{count}}",
+    "storage": "Dung lượng",
+    "storageUsed": "Đã dùng {{used}} / {{limit}}",
     "defaultUpload": "Tải lên mặc định",
     "uploadDocument": "Tải tài liệu",
     "fromLocalFile": "Từ tập tin trên máy",

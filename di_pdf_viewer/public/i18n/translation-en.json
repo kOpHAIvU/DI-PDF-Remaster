@@ -53,6 +53,8 @@
     "dropToUpload": "Drag and drop PDF files here to upload",
     "recentDocuments": "Recent Document",
     "total": "Total {{count}}",
+    "storage": "Storage",
+    "storageUsed": "{{used}} of {{limit}} used",
     "defaultUpload": "Default Upload",
     "uploadDocument": "Upload Document",
     "fromLocalFile": "From local file",

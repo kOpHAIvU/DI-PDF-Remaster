@@ -26,7 +26,16 @@ This document covers the Dashboard (`/`): the Recent documents list and every wa
 |---|---|---|
 | A1 | Signed out | `GuestDashboard`: a prompt to sign in. No list, no upload |
 | A2 | Signed in, no documents | `DocsEmpty` with **Upload from local** and **Upload from Google Drive** buttons |
-| A3 | Signed in, has documents | Title, a **total** badge, the **Upload** menu (Local file / Google Drive) and the Recent documents table |
+| A3 | Signed in, has documents | Title, a **total** badge, the **storage bar**, the **Upload** menu (Local file / Google Drive) and the Recent documents table |
+
+### Storage bar (`GET /user/storage` → `{ used, limit }`, `components/StorageUsage`)
+
+| # | Case | Result |
+|---|---|---|
+| A10 | Dashboard opens | Shows "*used* of *limit* used" (decimal units, e.g. `120.5 MB of 1 GB used`) and a progress bar. Not cached |
+| A11 | 90 % of the quota or more | Label and bar turn to the destructive colour |
+| A12 | After a successful upload | Re-read together with the Recent list |
+| A13 | Request fails | The bar isn't shown. Logged only |
 
 ### Recent documents table (`GET /recent-document?page&limit&isDesc`)
 
@@ -98,7 +107,6 @@ Uses `react-google-drive-picker` with `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `NEXT_P
 | # | Issue | Where | Scenarios |
 |---|---|---|---|
 | 1 | There is no way to delete or rename a file, or remove it from Recent. `GET/PATCH/DELETE /recent-document/:id` are scaffold stubs that return placeholder strings | `recent-document.service.ts` | — |
-| 2 | Used storage is never shown to the user, and deleting files (if it existed) wouldn't give it back | — | — |
-| 3 | The Drive access token is read from the previous `authResponse`, so the very first pick after loading the page may fail with `driveTokenMissing` until the picker is opened again (not yet verified in a browser) | `useGoogleDrivePicker.ts` | C3 |
-| 4 | Recent sorting loads every entry and parses a localized date string. Dates are stored as `vi-VN` strings, not `Date` | `recent-document.service.ts` → `findAll` | A4 |
-| 5 | Password-protected PDFs are only refused in the browser | `usePdfUpload.ts` | B2 |
+| 2 | The Drive access token is read from the previous `authResponse`, so the very first pick after loading the page may fail with `driveTokenMissing` until the picker is opened again (not yet verified in a browser) | `useGoogleDrivePicker.ts` | C3 |
+| 3 | Recent sorting loads every entry and parses a localized date string. Dates are stored as `vi-VN` strings, not `Date` | `recent-document.service.ts` → `findAll` | A4 |
+| 4 | Password-protected PDFs are only refused in the browser | `usePdfUpload.ts` | B2 |

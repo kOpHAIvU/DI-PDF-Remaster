@@ -2,7 +2,7 @@ import { cachedRequest, invalidateCache, TTL } from '~/utils/requestCache';
 
 import { apiRequest } from './apiClient';
 import { USER_CACHE_KEY } from './constants';
-import { Profile, UserSummary } from './types';
+import { Profile, StorageUsage, UserSummary } from './types';
 
 export const userService = {
   /** Cached: Header, Dashboard and Viewer all read the profile through `useAuth`. */
@@ -32,4 +32,7 @@ export const userService = {
     ),
 
   invalidateProfile: () => invalidateCache(USER_CACHE_KEY.PROFILE),
+
+  /** Not cached: it changes with every upload. */
+  getStorageUsage: async () => (await apiRequest<StorageUsage>('/user/storage')).data,
 };

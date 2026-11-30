@@ -6,6 +6,12 @@ export enum ACCESS {
   REMOVE = 'Remove',
 }
 
+/** `GET /user/storage`, in bytes. */
+export interface StorageUsage {
+  used: number;
+  limit: number;
+}
+
 export interface Profile {
   _id: string;
   gmail: string;

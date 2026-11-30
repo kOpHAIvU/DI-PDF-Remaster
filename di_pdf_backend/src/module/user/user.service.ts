@@ -13,7 +13,10 @@ import { hashPasswordHelper } from '@/common/helpers/util';
 import { CreateUserDto } from './dto/create-user.dto';
 import { SearchFileDto } from './dto/search-file.dto';
 import { User } from './schemas/user.schema';
+import { PRIVATE_USER_FIELDS } from './user.constants';
+import { StorageUsage } from './user.types';
 import { PdfFileDocument } from '../pdf-files/file-access.types';
+import { STORAGE_LIMIT_BYTES } from '../pdf-files/pdf-files.constants';
 import { PdfFile } from '../pdf-files/schemas/pdf-file.schema';
 
 @Injectable()
@@ -53,13 +56,23 @@ export class UserService {
     };
   }
 
+  /** The caller's own account, without the password hash or activation-code state. */
   async getProfile(userId: string) {
     const id = new Types.ObjectId(userId);
-    const user = await this.userModel.findById(id);
+    const user = await this.userModel.findById(id).select(PRIVATE_USER_FIELDS);
 
     if (!user) throw new BadRequestException('User not found.');
 
     return user;
+  }
+
+  /** How much of the upload quota the caller has used. */
+  async getStorageUsage(userId: string): Promise<StorageUsage> {
+    const user = await this.userModel.findById(new Types.ObjectId(userId)).select('usedStorage');
+
+    if (!user) throw new BadRequestException('User not found.');
+
+    return { used: user.usedStorage ?? 0, limit: STORAGE_LIMIT_BYTES };
   }
 
   async getUserInformation(userId: string) {

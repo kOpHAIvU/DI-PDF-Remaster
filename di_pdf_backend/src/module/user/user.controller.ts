@@ -24,6 +24,11 @@ export class UserController {
     return await this.userService.getProfile(req.user._id);
   }
 
+  @Get('storage')
+  async getStorageUsage(@Request() req) {
+    return await this.userService.getStorageUsage(req.user._id);
+  }
+
   @Get('user-information/:id')
   async getUserInformation(@Param('id') id: string) {
     return await this.userService.getUserInformation(id);
