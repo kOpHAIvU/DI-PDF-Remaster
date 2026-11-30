@@ -1,5 +1,4 @@
-// redis.module.ts
-import { Global, Module } from '@nestjs/common';
+import { Global, Logger, Module } from '@nestjs/common';
 import Redis from 'ioredis';
 
 @Global()
@@ -8,17 +7,18 @@ import Redis from 'ioredis';
     {
       provide: 'REDIS_CLIENT',
       useFactory: () => {
+        const logger = new Logger('Redis');
         const client = new Redis({
           host: 'localhost',
           port: 6379,
         });
 
         client.on('connect', () => {
-          console.log('🔌 Redis connected');
+          logger.log('Redis connected');
         });
 
         client.on('error', (err) => {
-          console.error('❌ Redis error', err);
+          logger.error(`Redis error: ${err.message}`);
         });
 
         return client;

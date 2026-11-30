@@ -1,4 +1,4 @@
-import { ExecutionContext, Injectable } from '@nestjs/common';
+import { ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 
@@ -16,20 +16,19 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       context.getClass(),
     ]);
     if (isPublic) {
+      // Run the JWT strategy so `req.user` is set when a valid token is sent, but never block the request.
       try {
-        const result = await super.canActivate(context);
-        return true;
-      } catch (error) {
-        return true;
+        await super.canActivate(context);
+      } catch {
+        // No token or an invalid one: continue as a signed-out visitor.
       }
+      return true;
     }
 
-    // Add your custom authentication logic here
-    // for example, call super.logIn(request) to establish a session.
     return super.canActivate(context);
   }
 
-  handleRequest(err, user, info, context) {
+  handleRequest<TUser = unknown>(err: unknown, user: TUser, _info: unknown, context: ExecutionContext): TUser {
     // For public routes, we still want to set the user if available
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
@@ -43,7 +42,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 
     // For protected routes, handle normally (throw error if no user)
     if (err || !user) {
-      throw err || new Error('Unauthorized');
+      throw err instanceof Error ? err : new UnauthorizedException();
     }
 
     return user;

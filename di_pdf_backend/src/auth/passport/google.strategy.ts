@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigType } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy, VerifyCallBack } from 'passport-google-oauth20';
@@ -8,6 +8,8 @@ import googleOauthConfig from '../config/google-oauth.config';
 
 @Injectable()
 export class GoogleStrategy extends PassportStrategy(Strategy) {
+  private readonly logger = new Logger(GoogleStrategy.name);
+
   constructor(
     @Inject(googleOauthConfig.KEY) private googleConfiguration: ConfigType<typeof googleOauthConfig>,
     private authService: AuthService,
@@ -28,7 +30,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy) {
       });
       done(null, user);
     } catch (error) {
-      console.log('Google Auth Error:', error instanceof Error ? error.message : error);
+      this.logger.warn(`Google auth failed: ${error instanceof Error ? error.message : String(error)}`);
       return done(null, false);
     }
   }
