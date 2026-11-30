@@ -1,17 +1,10 @@
 import { Avatar, AvatarFallback, AvatarImage, cn, Text } from '@vulh/dsys';
-import { ReactNode } from 'react';
 
 import { useAuth } from '~/contexts/AuthContext';
 import { useTranslation } from '~/hooks/useTranslation';
-import { UserSummary } from '~/services/types';
 import { getAvatarUrl, orFallback } from '~/utils/user';
 
-interface UserInfoRowProps {
-  user: UserSummary | null;
-  /** Right-aligned content: owner badge, access select, … */
-  trailing?: ReactNode;
-  className?: string;
-}
+import { UserInfoRowProps } from './types';
 
 /** Avatar + name (+ "(You)") + email row shared by the owner and shared-user lists. */
 export function UserInfoRow({ user, trailing, className }: UserInfoRowProps) {

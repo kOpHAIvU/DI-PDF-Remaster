@@ -7,25 +7,13 @@ import { ErrorBanner, FormField, GoogleAuthButton, LoadingOverlay, OrDivider } f
 import { useAppNavigate } from '~/hooks/useAppNavigate';
 import { useTranslation } from '~/hooks/useTranslation';
 import { ApiError } from '~/services/apiClient';
-import { authService, SUCCESS_MESSAGE } from '~/services/authService';
+import { authService } from '~/services/authService';
+import { SUCCESS_MESSAGE } from '~/services/constants';
 import { setToken } from '~/utils/authToken';
 import { getEmailError, getPasswordError } from '~/utils/validation';
 
-const SESSION_DAYS = 10;
-
-/** Backend error messages mapped to the field + i18n key they belong to. */
-const LOGIN_FIELD_ERRORS: Record<string, string> = {
-  'Gmail has been used.': 'validation.gmailUsed',
-  "Account isn't active yet.": 'validation.accountInactive',
-};
-const GOOGLE_ACCOUNT_ERROR = 'This is a google login account.';
-
-type AccountError = 'default-account' | 'gmail-account' | undefined;
-
-interface FieldErrors {
-  email?: string | null;
-  password?: string | null;
-}
+import { GOOGLE_ACCOUNT_ERROR, LOGIN_FIELD_ERRORS, SESSION_DAYS } from './constants';
+import { AccountError, FieldErrors } from './types';
 
 function SignIn() {
   const { t } = useTranslation();

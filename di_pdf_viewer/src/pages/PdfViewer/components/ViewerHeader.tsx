@@ -12,16 +12,7 @@ import { ComponentProps } from 'react';
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
 
-interface ViewerHeaderProps {
-  fileName: string;
-  canEdit: boolean;
-  canShare: boolean;
-  isSaving: boolean;
-  onBack: () => void;
-  onSave: () => void;
-  onDownload: () => void;
-  onShare: () => void;
-}
+import { ViewerHeaderProps } from './types';
 
 /** Text + icon button on tablets/desktops, icon-only (label kept as aria-label) on phones. */
 function HeaderAction({

@@ -19,10 +19,10 @@ import {
 import { useAuth } from '~/contexts/AuthContext';
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
-import { RecentDocument } from '~/services/types';
 import { getAvatarUrl } from '~/utils/user';
 
-const SKELETON_ROWS = 5;
+import { SKELETON_ROWS } from './constants';
+import { DocumentTableProps } from './types';
 
 function SkeletonRows({ showOwner }: { showOwner: boolean }) {
   return (
@@ -48,14 +48,6 @@ function SkeletonRows({ showOwner }: { showOwner: boolean }) {
       ))}
     </>
   );
-}
-
-interface DocumentTableProps {
-  rows: RecentDocument[];
-  isLoading: boolean;
-  isDesc: boolean;
-  onToggleSort: () => void;
-  onOpen: (fileId: string) => void;
 }
 
 export function DocumentTable({ rows, isLoading, isDesc, onToggleSort, onOpen }: DocumentTableProps) {

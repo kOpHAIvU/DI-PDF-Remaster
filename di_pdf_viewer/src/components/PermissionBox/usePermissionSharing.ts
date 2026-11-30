@@ -11,6 +11,10 @@ export function usePermissionSharing(pdfData: PdfData, onSaved: () => void) {
   const [isPublic, setIsPublic] = useState(pdfData.isPublic);
   const [links, setLinks] = useState<SharedLink[]>(pdfData.sharedLink ?? []);
   const [sharedUsers, setSharedUsers] = useState<SharedUser[]>(pdfData.sharedWith ?? []);
+  // Roles the server has stored, so Save only sends what changed.
+  const [savedAccess, setSavedAccess] = useState(
+    () => new Map((pdfData.sharedWith ?? []).map(({ userId, access }) => [userId, access])),
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [saveProgress, setSaveProgress] = useState(0);
   const saveSuccess = useTimedFlag(TOAST_MS);
@@ -21,7 +25,15 @@ export function usePermissionSharing(pdfData: PdfData, onSaved: () => void) {
       setIsPublic(nextPublic);
       try {
         const { sharedLink } = await pdfService.setPublic(pdfData._id, nextPublic);
-        if (nextPublic) setLinks(sharedLink);
+        if (nextPublic) {
+          setLinks(sharedLink);
+        } else {
+          // Going private removes every link and invited user on the server; mirror that here, or the
+          // old users reappear when sharing is turned back on although they no longer have access.
+          setLinks([]);
+          setSharedUsers([]);
+          setSavedAccess(new Map());
+        }
       } catch (error) {
         console.error('Change visibility error:', error);
         setIsPublic(!nextPublic);
@@ -36,22 +48,34 @@ export function usePermissionSharing(pdfData: PdfData, onSaved: () => void) {
     );
   }, []);
 
-  const changeAccess = useCallback((userId: string, access: string) => {
-    setSharedUsers((prev) => prev.map((user) => (user.userId === userId ? { ...user, access } : user)));
-  }, []);
+  const changeAccess = useCallback(
+    (userId: string, access: string) => {
+      // Removing someone who was only picked, never saved, just takes them off the list: nothing to send.
+      if (access === ACCESS.REMOVE && !savedAccess.has(userId)) {
+        setSharedUsers((prev) => prev.filter((user) => user.userId !== userId));
+        return;
+      }
+      setSharedUsers((prev) => prev.map((user) => (user.userId === userId ? { ...user, access } : user)));
+    },
+    [savedAccess],
+  );
 
   const save = useCallback(async () => {
-    if (sharedUsers.length === 0) return;
+    const changed = sharedUsers.filter(({ userId, access }) => savedAccess.get(userId) !== access);
+    if (changed.length === 0) {
+      onSaved();
+      return;
+    }
 
     setIsSaving(true);
     setSaveProgress(0);
     let done = 0;
     try {
       await Promise.all(
-        sharedUsers.map(async ({ userId, access }) => {
+        changed.map(async ({ userId, access }) => {
           await pdfService.addUserPermission(pdfData._id, userId, access);
           done += 1;
-          setSaveProgress((done / sharedUsers.length) * 100);
+          setSaveProgress((done / changed.length) * 100);
         }),
       );
       saveSuccess.show(onSaved);
@@ -61,7 +85,7 @@ export function usePermissionSharing(pdfData: PdfData, onSaved: () => void) {
     } finally {
       setIsSaving(false);
     }
-  }, [sharedUsers, pdfData._id, onSaved, saveSuccess, saveError]);
+  }, [sharedUsers, savedAccess, pdfData._id, onSaved, saveSuccess, saveError]);
 
   return {
     isPublic,

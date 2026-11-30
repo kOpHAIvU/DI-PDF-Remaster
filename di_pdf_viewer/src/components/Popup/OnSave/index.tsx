@@ -3,9 +3,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from '~/hooks/useTranslation';
 
 import { StatusToast } from '../StatusToast';
-
-const MAX_DOTS = 5;
-const DOT_INTERVAL_MS = 500;
+import { DOT_INTERVAL_MS, MAX_DOTS } from './constants';
 
 export function OnSave() {
   const { t } = useTranslation();

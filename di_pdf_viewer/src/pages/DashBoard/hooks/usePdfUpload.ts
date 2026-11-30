@@ -3,7 +3,8 @@ import { useCallback, useState } from 'react';
 import { useTimedFlag } from '~/hooks/useTimedFlag';
 import { useTranslation } from '~/hooks/useTranslation';
 import { ApiError } from '~/services/apiClient';
-import { PDF_ERROR, pdfService } from '~/services/pdfService';
+import { PDF_ERROR } from '~/services/constants';
+import { pdfService } from '~/services/pdfService';
 import { isPasswordProtectedPdf, isValidUploadFile } from '~/utils/file';
 
 const WARNING_MS = 2000;

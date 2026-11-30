@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { ApiError } from '~/services/apiClient';
-import { PDF_ERROR, pdfService } from '~/services/pdfService';
+import { PDF_ERROR } from '~/services/constants';
+import { pdfService } from '~/services/pdfService';
 import { PdfData } from '~/services/types';
 import { deletePDF, getPDFWithAnnotations, savePDFWithAnnotations, updateXFDF } from '~/utils/indexedDB';
 

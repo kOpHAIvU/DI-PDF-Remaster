@@ -1,4 +1,3 @@
-import { Core, WebViewerInstance } from '@pdftron/webviewer';
 import { Card } from '@vulh/dsys';
 import { useEffect, useState } from 'react';
 
@@ -12,20 +11,7 @@ import {
 import { useTranslation } from '~/hooks/useTranslation';
 import { COLORS, RgbaColor, toOpacity, toPDFColor, toPlainColorObject } from '~/utils/annotationColor';
 
-type StyleTab = 'fill' | 'stroke';
-
-/** Style props shared by rectangle / ellipse / polygon / line annotations. */
-export type ShapeAnnotation = Core.Annotations.Annotation & {
-  StrokeThickness: number;
-  FillColor: Core.Annotations.Color;
-  StrokeColor: Core.Annotations.Color;
-  Opacity: number;
-};
-
-interface ShapePopProps {
-  instance: WebViewerInstance | null;
-  selectedAnnot: ShapeAnnotation;
-}
+import { ShapePopProps, StyleTab } from './types';
 
 /** Floating editor for the currently selected shape annotation. */
 export function ShapePop({ instance, selectedAnnot }: ShapePopProps) {

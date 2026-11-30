@@ -9,7 +9,7 @@ import { FREE_TEXT_TOOL } from '~/constants/annotationTools';
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
 
-type ToolPanel = 'shape' | 'text';
+import { ToolPanel } from './types';
 
 /** Bottom-right Shape / Type switcher with their style dropdowns. */
 export function AnnotationToolbar({ instance }: { instance: WebViewerInstance | null }) {

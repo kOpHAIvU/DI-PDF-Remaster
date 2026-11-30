@@ -3,17 +3,12 @@ import { useEffect, useState } from 'react';
 
 import { useDebouncedValue } from '~/hooks/useDebouncedValue';
 import { useTranslation } from '~/hooks/useTranslation';
-import { SharedUser, UserSummary } from '~/services/types';
+import { UserSummary } from '~/services/types';
 import { userService } from '~/services/userService';
 import { getAvatarUrl, orFallback } from '~/utils/user';
 
-const SEARCH_DEBOUNCE_MS = 500;
-
-interface SearchUserProps {
-  fileId?: string;
-  sharedUsers: SharedUser[];
-  onSelect: (user: UserSummary) => void;
-}
+import { SEARCH_DEBOUNCE_MS } from './constants';
+import { SearchUserProps } from './types';
 
 export function SearchUser({ fileId, sharedUsers, onSelect }: SearchUserProps) {
   const { t } = useTranslation();

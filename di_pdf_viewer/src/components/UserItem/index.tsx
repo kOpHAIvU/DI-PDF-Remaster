@@ -3,18 +3,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { UserInfoRow } from '~/components/UserInfoRow';
 import { useTranslation } from '~/hooks/useTranslation';
 import { useUserInfo } from '~/hooks/useUserInfo';
-import { ACCESS, SharedUser } from '~/services/types';
+import { ACCESS } from '~/services/types';
 
-const ACCESS_OPTIONS = [
-  { value: ACCESS.EDIT, labelKey: 'sharing.access.edit' },
-  { value: ACCESS.VIEW, labelKey: 'sharing.access.view' },
-  { value: ACCESS.REMOVE, labelKey: 'sharing.access.remove' },
-] as const;
-
-interface UserItemProps {
-  sharedUser: SharedUser;
-  onAccessChange: (userId: string, access: string) => void;
-}
+import { ACCESS_OPTIONS } from './constants';
+import { UserItemProps } from './types';
 
 export function UserItem({ sharedUser, onAccessChange }: UserItemProps) {
   const { t } = useTranslation();

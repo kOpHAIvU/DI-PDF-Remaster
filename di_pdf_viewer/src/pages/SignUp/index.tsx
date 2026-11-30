@@ -21,27 +21,17 @@ import { useAppNavigate } from '~/hooks/useAppNavigate';
 import { useCountdown } from '~/hooks/useCountdown';
 import { useTranslation } from '~/hooks/useTranslation';
 import { ApiError } from '~/services/apiClient';
-import { authService, SUCCESS_MESSAGE } from '~/services/authService';
+import { authService } from '~/services/authService';
+import { SUCCESS_MESSAGE } from '~/services/constants';
 import { getEmailError, getPasswordError } from '~/utils/validation';
 
-const GMAIL_USED_ERROR = 'Gmail has been used.';
-const TOO_MANY_REQUESTS = 429;
+import { EMPTY_FORM, GMAIL_USED_ERROR, TOO_MANY_REQUESTS } from './constants';
+import { FieldErrors, SignUpForm } from './types';
 
 const retryAfterSeconds = (error: ApiError) => {
   const retryAfter = (error.body as { retryAfter?: unknown } | undefined)?.retryAfter;
   return typeof retryAfter === 'number' && retryAfter > 0 ? retryAfter : RESEND_COOLDOWN_SECONDS;
 };
-
-interface SignUpForm {
-  fullName: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-}
-
-type FieldErrors = Partial<Record<keyof SignUpForm, string | null>>;
-
-const EMPTY_FORM: SignUpForm = { fullName: '', email: '', password: '', confirmPassword: '' };
 
 const validate = (form: SignUpForm): FieldErrors => ({
   fullName: form.fullName.trim() ? null : 'validation.required',

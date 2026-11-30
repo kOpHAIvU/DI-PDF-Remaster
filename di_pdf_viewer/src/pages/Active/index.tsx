@@ -3,10 +3,11 @@ import { useSearchParams } from 'react-router-dom';
 
 import { Loading } from '~/components/Loading';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
-import { authService, SUCCESS_MESSAGE } from '~/services/authService';
+import { authService } from '~/services/authService';
+import { SUCCESS_MESSAGE } from '~/services/constants';
 import { setToken } from '~/utils/authToken';
 
-const ACTIVATION_SESSION_MS = 30 * 60 * 1000;
+import { ACTIVATION_SESSION_MS } from './constants';
 
 /** Landing page for the email-verification link (`?codeId=`) and the Google OAuth redirect (`?token=`). */
 function Active() {

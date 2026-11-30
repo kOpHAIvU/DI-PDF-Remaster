@@ -3,7 +3,9 @@ import { Badge, Button, cn, Icon, Separator, Slider, Tabs, TabsList, TabsTrigger
 import { ReactNode } from 'react';
 
 import { useTranslation } from '~/hooks/useTranslation';
-import { isSameColor, RgbaColor, toCssRgba } from '~/utils/annotationColor';
+import { isSameColor, toCssRgba } from '~/utils/annotationColor';
+
+import { ColorSwatchesProps, SegmentedToggleProps, SliderRowProps } from './types';
 
 /** Building blocks shared by the Shape/Text toolbars (DropDown) and the selected-annotation popups (Popup). */
 
@@ -13,12 +15,6 @@ export function SectionLabel({ children }: { children: ReactNode }) {
       {children}
     </Text>
   );
-}
-
-interface SegmentedToggleProps<T extends string> {
-  value: T;
-  options: { value: T; label: string }[];
-  onChange: (value: T) => void;
 }
 
 export function SegmentedToggle<T extends string>({ value, options, onChange }: SegmentedToggleProps<T>) {
@@ -33,12 +29,6 @@ export function SegmentedToggle<T extends string>({ value, options, onChange }: 
       </TabsList>
     </Tabs>
   );
-}
-
-interface ColorSwatchesProps {
-  colors: RgbaColor[];
-  selected: RgbaColor;
-  onSelect: (color: RgbaColor) => void;
 }
 
 export function ColorSwatches({ colors, selected, onSelect }: ColorSwatchesProps) {
@@ -66,17 +56,6 @@ export function ColorSwatches({ colors, selected, onSelect }: ColorSwatchesProps
       })}
     </div>
   );
-}
-
-interface SliderRowProps {
-  value: number;
-  onChange: (value: number) => void;
-  unit: string;
-  min?: number;
-  max?: number;
-  /** Show the line-width icon in front of the slider (stroke / border width). */
-  withWidthIcon?: boolean;
-  label?: string;
 }
 
 export function SliderRow({ value, onChange, unit, min = 0, max = 100, withWidthIcon, label }: SliderRowProps) {

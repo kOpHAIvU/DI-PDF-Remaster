@@ -1,10 +1,7 @@
 import React from 'react';
 
+import { LandingLayoutProps } from './types';
 import Header from '../../components/Header';
-
-interface LandingLayoutProps {
-  children: React.ReactNode;
-}
 
 const LandingLayout: React.FC<LandingLayoutProps> = ({ children }) => {
   return (

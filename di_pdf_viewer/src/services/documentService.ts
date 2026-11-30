@@ -1,25 +1,8 @@
 import { cachedRequest, invalidateCache, TTL } from '~/utils/requestCache';
 
 import { apiRequest } from './apiClient';
-import { RecentDocumentPage } from './types';
-
-const CACHE_KEY = 'documents:recent:';
-
-interface RecentDocumentResponse {
-  totalRecords: number;
-  totalPages: number;
-  returnData: {
-    recent: { date: string };
-    pdf: { _id: string; fileName: string };
-    user: { _id: string; fullName: string; avatar: string };
-  }[];
-}
-
-interface RecentDocumentQuery {
-  page: number;
-  limit: number;
-  isDesc: boolean;
-}
+import { RECENT_DOCUMENTS_CACHE_KEY } from './constants';
+import { RecentDocumentPage, RecentDocumentQuery, RecentDocumentResponse } from './types';
 
 const toPage = ({ totalRecords, totalPages, returnData }: RecentDocumentResponse): RecentDocumentPage => ({
   totalRecords,
@@ -42,11 +25,11 @@ export const documentService = {
   /** Cached briefly: going Dashboard → Viewer → back re-uses the list instead of refetching. */
   getRecentDocuments: ({ page, limit, isDesc }: RecentDocumentQuery) =>
     cachedRequest(
-      `${CACHE_KEY}${page}:${limit}:${isDesc}`,
+      `${RECENT_DOCUMENTS_CACHE_KEY}${page}:${limit}:${isDesc}`,
       async () =>
         toPage((await apiRequest<RecentDocumentResponse>('/recent-document', { query: { page, limit, isDesc } })).data),
       TTL.SHORT,
     ),
 
-  invalidateRecentDocuments: () => invalidateCache(CACHE_KEY),
+  invalidateRecentDocuments: () => invalidateCache(RECENT_DOCUMENTS_CACHE_KEY),
 };
