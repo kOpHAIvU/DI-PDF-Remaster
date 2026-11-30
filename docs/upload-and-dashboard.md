@@ -6,8 +6,8 @@ This document covers the Dashboard (`/`): the Recent documents list and every wa
 
 | Area | Files |
 |---|---|
-| Backend | `di_pdf_backend/src/module/pdf-files/pdf-files.controller.ts` (`upload`), `pdf-upload.ts` (Multer options, PDF signature check), `pdf-files.constants.ts`, `pdf-files.service.ts` (`uploadPdf`, `rollbackUpload`), `dto/create-pdf-file.dto.ts`, `aws/aws.service.ts`, `module/recent-document/*`, `module/user/schemas/user.schema.ts` (`usedStorage`) |
-| Frontend | `di_pdf_viewer/src/views/DashBoard` (`index.tsx`, `components/DocumentTable.tsx`, `hooks/usePdfUpload.ts`, `hooks/useGoogleDrivePicker.ts`, `hooks/useRecentDocuments.ts`), `components/DocsEmpty`, `components/GuestDashboard`, `components/Popup/Upload*`, `services/pdfService.ts`, `services/documentService.ts`, `utils/file.ts`, `hooks/useInfiniteScroll.ts` |
+| Backend | `di_pdf_backend/src/module/pdf-files/pdf-files.controller.ts` (`upload`, `renameFile`, `deleteFile`), `module/recent-document/recent-document.service.ts` (`remove`), `pdf-upload.ts` (Multer options, PDF signature check), `pdf-files.constants.ts`, `pdf-files.service.ts` (`uploadPdf`, `rollbackUpload`), `dto/create-pdf-file.dto.ts`, `aws/aws.service.ts`, `module/recent-document/*`, `module/user/schemas/user.schema.ts` (`usedStorage`) |
+| Frontend | `di_pdf_viewer/src/views/DashBoard` (`index.tsx`, `components/DocumentTable.tsx`, `components/DocumentActionsMenu.tsx`, `components/RenameFileDialog.tsx`, `components/DeleteFileDialog.tsx`, `hooks/useDocumentActions.ts`, `hooks/usePdfUpload.ts`, `hooks/useGoogleDrivePicker.ts`, `hooks/useRecentDocuments.ts`), `components/DocsEmpty`, `components/GuestDashboard`, `components/Popup/Upload*`, `services/pdfService.ts`, `services/documentService.ts`, `utils/file.ts`, `hooks/useInfiniteScroll.ts` |
 
 **Limits**
 
@@ -49,6 +49,21 @@ A file appears in your Recent list when you upload it, open it, are invited to i
 | A7 | Click a row | Opens `/file/<id>` |
 | A8 | Dashboard → viewer → back within 30 s | The list is served from the in-memory request cache (`TTL.SHORT`) instead of refetching |
 | A9 | Load fails | Rows stay as they were. The error only goes to `console.error` |
+
+Rows whose file no longer exists are left out of the response.
+
+### Row actions (the ⋮ menu at the end of each row)
+
+| # | Who | Action | Result |
+|---|---|---|---|
+| A14 | Everyone | **Open** | Same as clicking the row |
+| A15 | Owner | **Rename** | Dialog with the current name selected. `PATCH /pdf-files/:id { fileName }`: trimmed, 1–255 characters. An empty or unchanged name just closes the dialog. Toast `dashboard.rename.success`, then the list reloads. The new name shows for everyone with access |
+| A16 | Owner | **Delete** | Confirmation dialog, then `DELETE /pdf-files/:id`. The file is removed for **everyone**: the `PdfFile`, its annotations, every user's Recent entry, the cached download URL and the S3 object. The owner's storage is given back (never below 0), the browser's IndexedDB copy is dropped, and the list and storage bar reload |
+| A17 | Edit / View user | **Remove from list** | `DELETE /recent-document/:fileId` removes only the caller's own Recent entry. Their access is unchanged, and opening the file again (or a share link) brings it back |
+| A18 | Not the owner calling rename/delete through the API | — | 403 `You have no permission` (guard) |
+| A19 | Any action fails | — | Error toast (`dashboard.*.failed`). Dialogs stay open so the user can retry |
+
+Owners aren't offered **Remove from list**: the Recent list is the only place their files are listed.
 
 The server sorts in memory after loading **all** of the user's Recent entries and parsing their `vi-VN` date strings, then slices the page. Each row then costs two more queries (file and owner).
 
@@ -106,7 +121,7 @@ Uses `react-google-drive-picker` with `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `NEXT_P
 
 | # | Issue | Where | Scenarios |
 |---|---|---|---|
-| 1 | There is no way to delete or rename a file, or remove it from Recent. `GET/PATCH/DELETE /recent-document/:id` are scaffold stubs that return placeholder strings | `recent-document.service.ts` | — |
+| 1 | Deleting a file doesn't notify people who have it open. Their next save gets 404 and the next load shows NotFound | `pdf-files.service.ts` → `deleteFile` | A16 |
 | 2 | The Drive access token is read from the previous `authResponse`, so the very first pick after loading the page may fail with `driveTokenMissing` until the picker is opened again (not yet verified in a browser) | `useGoogleDrivePicker.ts` | C3 |
 | 3 | Recent sorting loads every entry and parses a localized date string. Dates are stored as `vi-VN` strings, not `Date` | `recent-document.service.ts` → `findAll` | A4 |
 | 4 | Password-protected PDFs are only refused in the browser | `usePdfUpload.ts` | B2 |

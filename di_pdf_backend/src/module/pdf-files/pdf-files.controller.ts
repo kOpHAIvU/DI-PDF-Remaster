@@ -9,6 +9,7 @@ import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
 import { DeleteLinkPermissionDto } from './dto/delete-link-permisson.dto';
 import { DeleteUserPermissionDto } from './dto/delete-user-permisson.dto';
 import { IsPublicDto } from './dto/is-public.dto';
+import { RenamePdfFileDto } from './dto/rename-pdf-file.dto';
 import { CurrentFile, RequireFileRole } from './file-access.decorator';
 import { FileContext, FileRole } from './file-access.types';
 import { PdfFilesService } from './pdf-files.service';
@@ -62,5 +63,18 @@ export class PdfFilesController {
   @RequireFileRole(FileRole.OWNER, { from: { in: 'body', key: 'fileId' } })
   async removeLinkPermission(@CurrentFile() { file }: FileContext, @Body() body: DeleteLinkPermissionDto) {
     return await this.pdfFilesService.removeLinkPermission(file, body.token);
+  }
+
+  // `:id` routes stay last so they never catch `public`, `delete-user-permission`, … above.
+  @Patch(':id')
+  @RequireFileRole(FileRole.OWNER)
+  async renameFile(@CurrentFile() { file }: FileContext, @Body() body: RenamePdfFileDto) {
+    return await this.pdfFilesService.renameFile(file, body.fileName);
+  }
+
+  @Delete(':id')
+  @RequireFileRole(FileRole.OWNER)
+  async deleteFile(@CurrentFile() { file }: FileContext) {
+    return await this.pdfFilesService.deleteFile(file);
   }
 }

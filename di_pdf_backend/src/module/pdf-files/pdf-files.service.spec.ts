@@ -41,6 +41,7 @@ describe('PdfFilesService', () => {
   let recentModel: Record<string, jest.Mock>;
   let annotationModel: Record<string, jest.Mock>;
   let aws: Record<string, jest.Mock>;
+  let redis: Record<string, jest.Mock>;
 
   beforeEach(async () => {
     userModel = {
@@ -54,6 +55,7 @@ describe('PdfFilesService', () => {
     };
     recentModel = { create: jest.fn().mockResolvedValue({}), deleteMany: jest.fn().mockResolvedValue({}) };
     annotationModel = { create: jest.fn().mockResolvedValue({}), deleteMany: jest.fn().mockResolvedValue({}) };
+    redis = { del: jest.fn().mockResolvedValue(1) };
     aws = { uploadFile: jest.fn().mockResolvedValue({}), deleteFile: jest.fn().mockResolvedValue({}) };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -63,7 +65,7 @@ describe('PdfFilesService', () => {
         { provide: getModelToken(User.name), useValue: userModel },
         { provide: getModelToken(Annotation.name), useValue: annotationModel },
         { provide: getModelToken(RecentDocument.name), useValue: recentModel },
-        mockProvider('REDIS_CLIENT'),
+        { provide: 'REDIS_CLIENT', useValue: redis },
         mockProvider('EMAIL_SERVICE'),
         { provide: AwsService, useValue: aws },
       ],
@@ -129,6 +131,42 @@ describe('PdfFilesService', () => {
       expect(pdfFileModel.deleteOne).toHaveBeenCalledWith({ _id: pdfId });
       expect(annotationModel.deleteMany).toHaveBeenCalledWith({ pdfId });
       expect(userModel.updateOne).toHaveBeenCalled();
+    });
+  });
+
+  describe('renameFile', () => {
+    it('saves the new name', async () => {
+      const file = { fileName: 'old.pdf', save: jest.fn().mockResolvedValue(undefined) };
+      await service.renameFile(file as never, 'new.pdf');
+      expect(file.fileName).toBe('new.pdf');
+      expect(file.save).toHaveBeenCalled();
+    });
+  });
+
+  describe('deleteFile', () => {
+    const file = { _id: pdfId, fileSize: 2048, storagePath: 'pdfs/x.pdf', ownerId: userId };
+
+    it('removes the file, its annotations, every Recent entry, the S3 object and gives the storage back', async () => {
+      await expect(service.deleteFile(file as never)).resolves.toEqual({ _id: pdfId });
+
+      expect(pdfFileModel.deleteOne).toHaveBeenCalledWith({ _id: pdfId });
+      expect(annotationModel.deleteMany).toHaveBeenCalledWith({ pdfId });
+      expect(recentModel.deleteMany).toHaveBeenCalledWith({ fileId: pdfId });
+      expect(redis.del).toHaveBeenCalledWith(pdfId.toString());
+      expect(aws.deleteFile).toHaveBeenCalledWith('pdfs/x.pdf');
+      expect(userModel.updateOne).toHaveBeenCalledWith({ _id: userId }, expect.any(Array));
+    });
+
+    it('still finishes the clean-up when one step fails', async () => {
+      aws.deleteFile.mockRejectedValue(new Error('S3 down'));
+      await expect(service.deleteFile(file as never)).resolves.toEqual({ _id: pdfId });
+      expect(recentModel.deleteMany).toHaveBeenCalled();
+      expect(userModel.updateOne).toHaveBeenCalled();
+    });
+
+    it('does not touch the quota when the size is unknown', async () => {
+      await service.deleteFile({ ...file, fileSize: undefined } as never);
+      expect(userModel.updateOne).not.toHaveBeenCalled();
     });
   });
 });

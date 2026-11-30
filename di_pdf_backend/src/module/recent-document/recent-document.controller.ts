@@ -1,11 +1,10 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Query, Request } from '@nestjs/common';
 
 import { PaginationDto2 } from '@/common/dto/pagination2.dto';
 
 import { RequireFileRole } from '../pdf-files/file-access.decorator';
 import { FileRole } from '../pdf-files/file-access.types';
 import { CreateRecentDocumentDto } from './dto/create-recent-document.dto';
-import { UpdateRecentDocumentDto } from './dto/update-recent-document.dto';
 import { RecentDocumentService } from './recent-document.service';
 
 @Controller('recent-document')
@@ -23,18 +22,9 @@ export class RecentDocumentController {
     return this.recentDocumentService.findAll(page, req?.user?._id);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.recentDocumentService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateRecentDocumentDto: UpdateRecentDocumentDto) {
-    return this.recentDocumentService.update(+id, updateRecentDocumentDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.recentDocumentService.remove(+id);
+  /** Removes the file from the caller's Recent list only. */
+  @Delete(':fileId')
+  remove(@Param('fileId') fileId: string, @Request() req) {
+    return this.recentDocumentService.remove(fileId, req.user._id);
   }
 }

@@ -26,7 +26,10 @@ import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useInfiniteScroll } from '~/hooks/useInfiniteScroll';
 import { useTranslation } from '~/hooks/useTranslation';
 
+import { DeleteFileDialog } from './components/DeleteFileDialog';
 import { DocumentTable } from './components/DocumentTable';
+import { RenameFileDialog } from './components/RenameFileDialog';
+import { useDocumentActions } from './hooks/useDocumentActions';
 import { useGoogleDrivePicker } from './hooks/useGoogleDrivePicker';
 import { usePdfUpload } from './hooks/usePdfUpload';
 import { useRecentDocuments } from './hooks/useRecentDocuments';
@@ -51,6 +54,8 @@ function DashBoard() {
     reloadStorage();
   }, [reloadDocuments, reloadStorage]);
   const { upload, showWarning, isUploading, warning, warningText, success } = usePdfUpload(handleUploaded);
+  // A rename, delete or removal changes the list; a delete also frees storage.
+  const actions = useDocumentActions(handleUploaded);
   const openDrivePicker = useGoogleDrivePicker({ onPicked: (file) => void upload(file), onError: showWarning });
 
   useInfiniteScroll(loadMoreRef, documents.loadMore, documents.hasMore);
@@ -142,6 +147,9 @@ function DashBoard() {
           isDesc={documents.isDesc}
           onToggleSort={documents.toggleSort}
           onOpen={goToFile}
+          onRename={actions.startRename}
+          onDelete={actions.startDelete}
+          onRemoveFromRecent={actions.removeFromRecent}
         />
       )}
       <div ref={loadMoreRef} className="mt-4 h-8" />
@@ -149,6 +157,19 @@ function DashBoard() {
       {warning.visible && <UploadWarning onClose={warning.hide} text={warningText} />}
       {success.visible && <UploadSucess onClose={success.hide} />}
       {isUploading && <UploadProcess />}
+
+      <RenameFileDialog
+        row={actions.renaming}
+        isBusy={actions.isBusy}
+        onCancel={actions.cancelRename}
+        onSubmit={(fileName) => void actions.rename(fileName)}
+      />
+      <DeleteFileDialog
+        row={actions.deleting}
+        isBusy={actions.isBusy}
+        onCancel={actions.cancelDelete}
+        onConfirm={() => void actions.confirmDelete()}
+      />
     </div>
   );
 }

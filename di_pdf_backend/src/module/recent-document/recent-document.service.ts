@@ -1,11 +1,11 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 
 import { PaginationDto2 } from '@/common/dto/pagination2.dto';
 
+import { FILE_NOT_FOUND } from './../pdf-files/pdf-files.constants';
 import { PdfFile } from './../pdf-files/schemas/pdf-file.schema';
-import { UpdateRecentDocumentDto } from './dto/update-recent-document.dto';
 import { RecentDocument } from './schemas/recent-document.schema';
 import { User } from '../user/schemas/user.schema';
 
@@ -70,15 +70,16 @@ export class RecentDocumentService {
 
     const dataPromises = paginatedDocs.map(async (recentDoc) => {
       const pdfFile = await this.pdfFileModel.findById(recentDoc.fileId);
-      const user = await this.userModel.findById(pdfFile?.ownerId);
+      const owner = await this.userModel.findById(pdfFile?.ownerId);
       return {
         recent: recentDoc,
         pdf: pdfFile,
-        user,
+        user: owner,
       };
     });
 
-    const returnData = await Promise.all(dataPromises);
+    // Skip entries whose file no longer exists, so the list never has a row without a file.
+    const returnData = (await Promise.all(dataPromises)).filter((row) => row.pdf);
     const total = allDocs.length;
 
     return {
@@ -88,15 +89,17 @@ export class RecentDocumentService {
     };
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} recentDocument`;
-  }
+  /**
+   * Removes the file from the caller's own Recent list. The file, its sharing and other people's lists are untouched,
+   * and opening the file again puts it back.
+   */
+  async remove(fileId: string, userId: Types.ObjectId | string) {
+    if (!Types.ObjectId.isValid(fileId)) throw new NotFoundException(FILE_NOT_FOUND);
 
-  update(id: number, updateRecentDocumentDto: UpdateRecentDocumentDto) {
-    return `This action updates a #${id} recentDocument`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} recentDocument`;
+    const { deletedCount } = await this.recentDocumentModel.deleteOne({
+      fileId: new Types.ObjectId(fileId),
+      userId: new Types.ObjectId(userId.toString()),
+    });
+    return { removed: deletedCount > 0 };
   }
 }

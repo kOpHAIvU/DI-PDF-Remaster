@@ -1,5 +1,6 @@
 import { ENV } from '~/config/env';
 import { getToken } from '~/utils/authToken';
+import { deletePDF } from '~/utils/indexedDB';
 
 import { ApiError, apiRequest } from './apiClient';
 import { UPLOAD_TYPE } from './constants';
@@ -35,6 +36,19 @@ export const pdfService = {
 
   addUserPermission: (fileId: string, userId: string, access: string) =>
     apiRequest<unknown>('/pdf-files/add-user-permission', { method: 'POST', body: { fileId, userId, access } }),
+
+  /** Owner only. */
+  renameFile: async (fileId: string, fileName: string) => {
+    await apiRequest<unknown>(`/pdf-files/${fileId}`, { method: 'PATCH', body: { fileName } });
+    documentService.invalidateRecentDocuments();
+  },
+
+  /** Owner only. Deletes the file for everyone, and drops it from this browser's PDF cache. */
+  deleteFile: async (fileId: string) => {
+    await apiRequest<unknown>(`/pdf-files/${fileId}`, { method: 'DELETE' });
+    documentService.invalidateRecentDocuments();
+    await deletePDF(fileId).catch(() => undefined);
+  },
 
   saveAnnotations: (pdfId: string, xfdf: string) =>
     apiRequest<unknown>('/annotations', { method: 'POST', body: { pdfId, xfdf } }),

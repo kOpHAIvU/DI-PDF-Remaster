@@ -49,6 +49,7 @@ You also need a MongoDB database, an AWS S3 bucket, a Gmail app password, Google
   - PDF only, up to 20 MB (checked by the browser and the API), password-protected PDFs refused, 1 GB of storage per user
   - Recent documents list with infinite scroll and date sorting
   - Storage bar showing how much of the 1 GB is used
+  - Rename and delete your files; remove files shared with you from your list
 
 - 👁 **Viewer**
   - View PDFs online (Apryse WebViewer), page navigation, zoom (buttons, Ctrl + wheel, Ctrl +/-)
@@ -106,7 +107,6 @@ Test coverage is still thin: the backend's main suite is `file-access.guard.spec
 
 ## 🗺️ Not built yet
 
-- Deleting or renaming files, and removing them from Recent
 - Change password / forgot password
 - Dark mode for the app and viewer
 

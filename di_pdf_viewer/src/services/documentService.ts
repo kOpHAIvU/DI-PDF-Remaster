@@ -32,4 +32,10 @@ export const documentService = {
     ),
 
   invalidateRecentDocuments: () => invalidateCache(RECENT_DOCUMENTS_CACHE_KEY),
+
+  /** Removes the file from the caller's own Recent list; the file itself stays. */
+  removeFromRecent: async (fileId: string) => {
+    await apiRequest<unknown>(`/recent-document/${fileId}`, { method: 'DELETE' });
+    invalidateCache(RECENT_DOCUMENTS_CACHE_KEY);
+  },
 };

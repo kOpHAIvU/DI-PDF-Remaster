@@ -33,6 +33,8 @@ One function decides the caller's role, so the rules can't drift apart:
 | `POST /pdf-files/add-link-permission` | `owner` | body `fileId` |
 | `DELETE /pdf-files/delete-user-permission` | `owner` | body `fileId` |
 | `DELETE /pdf-files/delete-link-permission` | `owner` | body `fileId` |
+| `PATCH /pdf-files/:id` (rename) | `owner` | `:id` |
+| `DELETE /pdf-files/:id` (delete) | `owner` | `:id` |
 | `POST /annotations` | `edit` | body `pdfId` |
 | `GET /annotations/:id` | `read` | `:id` |
 | `DELETE /annotations/:id` | `owner` | `:id` |
@@ -83,6 +85,8 @@ There is **no Owner option** in the dropdown and no way to hand over ownership. 
 | Receive live annotation changes (socket) | ✅ | ✅ | ✅ | ✅ | ❌ (G3) |
 | Push live annotation changes (socket) | ✅ | ✅ | ❌ | ❌ | ❌ |
 | Download | ✅ | ✅ | ✅ | ✅ | — |
+| Rename or delete the file | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Remove it from their own Recent list | — (not offered) | ✅ | ✅ | — | — |
 | See the share button and change roles | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Make the file public or private | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Create or get a share link through the API | ✅ | ❌ (D2) | ❌ | ❌ | ❌ |

@@ -120,6 +120,44 @@ export class PdfFilesService {
       .forEach((result) => this.logger.error(`Upload rollback step failed: ${String(result.reason)}`));
   }
 
+  /** Owner only (checked by `FileAccessGuard`). */
+  async renameFile(file: PdfFileDocument, fileName: string) {
+    file.fileName = fileName;
+    await file.save();
+    return file;
+  }
+
+  /**
+   * Owner only (checked by `FileAccessGuard`). Deletes the file for everyone: the document first, so nobody can open
+   * it any more, then its annotations, every Recent entry, the cached download URL and the S3 object, and gives the
+   * owner's storage back. The clean-up steps are best effort and logged, so one failure doesn't leave the rest.
+   */
+  async deleteFile(file: PdfFileDocument) {
+    await this.pdfFileModel.deleteOne({ _id: file._id });
+
+    const size = Number(file.fileSize) || 0;
+    const results = await Promise.allSettled([
+      this.annotationModel.deleteMany({ pdfId: file._id }),
+      this.recentDocumentModel.deleteMany({ fileId: file._id }),
+      this.forgetDownloadUrl(file),
+      this.awsService.deleteFile(file.storagePath),
+      this.releaseStorage(file.ownerId, size),
+    ]);
+    results
+      .filter((result): result is PromiseRejectedResult => result.status === 'rejected')
+      .forEach((result) => this.logger.error(`Delete clean-up step failed for ${file._id}: ${String(result.reason)}`));
+
+    return { _id: file._id };
+  }
+
+  /** Gives storage back, never going below zero (older files may have recorded a wrong size). */
+  private async releaseStorage(userId: Types.ObjectId | string, size: number) {
+    if (size <= 0) return;
+    await this.userModel.updateOne({ _id: userId }, [
+      { $set: { usedStorage: { $max: [0, { $subtract: [{ $ifNull: ['$usedStorage', 0] }, size] }] } } },
+    ]);
+  }
+
   /**
    * Creates or bumps the caller's Recent entry in one atomic upsert. A find-then-create raced on the unique
    * (fileId, userId) index when the same file was opened twice at once and failed the request.

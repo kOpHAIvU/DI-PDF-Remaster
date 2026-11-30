@@ -25,7 +25,8 @@
     "showPassword": "Hiện mật khẩu",
     "hidePassword": "Ẩn mật khẩu",
     "home": "Trang chủ",
-    "back": "Quay lại"
+    "back": "Quay lại",
+    "cancel": "Hủy"
   },
   "placeholder": {
     "email": "Nhập địa chỉ email",
@@ -70,6 +71,30 @@
       "driveTokenMissing": "Không tìm thấy mã truy cập Google Drive.",
       "driveLoadFailed": "Không thể tải tập tin từ Google Drive.",
       "uploadFailed": "Không thể tải tập tin lên. Vui lòng thử lại."
+    },
+    "actions": {
+      "menu": "Thao tác với {{name}}",
+      "open": "Mở",
+      "rename": "Đổi tên",
+      "removeFromRecent": "Xóa khỏi danh sách",
+      "delete": "Xóa",
+      "column": "Thao tác"
+    },
+    "rename": {
+      "title": "Đổi tên tập tin",
+      "label": "Tên tập tin",
+      "success": "Đã đổi tên tập tin",
+      "failed": "Không thể đổi tên tập tin. Vui lòng thử lại."
+    },
+    "delete": {
+      "title": "Xóa tập tin này?",
+      "description": "\"{{name}}\" và các chú thích của nó sẽ bị xóa đối với bạn và mọi người được chia sẻ. Không thể hoàn tác.",
+      "success": "Đã xóa tập tin",
+      "failed": "Không thể xóa tập tin. Vui lòng thử lại."
+    },
+    "removeFromRecent": {
+      "success": "Đã xóa khỏi danh sách của bạn. Mở lại tập tin sẽ đưa nó trở lại.",
+      "failed": "Không thể xóa tập tin khỏi danh sách. Vui lòng thử lại."
     }
   },
   "viewer": {

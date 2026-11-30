@@ -25,7 +25,8 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "home": "Home",
-    "back": "Back"
+    "back": "Back",
+    "cancel": "Cancel"
   },
   "placeholder": {
     "email": "Input email address",
@@ -70,6 +71,30 @@
       "driveTokenMissing": "Google Drive access token not found.",
       "driveLoadFailed": "Failed to load file from Google Drive.",
       "uploadFailed": "The file could not be uploaded. Please try again."
+    },
+    "actions": {
+      "menu": "Actions for {{name}}",
+      "open": "Open",
+      "rename": "Rename",
+      "removeFromRecent": "Remove from list",
+      "delete": "Delete",
+      "column": "Actions"
+    },
+    "rename": {
+      "title": "Rename file",
+      "label": "File name",
+      "success": "File renamed",
+      "failed": "Could not rename the file. Please try again."
+    },
+    "delete": {
+      "title": "Delete this file?",
+      "description": "\"{{name}}\" and its annotations will be deleted for you and everyone it is shared with. This can't be undone.",
+      "success": "File deleted",
+      "failed": "Could not delete the file. Please try again."
+    },
+    "removeFromRecent": {
+      "success": "Removed from your list. Opening the file again brings it back.",
+      "failed": "Could not remove the file from your list. Please try again."
     }
   },
   "viewer": {

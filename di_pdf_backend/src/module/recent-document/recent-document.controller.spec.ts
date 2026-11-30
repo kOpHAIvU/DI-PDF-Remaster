@@ -3,20 +3,16 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { PaginationDto2 } from '@/common/dto/pagination2.dto';
 
 import { CreateRecentDocumentDto } from './dto/create-recent-document.dto';
-import { UpdateRecentDocumentDto } from './dto/update-recent-document.dto';
 import { RecentDocumentController } from './recent-document.controller';
 import { RecentDocumentService } from './recent-document.service';
 import { FileAccessGuard } from '../pdf-files/file-access.guard';
 
 describe('RecentDocumentController', () => {
   let controller: RecentDocumentController;
-  let service: RecentDocumentService;
 
   const mockService = {
     create: jest.fn(),
     findAll: jest.fn(),
-    findOne: jest.fn(),
-    update: jest.fn(),
     remove: jest.fn(),
   };
 
@@ -30,7 +26,6 @@ describe('RecentDocumentController', () => {
       .compile();
 
     controller = module.get<RecentDocumentController>(RecentDocumentController);
-    service = module.get<RecentDocumentService>(RecentDocumentService);
   });
 
   it('should be defined', () => {
@@ -71,48 +66,13 @@ describe('RecentDocumentController', () => {
     });
   });
 
-  describe('findOne', () => {
-    it('should return a recent document by id', async () => {
-      const id = '1';
-      const mockResult = `This action returns a #${id} recentDocument`;
-
-      mockService.findOne.mockReturnValue(mockResult);
-
-      const result = controller.findOne(id);
-
-      expect(result).toBe(mockResult);
-      expect(mockService.findOne).toHaveBeenCalledWith(+id);
-    });
-  });
-
-  describe('update', () => {
-    it('should update a recent document by id', async () => {
-      const id = '1';
-      const updateDto: UpdateRecentDocumentDto = {
-        /* fields if any */
-      };
-      const mockResult = `This action updates a #${id} recentDocument`;
-
-      mockService.update.mockReturnValue(mockResult);
-
-      const result = controller.update(id, updateDto);
-
-      expect(result).toBe(mockResult);
-      expect(mockService.update).toHaveBeenCalledWith(+id, updateDto);
-    });
-  });
-
   describe('remove', () => {
-    it('should remove a recent document by id', async () => {
-      const id = '1';
-      const mockResult = `This action removes a #${id} recentDocument`;
+    it("removes the file from the caller's Recent list", async () => {
+      const req = { user: { _id: 'user123' } };
+      mockService.remove.mockResolvedValue({ removed: true });
 
-      mockService.remove.mockReturnValue(mockResult);
-
-      const result = controller.remove(id);
-
-      expect(result).toBe(mockResult);
-      expect(mockService.remove).toHaveBeenCalledWith(+id);
+      await expect(controller.remove('file123', req)).resolves.toEqual({ removed: true });
+      expect(mockService.remove).toHaveBeenCalledWith('file123', req.user._id);
     });
   });
 });
