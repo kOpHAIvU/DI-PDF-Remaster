@@ -1,0 +1,50 @@
+/* Montserrat is loaded via <link> in public/index.html (CRA's CSS minifier rejects @import url(...) layer()). */
+@import 'tailwindcss';
+/* @vulh/dsys: tokens, dark variant, @theme mapping and @source for its compiled components. */
+@import '../dsys/dist/theme.css';
+
+/* The dsys submodule lives inside this app; only its compiled dist/ (added by theme.css) should be scanned. */
+@source not '../dsys/src';
+@source not '../dsys/playground';
+@source not '../dsys/docs';
+@source not '../dsys/test';
+@source not '../dsys/public';
+@source not '../dsys/scripts';
+
+/* Colors come from the dsys tokens (dsys/styles/tokens.css); only the app font is customised here. */
+@theme {
+  --font-sans: Montserrat, sans-serif;
+}
+
+@utility animate-slide-in-right {
+  animation: slideInFromRight 0.5s ease-out forwards;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    @apply m-0 h-full overflow-hidden p-0;
+  }
+
+  body {
+    @apply font-sans text-base leading-normal antialiased;
+  }
+
+  button,
+  input,
+  [tabindex] {
+    @apply outline-hidden;
+  }
+}
+
+@keyframes slideInFromRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}

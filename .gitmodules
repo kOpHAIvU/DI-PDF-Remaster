@@ -1,0 +1,3 @@
+[submodule "dsys"]
+	path = di_pdf_viewer/dsys
+	url = git@github.com:kOpHAIvU/dsys.git

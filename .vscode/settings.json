@@ -1,0 +1,4 @@
+{
+  "typescript.tsdk": "di_pdf_viewer/node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true
+}
