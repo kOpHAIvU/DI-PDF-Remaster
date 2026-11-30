@@ -1,5 +1,5 @@
 import { faBan, faGripLines, faTrashCan } from '@fortawesome/free-solid-svg-icons';
-import { Badge, Button, cn, Icon, Separator, Slider, Tabs, TabsList, TabsTrigger, Text } from '@vulh/dsys';
+import { Badge, Button, cn, Icon, Separator, Slider, Text, ToggleGroup, ToggleGroupItem } from '@vulh/dsys';
 import { ReactNode } from 'react';
 
 import { useTranslation } from '~/hooks/useTranslation';
@@ -17,17 +17,25 @@ export function SectionLabel({ children }: { children: ReactNode }) {
   );
 }
 
-export function SegmentedToggle<T extends string>({ value, options, onChange }: SegmentedToggleProps<T>) {
+/** Exactly one option is always selected: clicking the active item does not clear it. */
+export function SegmentedToggle<T extends string>({ value, options, onChange, label }: SegmentedToggleProps<T>) {
   return (
-    <Tabs value={value} onValueChange={(next) => onChange(next as T)}>
-      <TabsList className="w-full">
-        {options.map((option) => (
-          <TabsTrigger key={option.value} value={option.value} className="flex-1">
-            {option.label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      size="sm"
+      className="w-full"
+      aria-label={label}
+      value={value}
+      onValueChange={(next) => next && onChange(next as T)}
+    >
+      {options.map((option) => (
+        <ToggleGroupItem key={option.value} value={option.value} aria-label={option.ariaLabel}>
+          {option.icon && <Icon icon={option.icon} className={option.iconClassName} />}
+          {option.label}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   );
 }
 

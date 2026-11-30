@@ -12,8 +12,13 @@ import {
   DropdownMenuTrigger,
   Heading,
   Icon,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
   Separator,
-  Text,
   toast,
 } from '@vulh/dsys';
 
@@ -39,17 +44,17 @@ function ShareLinkRow({ title, description, url }: { title: string; description:
   };
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg p-2 transition-colors hover:bg-accent">
-      <div className="min-w-0">
-        <Text weight="medium">{title}</Text>
-        <Text variant="muted" size="xs">
-          {description}
-        </Text>
-      </div>
-      <Button variant="ghost" size="icon-sm" aria-label={title} onClick={() => void copy()}>
-        <Icon icon={faCopy} />
-      </Button>
-    </div>
+    <Item size="sm" className="flex-nowrap px-2 py-2 hover:bg-accent">
+      <ItemContent className="min-w-0 gap-0">
+        <ItemTitle>{title}</ItemTitle>
+        <ItemDescription className="text-xs">{description}</ItemDescription>
+      </ItemContent>
+      <ItemActions>
+        <Button variant="ghost" size="icon-sm" aria-label={title} onClick={() => void copy()}>
+          <Icon icon={faCopy} />
+        </Button>
+      </ItemActions>
+    </Item>
   );
 }
 
@@ -106,11 +111,11 @@ export function PermissionBox({ pdfData, onClose, onSaved }: PermissionBoxProps)
 
           {/* Invited users show whenever sharing is on, so a picked user's role can be set before saving. */}
           {sharing.isPublic && sharing.sharedUsers.length > 0 && (
-            <div className="max-h-[200px] overflow-y-auto rounded-lg border px-3">
+            <ItemGroup className="max-h-[200px] overflow-y-auto rounded-lg border px-3">
               {sharing.sharedUsers.map((user) => (
                 <UserItem key={user.userId} sharedUser={user} onAccessChange={sharing.changeAccess} />
               ))}
-            </div>
+            </ItemGroup>
           )}
 
           {showLinks && (

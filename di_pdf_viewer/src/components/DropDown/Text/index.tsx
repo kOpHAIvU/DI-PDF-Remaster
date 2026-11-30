@@ -49,6 +49,7 @@ export function Text({ instance }: { instance: WebViewerInstance | null }) {
 
       <SectionLabel>{t('annotation.frameStyle')}</SectionLabel>
       <SegmentedToggle
+        label={t('annotation.frameStyle')}
         value={selectedStyle}
         onChange={setSelectedStyle}
         options={[

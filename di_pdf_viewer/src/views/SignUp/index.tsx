@@ -9,8 +9,9 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  Field,
+  FieldLabel,
   Heading,
-  Label,
   Text,
 } from '@vulh/dsys';
 import Image from 'next/image';
@@ -194,13 +195,13 @@ function SignUp() {
           error={fieldError('confirmPassword')}
         />
 
-        <div className="flex items-center gap-2 pt-1">
+        <Field orientation="horizontal" className="items-center gap-2 pt-1">
           <Checkbox
             id="acceptTerms"
             checked={acceptTerms}
             onCheckedChange={(checked) => setAcceptTerms(Boolean(checked))}
           />
-          <Label htmlFor="acceptTerms" className="cursor-pointer font-normal text-muted-foreground">
+          <FieldLabel htmlFor="acceptTerms" className="cursor-pointer font-normal text-muted-foreground">
             <span>
               {t('signUp.acceptAll')}{' '}
               <Text weight="semibold" asChild>
@@ -211,8 +212,8 @@ function SignUp() {
                 <strong>{t('signUp.privacyPolicy')}</strong>
               </Text>
             </span>
-          </Label>
-        </div>
+          </FieldLabel>
+        </Field>
 
         <Button type="submit" size="lg" className="mt-1" disabled={!acceptTerms} loading={isLoading}>
           {t('common.signUp')}

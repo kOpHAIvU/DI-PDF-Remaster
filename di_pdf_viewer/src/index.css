@@ -35,6 +35,32 @@
   [tabindex] {
     @apply outline-hidden;
   }
+
+  /*
+   * Tailwind v4 no longer gives buttons `cursor: pointer`, and the dsys components (Radix) don't set it either.
+   * Restore it for everything clickable: buttons, links styled as buttons, menu/select/toggle items, checkboxes, labels.
+   */
+  button,
+  [role='button'],
+  [role='menuitem'],
+  [role='menuitemradio'],
+  [role='menuitemcheckbox'],
+  [role='option'],
+  [role='tab'],
+  [role='radio'],
+  [role='checkbox'],
+  [role='switch'],
+  [role='combobox'],
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled='true'],
+  [data-disabled] {
+    cursor: default;
+  }
 }
 
 @keyframes slideInFromRight {

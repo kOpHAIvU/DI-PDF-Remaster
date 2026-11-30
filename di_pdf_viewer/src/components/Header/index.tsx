@@ -1,4 +1,4 @@
-import { faCheck, faGlobe, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
+import { faGlobe, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import {
   Avatar,
   AvatarFallback,
@@ -8,6 +8,8 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Heading,
@@ -39,12 +41,13 @@ function LanguageMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        {LANGUAGE_OPTIONS.map(({ code, label }) => (
-          <DropdownMenuItem key={code} onClick={() => void changeLanguage(code as LANGUAGES)}>
-            <Icon icon={faCheck} className={code === current.code ? undefined : 'invisible'} />
-            {label}
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuRadioGroup value={current.code} onValueChange={(code) => void changeLanguage(code as LANGUAGES)}>
+          {LANGUAGE_OPTIONS.map(({ code, label }) => (
+            <DropdownMenuRadioItem key={code} value={code}>
+              {label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -58,6 +58,7 @@ export function TextPop({ instance, selectedAnnot }: TextPopProps) {
 
       <SectionLabel>{t('annotation.frameStyle')}</SectionLabel>
       <SegmentedToggle
+        label={t('annotation.frameStyle')}
         value={selectedStyle}
         onChange={setSelectedStyle}
         options={[

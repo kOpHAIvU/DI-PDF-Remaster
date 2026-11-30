@@ -1,6 +1,6 @@
 import { faShapes, faTextHeight } from '@fortawesome/free-solid-svg-icons';
 import { WebViewerInstance } from '@pdftron/webviewer';
-import { Button, Card, Icon, Separator } from '@vulh/dsys';
+import { Card, Icon, ToggleGroup, ToggleGroupItem } from '@vulh/dsys';
 import { useState } from 'react';
 
 import { Shape } from '~/components/DropDown/Shape';
@@ -18,37 +18,32 @@ export function AnnotationToolbar({ instance }: { instance: WebViewerInstance | 
   // Icon-only tool buttons on phones (labels stay as aria-label).
   const { sm } = useBreakpoint();
 
-  const toggle = (next: ToolPanel) => setPanel((prev) => (prev === next ? null : next));
+  const handlePanelChange = (next: string) => {
+    if (!instance) return;
+    const nextPanel = (next || null) as ToolPanel | null;
+    setPanel(nextPanel);
+    if (nextPanel === 'text') instance.UI.setToolMode(FREE_TEXT_TOOL);
+  };
 
   return (
-    <Card className="absolute right-2 bottom-16 z-20 flex-row items-center gap-1 p-1 shadow-lg sm:right-4">
-      <Button
-        variant={panel === 'shape' ? 'default' : 'ghost'}
-        size={sm ? 'sm' : 'icon-sm'}
-        aria-label={sm ? undefined : t('viewer.shape')}
-        aria-pressed={panel === 'shape'}
-        onClick={() => toggle('shape')}
+    <Card className="absolute right-2 bottom-16 z-20 flex-row items-center p-1 shadow-lg sm:right-4">
+      {/* Clicking the open tool again closes its panel (the group allows an empty value). */}
+      <ToggleGroup
+        type="single"
+        size="sm"
+        aria-label={t('viewer.annotationTools')}
+        value={panel ?? ''}
+        onValueChange={handlePanelChange}
       >
-        <Icon icon={faShapes} />
-        {sm && t('viewer.shape')}
-      </Button>
-
-      <Separator orientation="vertical" className="h-5" />
-
-      <Button
-        variant={panel === 'text' ? 'default' : 'ghost'}
-        size={sm ? 'sm' : 'icon-sm'}
-        aria-label={sm ? undefined : t('viewer.type')}
-        aria-pressed={panel === 'text'}
-        onClick={() => {
-          if (!instance) return;
-          toggle('text');
-          instance.UI.setToolMode(FREE_TEXT_TOOL);
-        }}
-      >
-        <Icon icon={faTextHeight} />
-        {sm && t('viewer.type')}
-      </Button>
+        <ToggleGroupItem value="shape" aria-label={sm ? undefined : t('viewer.shape')}>
+          <Icon icon={faShapes} />
+          {sm && t('viewer.shape')}
+        </ToggleGroupItem>
+        <ToggleGroupItem value="text" aria-label={sm ? undefined : t('viewer.type')}>
+          <Icon icon={faTextHeight} />
+          {sm && t('viewer.type')}
+        </ToggleGroupItem>
+      </ToggleGroup>
 
       {panel === 'shape' && <Shape instance={instance} />}
       {panel === 'text' && <Text instance={instance} />}

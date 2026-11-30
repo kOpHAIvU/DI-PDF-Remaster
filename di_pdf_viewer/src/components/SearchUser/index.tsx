@@ -1,4 +1,19 @@
-import { Avatar, AvatarFallback, AvatarImage, Button, Input, Text } from '@vulh/dsys';
+import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Icon,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemTitle,
+} from '@vulh/dsys';
 import { useEffect, useState } from 'react';
 
 import { useDebouncedValue } from '~/hooks/useDebouncedValue';
@@ -45,37 +60,39 @@ export function SearchUser({ fileId, sharedUsers, onSelect }: SearchUserProps) {
 
   return (
     <div className="relative w-full">
-      <Input
-        value={searchTerm}
-        placeholder={t('placeholder.searchUser')}
-        aria-label={t('placeholder.searchUser')}
-        onChange={(e) => setSearchTerm(e.target.value)}
-      />
+      <InputGroup>
+        <InputGroupInput
+          value={searchTerm}
+          placeholder={t('placeholder.searchUser')}
+          aria-label={t('placeholder.searchUser')}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+        <InputGroupAddon>
+          <Icon icon={faMagnifyingGlass} />
+        </InputGroupAddon>
+      </InputGroup>
 
       {searchTerm && visibleResults.length > 0 && (
-        <div className="absolute top-full left-0 z-20 mt-1 flex max-h-[220px] w-full flex-col overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
+        <ItemGroup className="absolute top-full left-0 z-20 mt-1 max-h-[220px] w-full overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md">
           {visibleResults.map((user) => (
-            <Button
-              key={user._id}
-              variant="ghost"
-              className="h-auto justify-start gap-3 px-2 py-1.5 text-left"
-              onClick={() => handleSelect(user)}
-            >
-              <Avatar className="size-7">
-                <AvatarImage src={getAvatarUrl(user.avatar)} alt="" />
-                <AvatarFallback />
-              </Avatar>
-              <span className="flex min-w-0 flex-col">
-                <Text weight="medium" className="truncate" asChild>
-                  <span>{orFallback(user.fullName, t('common.noName'))}</span>
-                </Text>
-                <Text variant="muted" size="xs" className="truncate" asChild>
-                  <span>{user.gmail}</span>
-                </Text>
-              </span>
-            </Button>
+            <Item key={user._id} size="sm" className="flex-nowrap px-2 py-1.5 hover:bg-accent" asChild>
+              <button type="button" className="w-full text-left" onClick={() => handleSelect(user)}>
+                <ItemMedia>
+                  <Avatar className="size-7">
+                    <AvatarImage src={getAvatarUrl(user.avatar)} alt="" />
+                    <AvatarFallback />
+                  </Avatar>
+                </ItemMedia>
+                <ItemContent className="min-w-0 gap-0">
+                  <ItemTitle className="block w-full truncate">
+                    {orFallback(user.fullName, t('common.noName'))}
+                  </ItemTitle>
+                  <ItemDescription className="truncate text-xs">{user.gmail}</ItemDescription>
+                </ItemContent>
+              </button>
+            </Item>
           ))}
-        </div>
+        </ItemGroup>
       )}
     </div>
   );

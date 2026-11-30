@@ -1,5 +1,20 @@
 import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
-import { Alert, AlertDescription, Button, cn, Icon, Input, Label, Separator, Spinner, Text } from '@vulh/dsys';
+import {
+  Alert,
+  AlertDescription,
+  Button,
+  Field,
+  FieldError,
+  FieldLabel,
+  FieldSeparator,
+  Icon,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  Spinner,
+  Text,
+} from '@vulh/dsys';
 import { ReactNode, useState } from 'react';
 
 import { useTranslation } from '~/hooks/useTranslation';
@@ -26,14 +41,11 @@ export function GoogleAuthButton() {
 export function OrDivider() {
   const { t } = useTranslation();
 
+  // The label sits on the card surface, so its background matches the card instead of the page.
   return (
-    <div className="flex items-center gap-3">
-      <Separator className="flex-1" />
-      <Text variant="muted" size="xs" className="uppercase" asChild>
-        <span>{t('common.or')}</span>
-      </Text>
-      <Separator className="flex-1" />
-    </div>
+    <FieldSeparator className="text-xs uppercase *:data-[slot=field-separator-content]:bg-card">
+      {t('common.or')}
+    </FieldSeparator>
   );
 }
 
@@ -43,42 +55,42 @@ export function FormField({ id, label, error, isPassword, className, ...inputPro
   const errorId = `${id}-error`;
 
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>
+    <Field data-invalid={!!error} className="gap-2">
+      <FieldLabel htmlFor={id}>
         {label}
-        <Text variant="destructive" asChild>
-          <span aria-hidden>*</span>
-        </Text>
-      </Label>
-      <div className="relative">
-        <Input
+        <span aria-hidden className="text-destructive">
+          *
+        </span>
+      </FieldLabel>
+      <InputGroup>
+        <InputGroupInput
           id={id}
           name={id}
           type={isPassword && !visible ? 'password' : 'text'}
           aria-invalid={!!error}
           aria-describedby={error ? errorId : undefined}
-          className={cn(isPassword && 'pr-10', className)}
+          className={className}
           {...inputProps}
         />
         {isPassword && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="absolute top-1/2 right-0.5 -translate-y-1/2 text-muted-foreground"
-            aria-label={visible ? t('common.hidePassword') : t('common.showPassword')}
-            onClick={() => setVisible((prev) => !prev)}
-          >
-            <Icon icon={visible ? faEye : faEyeSlash} />
-          </Button>
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton
+              size="icon-xs"
+              className="text-muted-foreground"
+              aria-label={visible ? t('common.hidePassword') : t('common.showPassword')}
+              onClick={() => setVisible((prev) => !prev)}
+            >
+              <Icon icon={visible ? faEye : faEyeSlash} />
+            </InputGroupButton>
+          </InputGroupAddon>
         )}
-      </div>
+      </InputGroup>
       {error && (
-        <Text id={errorId} variant="destructive" size="xs">
+        <FieldError id={errorId} className="text-xs">
           {error}
-        </Text>
+        </FieldError>
       )}
-    </div>
+    </Field>
   );
 }
 

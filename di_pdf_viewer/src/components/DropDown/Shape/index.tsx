@@ -1,5 +1,5 @@
 import { WebViewerInstance } from '@pdftron/webviewer';
-import { Button, Card, cn, Icon } from '@vulh/dsys';
+import { Card } from '@vulh/dsys';
 import { useEffect, useState } from 'react';
 
 import { ColorSwatches, SectionLabel, SegmentedToggle, SliderRow } from '~/components/AnnotationControls';
@@ -39,24 +39,21 @@ export function Shape({ instance }: { instance: WebViewerInstance | null }) {
   return (
     <Card className="absolute right-0 bottom-[calc(100%+10px)] z-50 w-[min(280px,calc(100vw-1rem))] gap-2 p-3 shadow-xl">
       <SectionLabel>{t('annotation.shape')}</SectionLabel>
-      <div className="flex items-center gap-1 rounded-lg bg-muted p-1">
-        {SHAPE_TOOLS.map(({ tool, icon, labelKey, iconClass }) => (
-          <Button
-            key={tool}
-            variant="ghost"
-            size="sm"
-            aria-label={t(labelKey)}
-            aria-pressed={selectedShape === tool}
-            className={cn('flex-1', selectedShape === tool && 'bg-background shadow-xs hover:bg-background')}
-            onClick={() => handleSelectShape(tool)}
-          >
-            <Icon icon={icon} className={iconClass} />
-          </Button>
-        ))}
-      </div>
+      <SegmentedToggle
+        label={t('annotation.shape')}
+        value={selectedShape ?? ''}
+        onChange={handleSelectShape}
+        options={SHAPE_TOOLS.map(({ tool, icon, labelKey, iconClass }) => ({
+          value: tool,
+          ariaLabel: t(labelKey),
+          icon,
+          iconClassName: iconClass,
+        }))}
+      />
 
       <SectionLabel>{t('annotation.style')}</SectionLabel>
       <SegmentedToggle
+        label={t('annotation.style')}
         value={selectedStyle}
         onChange={setSelectedStyle}
         options={[

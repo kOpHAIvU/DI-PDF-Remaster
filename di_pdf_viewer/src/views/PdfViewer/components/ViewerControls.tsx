@@ -11,14 +11,16 @@ import {
   Button,
   Card,
   Icon,
-  Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
   Separator,
-  Text,
 } from '@vulh/dsys';
 import { useEffect, useState } from 'react';
 
@@ -107,8 +109,8 @@ export function ViewerControls({
           disabled={currentPage <= 1}
           onClick={() => onGoToPage(currentPage - 1)}
         />
-        <div className="flex items-center gap-1.5">
-          <Input
+        <InputGroup className="h-8 w-auto">
+          <InputGroupInput
             type="number"
             min={1}
             max={totalPages}
@@ -118,13 +120,13 @@ export function ViewerControls({
             onKeyDown={(e) => {
               if (e.key === 'Enter') commitPage();
             }}
-            className="h-8 w-12 px-1 text-center sm:w-14"
+            className="w-10 px-1 text-center sm:w-12"
             aria-label={t('viewer.currentPage')}
           />
-          <Text variant="muted" className="whitespace-nowrap">
-            / {totalPages}
-          </Text>
-        </div>
+          <InputGroupAddon align="inline-end">
+            <InputGroupText className="whitespace-nowrap">/ {totalPages}</InputGroupText>
+          </InputGroupAddon>
+        </InputGroup>
         <IconButton
           icon={faAngleRight}
           label={t('viewer.nextPage')}

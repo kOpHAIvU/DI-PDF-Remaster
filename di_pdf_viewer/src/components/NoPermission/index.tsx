@@ -1,4 +1,4 @@
-import { Button, Heading, Text } from '@vulh/dsys';
+import { Button, Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@vulh/dsys';
 import Image from 'next/image';
 
 import noPermission from '~/assets/images/no-permission.jpg';
@@ -10,19 +10,23 @@ export function NoPermission() {
   const { goHome } = useAppNavigate();
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-6 p-6 text-center md:flex-row md:gap-8 md:text-left">
-      <Image className="size-40 object-contain md:size-60" src={noPermission} alt="" />
-      <div className="flex flex-col gap-3">
-        <Heading level={1}>{t('viewer.noPermissionTitle')}</Heading>
-        <Text variant="muted" size="lg">
-          {t('viewer.noPermission')}
-        </Text>
-        <div>
-          <Button size="lg" className="mt-3" onClick={() => goHome()}>
+    <Empty className="h-full gap-6 md:flex-row md:gap-8 md:text-left">
+      <EmptyMedia className="mb-0">
+        <Image className="size-40 object-contain md:size-60" src={noPermission} alt="" />
+      </EmptyMedia>
+      <div className="flex flex-col items-center gap-4 md:items-start">
+        <EmptyHeader className="max-w-md md:items-start md:text-left">
+          <EmptyTitle className="text-2xl font-bold" role="heading" aria-level={1}>
+            {t('viewer.noPermissionTitle')}
+          </EmptyTitle>
+          <EmptyDescription className="text-base">{t('viewer.noPermission')}</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent className="md:items-start">
+          <Button size="lg" onClick={() => goHome()}>
             {t('common.goToDashboard')}
           </Button>
-        </div>
+        </EmptyContent>
       </div>
-    </div>
+    </Empty>
   );
 }
