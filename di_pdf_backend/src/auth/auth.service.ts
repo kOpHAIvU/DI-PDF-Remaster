@@ -110,7 +110,7 @@ export class AuthService {
 
     // this.mailerService.sendMail({
     //   to: user.gmail,
-    //   subject: 'Activate your DI PDF account',
+    //   subject: 'Activate your DI-PDF account',
     //   template: 'register',
     //   context: {
     //     url: process.env.FE_URI,

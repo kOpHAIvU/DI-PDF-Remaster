@@ -22,7 +22,7 @@ export class EmailConsumer {
 
     await this.mailerService.sendMail({
       to,
-      subject: 'Activate your DI PDF account',
+      subject: 'Activate your DI-PDF account',
       template: 'register',
       context: {
         url: process.env.FE_URI,
@@ -44,7 +44,7 @@ export class EmailConsumer {
     const { user, owner, userPermission, file } = data;
     await this.mailerService.sendMail({
       to: user?.gmail,
-      subject: 'DI-PDF Invite Email',
+      subject: `${owner?.fullName ?? 'Someone'} shared "${file.fileName}" with you on DI-PDF`,
       template: 'invite',
       context: {
         owner: owner?.fullName,
