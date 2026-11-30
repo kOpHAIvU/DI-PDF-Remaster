@@ -1,11 +1,12 @@
 import { Test, TestingModule } from '@nestjs/testing';
+
+import { CloudinaryService } from '@/common/cloudinary/cloudinary.service';
+import { PaginationDto } from '@/common/dto/pagination.dto';
+
+import { CreateUserDto } from './dto/create-user.dto';
+import { SearchFileDto } from './dto/search-file.dto';
 import { UserController } from './user.controller';
 import { UserService } from './user.service';
-import { CloudinaryService } from '@/common/cloudinary/cloudinary.service';
-import { CreateUserDto } from './dto/create-user.dto';
-import { mock } from 'node:test';
-import { SearchFileDto } from './dto/search-file.dto';
-import { PaginationDto } from '@/common/dto/pagination.dto';
 
 describe('UserController', () => {
   let userController: UserController;

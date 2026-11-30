@@ -1,11 +1,11 @@
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
-import { ConfigService } from '@nestjs/config';
 import { ValidationPipe } from '@nestjs/common';
-import { ResponseInterceptor } from './common/Interceptor/response.interceptor';
-import { useContainer } from 'class-validator';
-import * as bodyParser from 'body-parser';
+import { ConfigService } from '@nestjs/config';
+import { NestFactory } from '@nestjs/core';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
+import { useContainer } from 'class-validator';
+
+import { AppModule } from './app.module';
+import { ResponseInterceptor } from './common/Interceptor/response.interceptor';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -29,7 +29,7 @@ async function bootstrap() {
       port: 6379,
     },
   });
-  
+
   app.connectMicroservice({
     transport: Transport.RMQ,
     options: {
@@ -45,7 +45,6 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api', { exclude: [''] });
 
-  // Bật CORS
   app.enableCors({
     origin: process.env.FE_URI,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',

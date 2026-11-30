@@ -1,19 +1,19 @@
 import { BadRequestException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model, ObjectId, Types } from 'mongoose';
-import { User } from './schemas/user.schema';
-import { MailerService } from '@nestjs-modules/mailer';
-import { hashPasswordHelper } from '@/common/helpers/util';
-import dayjs from 'dayjs';
-import { CreateAuthDto } from '@/auth/dto/create-auth.dto';
-import { v4 as uuidv4 } from 'uuid';
 import { JwtService } from '@nestjs/jwt';
-import { SearchFileDto } from './dto/search-file.dto';
-import { PdfFile } from '../pdf-files/schemas/pdf-file.schema';
-import { PaginationDto } from '@/common/dto/pagination.dto';
 import { ClientProxy } from '@nestjs/microservices';
+import { InjectModel } from '@nestjs/mongoose';
+import dayjs from 'dayjs';
+import { Model, Types } from 'mongoose';
+import { v4 as uuidv4 } from 'uuid';
+
+import { CreateAuthDto } from '@/auth/dto/create-auth.dto';
+import { PaginationDto } from '@/common/dto/pagination.dto';
+import { hashPasswordHelper } from '@/common/helpers/util';
+
+import { CreateUserDto } from './dto/create-user.dto';
+import { SearchFileDto } from './dto/search-file.dto';
+import { User } from './schemas/user.schema';
+import { PdfFile } from '../pdf-files/schemas/pdf-file.schema';
 
 @Injectable()
 export class UserService {

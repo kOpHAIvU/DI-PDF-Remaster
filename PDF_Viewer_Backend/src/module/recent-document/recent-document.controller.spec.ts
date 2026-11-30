@@ -1,9 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
+
+import { PaginationDto2 } from '@/common/dto/pagination2.dto';
+
+import { CreateRecentDocumentDto } from './dto/create-recent-document.dto';
+import { UpdateRecentDocumentDto } from './dto/update-recent-document.dto';
 import { RecentDocumentController } from './recent-document.controller';
 import { RecentDocumentService } from './recent-document.service';
-import { CreateRecentDocumentDto } from './dto/create-recent-document.dto';
-import { PaginationDto2 } from '@/common/dto/pagination2.dto';
-import { UpdateRecentDocumentDto } from './dto/update-recent-document.dto';
 
 describe('RecentDocumentController', () => {
   let controller: RecentDocumentController;

@@ -1,9 +1,10 @@
-import { ObjectId, Types } from 'mongoose';
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query, Request } from '@nestjs/common';
-import { RecentDocumentService } from './recent-document.service';
+
+import { PaginationDto2 } from '@/common/dto/pagination2.dto';
+
 import { CreateRecentDocumentDto } from './dto/create-recent-document.dto';
 import { UpdateRecentDocumentDto } from './dto/update-recent-document.dto';
-import { PaginationDto2 } from '@/common/dto/pagination2.dto';
+import { RecentDocumentService } from './recent-document.service';
 
 @Controller('recent-document')
 export class RecentDocumentController {

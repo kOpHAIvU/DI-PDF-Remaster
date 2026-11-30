@@ -1,8 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { MailerService } from '@nestjs-modules/mailer';
+
 import { PdfFilesController } from './pdf-files.controller';
 import { PdfFilesService } from './pdf-files.service';
-import { UserService } from '../user/user.service';
-import { MailerService } from '@nestjs-modules/mailer';
 
 describe('PdfFilesController', () => {
   let controller: PdfFilesController;
@@ -76,7 +76,7 @@ describe('PdfFilesController', () => {
         annotation: { _id: annotationId, xfdf: '123testtest' },
         access,
       };
-      mockPdfFilesService.getPdf.mockRejectedValue(mockPdfFile)
+      mockPdfFilesService.getPdf.mockRejectedValue(mockPdfFile);
 
       // const result = await controller.getPdf(req)
     });

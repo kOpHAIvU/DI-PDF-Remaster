@@ -1,12 +1,14 @@
-import { PdfFile } from './../pdf-files/schemas/pdf-file.schema';
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { UpdateRecentDocumentDto } from './dto/update-recent-document.dto';
-import { User } from '../user/schemas/user.schema';
 import { InjectModel } from '@nestjs/mongoose';
-import mongoose, { Model, ObjectId, Types } from 'mongoose';
+import mongoose, { Model, Types } from 'mongoose';
+
+import { PaginationDto2 } from '@/common/dto/pagination2.dto';
+
 import { RecentDocument } from './schemas/recent-document.schema';
 import { PdfFilesService } from '../pdf-files/pdf-files.service';
-import { PaginationDto2 } from '@/common/dto/pagination2.dto';
+import { PdfFile } from './../pdf-files/schemas/pdf-file.schema';
+import { UpdateRecentDocumentDto } from './dto/update-recent-document.dto';
+import { User } from '../user/schemas/user.schema';
 
 @Injectable()
 export class RecentDocumentService {

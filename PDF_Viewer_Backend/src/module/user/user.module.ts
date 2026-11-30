@@ -1,14 +1,16 @@
 import { forwardRef, Module } from '@nestjs/common';
-import { UserService } from './user.service';
-import { UserController } from './user.controller';
 import { MongooseModule } from '@nestjs/mongoose';
-import { User, UserSchema } from './schemas/user.schema';
-import { CloudinaryModule } from '@/common/cloudinary/cloudinary.module';
-import { PdfFilesModule } from '../pdf-files/pdf-files.module';
+
+import { AuthService } from '@/auth/auth.service';
 import { JwtStrategy } from '@/auth/passport/jwt.strategy';
 import { LocalStrategy } from '@/auth/passport/local.strategy';
-import { AuthService } from '@/auth/auth.service';
+import { CloudinaryModule } from '@/common/cloudinary/cloudinary.module';
 import { EmailModule } from '@/mail/email.module';
+
+import { PdfFilesModule } from '../pdf-files/pdf-files.module';
+import { User, UserSchema } from './schemas/user.schema';
+import { UserController } from './user.controller';
+import { UserService } from './user.service';
 
 @Module({
   imports: [

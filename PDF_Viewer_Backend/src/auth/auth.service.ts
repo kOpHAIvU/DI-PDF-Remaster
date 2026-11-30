@@ -1,16 +1,17 @@
-import { BadRequestException, Inject, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { CreateAuthDto } from './dto/create-auth.dto';
-import { Model } from 'mongoose';
-import bcrypt from 'bcrypt';
+import { ClientProxy } from '@nestjs/microservices';
 import { InjectModel } from '@nestjs/mongoose';
-import { MailerService } from '@nestjs-modules/mailer';
+import bcrypt from 'bcrypt';
+import { Model } from 'mongoose';
+
+import { comparePasswordHelper } from '@/common/helpers/util';
 import { User } from '@/module/user/schemas/user.schema';
 import { UserService } from '@/module/user/user.service';
-import { comparePasswordHelper } from '@/common/helpers/util';
-import { LoginDto } from './dto/login.dto';
+
+import { CreateAuthDto } from './dto/create-auth.dto';
 import { GoogleUserDto } from './dto/google-user.dto';
-import { ClientProxy } from '@nestjs/microservices';
+import { LoginDto } from './dto/login.dto';
 
 @Injectable()
 export class AuthService {

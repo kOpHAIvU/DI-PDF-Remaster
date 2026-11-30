@@ -1,12 +1,13 @@
-import { Controller, Get, Post, Body, UseGuards, Query, Req, Res } from '@nestjs/common';
-import { AuthService } from './auth.service';
-import { Public } from '@/common/decorator/customize';
-import { CreateAuthDto } from './dto/create-auth.dto';
-import { GoogleAuthGuard } from './guards/google-auth/google-auth.guard';
-import { UseFilters } from '@nestjs/common';
-import { UnauthorizedRedirectFilter } from './passport/unauthorized-exception.filter';
-import { LoginDto } from './dto/login.dto';
+import { Controller, Get, Post, Body, UseGuards, Query, Req, Res, UseFilters } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+
+import { Public } from '@/common/decorator/customize';
+
+import { AuthService } from './auth.service';
+import { CreateAuthDto } from './dto/create-auth.dto';
+import { LoginDto } from './dto/login.dto';
+import { GoogleAuthGuard } from './guards/google-auth/google-auth.guard';
+import { UnauthorizedRedirectFilter } from './passport/unauthorized-exception.filter';
 
 @Controller('auth')
 export class AuthController {

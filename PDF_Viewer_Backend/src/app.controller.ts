@@ -1,9 +1,8 @@
 import { Controller, Get, Res } from '@nestjs/common';
+import { Response } from 'express';
+
 import { AppService } from './app.service';
 import { Public } from './common/decorator/customize';
-import * as path from 'path';
-import * as fs from 'fs';
-import { Response } from 'express';
 
 @Controller()
 export class AppController {
@@ -11,6 +10,5 @@ export class AppController {
 
   @Get()
   @Public()
-  getPDF(@Res() res: Response) {
-  }
+  getPDF(@Res() res: Response) {}
 }

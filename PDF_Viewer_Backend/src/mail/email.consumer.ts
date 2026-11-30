@@ -1,10 +1,9 @@
-import { ObjectId, Types } from 'mongoose';
 import { Controller } from '@nestjs/common';
 import { EventPattern, Payload } from '@nestjs/microservices';
 import { MailerService } from '@nestjs-modules/mailer';
-import { User } from '@/module/user/schemas/user.schema';
+
 import { AddUserPermissionDto } from '@/module/pdf-files/dto/add-user-permission.dto';
-import { PdfFile } from '@/module/pdf-files/schemas/pdf-file.schema';
+import { User } from '@/module/user/schemas/user.schema';
 
 interface Invite {
   user: User;

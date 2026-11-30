@@ -1,18 +1,20 @@
 import { Module } from '@nestjs/common';
-import { AuthService } from './auth.service';
-import { AuthController } from './auth.controller';
-import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { PassportModule } from '@nestjs/passport';
-import { LocalStrategy } from './passport/local.strategy';
-import { JwtStrategy } from './passport/jwt.strategy';
+import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
-import googleOauthConfig from './config/google-oauth.config';
-import { GoogleStrategy } from './passport/google.strategy';
-import { UserModule } from '@/module/user/user.module';
-import { User, UserSchema } from '@/module/user/schemas/user.schema';
+import { PassportModule } from '@nestjs/passport';
+
 import { CloudinaryModule } from '@/common/cloudinary/cloudinary.module';
 import { EmailModule } from '@/mail/email.module';
+import { User, UserSchema } from '@/module/user/schemas/user.schema';
+import { UserModule } from '@/module/user/user.module';
+
+import { AuthController } from './auth.controller';
+import { AuthService } from './auth.service';
+import googleOauthConfig from './config/google-oauth.config';
+import { GoogleStrategy } from './passport/google.strategy';
+import { JwtStrategy } from './passport/jwt.strategy';
+import { LocalStrategy } from './passport/local.strategy';
 
 @Module({
   imports: [

@@ -1,11 +1,12 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Request, Query } from '@nestjs/common';
-import { UserService } from './user.service';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
+import { Controller, Get, Post, Body, Param, Request, Query } from '@nestjs/common';
+
 import { CloudinaryService } from '@/common/cloudinary/cloudinary.service';
 import { Public } from '@/common/decorator/customize';
-import { SearchFileDto } from './dto/search-file.dto';
 import { PaginationDto } from '@/common/dto/pagination.dto';
+
+import { CreateUserDto } from './dto/create-user.dto';
+import { SearchFileDto } from './dto/search-file.dto';
+import { UserService } from './user.service';
 
 @Controller('user')
 export class UserController {

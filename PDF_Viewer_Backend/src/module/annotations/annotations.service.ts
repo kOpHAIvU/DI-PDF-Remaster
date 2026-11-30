@@ -1,10 +1,12 @@
-import { PdfFile } from './../pdf-files/schemas/pdf-file.schema';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import Redis from 'ioredis';
+import { Model, Types } from 'mongoose';
+
+import { PdfFile } from './../pdf-files/schemas/pdf-file.schema';
 import { CreateAnnotationDto } from './dto/create-annotation.dto';
 import { Annotation } from './schemas/annotation.schema';
-import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
-import Redis from 'ioredis';
+
 @Injectable()
 export class AnnotationsService {
   constructor(
@@ -33,7 +35,7 @@ export class AnnotationsService {
 
       const cacheKey = createAnnotationDto.pdfId.toString();
 
-      let annotationCache = await this.redisClient.get(cacheKey);
+      const annotationCache = await this.redisClient.get(cacheKey);
       if (!annotationCache) {
         const annotations = await this.annotationModel.findOne({ pdfId });
         console.log('New cache data');
