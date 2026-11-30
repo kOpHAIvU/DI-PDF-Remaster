@@ -20,7 +20,9 @@ import Image from 'next/image';
 
 import logo from '~/assets/svg/di-pdf-logo-v2.svg';
 import { LANGUAGE_OPTIONS, LANGUAGES } from '~/constants/language';
+import { THEME_OPTIONS, THEMES } from '~/constants/theme';
 import { useAuth } from '~/contexts/AuthContext';
+import { useTheme } from '~/contexts/ThemeContext';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
@@ -53,6 +55,32 @@ function LanguageMenu() {
   );
 }
 
+function ThemeMenu() {
+  const { t } = useTranslation();
+  const { theme, resolvedTheme, setTheme } = useTheme();
+  const triggerIcon = THEME_OPTIONS.find((option) => option.value === resolvedTheme)?.icon ?? THEME_OPTIONS[0].icon;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon-sm" aria-label={t('theme.label')}>
+          <Icon icon={triggerIcon} />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuRadioGroup value={theme} onValueChange={(value) => setTheme(value as THEMES)}>
+          {THEME_OPTIONS.map(({ value, icon, labelKey }) => (
+            <DropdownMenuRadioItem key={value} value={value}>
+              <Icon icon={icon} />
+              {t(labelKey)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function Header() {
   const { t } = useTranslation();
   const { isAuthenticated, profile, logout } = useAuth();
@@ -73,6 +101,7 @@ function Header() {
       </Button>
 
       <div className="ml-auto flex items-center gap-1 sm:gap-2">
+        <ThemeMenu />
         <LanguageMenu />
 
         {isAuthenticated ? (

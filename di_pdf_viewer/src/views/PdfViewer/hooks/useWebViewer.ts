@@ -3,6 +3,8 @@ import { MutableRefObject, RefObject, useCallback, useEffect, useRef, useState }
 
 import { ENV } from '~/config/env';
 import { PAN_TOOL } from '~/constants/annotationTools';
+import { THEMES } from '~/constants/theme';
+import { useTheme } from '~/contexts/ThemeContext';
 
 /** WebViewer keyboard shortcuts we keep; everything else is turned off. */
 const ALLOWED_HOTKEYS = new Set(['p', 'ctrl+z', 'escape', 'ctrl+y', 'f', 't', 'o', 'r', 'a', 'l']);
@@ -83,6 +85,13 @@ export function useWebViewer({ viewerRef, file, readOnly, isImportingRef, onLoca
       setInstance(viewer);
     });
   }, [viewerRef, file, readOnly, isImportingRef]);
+
+  // WebViewer's own UI (page area, scrollbars, built-in panels) follows the app theme.
+  const { resolvedTheme } = useTheme();
+  useEffect(() => {
+    if (!instance) return;
+    instance.UI.setTheme(resolvedTheme === THEMES.DARK ? instance.UI.Theme.DARK : instance.UI.Theme.LIGHT);
+  }, [instance, resolvedTheme]);
 
   const clearSelection = useCallback(() => setSelectedAnnot(null), []);
 

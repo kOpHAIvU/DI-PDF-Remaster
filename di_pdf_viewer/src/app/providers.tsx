@@ -4,10 +4,11 @@ import { Spinner, Toaster } from '@vulh/dsys';
 import { ReactNode, useEffect, useState } from 'react';
 
 import { AuthProvider } from '~/contexts/AuthContext';
+import { ThemeProvider, useTheme } from '~/contexts/ThemeContext';
 import { initI18n } from '~/localization';
 
 /**
- * Client-side app shell: auth state, translations and the dsys toaster.
+ * Client-side app shell: theme, auth state, translations and the dsys toaster.
  * Pages render once the translations are loaded, so no raw i18n keys flash on screen.
  */
 export function Providers({ children }: { children: ReactNode }) {
@@ -18,15 +19,22 @@ export function Providers({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <AuthProvider>
-      {i18nReady ? (
-        children
-      ) : (
-        <div className="flex h-full items-center justify-center">
-          <Spinner label="" size="xl" className="text-primary" />
-        </div>
-      )}
-      <Toaster position="bottom-right" theme="light" />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        {i18nReady ? (
+          children
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <Spinner label="" size="xl" className="text-primary" />
+          </div>
+        )}
+        <ThemedToaster />
+      </AuthProvider>
+    </ThemeProvider>
   );
+}
+
+function ThemedToaster() {
+  const { resolvedTheme } = useTheme();
+  return <Toaster position="bottom-right" theme={resolvedTheme} />;
 }

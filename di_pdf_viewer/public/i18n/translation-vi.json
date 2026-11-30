@@ -45,6 +45,12 @@
   "header": {
     "greeting": "Ngày tốt lành, {{name}}"
   },
+  "theme": {
+    "label": "Giao diện",
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Theo hệ thống"
+  },
   "guestDashboard": {
     "please": "Hãy",
     "experienceMore": "để trải nghiệm nhiều tính năng hơn..."
