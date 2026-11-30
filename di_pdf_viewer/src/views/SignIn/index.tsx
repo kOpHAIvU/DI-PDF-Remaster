@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { FormEvent, useState } from 'react';
 
-import logo from '~/assets/images/logo.png';
+import logo from '~/assets/svg/di-pdf-logo-v2.svg';
 import { ErrorBanner, FormField, GoogleAuthButton, LoadingOverlay, OrDivider } from '~/components/AuthForm';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
 import { useTranslation } from '~/hooks/useTranslation';

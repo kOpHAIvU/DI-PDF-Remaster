@@ -1,6 +1,6 @@
 # File Roles and Sharing Scenarios
 
-This document lists every way a document can be shared or opened in DI PDF, and every result each one can produce, as the code behaves today.
+This document lists every way a document can be shared or opened in DI-PDF, and every result each one can produce, as the code behaves today.
 
 There are two ways to share: **inviting a user** (`sharedWith`) and **share links** (`sharedLink` tokens, which only work while the file is public). Sections A–E cover the sharing endpoints, F covers the annotation endpoints, and G covers live collaboration and related edge cases.
 

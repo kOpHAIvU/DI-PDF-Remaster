@@ -1,6 +1,6 @@
 # Login Scenarios
 
-This document lists every way a user can log in to DI PDF and every result each one can produce, as the code behaves today.
+This document lists every way a user can log in to DI-PDF and every result each one can produce, as the code behaves today.
 
 There are three ways in: **email and password**, **Google OAuth**, and the **email activation link**. Session and route behaviour after login is covered in section D.
 

@@ -17,7 +17,7 @@ import {
 import Image from 'next/image';
 import { FormEvent, useState } from 'react';
 
-import logo from '~/assets/images/logo.png';
+import logo from '~/assets/svg/di-pdf-logo-v2.svg';
 import emailIcon from '~/assets/svg/email.svg';
 import { FormField, GoogleAuthButton, LoadingOverlay, OrDivider } from '~/components/AuthForm';
 import { RESEND_COOLDOWN_SECONDS } from '~/constants/auth';

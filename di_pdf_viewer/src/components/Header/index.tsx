@@ -18,7 +18,7 @@ import {
 } from '@vulh/dsys';
 import Image from 'next/image';
 
-import logo from '~/assets/images/logo.png';
+import logo from '~/assets/svg/di-pdf-logo-v2.svg';
 import { LANGUAGE_OPTIONS, LANGUAGES } from '~/constants/language';
 import { useAuth } from '~/contexts/AuthContext';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
