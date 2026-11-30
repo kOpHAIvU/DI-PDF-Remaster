@@ -7,6 +7,22 @@ import unusedImports from 'eslint-plugin-unused-imports';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+// [no-inline-definitions] Types, interfaces, enums and value constants live in sibling types/constants files,
+// never in module/service/component files. See .claude/skills/no-inline-definitions/SKILL.md.
+const INLINE_DEFINITION_MESSAGE =
+  '[no-inline-definitions] Move this to a sibling types/constants file (see .claude/skills/no-inline-definitions).';
+const VALUE_CONST =
+  "VariableDeclaration[kind='const'] > VariableDeclarator" +
+  ":not([init.type='ArrowFunctionExpression']):not([init.type='FunctionExpression'])" +
+  ':not([init.callee.name=/^(memo|forwardRef|lazy)$/]):not([id.name=/Service$/])';
+const noInlineDefinitions = [
+  'TSTypeAliasDeclaration',
+  'TSInterfaceDeclaration',
+  'TSEnumDeclaration',
+  VALUE_CONST,
+].flatMap((node) => [`Program > ${node}`, `Program > ExportNamedDeclaration > ${node}`])
+  .map((selector) => ({ selector, message: INLINE_DEFINITION_MESSAGE }));
+
 export default tseslint.config(
   {
     ignores: ['eslint.config.mjs', 'dist/**', 'node_modules/**', 'coverage/**', '**/*.js'],
@@ -102,5 +118,9 @@ export default tseslint.config(
       '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/no-unsafe-argument': 'off',
     },
+  },
+  {
+    files: ['src/**/*.service.ts', 'src/**/*.module.ts', 'src/**/*.controller.ts', 'src/**/*.gateway.ts', 'src/main.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...noInlineDefinitions] },
   },
 );
