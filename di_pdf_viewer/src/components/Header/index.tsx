@@ -1,4 +1,4 @@
-import { faGlobe, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
+import { faGlobe, faKey, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import {
   Avatar,
   AvatarFallback,
@@ -17,8 +17,10 @@ import {
   Text,
 } from '@vulh/dsys';
 import Image from 'next/image';
+import { useState } from 'react';
 
 import logo from '~/assets/svg/di-pdf-logo-v2.svg';
+import { ChangePasswordDialog } from '~/components/ChangePasswordDialog';
 import { LANGUAGE_OPTIONS, LANGUAGES } from '~/constants/language';
 import { useAuth } from '~/contexts/AuthContext';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
@@ -57,6 +59,9 @@ function Header() {
   const { t } = useTranslation();
   const { isAuthenticated, profile, logout } = useAuth();
   const { goHome, goSignIn, goSignUp } = useAppNavigate();
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  // Google accounts have no password to change.
+  const canChangePassword = !!profile && profile.accountType !== 'GMAIL';
 
   const handleLogout = () => {
     logout();
@@ -100,6 +105,12 @@ function Header() {
                   )}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                {canChangePassword && (
+                  <DropdownMenuItem onSelect={() => setIsChangingPassword(true)}>
+                    <Icon icon={faKey} />
+                    {t('changePassword.menu')}
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem variant="destructive" onClick={handleLogout}>
                   <Icon icon={faRightFromBracket} />
                   {t('common.logout')}
@@ -118,6 +129,8 @@ function Header() {
           </div>
         )}
       </div>
+
+      <ChangePasswordDialog open={isChangingPassword} onClose={() => setIsChangingPassword(false)} />
     </header>
   );
 }

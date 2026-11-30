@@ -12,6 +12,13 @@ export const PDF_ERROR = {
   FILE_TOO_LARGE: 'File too large',
 } as const;
 
+/** Password errors from the API (`di_pdf_backend/src/auth/auth.constants.ts`) that the UI maps to messages. */
+export const PASSWORD_ERROR = {
+  WRONG_CURRENT: 'Current password is incorrect.',
+  SAME: 'The new password must be different from the current one.',
+  INVALID_RESET_LINK: 'Invalid or expired reset link.',
+} as const;
+
 export const USER_CACHE_KEY = {
   PROFILE: 'user:profile',
   INFO: 'user:info:',

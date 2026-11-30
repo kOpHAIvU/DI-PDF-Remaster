@@ -20,7 +20,7 @@ import { AccountError, FieldErrors } from './types';
 
 function SignIn() {
   const { t } = useTranslation();
-  const { goHome, goSignUp } = useAppNavigate();
+  const { goHome, goSignUp, goForgotPassword } = useAppNavigate();
   const searchParams = useSearchParams();
 
   const [email, setEmail] = useState('');
@@ -92,6 +92,15 @@ function SignIn() {
           onChange={(e) => setPassword(e.target.value)}
           error={errors.password && t(errors.password)}
         />
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          className="-mt-3 self-end px-1"
+          onClick={() => goForgotPassword()}
+        >
+          {t('signIn.forgotPassword')}
+        </Button>
 
         <Button type="submit" size="lg" className="mt-2" loading={isLoading}>
           {t('common.signIn')}

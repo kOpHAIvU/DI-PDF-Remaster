@@ -2,7 +2,7 @@
 
 This document lists every way a user can log in to DI-PDF and every result each one can produce, as the code behaves today.
 
-There are three ways in: **email and password**, **Google OAuth**, and the **email activation link**. Session and route behaviour after login is covered in section D. Creating an account (the sign-up form, the activation email and its resend cooldown) is covered in [signup-scenarios.md](./signup-scenarios.md).
+There are three ways in: **email and password**, **Google OAuth**, and the **email activation link**. Session and route behaviour after login is covered in section D, and forgot / reset / change password in section E. Creating an account (the sign-up form, the activation email and its resend cooldown) is covered in [signup-scenarios.md](./signup-scenarios.md).
 
 **Source files**
 
@@ -95,6 +95,57 @@ The registration email links here. A successful activation also signs the user i
 
 ---
 
+## E. Passwords: forgot, reset and change
+
+Only email/password accounts have a password. Google accounts are refused (change) or silently skipped (forgot).
+The strength rule is the same everywhere: 8+ characters with an uppercase letter, a lowercase letter, a digit and a
+symbol. The server checks it too (`STRONG_PASSWORD_PATTERN` in `auth.constants.ts`), so it can't be skipped by
+calling the API.
+
+**Source files:** `di_pdf_backend/src/auth/auth.service.ts` (`forgotPassword`, `resetPassword`, `changePassword`),
+`auth/dto/{forgot,reset,change}-password.dto.ts`, `mail/templates/reset-password.hbs`,
+`di_pdf_viewer/src/views/ForgotPassword`, `views/ResetPassword`, `components/ChangePasswordDialog`.
+
+### Forgot password (`/auth/forgot-password` → `POST /auth/forgot-password { gmail }`, `@Public`)
+
+Reached from **Forgot password?** under the sign-in password field.
+
+| # | Case | Result |
+|---|---|---|
+| E1 | Email empty or malformed | Browser: `validation.required` / `validation.invalidEmail`. Server: 400 from `ForgotPasswordDto` (`@IsEmail`) |
+| E2 | Active email/password account, no reset email in the last 60 s | A random 32-byte token is created. Only its **SHA-256** is stored (`resetTokenHash`), valid for **30 min**. The email `send_reset_password_email` links to `${FE_URI}/auth/reset-password?token=<token>` |
+| E3 | Unknown email, Google account, inactive account, or within 60 s of the last reset email | Nothing is sent and nothing changes |
+| E4 | Any of E2/E3 | The API always answers `{ sent: true }` and the page always shows "Check your email", so it can't be used to find out which emails have accounts. **Send again** unlocks after 60 s |
+
+The cooldown slot and the new token are claimed in one atomic update, so double clicks can't send two emails. A new
+request replaces the previous token, so only the latest link works.
+
+### Reset password (`/auth/reset-password?token=…` → `POST /auth/reset-password { token, newPassword }`, `@Public`)
+
+| # | Case | Result |
+|---|---|---|
+| E5 | Page opened without `token` | "This link doesn't work" with **Request a new link** |
+| E6 | Weak password or confirmation differs | Browser field errors. Server: 400 from `ResetPasswordDto` |
+| E7 | Token unknown, already used or older than 30 min | 400 `Invalid or expired reset link.`, the page switches to "This link doesn't work" |
+| E8 | Valid | The password is replaced and the token cleared **in the same update**, so it works once. Toast `resetPassword.success`, then Sign In |
+
+Resetting doesn't sign the user in and doesn't end sessions that are already signed in (known issue 9).
+
+### Change password (user menu → **Change password** → `POST /auth/change-password`, signed in)
+
+The menu item only shows for accounts whose `accountType` isn't `GMAIL`.
+
+| # | Case | Result |
+|---|---|---|
+| E9 | Current password empty, new one weak, or confirmation differs | Field errors in the dialog. Server: 400 from `ChangePasswordDto` |
+| E10 | Current password wrong | 400 `Current password is incorrect.` → `changePassword.wrongCurrent` under the current-password field |
+| E11 | New password equals the current one | 400 `The new password must be different from the current one.` → error under the new-password field |
+| E12 | Google account (API called directly) | 400 `This is a google login account.` |
+| E13 | Success | New bcrypt hash stored, any pending reset link cancelled. Toast `changePassword.success`, dialog closes. The user stays signed in |
+| E14 | Other errors | Toast `changePassword.failed`, dialog stays open |
+
+---
+
 ## Known issues
 
 | # | Issue | Where | Scenarios |
@@ -107,3 +158,4 @@ The registration email links here. A successful activation also signs the user i
 | 6 | Opening an expired activation link permanently deletes the account | `user.service.ts` → `handleActiveAccount` | C3 |
 | 7 | `/auth/activate` with no parameters spins forever | `views/Active/index.tsx` | C4 |
 | 8 | `LocalStrategy`, `LocalAuthGuard` and `AuthService.validateUser` aren't used by any route | `auth/passport/local.*` | n/a |
+| 9 | Changing or resetting the password doesn't end other sessions: a JWT issued before the change keeps working until it expires (`JWT_ACCESS_TOKEN_EXPIRED`) | `auth/passport/jwt.strategy.ts` | E8, E13 |

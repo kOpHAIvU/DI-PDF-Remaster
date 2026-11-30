@@ -87,7 +87,7 @@ Both are started by `main.ts` and are required for the backend to work fully. Th
 | Service | Used for | Connection |
 |---|---|---|
 | **Redis** | Download URL cache (B). Also connected as a Nest microservice transport | `localhost:6379`, hard-coded in `redis.module.ts` and `main.ts` |
-| **RabbitMQ** | Email queue `send_email` (not durable). Events: `send_activation_email` (sign-up and resend, see [signup-scenarios.md](./signup-scenarios.md)) and `send_invitation` (file-roles C10). `EmailConsumer` in the same process sends them with Gmail SMTP and the Handlebars templates in `mail/templates` | `amqp://localhost:5672`, hard-coded in `email.module.ts` and `main.ts` |
+| **RabbitMQ** | Email queue `send_email` (not durable). Events: `send_activation_email` (sign-up and resend, see [signup-scenarios.md](./signup-scenarios.md)) `send_reset_password_email` (forgot password, see [login-scenarios.md](./login-scenarios.md) section E) and `send_invitation` (file-roles C10). `EmailConsumer` in the same process sends them with Gmail SMTP and the Handlebars templates in `mail/templates` | `amqp://localhost:5672`, hard-coded in `email.module.ts` and `main.ts` |
 
 ---
 

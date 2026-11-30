@@ -18,6 +18,10 @@ export function useAppNavigate() {
   const goSignIn = useCallback((options?: NavigateOptions) => navigate(ROUTES.AUTH.SIGN_IN, options), [navigate]);
   const goSignUp = useCallback((options?: NavigateOptions) => navigate(ROUTES.AUTH.SIGN_UP, options), [navigate]);
   const goActivate = useCallback((options?: NavigateOptions) => navigate(ROUTES.AUTH.ACTIVATE, options), [navigate]);
+  const goForgotPassword = useCallback(
+    (options?: NavigateOptions) => navigate(ROUTES.AUTH.FORGOT_PASSWORD, options),
+    [navigate],
+  );
   const goToFile = useCallback(
     (id: string, options?: NavigateOptions) => navigate(ROUTES.FILE.detail(id), options),
     [navigate],
@@ -30,6 +34,7 @@ export function useAppNavigate() {
     goSignIn,
     goSignUp,
     goActivate,
+    goForgotPassword,
     goToFile,
     goBack,
   };

@@ -43,6 +43,7 @@ You also need a MongoDB database, an AWS S3 bucket, a Gmail app password, Google
 - 🔐 **Accounts**
   - Sign up with email and password, verified by an activation email (resend with a 60 s cooldown)
   - Sign in with email and password, or Google OAuth
+  - Forgot password (single-use emailed link, 30 min) and change password from the user menu
 
 - 📂 **Documents**
   - Upload from your computer (file picker or drag and drop) or import from Google Drive
@@ -86,7 +87,7 @@ Each document lists every scenario and its result as the code behaves today, fol
 | Document | Covers |
 |---|---|
 | [signup-scenarios.md](./docs/signup-scenarios.md) | Sign-up form, activation email, resend cooldown |
-| [login-scenarios.md](./docs/login-scenarios.md) | Email/password login, Google OAuth, activation link, sessions |
+| [login-scenarios.md](./docs/login-scenarios.md) | Email/password login, Google OAuth, activation link, sessions, forgot / reset / change password |
 | [upload-and-dashboard.md](./docs/upload-and-dashboard.md) | Recent documents, local / drag-and-drop / Google Drive upload, limits and quota |
 | [viewer-and-annotations.md](./docs/viewer-and-annotations.md) | Opening a file, navigation, zoom, download, annotation tools, autosave |
 | [file-roles-scenarios.md](./docs/file-roles-scenarios.md) | Roles, sharing, share links, permission endpoints |
@@ -107,7 +108,6 @@ Test coverage is still thin: the backend's main suite is `file-access.guard.spec
 
 ## 🗺️ Not built yet
 
-- Change password / forgot password
 - Dark mode for the app and viewer
 
 See the **Known issues** section of each document for details.
