@@ -1,10 +1,18 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
-import { useNavigate, type NavigateOptions } from 'react-router-dom';
 
 import { ROUTES } from '~/constants/routes';
+import { NavigateOptions } from '~/hooks/types';
 
 export function useAppNavigate() {
-  const navigate = useNavigate();
+  const router = useRouter();
+
+  const navigate = useCallback(
+    (path: string, options?: NavigateOptions) => (options?.replace ? router.replace(path) : router.push(path)),
+    [router],
+  );
 
   const goHome = useCallback((options?: NavigateOptions) => navigate(ROUTES.HOME, options), [navigate]);
   const goSignIn = useCallback((options?: NavigateOptions) => navigate(ROUTES.AUTH.SIGN_IN, options), [navigate]);
@@ -14,7 +22,7 @@ export function useAppNavigate() {
     (id: string, options?: NavigateOptions) => navigate(ROUTES.FILE.detail(id), options),
     [navigate],
   );
-  const goBack = useCallback(() => navigate(-1), [navigate]);
+  const goBack = useCallback(() => router.back(), [router]);
 
   return {
     navigate,

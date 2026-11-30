@@ -1,9 +1,15 @@
-/** Single place that reads `process.env` (CRA inlines `REACT_APP_*` at build time). */
+/**
+ * Single place that reads `process.env`. Next.js inlines `NEXT_PUBLIC_*` at build time; each variable must be
+ * referenced by its full literal name for that to work.
+ */
 export const ENV = {
-  BE_URI: process.env.REACT_APP_BE_URI ?? '',
-  FE_URI: process.env.REACT_APP_FE_URI ?? window.location.origin,
-  SOCKET_URI: process.env.REACT_APP_SOCKET_URI ?? '',
-  GOOGLE_CLIENT_ID: process.env.REACT_APP_GOOGLE_CLIENT_ID ?? '',
-  GOOGLE_API_KEY: process.env.REACT_APP_GOOGLE_API_KEY ?? '',
-  LICENSE_KEY: process.env.REACT_APP_LICENSE_KEY,
-} as const;
+  BE_URI: process.env.NEXT_PUBLIC_BE_URI ?? '',
+  /** Falls back to the current origin in the browser (empty during server rendering). */
+  get FE_URI(): string {
+    return process.env.NEXT_PUBLIC_FE_URI ?? (typeof window === 'undefined' ? '' : window.location.origin);
+  },
+  SOCKET_URI: process.env.NEXT_PUBLIC_SOCKET_URI ?? '',
+  GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '',
+  GOOGLE_API_KEY: process.env.NEXT_PUBLIC_GOOGLE_API_KEY ?? '',
+  LICENSE_KEY: process.env.NEXT_PUBLIC_LICENSE_KEY,
+};

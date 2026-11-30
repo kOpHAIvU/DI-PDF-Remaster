@@ -1,3 +1,5 @@
+'use client';
+
 import { Button, Heading, Text } from '@vulh/dsys';
 
 import { useAppNavigate } from '~/hooks/useAppNavigate';

@@ -14,6 +14,7 @@ import {
   Icon,
   Text,
 } from '@vulh/dsys';
+import Image from 'next/image';
 
 import logo from '~/assets/images/logo.png';
 import { LANGUAGE_OPTIONS, LANGUAGES } from '~/constants/language';
@@ -62,7 +63,7 @@ function Header() {
   return (
     <header className="fixed top-0 z-10 flex h-[60px] w-full items-center gap-2 border-b bg-card px-2 sm:px-4">
       <Button variant="ghost" className="h-auto gap-2 px-2 py-1" onClick={() => goHome()}>
-        <img className="size-9" src={logo} alt={t('app.brand')} />
+        <Image className="size-9" src={logo} alt={t('app.brand')} priority />
         <Heading level={1} size="md" asChild>
           <span className="hidden sm:inline">{t('app.brand')}</span>
         </Heading>

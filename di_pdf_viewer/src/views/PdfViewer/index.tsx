@@ -1,6 +1,8 @@
+'use client';
+
 import { Core } from '@pdftron/webviewer';
+import { useParams, useSearchParams } from 'next/navigation';
 import { MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
 
 import { Loading } from '~/components/Loading';
 import { NoPermission } from '~/components/NoPermission';
@@ -40,8 +42,8 @@ const clampPopupPosition = (x: number, y: number) => ({
 function PdfViewer() {
   const { t } = useTranslation();
   const { goBack } = useAppNavigate();
-  const { id } = useParams();
-  const [searchParams] = useSearchParams();
+  const { id } = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
   const shared = searchParams.get('shared');
 
   const viewerRef = useRef<HTMLDivElement>(null);

@@ -1,6 +1,6 @@
 ---
 name: pdf-viewer
-description: PDF viewer page of di_pdf_viewer — Apryse/PDFTron WebViewer, annotations (XFDF), autosave, real-time collaboration over Socket.io, zoom, paging, download, IndexedDB caching and share permissions. Use when changing anything under src/pages/PdfViewer, PermissionBox, NoPermission, the annotation toolbar/popups, or the WebViewer setup.
+description: PDF viewer page of di_pdf_viewer — Apryse/PDFTron WebViewer, annotations (XFDF), autosave, real-time collaboration over Socket.io, zoom, paging, download, IndexedDB caching and share permissions. Use when changing anything under src/views/PdfViewer, PermissionBox, NoPermission, the annotation toolbar/popups, or the WebViewer setup.
 ---
 
 # PDF viewer
@@ -10,19 +10,21 @@ All paths are under `di_pdf_viewer/`.
 ## Stack
 
 - **Apryse WebViewer** (`@pdftron/webviewer`) renders the PDF and owns annotations. `scripts/copy-webviewer.js`
-  copies its runtime into `public/lib/webviewer` (gitignored, ~160 MB) on `postinstall` / `prestart` / `prebuild`;
+  copies its runtime into `public/lib/webviewer` (gitignored, ~160 MB) on `postinstall` / `predev` / `prebuild`;
   `WebViewer({ path: '/lib/webviewer', licenseKey: ENV.LICENSE_KEY })` loads it.
-- `react-pdf` is only configured in `App.tsx` (pdf.js worker from unpkg, matched to `pdfjs.version`). The viewer page
-  does not render with it.
-- Dev server: `src/setupProxy.ts` adds `Cross-Origin-Opener-Policy: same-origin` and
-  `Cross-Origin-Embedder-Policy: require-corp`, which WebViewer needs. Keep them.
+- `pdfjs-dist` is only used by `utils/file.ts` (password-protected check on upload) and is imported lazily there,
+  because pdf.js needs browser globals. The viewer page does not render with it.
+- Route: `src/app/(main)/file/[id]/page.tsx` renders the view inside `<Suspense>` (it reads `useSearchParams`).
+  Read the id with `useParams<{ id: string }>()` from `next/navigation`.
+- No COOP/COEP headers are set (the old CRA `setupProxy.ts` was never loaded by CRA). If WebViewer ever needs
+  them, add them with `headers()` in `next.config.ts`.
 - Annotations travel as **XFDF strings**: from the API, over the socket and in IndexedDB.
 
 ## Files
 
 | File | Role |
 |------|------|
-| `src/pages/PdfViewer/index.tsx` | Page: wires the hooks together, popups, status screens |
+| `src/views/PdfViewer/index.tsx` | Page: wires the hooks together, popups, status screens |
 | `hooks/usePdfDocument.ts` | Loads metadata + XFDF from the API and the PDF bytes from IndexedDB (downloads and caches on first visit). Returns `status`: `loading` / `ready` / `not-found` / `no-permission` |
 | `hooks/useWebViewer.ts` | Creates the WebViewer instance once, read-only mode, hidden UI elements, allowed hotkeys, selection, local change events |
 | `hooks/useAnnotationCollab.ts` | Socket.io room per PDF; `replaceAnnotations()` imports remote XFDF without echoing it back |

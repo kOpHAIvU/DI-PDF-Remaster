@@ -9,7 +9,7 @@ There are two ways to share: **inviting a user** (`sharedWith`) and **share link
 | Area | Files |
 |---|---|
 | Backend | `di_pdf_backend/src/module/pdf-files/file-access.ts` (**all role rules**), `file-access.guard.ts` + `file-access.decorator.ts` (**route guard**), `pdf-files.controller.ts`, `pdf-files.service.ts`, `schemas/pdf-file.schema.ts`, `dto/*`, `module/annotations/*`, `module/recent-document/recent-document.service.ts`, `module/user/user.service.ts` (`searchUser`), `common/gateway/gateway.module.ts`, `auth/passport/jwt-auth.guard.ts` |
-| Frontend | `di_pdf_viewer/src/pages/PdfViewer` (`index.tsx`, `hooks/usePdfDocument.ts`, `hooks/useAnnotationCollab.ts`), `components/PermissionBox`, `components/UserItem`, `services/pdfService.ts`, `utils/access.ts`, `utils/file.ts` (`buildShareLink`) |
+| Frontend | `di_pdf_viewer/src/views/PdfViewer` (`index.tsx`, `hooks/usePdfDocument.ts`, `hooks/useAnnotationCollab.ts`), `components/PermissionBox`, `components/UserItem`, `services/pdfService.ts`, `utils/access.ts`, `utils/file.ts` (`buildShareLink`) |
 
 **Access levels:** `Owner` (only ever computed, never stored), `Edit`, `View`, `Guest` (a signed-out visitor who opened a link), and `Remove` (a command, not a level). Only `Edit` and `View` can be stored on a user or a link. In the browser, `canEditDocument` allows editing for `Owner` and `Edit` only. The share button only appears for `Owner`.
 

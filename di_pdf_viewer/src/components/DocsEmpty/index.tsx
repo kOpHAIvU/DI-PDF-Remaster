@@ -8,6 +8,7 @@ import {
   Icon,
   Text,
 } from '@vulh/dsys';
+import Image from 'next/image';
 
 import imgEmpty from '~/assets/svg/img_empty_in_progress_pic.svg';
 import { useTranslation } from '~/hooks/useTranslation';
@@ -23,7 +24,7 @@ export function DocsEmpty({
 
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-16">
-      <img className="w-full max-w-xs sm:max-w-sm" src={imgEmpty} alt="" />
+      <Image className="w-full max-w-xs sm:max-w-sm" src={imgEmpty} alt="" priority />
       <Text variant="muted" size="lg">
         {t('dashboard.noDocsFound')}
       </Text>

@@ -1,5 +1,7 @@
+'use client';
+
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
 
 import { Loading } from '~/components/Loading';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
@@ -11,7 +13,7 @@ import { ACTIVATION_SESSION_MS } from './constants';
 
 /** Landing page for the email-verification link (`?codeId=`) and the Google OAuth redirect (`?token=`). */
 function Active() {
-  const [searchParams] = useSearchParams();
+  const searchParams = useSearchParams();
   const token = searchParams.get('token');
   const codeId = searchParams.get('codeId');
   const { goHome, goSignUp } = useAppNavigate();

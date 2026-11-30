@@ -1,6 +1,6 @@
 ---
 name: vercel-react-best-practices
-description: React performance optimization guidelines from Vercel Engineering, adapted for di_pdf_viewer (CRA + React 19, not Next.js). Use when writing, reviewing, or refactoring React components, data fetching, bundle size, or re-render performance.
+description: React performance optimization guidelines from Vercel Engineering, adapted for di_pdf_viewer (Next.js App Router + React 19, client-rendered views). Use when writing, reviewing, or refactoring React components, data fetching, bundle size, or re-render performance.
 license: MIT
 metadata:
   author: vercel
@@ -13,18 +13,20 @@ Comprehensive performance optimization guide for React applications, maintained 
 
 ## di_pdf_viewer adaptation
 
-`di_pdf_viewer` is **Create React App** (`react-scripts` + `react-app-rewired`), **React 19**, **client-only**. It is not Next.js.
+`di_pdf_viewer` is **Next.js 16 (App Router, Turbopack)** with **React 19**. Route files in `src/app/` are thin server
+components; everything they render lives in `'use client'` views (`src/views/*`), and `src/app/providers.tsx` only
+renders pages after translations load. Auth is a browser cookie, so data fetching is client-side.
 
 **Apply:** waterfall/async, bundle, client fetching, re-render, rendering, JS, advanced client rules.
 
 **Skip or translate:**
-- `server-*` rules (no RSC, no Server Actions, no `next/after`)
-- `bundle-dynamic-imports` → use `React.lazy` + `Suspense`, not `next/dynamic`
-- `async-suspense-boundaries` → client Suspense around lazy pages/components only
+- `server-*` rules: no Server Actions or server data fetching yet (the token lives in a client cookie)
+- `bundle-dynamic-imports` → `next/dynamic` or a lazy `import()` inside the function that needs it (see `utils/file.ts`)
+- `async-suspense-boundaries` → wrap views that call `useSearchParams` in `<Suspense>` in their route file
 - `client-swr-dedup` → there is no SWR or React Query here. Requests go through `src/services/*` (`apiRequest` in `apiClient.ts`); dedupe with `src/utils/requestCache.ts` and cache PDF bytes in IndexedDB (`src/utils/indexedDB.ts`). Do not add a data-fetching library unless asked.
-- The PDF canvas is PDFTron WebViewer (`@pdftron/webviewer`). Its own rendering is outside React; keep WebViewer calls in the `src/pages/PdfViewer/hooks/*` hooks.
+- The PDF canvas is PDFTron WebViewer (`@pdftron/webviewer`). Its own rendering is outside React; keep WebViewer calls in the `src/views/PdfViewer/hooks/*` hooks.
 
-Do not introduce Next.js APIs, App Router files, or server components.
+Never touch `window`, `document` or `localStorage` at module load: client modules are also evaluated during server rendering.
 
 ## When to Apply
 

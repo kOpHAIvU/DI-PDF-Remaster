@@ -1,6 +1,7 @@
 // @ts-check
 // Ported from Lumin platform `apps/pdf/web/.eslintrc.js` + `apps/frontend/eslint.config.mjs` (flat config, ESLint 9).
 import eslint from '@eslint/js';
+import nextPlugin from '@next/eslint-plugin-next';
 import importPlugin from 'eslint-plugin-import';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
@@ -19,17 +20,22 @@ const VALUE_CONST =
   "VariableDeclaration[kind='const'] > VariableDeclarator" +
   ":not([init.type='ArrowFunctionExpression']):not([init.type='FunctionExpression'])" +
   ':not([init.callee.name=/^(memo|forwardRef|lazy)$/]):not([id.name=/Service$/])';
-const noInlineDefinitions = [
-  'TSTypeAliasDeclaration',
-  'TSInterfaceDeclaration',
-  'TSEnumDeclaration',
-  VALUE_CONST,
-].flatMap((node) => [`Program > ${node}`, `Program > ExportNamedDeclaration > ${node}`])
+const noInlineDefinitions = ['TSTypeAliasDeclaration', 'TSInterfaceDeclaration', 'TSEnumDeclaration', VALUE_CONST]
+  .flatMap((node) => [`Program > ${node}`, `Program > ExportNamedDeclaration > ${node}`])
   .map((selector) => ({ selector, message: INLINE_DEFINITION_MESSAGE }));
 
 export default tseslint.config(
   {
-    ignores: ['build/**', 'node_modules/**', 'dsys/**', 'public/**', 'coverage/**', '*.config.js', 'config-overrides.js'],
+    ignores: [
+      '.next/**',
+      'out/**',
+      'node_modules/**',
+      'dsys/**',
+      'public/**',
+      'coverage/**',
+      'next-env.d.ts',
+      '*.config.js',
+    ],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
@@ -41,11 +47,18 @@ export default tseslint.config(
   sonarjs.configs.recommended,
   eslintPluginPrettierRecommended,
   {
+    plugins: { '@next/next': nextPlugin },
+    rules: {
+      ...nextPlugin.configs.recommended.rules,
+      ...nextPlugin.configs['core-web-vitals'].rules,
+    },
+  },
+  {
     languageOptions: {
       globals: {
         ...globals.browser,
         ...globals.node,
-        ...globals.jest,
+        ...globals.vitest,
       },
     },
     plugins: {
@@ -56,7 +69,7 @@ export default tseslint.config(
       react: { version: 'detect' },
       'import/ignore': ['node_modules'],
       'import/external-module-folders': ['node_modules'],
-      // @vulh/dsys is the ./dsys git submodule, aliased (tsconfig paths + webpack), not an npm dependency.
+      // @vulh/dsys is the ./dsys git submodule, aliased (tsconfig paths + next.config.ts), not an npm dependency.
       'import/core-modules': ['@vulh/dsys'],
       'import/resolver': {
         typescript: { project: './tsconfig.json', alwaysTryTypes: true },
@@ -141,7 +154,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['**/*.d.ts', 'src/setupProxy.ts'],
+    files: ['**/*.d.ts'],
     rules: { '@typescript-eslint/no-explicit-any': 'off' },
   },
   {
@@ -152,8 +165,19 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/components/**/*.tsx', 'src/pages/**/*.tsx', 'src/layout/**/*.tsx', 'src/App.tsx', 'src/services/**/*.ts'],
+    files: [
+      'src/components/**/*.tsx',
+      'src/views/**/*.tsx',
+      'src/layout/**/*.tsx',
+      'src/app/**/*.tsx',
+      'src/services/**/*.ts',
+    ],
     ignores: ['src/services/types.ts', 'src/services/constants.ts'],
     rules: { 'no-restricted-syntax': ['error', ...noInlineDefinitions] },
+  },
+  {
+    // `metadata` and the next/font loader must be module-level constants of the root layout (Next.js convention).
+    files: ['src/app/layout.tsx'],
+    rules: { 'no-restricted-syntax': 'off' },
   },
 );

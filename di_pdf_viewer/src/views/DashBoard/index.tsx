@@ -1,3 +1,5 @@
+'use client';
+
 import { faArrowUpFromBracket, faCloud, faFolder } from '@fortawesome/free-solid-svg-icons';
 import {
   Badge,

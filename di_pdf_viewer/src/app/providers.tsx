@@ -1,0 +1,32 @@
+'use client';
+
+import { Spinner, Toaster } from '@vulh/dsys';
+import { ReactNode, useEffect, useState } from 'react';
+
+import { AuthProvider } from '~/contexts/AuthContext';
+import { initI18n } from '~/localization';
+
+/**
+ * Client-side app shell: auth state, translations and the dsys toaster.
+ * Pages render once the translations are loaded, so no raw i18n keys flash on screen.
+ */
+export function Providers({ children }: { children: ReactNode }) {
+  const [i18nReady, setI18nReady] = useState(false);
+
+  useEffect(() => {
+    void initI18n().finally(() => setI18nReady(true));
+  }, []);
+
+  return (
+    <AuthProvider>
+      {i18nReady ? (
+        children
+      ) : (
+        <div className="flex h-full items-center justify-center">
+          <Spinner label="" size="xl" className="text-primary" />
+        </div>
+      )}
+      <Toaster position="bottom-right" theme="light" />
+    </AuthProvider>
+  );
+}

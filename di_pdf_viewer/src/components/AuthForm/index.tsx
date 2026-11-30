@@ -14,6 +14,8 @@ export function GoogleAuthButton() {
   return (
     <Button variant="outline" size="lg" asChild>
       <a href={authService.googleLoginUrl} rel="noopener noreferrer">
+        {/* External URL: next/image would need a remotePatterns entry for little gain. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="size-4" src={GOOGLE_LOGO} alt="" />
         {t('common.continueWithGoogle')}
       </a>

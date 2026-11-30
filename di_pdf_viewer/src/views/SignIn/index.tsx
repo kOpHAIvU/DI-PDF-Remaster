@@ -1,6 +1,9 @@
+'use client';
+
 import { Button, Card, Heading, Text } from '@vulh/dsys';
+import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
 import { FormEvent, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 
 import logo from '~/assets/images/logo.png';
 import { ErrorBanner, FormField, GoogleAuthButton, LoadingOverlay, OrDivider } from '~/components/AuthForm';
@@ -18,7 +21,7 @@ import { AccountError, FieldErrors } from './types';
 function SignIn() {
   const { t } = useTranslation();
   const { goHome, goSignUp } = useAppNavigate();
-  const [searchParams] = useSearchParams();
+  const searchParams = useSearchParams();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -59,7 +62,7 @@ function SignIn() {
       <form className="flex flex-col gap-5" onSubmit={(e) => void handleSubmit(e)} noValidate>
         <div className="flex items-center justify-center gap-3">
           <Button variant="ghost" size="icon-lg" aria-label={t('common.home')} onClick={() => goHome()}>
-            <img className="size-8" src={logo} alt="" />
+            <Image className="size-8" src={logo} alt="" priority />
           </Button>
           <Heading level={1}>{t('common.signIn')}</Heading>
         </div>

@@ -1,28 +1,35 @@
 {
   "compilerOptions": {
-    "target": "ES5",
+    "target": "ES2020",
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "skipLibCheck": true,
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
     "strict": true,
-    "forceConsistentCasingInFileNames": true,
+    "noEmit": true,
+    "esModuleInterop": true,
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "noEmit": true,
+    "forceConsistentCasingInFileNames": true,
     "jsx": "react-jsx",
-    "typeRoots": ["node_modules/@types", "src/types"],
-    "baseUrl": "src",
+    "incremental": true,
+    "plugins": [{ "name": "next" }],
+    "types": ["node", "vitest/globals", "@testing-library/jest-dom"],
     "paths": {
-      "~/*": ["*"],
-      "@/*": ["./src/*"],
-      "@vulh/dsys": ["../dsys/dist/index.d.ts"],
-      "react": ["../node_modules/@types/react"],
-      "react/*": ["../node_modules/@types/react/*"]
+      "~/*": ["./src/*"],
+      "@vulh/dsys": ["./dsys/dist/index"]
     }
   },
-  "include": ["src", "declarations.d.ts"]
+  "include": [
+    "next-env.d.ts",
+    "declarations.d.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "next.config.ts",
+    "vitest.config.mts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules", "dsys"]
 }

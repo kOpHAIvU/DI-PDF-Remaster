@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Button,
   Card,
@@ -11,6 +13,7 @@ import {
   Label,
   Text,
 } from '@vulh/dsys';
+import Image from 'next/image';
 import { FormEvent, useState } from 'react';
 
 import logo from '~/assets/images/logo.png';
@@ -60,7 +63,7 @@ function VerifyEmailDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent closeLabel={t('common.close')} className="items-center text-center">
-        <img className="mx-auto size-12" src={emailIcon} alt="" />
+        <Image className="mx-auto size-12" src={emailIcon} alt="" />
         <DialogHeader className="items-center text-center">
           <DialogTitle>{t('signUp.verifyEmailTitle')}</DialogTitle>
           <DialogDescription>
@@ -144,7 +147,7 @@ function SignUp() {
       <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
         <div className="flex items-center justify-center gap-3">
           <Button type="button" variant="ghost" size="icon-lg" aria-label={t('common.home')} onClick={() => goHome()}>
-            <img className="size-8" src={logo} alt="" />
+            <Image className="size-8" src={logo} alt="" priority />
           </Button>
           <Heading level={1}>{t('common.signUp')}</Heading>
         </div>
