@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { MailerService } from '@nestjs-modules/mailer';
 
+import { FileAccessGuard } from './file-access.guard';
 import { PdfFilesController } from './pdf-files.controller';
 import { PdfFilesService } from './pdf-files.service';
 
@@ -47,7 +48,10 @@ describe('PdfFilesController', () => {
         { provide: 'CACHE_MANAGER', useValue: mockCacheManager },
         { provide: MailerService, useValue: mailerService },
       ],
-    }).compile();
+    })
+      .overrideGuard(FileAccessGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<PdfFilesController>(PdfFilesController);
   });

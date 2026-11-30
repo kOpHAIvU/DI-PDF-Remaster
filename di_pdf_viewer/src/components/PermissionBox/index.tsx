@@ -24,9 +24,10 @@ import { PermissionSuccess } from '~/components/Popup/PermissionSuccess';
 import { SearchUser } from '~/components/SearchUser';
 import { UserItem } from '~/components/UserItem';
 import { useTranslation } from '~/hooks/useTranslation';
-import { ACCESS, PdfData } from '~/services/types';
+import { ACCESS } from '~/services/types';
 import { buildShareLink } from '~/utils/file';
 
+import { PermissionBoxProps } from './types';
 import { usePermissionSharing } from './usePermissionSharing';
 
 function ShareLinkRow({ title, description, url }: { title: string; description: string; url: string }) {
@@ -78,13 +79,6 @@ function VisibilityMenu({ isPublic, onChange }: { isPublic: boolean; onChange: (
   );
 }
 
-interface PermissionBoxProps {
-  pdfData: PdfData;
-  onClose: () => void;
-  /** Called after permissions were saved successfully (the viewer refreshes the file metadata). */
-  onSaved: () => void;
-}
-
 export function PermissionBox({ pdfData, onClose, onSaved }: PermissionBoxProps) {
   const { t } = useTranslation();
   const sharing = usePermissionSharing(pdfData, () => {
@@ -94,7 +88,7 @@ export function PermissionBox({ pdfData, onClose, onSaved }: PermissionBoxProps)
 
   const editorLink = sharing.links.find((link) => link.access === ACCESS.EDIT) ?? sharing.links[0];
   const viewerLink = sharing.links.find((link) => link.access === ACCESS.VIEW) ?? sharing.links[1];
-  const showSharing = sharing.isPublic && sharing.links.length > 0;
+  const showLinks = sharing.isPublic && sharing.links.length > 0;
 
   return (
     <>
@@ -110,16 +104,17 @@ export function PermissionBox({ pdfData, onClose, onSaved }: PermissionBoxProps)
 
           <AdminItem ownerId={pdfData.ownerId} />
 
-          {showSharing && (
-            <>
-              {sharing.sharedUsers.length > 0 && (
-                <div className="max-h-[200px] overflow-y-auto rounded-lg border px-3">
-                  {sharing.sharedUsers.map((user) => (
-                    <UserItem key={user.userId} sharedUser={user} onAccessChange={sharing.changeAccess} />
-                  ))}
-                </div>
-              )}
+          {/* Invited users show whenever sharing is on, so a picked user's role can be set before saving. */}
+          {sharing.isPublic && sharing.sharedUsers.length > 0 && (
+            <div className="max-h-[200px] overflow-y-auto rounded-lg border px-3">
+              {sharing.sharedUsers.map((user) => (
+                <UserItem key={user.userId} sharedUser={user} onAccessChange={sharing.changeAccess} />
+              ))}
+            </div>
+          )}
 
+          {showLinks && (
+            <>
               <Separator />
 
               <div className="flex flex-col gap-1">

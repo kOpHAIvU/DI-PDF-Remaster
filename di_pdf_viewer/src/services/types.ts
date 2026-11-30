@@ -65,3 +65,61 @@ export interface RecentDocumentPage {
   totalRecords: number;
   totalPages: number;
 }
+
+/** Backend envelope: every endpoint answers `{ message, data }`. */
+export interface ApiResponse<T> {
+  message: string;
+  data: T;
+}
+
+export type QueryValue = string | number | boolean | null | undefined;
+
+export interface RequestOptions {
+  method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+  body?: unknown;
+  query?: Record<string, QueryValue>;
+  /** Send the `Authorization: Bearer` header (default true). */
+  auth?: boolean;
+  signal?: AbortSignal;
+}
+
+export interface TokenPayload {
+  access_token: string;
+}
+
+export interface RegisterPayload {
+  fullName: string;
+  gmail: string;
+  password: string;
+}
+
+export interface RecentDocumentResponse {
+  totalRecords: number;
+  totalPages: number;
+  returnData: {
+    recent: { date: string };
+    pdf: { _id: string; fileName: string };
+    user: { _id: string; fullName: string; avatar: string };
+  }[];
+}
+
+export interface RecentDocumentQuery {
+  page: number;
+  limit: number;
+  isDesc: boolean;
+}
+
+export interface PdfResponse {
+  url: string;
+  access: string;
+  annotation: { xfdf: string };
+  file: {
+    _id: string;
+    ownerId: string;
+    fileName: string;
+    sharedLink: SharedLink[];
+    sharedWith: { userId: string; access: string }[];
+    isPublic: boolean;
+    updatedAt: string;
+  };
+}

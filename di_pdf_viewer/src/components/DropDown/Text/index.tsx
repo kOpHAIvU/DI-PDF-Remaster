@@ -8,7 +8,7 @@ import { FREE_TEXT_TOOL } from '~/constants/annotationTools';
 import { useTranslation } from '~/hooks/useTranslation';
 import { COLORS, OPAQUE_COLORS, RgbaColor, toOpacity } from '~/utils/annotationColor';
 
-type FrameTab = 'fill' | 'border';
+import { FrameTab } from './types';
 
 /** Toolbar dropdown: style used by the free-text tool for new text boxes. */
 export function Text({ instance }: { instance: WebViewerInstance | null }) {

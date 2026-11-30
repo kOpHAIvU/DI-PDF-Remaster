@@ -1,12 +1,12 @@
-import { IsEnum, IsNotEmpty } from 'class-validator';
+import { IsIn, IsMongoId } from 'class-validator';
 import { Types } from 'mongoose';
 
 import { AccessLevel } from '../schemas/pdf-file.schema';
 
 export class AddLinkPermissionDto {
-  @IsNotEmpty()
+  @IsMongoId()
   fileId: Types.ObjectId;
 
-  @IsEnum(AccessLevel)
-  access: AccessLevel;
+  @IsIn([AccessLevel.EDIT, AccessLevel.VIEW])
+  access: AccessLevel.EDIT | AccessLevel.VIEW;
 }

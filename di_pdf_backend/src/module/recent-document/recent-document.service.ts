@@ -1,13 +1,12 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import mongoose, { Model, Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 
 import { PaginationDto2 } from '@/common/dto/pagination2.dto';
 
-import { RecentDocument } from './schemas/recent-document.schema';
-import { PdfFilesService } from '../pdf-files/pdf-files.service';
 import { PdfFile } from './../pdf-files/schemas/pdf-file.schema';
 import { UpdateRecentDocumentDto } from './dto/update-recent-document.dto';
+import { RecentDocument } from './schemas/recent-document.schema';
 import { User } from '../user/schemas/user.schema';
 
 @Injectable()
@@ -19,22 +18,15 @@ export class RecentDocumentService {
     private pdfFileModel: Model<PdfFile>,
     @InjectModel(User.name)
     private readonly userModel: Model<User>,
-    private readonly pdfService: PdfFilesService,
   ) {}
 
+  /** Access to the file was checked by `FileAccessGuard` (`FileRole.READ`). */
   async create(fileId: string, userId: Types.ObjectId) {
-    const fiLeIdObject = new mongoose.Types.ObjectId(fileId);
     const recentDoc = await this.recentDocumentModel.findOne({
       fileId: fileId,
       userId,
     });
     console.log(recentDoc);
-
-    try {
-      await this.pdfService.getPdf(fiLeIdObject, userId, null);
-    } catch {
-      throw new BadRequestException('You have no permission');
-    }
 
     const newDate = new Date();
     if (recentDoc) {

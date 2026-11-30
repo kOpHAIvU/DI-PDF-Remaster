@@ -1,8 +1,8 @@
-import { IsNotEmpty } from 'class-validator';
+import { IsMongoId, IsNotEmpty } from 'class-validator';
 import { Types } from 'mongoose';
 
 export class DeleteLinkPermissionDto {
-  @IsNotEmpty()
+  @IsMongoId()
   fileId: Types.ObjectId;
 
   @IsNotEmpty()

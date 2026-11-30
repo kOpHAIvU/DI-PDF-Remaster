@@ -6,7 +6,8 @@ import { Loading } from '~/components/Loading';
 import { NoPermission } from '~/components/NoPermission';
 import { PermissionBox } from '~/components/PermissionBox';
 import { OnSave } from '~/components/Popup/OnSave';
-import { ShapeAnnotation, ShapePop } from '~/components/Popup/ShapePop';
+import { ShapePop } from '~/components/Popup/ShapePop';
+import { ShapeAnnotation } from '~/components/Popup/ShapePop/types';
 import { TextPop } from '~/components/Popup/TextPop';
 import { UploadWarning } from '~/components/Popup/UploadWarning';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
@@ -19,6 +20,7 @@ import { canEditDocument, isOwner } from '~/utils/access';
 import { AnnotationToolbar } from './components/AnnotationToolbar';
 import { ViewerControls } from './components/ViewerControls';
 import { ViewerHeader } from './components/ViewerHeader';
+import { DOWNLOAD_WARNING_MS, FREE_TEXT_SUBJECT, POPUP_MARGIN, POPUP_OFFSET, POPUP_SIZE } from './constants';
 import { useAnnotationAutosave } from './hooks/useAnnotationAutosave';
 import { replaceAnnotations, useAnnotationCollab } from './hooks/useAnnotationCollab';
 import { usePageNavigation } from './hooks/usePageNavigation';
@@ -28,12 +30,6 @@ import { useWebViewer } from './hooks/useWebViewer';
 
 /** Re-exported for existing imports; the types now live in `~/services/types`. */
 export type { PdfData, SharedLink, SharedUser } from '~/services/types';
-
-const POPUP_SIZE = { width: 300, height: 200 };
-const POPUP_MARGIN = 10;
-const POPUP_OFFSET = 50;
-const DOWNLOAD_WARNING_MS = 1000;
-const FREE_TEXT_SUBJECT = 'Free Text';
 
 /** Keeps the annotation popup inside the window. */
 const clampPopupPosition = (x: number, y: number) => ({
@@ -72,7 +68,7 @@ function PdfViewer() {
   });
   const annotationManager = isDocumentLoaded && instance ? instance.Core.annotationManager : null;
 
-  const broadcast = useAnnotationCollab(id, annotationManager, isImportingRef);
+  const broadcast = useAnnotationCollab(id, shared, annotationManager, isImportingRef);
   const autosave = useAnnotationAutosave(id, annotationManager, canEdit);
   const zoom = usePdfZoom(instance, isDocumentLoaded, viewerRef);
   const pages = usePageNavigation(instance, isDocumentLoaded);

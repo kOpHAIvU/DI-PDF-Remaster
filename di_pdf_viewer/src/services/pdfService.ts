@@ -2,25 +2,9 @@ import { ENV } from '~/config/env';
 import { getToken } from '~/utils/authToken';
 
 import { ApiError, apiRequest } from './apiClient';
+import { UPLOAD_TYPE } from './constants';
 import { documentService } from './documentService';
-import { PdfDetail, SharedLink } from './types';
-
-export const UPLOAD_TYPE = 'Default';
-
-interface PdfResponse {
-  url: string;
-  access: string;
-  annotation: { xfdf: string };
-  file: {
-    _id: string;
-    ownerId: string;
-    fileName: string;
-    sharedLink: SharedLink[];
-    sharedWith: { userId: string; access: string }[];
-    isPublic: boolean;
-    updatedAt: string;
-  };
-}
+import { PdfDetail, SharedLink, PdfResponse } from './types';
 
 export const pdfService = {
   getPdf: async (pdfId: string, shared?: string | null): Promise<PdfDetail> => {
@@ -89,8 +73,3 @@ export const pdfService = {
       xhr.send(body);
     }),
 };
-
-export const PDF_ERROR = {
-  NOT_FOUND: 'File id not found',
-  OUT_OF_MEMORY: 'Out of memory!',
-} as const;

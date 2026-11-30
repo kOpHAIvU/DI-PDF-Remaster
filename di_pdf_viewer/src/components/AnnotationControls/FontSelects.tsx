@@ -1,16 +1,10 @@
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@vulh/dsys';
 
 import { useTranslation } from '~/hooks/useTranslation';
-import { FONT_FAMILIES, MAX_FONT_SIZE } from '~/utils/annotationColor';
+import { FONT_FAMILIES } from '~/utils/annotationColor';
 
-const FONT_SIZES = Array.from({ length: MAX_FONT_SIZE + 1 }, (_, size) => `${size}pt`);
-
-interface FontSelectsProps {
-  fontFamily: string;
-  fontSize: string;
-  onFontFamilyChange: (fontFamily: string) => void;
-  onFontSizeChange: (fontSize: string) => void;
-}
+import { FONT_SIZES } from './constants';
+import { FontSelectsProps } from './types';
 
 export function FontSelects({ fontFamily, fontSize, onFontFamilyChange, onFontSizeChange }: FontSelectsProps) {
   const { t } = useTranslation();

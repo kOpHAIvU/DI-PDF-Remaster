@@ -1,28 +1,23 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import Redis from 'ioredis';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 
-import { PdfFile } from './../pdf-files/schemas/pdf-file.schema';
+import { PdfFileDocument } from './../pdf-files/file-access.types';
 import { CreateAnnotationDto } from './dto/create-annotation.dto';
 import { Annotation } from './schemas/annotation.schema';
 
 @Injectable()
 export class AnnotationsService {
   constructor(
-    @InjectModel(PdfFile.name)
-    private pdfFileModel: Model<PdfFile>,
     @InjectModel(Annotation.name)
     private annotationModel: Model<Annotation>,
     @Inject('REDIS_CLIENT') private readonly redisClient: Redis,
   ) {}
 
-  async create(createAnnotationDto: CreateAnnotationDto) {
-    const pdfId = new Types.ObjectId(createAnnotationDto.pdfId);
-
-    const file = await this.pdfFileModel.findById(pdfId);
-
-    if (!file) throw new BadRequestException('File not found');
+  /** Owner or Edit only (checked by `FileAccessGuard`). */
+  async create(file: PdfFileDocument, createAnnotationDto: CreateAnnotationDto) {
+    const pdfId = file._id;
 
     const annotation = await this.annotationModel.findOne({ pdfId });
 
@@ -56,21 +51,23 @@ export class AnnotationsService {
     return annotation;
   }
 
-  async findOne(fileId: string) {
-    const annotation = await this.annotationModel.findOne({ pdfId: fileId });
+  /** Any access (checked by `FileAccessGuard`). */
+  async findOne(file: PdfFileDocument) {
+    const annotation = await this.annotationModel.findOne({ pdfId: file._id });
 
     if (!annotation) throw new BadRequestException('Annotation not found!');
 
     return annotation;
   }
 
-  async remove(fileId: string) {
-    const pdfId = new Types.ObjectId(fileId);
-    const annotation = await this.annotationModel.findById({ pdfId });
+  /** Owner only (checked by `FileAccessGuard`). */
+  async remove(file: PdfFileDocument) {
+    const pdfId = file._id;
+    const annotation = await this.annotationModel.findOne({ pdfId });
 
     if (!annotation) throw new BadRequestException('Annotation not found!');
 
-    await this.annotationModel.deleteOne({ pdfId: new Types.ObjectId(fileId) });
+    await this.annotationModel.deleteOne({ pdfId });
     return annotation;
   }
 }

@@ -13,6 +13,7 @@ import { hashPasswordHelper } from '@/common/helpers/util';
 import { CreateUserDto } from './dto/create-user.dto';
 import { SearchFileDto } from './dto/search-file.dto';
 import { User } from './schemas/user.schema';
+import { PdfFileDocument } from '../pdf-files/file-access.types';
 import { PdfFile } from '../pdf-files/schemas/pdf-file.schema';
 
 @Injectable()
@@ -76,13 +77,10 @@ export class UserService {
     };
   }
 
-  async searchUser(search: SearchFileDto, paginationDto: PaginationDto) {
-    const fileId = new Types.ObjectId(search.fileId);
-    const file = await this.pdfFileModel.findById(fileId);
+  /** Owner only (checked by `FileAccessGuard`): only the owner can share, so only they look people up. */
+  async searchUser(file: PdfFileDocument, search: SearchFileDto, paginationDto: PaginationDto) {
     const { page = 1, limit = 10 } = paginationDto;
     const skip = (page - 1) * limit;
-
-    if (!file) throw new BadRequestException('File not found.');
 
     const excludedUserIds = [file.ownerId, ...file.sharedWith.map((u) => u.userId)];
 

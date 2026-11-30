@@ -25,6 +25,7 @@ import { useEffect, useState } from 'react';
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
 
+import { ViewerControlsProps } from './types';
 import { MAX_ZOOM, MIN_ZOOM, ZOOM_LEVELS } from '../hooks/usePdfZoom';
 
 function IconButton({
@@ -43,16 +44,6 @@ function IconButton({
       <Icon icon={icon} size="sm" />
     </Button>
   );
-}
-
-interface ViewerControlsProps {
-  zoomLevel: number;
-  onZoomChange: (level: number) => void;
-  onZoomIn: () => void;
-  onZoomOut: () => void;
-  currentPage: number;
-  totalPages: number;
-  onGoToPage: (page: number) => void;
 }
 
 /** Floating zoom + page navigation bar under the document. */

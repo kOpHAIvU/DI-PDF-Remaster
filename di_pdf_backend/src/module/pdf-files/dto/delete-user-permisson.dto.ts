@@ -1,10 +1,10 @@
-import { IsNotEmpty } from 'class-validator';
+import { IsMongoId } from 'class-validator';
 import { Types } from 'mongoose';
 
 export class DeleteUserPermissionDto {
-  @IsNotEmpty()
+  @IsMongoId()
   fileId: Types.ObjectId;
 
-  @IsNotEmpty()
+  @IsMongoId()
   userId: Types.ObjectId;
 }

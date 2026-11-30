@@ -1,16 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  UseInterceptors,
-  UploadedFile,
-  Request,
-  Query,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Delete, UseInterceptors, UploadedFile, Request } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 import { Public } from '@/common/decorator/customize';
@@ -21,6 +9,8 @@ import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
 import { DeleteLinkPermissionDto } from './dto/delete-link-permisson.dto';
 import { DeleteUserPermissionDto } from './dto/delete-user-permisson.dto';
 import { IsPublicDto } from './dto/is-public.dto';
+import { CurrentFile, RequireFileRole } from './file-access.decorator';
+import { FileContext, FileRole } from './file-access.types';
 import { PdfFilesService } from './pdf-files.service';
 @Controller('pdf-files')
 export class PdfFilesController {
@@ -49,35 +39,42 @@ export class PdfFilesController {
 
   @Get(':id')
   @Public()
-  async getPdf(@Param('id') id: string, @Request() req, @Query('shared') shared: string) {
-    return await this.pdfFilesService.getPdf(id, req?.user?._id, shared);
+  @RequireFileRole(FileRole.READ, { allowShareLink: true })
+  async getPdf(@CurrentFile() fileContext: FileContext, @Request() req) {
+    return await this.pdfFilesService.getPdf(fileContext, req?.user?._id);
   }
 
   @Patch('public')
-  async setIsPublic(@Body() body: IsPublicDto, @Request() req) {
-    return await this.pdfFilesService.setIsPublic(body, req.user._id);
+  @RequireFileRole(FileRole.OWNER, { from: { in: 'body', key: 'fileId' } })
+  async setIsPublic(@CurrentFile() { file }: FileContext, @Body() body: IsPublicDto) {
+    return await this.pdfFilesService.setIsPublic(file, body.isPublic);
   }
 
   @Post('add-user-permission')
-  async addUserPermission(@Request() req, @Body() userPermission: AddUserPermissionDto) {
-    return await this.pdfFilesService.addUserPermission(req.user._id, userPermission);
+  @RequireFileRole(FileRole.OWNER, { from: { in: 'body', key: 'fileId' } })
+  async addUserPermission(
+    @CurrentFile() { file }: FileContext,
+    @Request() req,
+    @Body() userPermission: AddUserPermissionDto,
+  ) {
+    return await this.pdfFilesService.addUserPermission(file, req.user._id, userPermission);
   }
 
   @Post('add-link-permission')
-  async addLinkPermission(@Request() req, @Body() addLinkPermission: AddLinkPermissionDto) {
-    return await this.pdfFilesService.addLinkPermission(req.user._id, addLinkPermission);
+  @RequireFileRole(FileRole.OWNER, { from: { in: 'body', key: 'fileId' } })
+  async addLinkPermission(@CurrentFile() { file }: FileContext, @Body() addLinkPermission: AddLinkPermissionDto) {
+    return await this.pdfFilesService.addLinkPermission(file, addLinkPermission.access);
   }
 
-  @Patch('update-user-permission')
-  async updateUserPermission(@Request() req) {}
-
   @Delete('delete-user-permission')
-  async removeUserPermission(@Request() req, @Body() body: DeleteUserPermissionDto) {
-    return await this.pdfFilesService.removeUserPermission(req.user._id, body);
+  @RequireFileRole(FileRole.OWNER, { from: { in: 'body', key: 'fileId' } })
+  async removeUserPermission(@CurrentFile() { file }: FileContext, @Body() body: DeleteUserPermissionDto) {
+    return await this.pdfFilesService.removeUserPermission(file, body.userId);
   }
 
   @Delete('delete-link-permission')
-  async removeLinkPermission(@Request() req, @Body() body: DeleteLinkPermissionDto) {
-    return await this.pdfFilesService.removeLinkPermission(req.user._id, body);
+  @RequireFileRole(FileRole.OWNER, { from: { in: 'body', key: 'fileId' } })
+  async removeLinkPermission(@CurrentFile() { file }: FileContext, @Body() body: DeleteLinkPermissionDto) {
+    return await this.pdfFilesService.removeLinkPermission(file, body.token);
   }
 }

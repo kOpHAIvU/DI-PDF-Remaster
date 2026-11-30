@@ -1,26 +1,10 @@
 import { faXmark } from '@fortawesome/free-solid-svg-icons';
 import { Alert, AlertDescription, AlertTitle, Button, Icon, Progress, Spinner } from '@vulh/dsys';
-import { ReactNode } from 'react';
 
 import { useTranslation } from '~/hooks/useTranslation';
 
-export type ToastVariant = 'success' | 'error' | 'progress' | 'saving';
-
-const ALERT_VARIANT = {
-  success: 'success',
-  error: 'destructive',
-  progress: 'info',
-  saving: 'info',
-} as const;
-
-interface StatusToastProps {
-  variant: ToastVariant;
-  title: ReactNode;
-  description?: ReactNode;
-  /** 0–100; renders a progress bar under the title. */
-  progress?: number;
-  onClose?: () => void;
-}
+import { ALERT_VARIANT } from './constants';
+import { StatusToastProps } from './types';
 
 /** Bottom-right status toast (dsys Alert). Shared by the Popup/* components. */
 export function StatusToast({ variant, title, description, progress, onClose }: StatusToastProps) {

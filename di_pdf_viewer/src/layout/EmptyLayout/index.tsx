@@ -1,8 +1,6 @@
 import React from 'react';
 
-interface EmptyLayoutProps {
-  children: React.ReactNode;
-}
+import { EmptyLayoutProps } from './types';
 
 const EmptyLayout: React.FC<EmptyLayoutProps> = ({ children }) => {
   return (

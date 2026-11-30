@@ -1,0 +1,1 @@
+export const ACTIVATION_SESSION_MS = 30 * 60 * 1000;

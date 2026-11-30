@@ -1,13 +1,12 @@
 import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
 import { Alert, AlertDescription, Button, cn, Icon, Input, Label, Separator, Spinner, Text } from '@vulh/dsys';
-import { ComponentProps, ReactNode, useState } from 'react';
+import { ReactNode, useState } from 'react';
 
 import { useTranslation } from '~/hooks/useTranslation';
 import { authService } from '~/services/authService';
 
-/** Pieces shared by the SignIn and SignUp pages. */
-
-const GOOGLE_LOGO = 'https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg';
+import { GOOGLE_LOGO } from './constants';
+import { FormFieldProps } from './types';
 
 export function GoogleAuthButton() {
   const { t } = useTranslation();
@@ -34,17 +33,6 @@ export function OrDivider() {
       <Separator className="flex-1" />
     </div>
   );
-}
-
-type InputProps = ComponentProps<typeof Input>;
-
-interface FormFieldProps extends Omit<InputProps, 'id'> {
-  id: string;
-  label: ReactNode;
-  /** Already-translated error message; field is highlighted when set. */
-  error?: string | null;
-  /** Renders a show/hide toggle and switches the input type. */
-  isPassword?: boolean;
 }
 
 export function FormField({ id, label, error, isPassword, className, ...inputProps }: FormFieldProps) {

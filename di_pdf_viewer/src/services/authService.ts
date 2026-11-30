@@ -1,16 +1,7 @@
 import { ENV } from '~/config/env';
 
 import { apiRequest } from './apiClient';
-
-interface TokenPayload {
-  access_token: string;
-}
-
-interface RegisterPayload {
-  fullName: string;
-  gmail: string;
-  password: string;
-}
+import { RegisterPayload, TokenPayload } from './types';
 
 export const authService = {
   googleLoginUrl: `${ENV.BE_URI}/auth/google/callback`,
@@ -32,5 +23,3 @@ export const authService = {
       auth: false,
     }),
 };
-
-export const SUCCESS_MESSAGE = 'Success';

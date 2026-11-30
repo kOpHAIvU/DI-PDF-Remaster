@@ -7,7 +7,7 @@ import { SHAPE_TOOLS } from '~/constants/annotationTools';
 import { useTranslation } from '~/hooks/useTranslation';
 import { COLORS, RgbaColor, toOpacity } from '~/utils/annotationColor';
 
-type StyleTab = 'fill' | 'stroke';
+import { StyleTab } from './types';
 
 /** Toolbar dropdown: pick a shape tool and the style new shapes are drawn with. */
 export function Shape({ instance }: { instance: WebViewerInstance | null }) {

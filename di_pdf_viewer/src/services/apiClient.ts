@@ -1,11 +1,7 @@
 import { ENV } from '~/config/env';
 import { getToken } from '~/utils/authToken';
 
-/** Backend envelope: every endpoint answers `{ message, data }`. */
-export interface ApiResponse<T> {
-  message: string;
-  data: T;
-}
+import { ApiResponse, QueryValue, RequestOptions } from './types';
 
 export class ApiError extends Error {
   constructor(
@@ -16,17 +12,6 @@ export class ApiError extends Error {
     super(message);
     this.name = 'ApiError';
   }
-}
-
-type QueryValue = string | number | boolean | null | undefined;
-
-interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
-  body?: unknown;
-  query?: Record<string, QueryValue>;
-  /** Send the `Authorization: Bearer` header (default true). */
-  auth?: boolean;
-  signal?: AbortSignal;
 }
 
 const buildUrl = (path: string, query?: Record<string, QueryValue>) => {

@@ -1,4 +1,3 @@
-import { Core, WebViewerInstance } from '@pdftron/webviewer';
 import { Card } from '@vulh/dsys';
 import { useEffect, useState } from 'react';
 
@@ -13,12 +12,7 @@ import { FontSelects } from '~/components/AnnotationControls/FontSelects';
 import { useTranslation } from '~/hooks/useTranslation';
 import { COLORS, OPAQUE_COLORS, RgbaColor, toOpacity, toPDFColor, toPlainColorObject } from '~/utils/annotationColor';
 
-type FrameTab = 'fill' | 'border';
-
-interface TextPopProps {
-  instance: WebViewerInstance | null;
-  selectedAnnot: Core.Annotations.FreeTextAnnotation;
-}
+import { FrameTab, TextPopProps } from './types';
 
 /** Floating editor for the currently selected free-text annotation. */
 export function TextPop({ instance, selectedAnnot }: TextPopProps) {
