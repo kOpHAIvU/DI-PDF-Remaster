@@ -46,7 +46,7 @@ You also need a MongoDB database, an AWS S3 bucket, a Gmail app password, Google
 
 - 📂 **Documents**
   - Upload from your computer (file picker or drag and drop) or import from Google Drive
-  - PDF only, up to 20 MB, password-protected PDFs refused, 1 GB of storage per user
+  - PDF only, up to 20 MB (checked by the browser and the API), password-protected PDFs refused, 1 GB of storage per user
   - Recent documents list with infinite scroll and date sorting
 
 - 👁 **Viewer**
@@ -108,7 +108,6 @@ Test coverage is still thin: the backend's main suite is `file-access.guard.spec
 - Deleting or renaming files, and removing them from Recent
 - Change password / forgot password
 - Dark mode for the app and viewer
-- Server-side upload type and size checks
 
 See the **Known issues** section of each document for details.
 

@@ -66,7 +66,8 @@
       "passwordProtected": "Please ensure the upload file does not require any password.",
       "outOfStorage": "You have used up all 1GB of space.",
       "driveTokenMissing": "Google Drive access token not found.",
-      "driveLoadFailed": "Failed to load file from Google Drive."
+      "driveLoadFailed": "Failed to load file from Google Drive.",
+      "uploadFailed": "The file could not be uploaded. Please try again."
     }
   },
   "viewer": {

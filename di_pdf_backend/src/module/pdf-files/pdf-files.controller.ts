@@ -12,29 +12,15 @@ import { IsPublicDto } from './dto/is-public.dto';
 import { CurrentFile, RequireFileRole } from './file-access.decorator';
 import { FileContext, FileRole } from './file-access.types';
 import { PdfFilesService } from './pdf-files.service';
+import { PDF_UPLOAD_OPTIONS } from './pdf-upload';
 @Controller('pdf-files')
 export class PdfFilesController {
   constructor(private readonly pdfFilesService: PdfFilesService) {}
 
   @Post('upload')
-  @UseInterceptors(
-    FileInterceptor('file', {
-      // limits: {
-      //   fileSize: 20 * 1024 * 1024,
-      // },
-      // storage: diskStorage({
-      //   filename: (req, file, cb) => {
-      //     cb(null, file.originalname);
-      //   },
-      // }),
-      // fileFilter: (req, file, cb) => {
-      //   console.log(`Uploading file: ${file.filename}, size limit: 20MB`);
-      //   cb(null, true);
-      // },
-    }),
-  )
-  async uploadPdf(@UploadedFile() file: Express.Multer.File, @Request() req, @Body() fileSize: CreatePdfFileDto) {
-    return await this.pdfFilesService.uploadPdf(file, req.user._id, fileSize);
+  @UseInterceptors(FileInterceptor('file', PDF_UPLOAD_OPTIONS))
+  async uploadPdf(@UploadedFile() file: Express.Multer.File, @Request() req, @Body() body: CreatePdfFileDto) {
+    return await this.pdfFilesService.uploadPdf(file, req.user._id, body);
   }
 
   @Get(':id')

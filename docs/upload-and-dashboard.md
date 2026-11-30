@@ -6,16 +6,16 @@ This document covers the Dashboard (`/`): the Recent documents list and every wa
 
 | Area | Files |
 |---|---|
-| Backend | `di_pdf_backend/src/module/pdf-files/pdf-files.controller.ts` (`upload`), `pdf-files.service.ts` (`uploadPdf`), `dto/create-pdf-file.dto.ts`, `aws/aws.service.ts`, `module/recent-document/*`, `module/user/schemas/user.schema.ts` (`usedStorage`) |
+| Backend | `di_pdf_backend/src/module/pdf-files/pdf-files.controller.ts` (`upload`), `pdf-upload.ts` (Multer options, PDF signature check), `pdf-files.constants.ts`, `pdf-files.service.ts` (`uploadPdf`, `rollbackUpload`), `dto/create-pdf-file.dto.ts`, `aws/aws.service.ts`, `module/recent-document/*`, `module/user/schemas/user.schema.ts` (`usedStorage`) |
 | Frontend | `di_pdf_viewer/src/views/DashBoard` (`index.tsx`, `components/DocumentTable.tsx`, `hooks/usePdfUpload.ts`, `hooks/useGoogleDrivePicker.ts`, `hooks/useRecentDocuments.ts`), `components/DocsEmpty`, `components/GuestDashboard`, `components/Popup/Upload*`, `services/pdfService.ts`, `services/documentService.ts`, `utils/file.ts`, `hooks/useInfiniteScroll.ts` |
 
 **Limits**
 
 | Limit | Value | Enforced by |
 |---|---|---|
-| File type | `application/pdf` only | Browser only (`isValidUploadFile`). The file input also filters `.pdf` |
-| File size | 20 MB (`MAX_UPLOAD_SIZE`) | Browser only. The Multer limit in the controller is commented out |
-| Storage per user | 1 GB (`1000000000` bytes, `usedStorage`) | Server, using the `fileSize` **the client sends** |
+| File type | `application/pdf` only | Browser (`isValidUploadFile`, the file input filters `.pdf`) **and** server: Multer refuses other MIME types, and the bytes must start with `%PDF-` |
+| File size | 20 MB (`MAX_UPLOAD_SIZE` / `MAX_UPLOAD_SIZE_BYTES`) | Browser and server (Multer `limits.fileSize`, 413 above it) |
+| Storage per user | 1 GB (`STORAGE_LIMIT_BYTES`, `usedStorage`) | Server, using the size **it measured**. Reserved in one atomic update, so parallel uploads can't go over |
 | Password-protected PDFs | Refused | Browser only (pdf.js `PasswordException`) |
 
 ---
@@ -54,8 +54,8 @@ Three entry points all go through `usePdfUpload.upload(file)`:
 3. **Google Drive**: see section C.
 
 ```
-file ─▶ isValidUploadFile ─▶ isPasswordProtectedPdf ─▶ POST /pdf-files/upload (multipart: file, fileName, fileSize, type)
-     ─▶ quota check ─▶ S3 put (pdfs/<timestamp>-<name>) ─▶ PdfFile + RecentDocument + Annotation created
+file ─▶ isValidUploadFile ─▶ isPasswordProtectedPdf ─▶ POST /pdf-files/upload (multipart: file, fileName, type)
+     ─▶ Multer type/size check ─▶ %PDF- check ─▶ reserve quota ─▶ S3 put (pdfs/<uuid>-<name>) ─▶ PdfFile + RecentDocument + Annotation created
      ─▶ success toast (1 s) ─▶ Recent list reloaded from page 1
 ```
 
@@ -64,9 +64,13 @@ file ─▶ isValidUploadFile ─▶ isPasswordProtectedPdf ─▶ POST /pdf-fil
 | B1 | Not a PDF, or larger than 20 MB | Warning toast `dashboard.errors.invalidFile` (2 s). No request |
 | B2 | Password-protected PDF | Warning toast `dashboard.errors.passwordProtected`. No request |
 | B3 | Signed out (API called directly) | 401 from `JwtAuthGuard` |
-| B4 | `usedStorage + fileSize` > 1 GB | 400 `Out of memory!`, warning toast `dashboard.errors.outOfStorage` |
-| B5 | Any other server or network error | The progress popup closes. **No message**, only `console.error` |
-| B6 | Success | Quota increased, file stored in S3, a `PdfFile` (private, `type` = `DEFAULT` unless sent), a Recent entry and an annotation document are created. Success toast, then the list reloads |
+| B4 | API called without a file | 400 `No file was uploaded` |
+| B5 | API gets a non-PDF MIME type, or bytes that don't start with `%PDF-` | 400 `Only PDF files can be uploaded`, warning toast `dashboard.errors.invalidFile` |
+| B6 | API gets more than 20 MB | 413 `File too large`, warning toast `dashboard.errors.invalidFile` |
+| B7 | `usedStorage` + the file's real size > 1 GB | 400 `Out of memory!`, warning toast `dashboard.errors.outOfStorage`. Nothing is stored |
+| B8 | S3 or the database fails after the quota was reserved | The quota is given back, and the S3 object, file, Recent entry and annotation document created so far are removed. Warning toast `dashboard.errors.uploadFailed` |
+| B9 | Any other server or network error | Warning toast `dashboard.errors.uploadFailed` |
+| B10 | Success | Quota increased by the real size, file stored in S3, a `PdfFile` (private, `type` = `DEFAULT` unless sent, `fileSize` = real size), a Recent entry and an **empty** annotation document are created. Success toast, then the list reloads |
 
 While uploading, the `UploadProcess` popup is shown. `pdfService.upload` can report progress (it uses XHR), but the Dashboard doesn't pass a progress callback, so no percentage is displayed.
 
@@ -85,7 +89,7 @@ Uses `react-google-drive-picker` with `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `NEXT_P
 | C3 | No Google access token available | `dashboard.errors.driveTokenMissing` |
 | C4 | Drive download returns non-2xx | `dashboard.errors.invalidFile` |
 | C5 | Network error during the download | `dashboard.errors.driveLoadFailed` |
-| C6 | Downloaded | Same checks and results as B1–B6 |
+| C6 | Downloaded | Same checks and results as B1–B10 |
 
 ---
 
@@ -93,13 +97,8 @@ Uses `react-google-drive-picker` with `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `NEXT_P
 
 | # | Issue | Where | Scenarios |
 |---|---|---|---|
-| 1 | Type and size are only checked in the browser. The API accepts any file of any size | `pdf-files.controller.ts` (Multer `limits`/`fileFilter` commented out) | B1 |
-| 2 | The quota trusts the client's `fileSize` instead of `file.size` from Multer, so the quota can be bypassed or broken with a fake value | `pdf-files.service.ts` → `uploadPdf` | B4 |
-| 3 | The quota is increased **before** the S3 upload. If S3 or the database fails, the storage stays counted | `uploadPdf` | B5 |
-| 4 | Every new file's annotation document starts with a hard-coded XFDF containing six link annotations to `daa.uit.edu.vn` (leftover test data) | `uploadPdf`, `annotations.service.ts` | B6 |
-| 5 | There is no way to delete or rename a file, or remove it from Recent. `GET/PATCH/DELETE /recent-document/:id` are scaffold stubs that return placeholder strings | `recent-document.service.ts` | — |
-| 6 | Used storage is never shown to the user, and deleting files (if it existed) wouldn't give it back | — | — |
-| 7 | Generic upload errors show no message | `usePdfUpload.ts` | B5 |
-| 8 | The Drive access token is read from the previous `authResponse`, so the very first pick after loading the page may fail with `driveTokenMissing` until the picker is opened again (not yet verified in a browser) | `useGoogleDrivePicker.ts` | C3 |
-| 9 | Recent sorting loads every entry and parses a localized date string. Dates are stored as `vi-VN` strings, not `Date` | `recent-document.service.ts` → `findAll` | A4 |
-| 10 | `uploadPdf` logs the whole file buffer with `console.log` | `uploadPdf` | B6 |
+| 1 | There is no way to delete or rename a file, or remove it from Recent. `GET/PATCH/DELETE /recent-document/:id` are scaffold stubs that return placeholder strings | `recent-document.service.ts` | — |
+| 2 | Used storage is never shown to the user, and deleting files (if it existed) wouldn't give it back | — | — |
+| 3 | The Drive access token is read from the previous `authResponse`, so the very first pick after loading the page may fail with `driveTokenMissing` until the picker is opened again (not yet verified in a browser) | `useGoogleDrivePicker.ts` | C3 |
+| 4 | Recent sorting loads every entry and parses a localized date string. Dates are stored as `vi-VN` strings, not `Date` | `recent-document.service.ts` → `findAll` | A4 |
+| 5 | Password-protected PDFs are only refused in the browser | `usePdfUpload.ts` | B2 |

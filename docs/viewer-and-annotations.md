@@ -112,6 +112,5 @@ Every local add, modify or delete exports the **whole document's XFDF**, broadca
 | 2 | Save failures are silent | `useAnnotationAutosave.ts` | E4 |
 | 3 | Read-only mode is decided once when WebViewer mounts. A role change while the page is open needs a reload | `useWebViewer.ts` | A4, A5 |
 | 4 | The whole XFDF is saved every time, so two editors saving close together overwrite each other (last write wins) | `annotations.service.ts` → `create` | E2 |
-| 5 | New files start with six leftover `daa.uit.edu.vn` link annotations | `pdf-files.service.ts`, `annotations.service.ts` | A6 |
-| 6 | The toolbar has no highlight, ink, sticky note or signature tools | `constants/annotationTools.ts` | D |
-| 7 | No dark mode for the viewer yet (the app's Toaster is fixed to `theme="light"`) | `app/providers.tsx` | — |
+| 5 | The toolbar has no highlight, ink, sticky note or signature tools | `constants/annotationTools.ts` | D |
+| 6 | No dark mode for the viewer yet (the app's Toaster is fixed to `theme="light"`) | `app/providers.tsx` | — |

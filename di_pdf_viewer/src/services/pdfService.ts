@@ -45,7 +45,6 @@ export const pdfService = {
       const body = new FormData();
       body.append('file', file);
       body.append('fileName', file.name);
-      body.append('fileSize', file.size.toString());
       body.append('type', UPLOAD_TYPE);
 
       const xhr = new XMLHttpRequest();

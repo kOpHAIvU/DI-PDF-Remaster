@@ -100,6 +100,5 @@ Both are started by `main.ts` and are required for the backend to work fully. Th
 | 3 | No presence: users can't see who else has the file open | — | — |
 | 4 | The socket gateway allows CORS from any origin (`origin: '*'`), unlike the HTTP API, which only allows `FE_URI` | `gateway.module.ts` | — |
 | 5 | The IndexedDB cache is kept after logout and has no expiry or size limit, so PDFs stay on a shared computer | `AuthContext.tsx`, `utils/indexedDB.ts` | B5 |
-| 6 | When a file has no annotation document, `annotations.service.ts` writes the annotation JSON to Redis under the **file id**, the same key `getPdf` uses for the download URL. The next open would return that JSON as the URL | `annotations.service.ts` → `create` | — |
-| 7 | Redis and RabbitMQ hosts are hard-coded to `localhost`, so they can't be configured for Docker Compose or deployment | `main.ts`, `redis.module.ts`, `email.module.ts` | C |
-| 8 | The email queue isn't durable, so queued emails are lost if RabbitMQ restarts | `email.module.ts` | C |
+| 6 | Redis and RabbitMQ hosts are hard-coded to `localhost`, so they can't be configured for Docker Compose or deployment | `main.ts`, `redis.module.ts`, `email.module.ts` | C |
+| 7 | The email queue isn't durable, so queued emails are lost if RabbitMQ restarts | `email.module.ts` | C |

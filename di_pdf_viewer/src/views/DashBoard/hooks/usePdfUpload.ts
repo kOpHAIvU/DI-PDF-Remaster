@@ -10,6 +10,20 @@ import { isPasswordProtectedPdf, isValidUploadFile } from '~/utils/file';
 const WARNING_MS = 2000;
 const SUCCESS_MS = 1000;
 
+/** Maps an upload failure to the i18n key of the warning to show. */
+const uploadErrorKey = (error: unknown) => {
+  if (!(error instanceof ApiError)) return 'dashboard.errors.uploadFailed';
+  switch (error.message) {
+    case PDF_ERROR.OUT_OF_MEMORY:
+      return 'dashboard.errors.outOfStorage';
+    case PDF_ERROR.ONLY_PDF:
+    case PDF_ERROR.FILE_TOO_LARGE:
+      return 'dashboard.errors.invalidFile';
+    default:
+      return 'dashboard.errors.uploadFailed';
+  }
+};
+
 /**
  * Validates and uploads a PDF, driving the warning / progress / success toasts.
  * `onUploaded` runs after the success toast closes (Dashboard reloads its list there).
@@ -48,9 +62,7 @@ export function usePdfUpload(onUploaded: () => void) {
         showSuccessToast(onUploaded);
       } catch (error) {
         console.error('Upload failed:', error);
-        if (error instanceof ApiError && error.message === PDF_ERROR.OUT_OF_MEMORY) {
-          showWarning('dashboard.errors.outOfStorage');
-        }
+        showWarning(uploadErrorKey(error));
       } finally {
         setIsUploading(false);
       }

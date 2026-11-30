@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { InjectModel } from '@nestjs/mongoose';
 import Redis from 'ioredis';
@@ -11,14 +11,28 @@ import { AddUserPermissionDto } from './dto/add-user-permission.dto';
 import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
 import { GRANTABLE_ACCESS, GrantableAccess, isFileOwner, isGrantable, OWNER_ACCESS, sameId } from './file-access';
 import { FileContext, PdfFileDocument } from './file-access.types';
-import { MAKE_PUBLIC_FIRST, PRESIGNED_URL_CACHE_SECONDS, PRESIGNED_URL_TTL_SECONDS } from './pdf-files.constants';
+import {
+  MAKE_PUBLIC_FIRST,
+  NO_FILE_UPLOADED,
+  ONLY_PDF_ALLOWED,
+  OUT_OF_STORAGE,
+  PDF_MIME_TYPE,
+  PRESIGNED_URL_CACHE_SECONDS,
+  PRESIGNED_URL_TTL_SECONDS,
+  STORAGE_LIMIT_BYTES,
+  USER_NOT_FOUND,
+} from './pdf-files.constants';
+import { isPdfBuffer } from './pdf-upload';
 import { AccessLevel, FileType, PdfFile } from './schemas/pdf-file.schema';
+import { EMPTY_XFDF } from '../annotations/annotations.constants';
 import { Annotation } from '../annotations/schemas/annotation.schema';
 import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
 import { User } from '../user/schemas/user.schema';
 
 @Injectable()
 export class PdfFilesService {
+  private readonly logger = new Logger(PdfFilesService.name);
+
   constructor(
     @InjectModel(PdfFile.name)
     private pdfFileModel: Model<PdfFile>,
@@ -33,51 +47,77 @@ export class PdfFilesService {
     private readonly awsService: AwsService,
   ) {}
 
-  async uploadPdf(file: Express.Multer.File, userId: Types.ObjectId | string, fileSizeDto: CreatePdfFileDto) {
-    const user = await this.userModel.findById(userId);
+  /**
+   * Stores an uploaded PDF. The size is measured here, never taken from the client, and the storage quota is
+   * reserved in one atomic update so parallel uploads can't overshoot it. If anything after the reservation
+   * fails, the quota is given back and whatever was already created is removed.
+   */
+  async uploadPdf(file: Express.Multer.File | undefined, userId: Types.ObjectId | string, dto: CreatePdfFileDto) {
+    if (!file) throw new BadRequestException(NO_FILE_UPLOADED);
+    if (!isPdfBuffer(file.buffer)) throw new BadRequestException(ONLY_PDF_ALLOWED);
 
-    if (!user) throw new BadRequestException('User not found!');
+    const size = file.size;
+    const reserved = await this.userModel.findOneAndUpdate(
+      // `usedStorage: null` also matches accounts created without the field.
+      { _id: userId, $or: [{ usedStorage: null }, { usedStorage: { $lte: STORAGE_LIMIT_BYTES - size } }] },
+      { $inc: { usedStorage: size } },
+    );
+    if (!reserved) {
+      if (!(await this.userModel.exists({ _id: userId }))) throw new BadRequestException(USER_NOT_FOUND);
+      throw new BadRequestException(OUT_OF_STORAGE);
+    }
 
-    console.log(file.buffer);
+    const storagePath = `pdfs/${uuidv4()}-${file.originalname}`;
+    let pdfId: Types.ObjectId | undefined;
+    try {
+      await this.awsService.uploadFile(storagePath, file.buffer, PDF_MIME_TYPE);
 
-    let storagePath: string = '';
-    const newTotal = (Number(user.usedStorage) ?? 0) + Number(fileSizeDto.fileSize);
-    if (newTotal > 1000000000) throw new BadRequestException('Out of memory!');
+      const newPdfFile = await this.pdfFileModel.create({
+        fileName: dto.fileName,
+        fileSize: size,
+        storagePath,
+        ownerId: userId,
+        type: dto.type ?? FileType.DEFAULT,
+      });
+      pdfId = newPdfFile._id;
 
-    await this.userModel.updateOne({ _id: userId }, { $set: { usedStorage: newTotal } });
+      const newRecent = await this.recentDocumentModel.create({
+        fileId: newPdfFile._id.toString(),
+        userId: userId,
+        date: new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
+      });
 
-    const fileKey = `pdfs/${Date.now()}-${file.originalname}`;
-    await this.awsService.uploadFileAndGetPresignedUrl(fileKey, file.buffer, file.mimetype, 3600);
+      const newAnnotation = await this.annotationModel.create({ pdfId: newPdfFile._id, xfdf: EMPTY_XFDF });
 
-    storagePath = fileKey;
-    const type = fileSizeDto.type || FileType.DEFAULT;
+      return { newRecent, newPdfFile, newAnnotation };
+    } catch (error) {
+      await this.rollbackUpload(userId, size, storagePath, pdfId);
+      throw error;
+    }
+  }
 
-    const newPdfFile = await this.pdfFileModel.create({
-      fileName: fileSizeDto.fileName,
-      fileSize: fileSizeDto.fileSize,
-      storagePath,
-      ownerId: userId,
-      type,
-    });
-
-    const newRecent = await this.recentDocumentModel.create({
-      fileId: newPdfFile._id.toString(),
-      userId: userId,
-      date: new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
-    });
-
-    const xfdfDefault = `<?xml version="1.0" encoding="UTF-8" ?><xfdf xmlns="http://ns.adobe.com/xfdf/" xml:space="preserve"><pdf-info xmlns="http://www.pdftron.com/pdfinfo" version="2" import-version="4" /><fields /><annots><link page="0" rect="205.5,764.25,303,776.25" flags="print" name="b42c7108e90b6a20-82d75d7de885f322" width="0" style="solid"><apref gennum="0" objnum="7" x="205.5" y="776.25"/><OnActivation><Action Trigger="U"><URI Name="https://daa.uit.edu.vn/"/></Action></OnActivation></link><link page="0" rect="303,764.25,410.25,776.25" flags="print" name="b42c7109e90b6a21-82d75d7ce885f321" width="0" style="solid"><apref gennum="0" objnum="8" x="303" y="776.25"/><OnActivation><Action Trigger="U"><URI Name="https://daa.uit.edu.vn/"/></Action></OnActivation></link><link page="0" rect="29.25,744,63,752.25" flags="print" name="b42c710ae90b6a22-82d75d7be885f320" width="0" style="solid"><apref gennum="0" objnum="9" x="29.25" y="752.25"/><OnActivation><Action Trigger="U"><URI Name="https://daa.uit.edu.vn/"/></Action></OnActivation></link><link page="0" rect="63,744,72,752.25" flags="print" name="b42c710be90b6a23-82d75d7ae885f31f" width="0" style="solid"><apref gennum="0" objnum="10" x="63" y="752.25"/><OnActivation><Action Trigger="U"><URI Name="https://daa.uit.edu.vn/"/></Action></OnActivation></link><link page="0" rect="80.25,744,111,752.25" flags="print" name="b42c710ce90b6a24-82d75d79e885f31e" width="0" style="solid"><apref gennum="0" objnum="11" x="80.25" y="752.25"/><OnActivation><Action Trigger="U"><URI Name="https://daa.uit.edu.vn/user"/></Action></OnActivation></link><link page="0" rect="111,744,135,752.25" flags="print" name="b42c710de90b6a25-82d75d78e885f31d" width="0" style="solid"><apref gennum="0" objnum="12" x="111" y="752.25"/><OnActivation><Action Trigger="U"><URI Name="https://daa.uit.edu.vn/user"/></Action></OnActivation></link></annots><pages><defmtx matrix="1,0,0,-1,0,792" /></pages></xfdf>`;
-
-    const newAnnotation = await this.annotationModel.create({
-      pdfId: newPdfFile._id,
-      xfdf: xfdfDefault,
-    });
-
-    return {
-      newRecent,
-      newPdfFile,
-      newAnnotation,
-    };
+  /** Undoes a failed upload. Each step is best effort, so one failure doesn't stop the others. */
+  private async rollbackUpload(
+    userId: Types.ObjectId | string,
+    size: number,
+    storagePath: string,
+    pdfId: Types.ObjectId | undefined,
+  ) {
+    const steps: Promise<unknown>[] = [
+      this.userModel.updateOne({ _id: userId }, { $inc: { usedStorage: -size } }),
+      this.awsService.deleteFile(storagePath),
+    ];
+    if (pdfId) {
+      steps.push(
+        this.pdfFileModel.deleteOne({ _id: pdfId }),
+        this.recentDocumentModel.deleteMany({ fileId: pdfId.toString() }),
+        this.annotationModel.deleteMany({ pdfId }),
+      );
+    }
+    const results = await Promise.allSettled(steps);
+    results
+      .filter((result): result is PromiseRejectedResult => result.status === 'rejected')
+      .forEach((result) => this.logger.error(`Upload rollback step failed: ${String(result.reason)}`));
   }
 
   /**
