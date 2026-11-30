@@ -30,6 +30,9 @@ export class User {
   @Prop({ type: Date, default: null })
   codeExpired: Date | null;
 
+  @Prop({ type: Date, default: null })
+  lastEmailSentAt: Date | null; // Last activation email; enforces the resend cooldown
+
   @Prop({ default: false })
   isActive: boolean;
 

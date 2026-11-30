@@ -1,14 +1,16 @@
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ClientProxy } from '@nestjs/microservices';
 import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcrypt';
+import dayjs from 'dayjs';
 import { Model } from 'mongoose';
 
 import { comparePasswordHelper } from '@/common/helpers/util';
 import { User } from '@/module/user/schemas/user.schema';
 import { UserService } from '@/module/user/user.service';
 
+import { RESEND_COOLDOWN_SECONDS, RESEND_TOO_SOON_MESSAGE } from './auth.constants';
 import { CreateAuthDto } from './dto/create-auth.dto';
 import { GoogleUserDto } from './dto/google-user.dto';
 import { LoginDto } from './dto/login.dto';
@@ -76,6 +78,28 @@ export class AuthService {
       if (currentTime > codeExpiryTime) {
         throw new UnauthorizedException('The code has expired.');
       }
+    }
+
+    // Claim the send slot atomically so double clicks / parallel requests can't bypass the cooldown.
+    const now = dayjs();
+    const claimed = await this.userModel.findOneAndUpdate(
+      {
+        _id: user._id,
+        $or: [
+          { lastEmailSentAt: null },
+          { lastEmailSentAt: { $lte: now.subtract(RESEND_COOLDOWN_SECONDS, 'second').toDate() } },
+        ],
+      },
+      { lastEmailSentAt: now.toDate() },
+    );
+
+    if (!claimed) {
+      const availableAt = dayjs(user.lastEmailSentAt).add(RESEND_COOLDOWN_SECONDS, 'second');
+      const retryAfter = Math.max(1, Math.ceil(availableAt.diff(now, 'millisecond') / 1000));
+      throw new HttpException(
+        { statusCode: HttpStatus.TOO_MANY_REQUESTS, message: RESEND_TOO_SOON_MESSAGE, retryAfter },
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
     }
 
     await this.client.emit('send_activation_email', {

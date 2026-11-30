@@ -135,6 +135,7 @@ export class UserService {
       isActive: false,
       codeId: codeId,
       codeExpired: dayjs().add(10, 'minutes'),
+      lastEmailSentAt: new Date(),
       usedStorage: 0,
     });
 
