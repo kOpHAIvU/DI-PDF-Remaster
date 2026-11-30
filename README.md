@@ -8,8 +8,10 @@ This is the source code for an application to **view and interact with PDF files
 
 This repository includes both **frontend** and **backend** projects. Please refer to each part for specific setup instructions.
 
-- [`/PDF_Viewer`](./PDF_Viewer/README.md) — React-based web application
-- [`/PDF_Viewer_Backend`](./PDF_Viewer_Backend/README.md) — NestJS-based API server
+- [`/di_pdf_viewer`](./di_pdf_viewer/README.md) — React-based web application
+  (UI from the [`@vulh/dsys`](https://github.com/kOpHAIvU/dsys) git submodule at `di_pdf_viewer/dsys`; clone with
+  `git clone --recurse-submodules`, or run `git submodule update --init`)
+- [`/di_pdf_backend`](./di_pdf_backend/README.md) — NestJS-based API server
 
 ✅ **Be sure to follow the README in each folder to correctly set up the `.env` configuration files.**
 
