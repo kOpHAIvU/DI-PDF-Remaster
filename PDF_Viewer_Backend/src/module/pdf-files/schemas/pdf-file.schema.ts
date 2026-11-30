@@ -10,7 +10,6 @@ export enum AccessLevel {
 
 export enum FileType {
   DEFAULT = 'Default',
-  LUMIN = 'Lumin',
 }
 
 @Schema()

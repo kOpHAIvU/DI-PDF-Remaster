@@ -1,23 +1,23 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
-import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
-import { InjectModel } from '@nestjs/mongoose';
-import { AccessLevel, FileType, PdfFile, SharedUser } from './schemas/pdf-file.schema';
-import { Model, Types } from 'mongoose';
-import { User } from '../user/schemas/user.schema';
-import { CloudinaryService } from '@/common/cloudinary/cloudinary.service';
-import { UploadApiResponse } from 'cloudinary';
-import { AddUserPermissionDto } from './dto/add-user-permission.dto';
-import { v4 as uuidv4 } from 'uuid';
-import { AddLinkPermissionDto } from './dto/add-link-permission.dto';
-import { DeleteUserPermissionDto } from './dto/delete-user-permisson.dto';
-import { DeleteLinkPermissionDto } from './dto/delete-link-permisson.dto';
-import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
-import { IsPublicDto } from './dto/is-public.dto';
-import { Annotation } from '../annotations/schemas/annotation.schema';
-import Redis from 'ioredis';
-import axios from 'axios';
 import { ClientProxy } from '@nestjs/microservices';
+import { InjectModel } from '@nestjs/mongoose';
+import Redis from 'ioredis';
+import { Model, Types } from 'mongoose';
+import { v4 as uuidv4 } from 'uuid';
+
 import { AwsService } from '@/aws/aws.service';
+import { CloudinaryService } from '@/common/cloudinary/cloudinary.service';
+
+import { AddLinkPermissionDto } from './dto/add-link-permission.dto';
+import { AddUserPermissionDto } from './dto/add-user-permission.dto';
+import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
+import { DeleteLinkPermissionDto } from './dto/delete-link-permisson.dto';
+import { DeleteUserPermissionDto } from './dto/delete-user-permisson.dto';
+import { IsPublicDto } from './dto/is-public.dto';
+import { AccessLevel, FileType, PdfFile } from './schemas/pdf-file.schema';
+import { Annotation } from '../annotations/schemas/annotation.schema';
+import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
+import { User } from '../user/schemas/user.schema';
 
 @Injectable()
 export class PdfFilesService {
@@ -36,21 +36,6 @@ export class PdfFilesService {
     private readonly awsService: AwsService,
   ) {}
 
-  async getLuminFile(signedId: string) {
-    const configDownload = {
-      method: 'get',
-      maxBodyLength: Infinity,
-      url: `https://api.luminpdf.com/v1/signature_request/files_as_file_url/${signedId}`,
-      headers: {
-        Accept: 'application/json',
-        'x-api-key': process.env.LUMIN_API_KEY,
-      },
-    };
-    const luminDownloadResponse = await axios.request(configDownload);
-    console.log(JSON.stringify(luminDownloadResponse.data));
-    return luminDownloadResponse.data.file_url;
-  }
-
   async uploadPdf(file: Express.Multer.File, userId: Types.ObjectId | string, fileSizeDto: CreatePdfFileDto) {
     const user = await this.userModel.findById(userId);
 
@@ -65,60 +50,10 @@ export class PdfFilesService {
     await this.userModel.updateOne({ _id: userId }, { $set: { usedStorage: newTotal } });
 
     const fileKey = `pdfs/${Date.now()}-${file.originalname}`;
-    const presignedUrl = await this.awsService.uploadFileAndGetPresignedUrl(fileKey, file.buffer, file.mimetype, 3600);
-
-    // const cloudinaryResult: UploadApiResponse = await this.cloudinaryService.uploadPdf(file);
-    // storagePath = cloudinaryResult.secure_url;
+    await this.awsService.uploadFileAndGetPresignedUrl(fileKey, file.buffer, file.mimetype, 3600);
 
     storagePath = fileKey;
-
-    let type = fileSizeDto.type;
-
-    if (fileSizeDto.type === FileType.LUMIN) {
-      try {
-        const config = {
-          method: 'post',
-          maxBodyLength: Infinity,
-          url: 'https://api.luminpdf.com/v1/signature_request/send',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-            'x-api-key': process.env.LUMIN_API_KEY,
-          },
-          data: JSON.stringify({
-            file_url: presignedUrl,
-            title: fileSizeDto.fileName,
-            signers: [
-              {
-                email_address: process.env.TEST_MAIL_1,
-                name: 'Vu',
-                group: 1,
-              },
-            ],
-            viewers: [
-              {
-                email_address: process.env.TEST_MAIL_2,
-                name: 'Le Vu',
-              },
-            ],
-            expires_at: 1927510980694,
-            use_text_tags: false,
-            signing_type: 'ORDER',
-          }),
-        };
-        const luminResponse = await axios.request(config);
-
-        storagePath = luminResponse.data.signature_request.signature_request_id;
-      } catch (error) {
-        type = FileType.DEFAULT;
-        storagePath = fileKey;
-        if (axios.isAxiosError(error)) {
-          console.error('Axios error response data:', error.response?.data);
-          console.error('Axios error status:', error.response?.status);
-          console.error('Axios error headers:', error.response?.headers);
-        }
-      }
-    }
+    const type = fileSizeDto.type || FileType.DEFAULT;
 
     const newPdfFile = await this.pdfFileModel.create({
       fileName: fileSizeDto.fileName,
@@ -205,8 +140,7 @@ export class PdfFilesService {
     // console.log('URL', presignedUrl);
 
     if (!presignedUrl) {
-      if (file.type === FileType.DEFAULT) presignedUrl = await this.awsService.getPresignedUrl(file.storagePath, 3600);
-      else presignedUrl = await this.getLuminFile(file.storagePath);
+      presignedUrl = await this.awsService.getPresignedUrl(file.storagePath, 3600);
 
       if (!presignedUrl) return;
       await this.redisClient.set(cacheKey, presignedUrl, 'EX', 3600);
@@ -349,7 +283,7 @@ export class PdfFilesService {
         userId: targetUserObjectId,
         access: userPermission.access,
       };
-      file.sharedWith.push(newData as SharedUser);
+      file.sharedWith.push(newData);
       await this.recentDocumentModel.create({
         fileId: file._id.toString(),
         userId: userPermission.userId,
