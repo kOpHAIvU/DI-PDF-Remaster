@@ -12,4 +12,4 @@ services:
 volumes:
   mongodb_data_container:
   
-  # docker-compose -p pdf_viewer up -d
+  # docker-compose -p di_pdf up -d

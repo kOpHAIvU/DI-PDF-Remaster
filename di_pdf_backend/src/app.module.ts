@@ -11,7 +11,6 @@ import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/passport/jwt-auth.guard';
 import { AwsModule } from './aws/aws.module';
-import { CloudinaryModule } from './common/cloudinary/cloudinary.module';
 import { GateWayModule } from './common/gateway/gateway.module';
 import { RedisModule } from './common/redis/redis.module';
 import { EmailModule } from './mail/email.module';
@@ -62,7 +61,6 @@ import { UserModule } from './module/user/user.module';
     GateWayModule,
     UserModule,
     AuthModule,
-    CloudinaryModule,
     RedisModule,
     PdfFilesModule,
     RecentDocumentModule,

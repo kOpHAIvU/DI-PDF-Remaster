@@ -1,6 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { CloudinaryService } from '@/common/cloudinary/cloudinary.service';
 import { PaginationDto } from '@/common/dto/pagination.dto';
 
 import { CreateUserDto } from './dto/create-user.dto';
@@ -22,10 +21,7 @@ describe('UserController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UserController],
-      providers: [
-        { provide: UserService, useValue: mockUserService },
-        { provide: CloudinaryService, useValue: {} },
-      ],
+      providers: [{ provide: UserService, useValue: mockUserService }],
     }).compile();
 
     userController = module.get<UserController>(UserController);

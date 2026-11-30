@@ -1,5 +1,5 @@
 {
-  "name": "server",
+  "name": "di_pdf_backend",
   "version": "0.0.1",
   "description": "",
   "author": "",
@@ -50,7 +50,6 @@
     "cheerio": "^1.0.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
-    "cloudinary": "^1.41.3",
     "crypto": "^1.0.1",
     "dayjs": "1.11.13",
     "firebase-admin": "^13.4.0",
@@ -59,7 +58,6 @@
     "ioredis": "^5.6.1",
     "mongoose": "^8.9.6",
     "multer": "^1.4.5-lts.1",
-    "multer-storage-cloudinary": "^4.0.0",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "passport-jwt": "^4.0.1",

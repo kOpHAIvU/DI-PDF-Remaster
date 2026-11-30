@@ -6,7 +6,6 @@ import { Model, Types } from 'mongoose';
 import { v4 as uuidv4 } from 'uuid';
 
 import { AwsService } from '@/aws/aws.service';
-import { CloudinaryService } from '@/common/cloudinary/cloudinary.service';
 
 import { AddLinkPermissionDto } from './dto/add-link-permission.dto';
 import { AddUserPermissionDto } from './dto/add-user-permission.dto';
@@ -30,7 +29,6 @@ export class PdfFilesService {
     private readonly annotationModel: Model<Annotation>,
     @InjectModel(RecentDocument.name)
     private readonly recentDocumentModel: Model<RecentDocument>,
-    private readonly cloudinaryService: CloudinaryService,
     @Inject('REDIS_CLIENT') private readonly redisClient: Redis,
     @Inject('EMAIL_SERVICE') private client: ClientProxy,
     private readonly awsService: AwsService,

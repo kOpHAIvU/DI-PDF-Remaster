@@ -7,7 +7,6 @@ import { AuthService } from '@/auth/auth.service';
 import { JwtStrategy } from '@/auth/passport/jwt.strategy';
 import { LocalStrategy } from '@/auth/passport/local.strategy';
 import { AwsModule } from '@/aws/aws.module';
-import { CloudinaryModule } from '@/common/cloudinary/cloudinary.module';
 import { RedisModule } from '@/common/redis/redis.module';
 import { EmailModule } from '@/mail/email.module';
 
@@ -24,7 +23,6 @@ import { RecentDocumentModule } from '../recent-document/recent-document.module'
     forwardRef(() => UserModule),
     forwardRef(() => RecentDocumentModule),
     forwardRef(() => AnnotationsModule),
-    CloudinaryModule,
     RedisModule,
     CacheModule.register(),
     EmailModule,

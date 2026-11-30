@@ -165,7 +165,6 @@ export class AuthService {
     const newUser = await this.userModel.create({
       gmail: googleUser.gmail,
       fullName: googleUser.fullName,
-      avatar: googleUser.avatar,
       accountType: 'GMAIL',
       isActive: true,
       usedStorage: 0,

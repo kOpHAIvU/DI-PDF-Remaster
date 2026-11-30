@@ -1,6 +1,5 @@
 import { Controller, Get, Post, Body, Param, Request, Query } from '@nestjs/common';
 
-import { CloudinaryService } from '@/common/cloudinary/cloudinary.service';
 import { Public } from '@/common/decorator/customize';
 import { PaginationDto } from '@/common/dto/pagination.dto';
 
@@ -10,10 +9,7 @@ import { UserService } from './user.service';
 
 @Controller('user')
 export class UserController {
-  constructor(
-    private readonly userService: UserService,
-    private readonly cloudinaryService: CloudinaryService,
-  ) {}
+  constructor(private readonly userService: UserService) {}
 
   @Post()
   @Public()

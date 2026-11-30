@@ -4,7 +4,6 @@ import { JwtModule } from '@nestjs/jwt';
 import { MongooseModule } from '@nestjs/mongoose';
 import { PassportModule } from '@nestjs/passport';
 
-import { CloudinaryModule } from '@/common/cloudinary/cloudinary.module';
 import { EmailModule } from '@/mail/email.module';
 import { User, UserSchema } from '@/module/user/schemas/user.schema';
 import { UserModule } from '@/module/user/user.module';
@@ -19,7 +18,6 @@ import { LocalStrategy } from './passport/local.strategy';
 @Module({
   imports: [
     UserModule,
-    CloudinaryModule,
     MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
     JwtModule.registerAsync({
       global: true,
