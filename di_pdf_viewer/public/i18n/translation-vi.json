@@ -145,7 +145,8 @@
     "verifyEmailSent": "Chúng tôi vừa gửi một email xác minh tới",
     "checkInbox": "Vui lòng kiểm tra hộp thư của bạn",
     "noEmail": "Không nhận được email?",
-    "resendLink": "Gửi lại liên kết xác minh."
+    "resendLink": "Gửi lại liên kết xác minh.",
+    "resendLinkIn": "Gửi lại sau {{seconds}} giây"
   },
   "notFound": {
     "error": "MÃ LỖI",

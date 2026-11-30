@@ -16,13 +16,21 @@ import { FormEvent, useState } from 'react';
 import logo from '~/assets/images/logo.png';
 import emailIcon from '~/assets/svg/email.svg';
 import { FormField, GoogleAuthButton, LoadingOverlay, OrDivider } from '~/components/AuthForm';
+import { RESEND_COOLDOWN_SECONDS } from '~/constants/auth';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
+import { useCountdown } from '~/hooks/useCountdown';
 import { useTranslation } from '~/hooks/useTranslation';
 import { ApiError } from '~/services/apiClient';
 import { authService, SUCCESS_MESSAGE } from '~/services/authService';
 import { getEmailError, getPasswordError } from '~/utils/validation';
 
 const GMAIL_USED_ERROR = 'Gmail has been used.';
+const TOO_MANY_REQUESTS = 429;
+
+const retryAfterSeconds = (error: ApiError) => {
+  const retryAfter = (error.body as { retryAfter?: unknown } | undefined)?.retryAfter;
+  return typeof retryAfter === 'number' && retryAfter > 0 ? retryAfter : RESEND_COOLDOWN_SECONDS;
+};
 
 interface SignUpForm {
   fullName: string;
@@ -46,14 +54,18 @@ function VerifyEmailDialog({
   email,
   open,
   onClose,
+  resendAvailableAt,
   onResend,
 }: {
   email: string;
   open: boolean;
   onClose: () => void;
+  /** Epoch ms when the resend button unlocks. */
+  resendAvailableAt: number;
   onResend: () => void;
 }) {
   const { t } = useTranslation();
+  const secondsLeft = useCountdown(resendAvailableAt);
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
@@ -71,8 +83,8 @@ function VerifyEmailDialog({
         </DialogHeader>
         <div className="flex items-center justify-center gap-1">
           <Text variant="muted">{t('signUp.noEmail')}</Text>
-          <Button variant="link" size="sm" className="px-1" onClick={onResend}>
-            {t('signUp.resendLink')}
+          <Button variant="link" size="sm" className="px-1" disabled={secondsLeft > 0} onClick={onResend}>
+            {secondsLeft > 0 ? t('signUp.resendLinkIn', { seconds: secondsLeft }) : t('signUp.resendLink')}
           </Button>
         </div>
       </DialogContent>
@@ -89,6 +101,9 @@ function SignUp() {
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showVerifyDialog, setShowVerifyDialog] = useState(false);
+  const [resendAvailableAt, setResendAvailableAt] = useState(0);
+
+  const startResendCooldown = (seconds: number) => setResendAvailableAt(Date.now() + seconds * 1000);
 
   const updateField = (field: keyof SignUpForm) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -104,9 +119,16 @@ function SignUp() {
     setIsLoading(true);
     try {
       const res = await request(payload());
-      if (res.message === SUCCESS_MESSAGE) setShowVerifyDialog(true);
+      if (res.message === SUCCESS_MESSAGE) {
+        // Both register and resend just sent an email, so both start the cooldown.
+        startResendCooldown(RESEND_COOLDOWN_SECONDS);
+        setShowVerifyDialog(true);
+      }
     } catch (error) {
-      if (error instanceof ApiError && error.message === GMAIL_USED_ERROR) {
+      if (error instanceof ApiError && error.status === TOO_MANY_REQUESTS) {
+        // Server still in cooldown (e.g. page reloaded or another tab resent): sync to its remaining time.
+        startResendCooldown(retryAfterSeconds(error));
+      } else if (error instanceof ApiError && error.message === GMAIL_USED_ERROR) {
         setErrors({ email: 'validation.gmailUsed' });
       } else {
         console.error('Sign up error:', error);
@@ -217,6 +239,7 @@ function SignUp() {
         email={form.email}
         open={showVerifyDialog}
         onClose={() => setShowVerifyDialog(false)}
+        resendAvailableAt={resendAvailableAt}
         onResend={() => void submit(authService.resendVerificationLink)}
       />
     </Card>

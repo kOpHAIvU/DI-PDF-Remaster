@@ -145,7 +145,8 @@
     "verifyEmailSent": "We’ve just sent a verification email to",
     "checkInbox": "Please check your inbox",
     "noEmail": "Didn't receive an email?",
-    "resendLink": "Resend verification link."
+    "resendLink": "Resend verification link.",
+    "resendLinkIn": "Resend in {{seconds}}s"
   },
   "notFound": {
     "error": "ERROR",
