@@ -1,25 +1,22 @@
-import classNames from 'classnames/bind';
-import styles from './GuestDashboard.module.scss';
-import { useNavigate } from 'react-router-dom';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUser } from '@fortawesome/free-solid-svg-icons';
-import { useTranslation } from 'react-i18next';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-const cx = classNames.bind(styles);
+import { useAppNavigate } from '~/hooks/useAppNavigate';
+import { useTranslation } from '~/hooks/useTranslation';
 
 export function GuestDashboard() {
-  const { t } = useTranslation('components/GuestDashboard');
+  const { t } = useTranslation();
+  const { goSignIn } = useAppNavigate();
 
-  const navigate = useNavigate();
   return (
-    <div className={cx('wrapper')}>
-      <FontAwesomeIcon className={cx('user-icon')} icon={faUser} />
-      <h1 style={{ display: 'flex', gap: '5px', fontSize: '2rem', fontWeight: '400' }}>
-        {t('Please')}
-        <strong className={cx('sign-in')} style={{ cursor: 'pointer', color: '#f5c731' }} onClick={() => navigate('/auth/signin')}>
-          {t('Sign In')}
-        </strong>
-        {t('to experience more features')}...
+    <div className="flex h-[calc(100vh-60px)] flex-col items-center justify-center gap-2.5">
+      <FontAwesomeIcon className="text-[4rem] text-gray-400" icon={faUser} />
+      <h1 className="flex gap-1.5 text-[2rem] font-normal">
+        {t('guestDashboard.please')}
+        <button type="button" className="cursor-pointer font-bold text-brand" onClick={() => goSignIn()}>
+          {t('common.signIn')}
+        </button>
+        {t('guestDashboard.experienceMore')}
       </h1>
     </div>
   );

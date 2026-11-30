@@ -1,52 +1,48 @@
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import styles from './Active.module.css';
-import { useEffect } from 'react';
-import Cookies from 'js-cookie';
-import { Loading } from '../../components/Loading';
+import { useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
+import { Loading } from '~/components/Loading';
+import { useAppNavigate } from '~/hooks/useAppNavigate';
+import { authService, SUCCESS_MESSAGE } from '~/services/authService';
+import { setToken } from '~/utils/authToken';
+
+const ACTIVATION_SESSION_MS = 30 * 60 * 1000;
+
+/** Landing page for the email-verification link (`?codeId=`) and the Google OAuth redirect (`?token=`). */
 function Active() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const codeId = searchParams.get('codeId');
-  const navigate = useNavigate();
+  const { goHome, goSignUp } = useAppNavigate();
+  const handled = useRef(false);
 
   useEffect(() => {
-    const expiresAt = new Date(new Date().getTime() + 30 * 60 * 1000);
+    // Run once: the old effect had no dependency array and re-ran on every render.
+    if (handled.current) return;
+    handled.current = true;
 
-    if (codeId) {
-      fetch(`${process.env.REACT_APP_BE_URI}/auth/verify-code?codeId=${codeId}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ codeId }),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.message === 'Success') {
-            Cookies.set('DITokens', data.data.access_token, {
-              expires: expiresAt,
-            });
-            navigate('/');
-          } else {
-            console.log('Error in else');
-            navigate('/auth/signup');
-          }
-        })
-        .catch((error) => {
-          console.log('Catching errror: ', error);
-          navigate('/auth/signup');
-        });
-    }
+    const expiresAt = new Date(Date.now() + ACTIVATION_SESSION_MS);
 
     if (token) {
-      Cookies.set('DITokens', token, { expires: expiresAt });
-      navigate('/');
+      setToken(token, expiresAt);
+      goHome();
+      return;
     }
-  });
+
+    if (codeId) {
+      authService
+        .verifyCode(codeId)
+        .then((res) => {
+          if (res.message !== SUCCESS_MESSAGE) throw new Error(res.message);
+          setToken(res.data.access_token, expiresAt);
+          goHome();
+        })
+        .catch(() => goSignUp());
+    }
+  }, [codeId, token, goHome, goSignUp]);
 
   return (
-    <div className={styles.wrapper}>
+    <div className="flex h-screen items-center justify-center">
       <Loading />
     </div>
   );

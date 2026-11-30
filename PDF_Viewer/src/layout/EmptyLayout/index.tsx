@@ -1,7 +1,4 @@
-import styles from './EmptyLayout.module.scss';
-import classNames from 'classnames/bind';
-
-const cx = classNames.bind(styles);
+import React from 'react';
 
 interface EmptyLayoutProps {
   children: React.ReactNode;
@@ -9,8 +6,8 @@ interface EmptyLayoutProps {
 
 const EmptyLayout: React.FC<EmptyLayoutProps> = ({ children }) => {
   return (
-    <div className={cx('wrapper')}>
-      <main className={cx('main')}>{children}</main>
+    <div className="flex h-screen w-screen flex-col items-center justify-center bg-background">
+      <main className="w-full">{children}</main>
     </div>
   );
 };

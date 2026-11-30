@@ -1,52 +1,29 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { privateRoutes, publicRoutes } from './routes';
-import NotFoundLayout from './layout/NotFoundLayout';
-import DashBoardLayout from './layout/DashBoardLayout';
-
 import { pdfjs } from 'react-pdf';
+import { Route, BrowserRouter as Router, Routes } from 'react-router-dom';
 
-pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`;
+import { ROUTES } from '~/constants/routes';
+import { AuthProvider } from '~/contexts/AuthContext';
+import { useAppRoutes } from '~/hooks/useAppRoutes';
+import DashBoardLayout from '~/layout/DashBoardLayout';
+import NotFoundLayout from '~/layout/NotFoundLayout';
 
-interface LayoutProps {
-  children: React.ReactNode;
-}
-
-interface RouteType {
-  path: string;
-  Component: React.ComponentType;
-  layout?: React.ComponentType<LayoutProps>;
-}
+pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 function App() {
-  const renderRoute = (route: RouteType) => {
-    const Page = route.Component;
-    const Layout = route.layout || DashBoardLayout;
-
-    return (
-      <Route
-        key={route.path}
-        path={route.path}
-        element={
-          <Layout>
-            <Page />
-          </Layout>
-        }
-      />
-    );
-  };
+  const { publicRoutes, privateRoutes } = useAppRoutes(DashBoardLayout);
 
   return (
-    <Router>
-      <div className="App">
-        <Routes>
-          {publicRoutes.map(renderRoute)}
-          {privateRoutes.map(renderRoute)}
-
-          <Route path="*" element={<NotFoundLayout />} />
-        </Routes>
-      </div>
-    </Router>
+    <AuthProvider>
+      <Router>
+        <div className="App h-full">
+          <Routes>
+            {publicRoutes}
+            {privateRoutes}
+            <Route path={ROUTES.NOT_FOUND} element={<NotFoundLayout />} />
+          </Routes>
+        </div>
+      </Router>
+    </AuthProvider>
   );
 }
 

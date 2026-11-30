@@ -1,27 +1,19 @@
-import { useNavigate } from 'react-router-dom';
-import styles from './NotFoundLayout.module.scss';
-import classNames from 'classnames/bind';
-import { useTranslation } from 'react-i18next';
-
-const cx = classNames.bind(styles);
+import { Button } from '~/components/ui/button';
+import { useAppNavigate } from '~/hooks/useAppNavigate';
+import { useTranslation } from '~/hooks/useTranslation';
 
 function NotFoundLayout() {
-  const { t } = useTranslation('layout/NotFoundLayout');
-
-  const navigate = useNavigate();
-
-  const handleGoHome = () => {
-    navigate('/');
-  };
+  const { t } = useTranslation();
+  const { goHome } = useAppNavigate();
 
   return (
-    <div className={cx('wrapper')}>
-      <h1 className={cx('error')}>{t('ERROR')}</h1>
-      <h1 className={cx('text404')}>404</h1>
-      <h1 className={cx('textNotFound')}>{t('Page not found')}</h1>
-      <button className={cx('btnGoHome')} onClick={handleGoHome}>
-        {t('Go To DashBoard')}
-      </button>
+    <div className="flex h-screen flex-col items-center justify-center bg-background">
+      <h1 className="text-[2rem] font-bold text-destructive">{t('notFound.error')}</h1>
+      <p className="text-[8rem] font-black leading-none">404</p>
+      <h2 className="mb-6 text-[2.4rem]">{t('notFound.pageNotFound')}</h2>
+      <Button variant="brand" onClick={() => goHome()}>
+        {t('common.goToDashboard')}
+      </Button>
     </div>
   );
 }

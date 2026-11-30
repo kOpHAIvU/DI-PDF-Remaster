@@ -1,8 +1,6 @@
-import Header from '../../components/Header';
-import styles from './LandingLayout.module.scss';
-import classNames from 'classnames/bind';
+import React from 'react';
 
-const cx = classNames.bind(styles);
+import Header from '../../components/Header';
 
 interface LandingLayoutProps {
   children: React.ReactNode;
@@ -10,9 +8,9 @@ interface LandingLayoutProps {
 
 const LandingLayout: React.FC<LandingLayoutProps> = ({ children }) => {
   return (
-    <div className={cx('wrapper')}>
+    <div className="h-screen w-screen overflow-hidden">
       <Header />
-      <main className={cx('main')}>{children}</main>
+      <main className="h-full w-full pt-[60px]">{children}</main>
     </div>
   );
 };

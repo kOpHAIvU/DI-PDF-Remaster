@@ -1,193 +1,132 @@
-import { useNavigate } from 'react-router-dom';
-import styles from './Header.module.scss';
-import classNames from 'classnames/bind';
-import logo from '~/assets/images/logo.png';
-import { useEffect, useRef, useState } from 'react';
-import Cookies from 'js-cookie';
+import { faGlobe, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faGlobe, faRightFromBracket, faUser } from '@fortawesome/free-solid-svg-icons';
-import { useAuth } from '../../layout/DashBoardLayout';
-import i18n from '~/i18n';
-import { useTranslation } from 'react-i18next';
 
-// Khởi tạo cx từ classNames
-const cx = classNames.bind(styles);
+import logo from '~/assets/images/logo.png';
+import { Button } from '~/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu';
+import { LANGUAGE_OPTIONS, LANGUAGES } from '~/constants/language';
+import { useAuth } from '~/contexts/AuthContext';
+import { useAppNavigate } from '~/hooks/useAppNavigate';
+import { useTranslation } from '~/hooks/useTranslation';
+import { cn } from '~/lib/utils';
+import { changeLanguage } from '~/localization';
+import { getAvatarUrl } from '~/utils/user';
 
-const languages = [
-  { code: 'en', label: 'EN', icon: faGlobe },
-  { code: 'vi', label: 'VI', icon: faGlobe },
-];
-
-function Header() {
-  const { t } = useTranslation('components/Header');
-
-  const [token, setToken] = useState<string | undefined>(Cookies.get('DITokens'));
-  const profile = useAuth();
-  const navigate = useNavigate();
-
-  const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState(i18n.language);
-
-  const toggleOpen = () => setOpen(!open);
-
-  const handleSelect = (code: string) => {
-    setSelected(code);
-    i18n.changeLanguage(code);
-    setOpen(false);
-  };
-
-  const handleLogout = () => {
-    Cookies.remove('DITokens');
-    navigate('/');
-    window.location.reload();
-  };
-
-  const [hiddenBox, setHiddenBox] = useState<boolean>(false);
-
-  const dropdownRef = useRef<HTMLDivElement | null>(null);
-  const languageRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      const target = event.target as Node;
-
-      if (dropdownRef.current && !dropdownRef.current.contains(target)) {
-        setHiddenBox(false);
-      }
-
-      if (languageRef.current && !languageRef.current.contains(target)) {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  // Poll token from cookies
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const currentToken = Cookies.get('DITokens');
-      setToken((prevToken) => {
-        if (prevToken !== currentToken) {
-          return currentToken;
-        }
-        return prevToken;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, []);
+function LanguageMenu() {
+  const { t, i18n } = useTranslation();
+  const current = LANGUAGE_OPTIONS.find((option) => option.code === i18n.language) ?? LANGUAGE_OPTIONS[0];
 
   return (
-    <div className={cx('wrapper')}>
-      <div className={cx('left-header')} onClick={() => navigate('/')}>
-        <img className={cx('logo')} src={logo} alt="Logo" />
-        <h1 className={cx('name')}>DI-PDF</h1>
-      </div>
-      <div className={cx('right-header')}>
-        <div ref={languageRef} style={{ position: 'relative', display: 'inline-block' }}>
-          <div
-            onClick={toggleOpen}
-            style={{
-              cursor: 'pointer',
-              border: '1px solid #ccc',
-              padding: '6px 12px',
-              borderRadius: '10px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              userSelect: 'none',
-              backgroundColor: '#fff',
-              boxSizing: 'border-box',
-            }}
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={t('common.language')}
+          className="gap-2 border-0 bg-white/90 text-[1.4rem] font-medium hover:bg-white"
+        >
+          <FontAwesomeIcon icon={faGlobe} />
+          {current.label}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {LANGUAGE_OPTIONS.map(({ code, label }) => (
+          <DropdownMenuItem
+            key={code}
+            onClick={() => void changeLanguage(code as LANGUAGES)}
+            className={cn(code === current.code && 'bg-muted')}
           >
-            <FontAwesomeIcon icon={languages.find((l) => l.code === selected)?.icon || faGlobe} />
-            {languages.find((l) => l.code === selected)?.label || 'EN'}
-          </div>
+            <FontAwesomeIcon icon={faGlobe} className="mr-2 h-4 w-4" />
+            {label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
-          {open && (
-            <ul
-              style={{
-                position: 'absolute',
-                top: 'calc(100% + 4px)',
-                left: 0,
-                listStyle: 'none',
-                margin: 0,
-                boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
-                backgroundColor: '#fff',
-                borderRadius: '4px',
-                minWidth: '100%',
-                boxSizing: 'border-box',
-                zIndex: 1000,
-              }}
-            >
-              {languages.map(({ code, label, icon }) => (
-                <li
-                  key={code}
-                  onClick={() => handleSelect(code)}
-                  style={{
-                    padding: '8px 12px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    backgroundColor: code === selected ? '#eee' : 'transparent',
-                  }}
+function Header() {
+  const { t } = useTranslation();
+  const { isAuthenticated, profile, logout } = useAuth();
+  const { goHome, goSignIn, goSignUp } = useAppNavigate();
+
+  const handleLogout = () => {
+    logout();
+    goHome();
+  };
+
+  return (
+    <header className="fixed top-0 z-10 flex h-[60px] w-full items-center bg-brand px-5 shadow-md transition-shadow hover:shadow-lg">
+      <button
+        type="button"
+        className="flex min-w-[170px] cursor-pointer items-center gap-1.5 border-0 bg-transparent"
+        onClick={() => goHome()}
+      >
+        <img className="h-[42px] w-[42px]" src={logo} alt="Logo" />
+        <h1 className="text-[2rem] font-bold tracking-wide text-white">{t('app.brand')}</h1>
+      </button>
+
+      <div className="ml-auto flex items-center gap-3">
+        <LanguageMenu />
+
+        {isAuthenticated ? (
+          <div className="flex items-center gap-3">
+            <span className="hidden max-w-[200px] truncate text-[1.4rem] font-medium text-white sm:inline-block">
+              {t('header.greeting', { name: profile?.fullName ?? '' })}
+            </span>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button type="button" className="rounded-full ring-2 ring-white/50 transition-all hover:ring-white">
+                  <img
+                    className="h-[36px] w-[36px] cursor-pointer rounded-full object-cover"
+                    src={getAvatarUrl(profile?.avatar)}
+                    alt="Avatar"
+                  />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-[160px]">
+                <div className="px-2 py-1.5 text-xs text-muted-foreground sm:hidden">{profile?.fullName}</div>
+                {profile?.gmail && (
+                  <div className="max-w-[180px] truncate px-2 py-1 text-xs text-muted-foreground">{profile.gmail}</div>
+                )}
+                <DropdownMenuItem
+                  onClick={handleLogout}
+                  className="cursor-pointer text-destructive focus:bg-destructive focus:text-destructive-foreground"
                 >
-                  <FontAwesomeIcon icon={icon} />
-                  {label}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        {token === undefined ? (
-          <div className={cx('right-header')}>
-            <h1 className={cx('sign-in')} onClick={() => navigate('/auth/signin')}>
-              {t('Sign in')}
-            </h1>
-            <h1 className={cx('sign-up')} onClick={() => navigate('/auth/signup')}>
-              {t('Sign up')}
-            </h1>
+                  <FontAwesomeIcon icon={faRightFromBracket} className="mr-2 h-4 w-4" />
+                  <span>{t('common.logout')}</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         ) : (
-          <div className={cx('right-header')}>
-            <span
-              style={{
-                color: 'white',
-                fontSize: '1.4rem',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                maxWidth: '100%',
-                display: 'inline-block',
-              }}
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-white/80 bg-transparent font-medium text-white hover:bg-white hover:text-black"
+              onClick={() => goSignIn()}
             >
-              {t('Good day')}, {profile?.fullName}
-            </span>
-            <img
-              className={cx('avatar')}
-              src={
-                profile?.avatar && profile.avatar.trim() !== ''
-                  ? profile.avatar
-                  : 'https://i.pinimg.com/736x/5e/e0/82/5ee082781b8c41406a2a50a0f32d6aa6.jpg'
-              }
-              alt="Avatar"
-              onClick={() => setHiddenBox(!hiddenBox)}
-            />
-            {hiddenBox && (
-              <div className={cx('dropdown')} ref={dropdownRef}>
-                <button className={cx('logout')} onClick={handleLogout}>
-                  <FontAwesomeIcon className={cx('out-icon')} icon={faRightFromBracket} />
-                  <span className={cx('logout-text')}>{t('Logout')}</span>{' '}
-                </button>
-              </div>
-            )}
+              {t('common.signIn')}
+            </Button>
+            <Button
+              variant="default"
+              size="sm"
+              className="bg-white font-medium text-black hover:bg-white/90"
+              onClick={() => goSignUp()}
+            >
+              {t('common.signUp')}
+            </Button>
           </div>
         )}
       </div>
-    </div>
+    </header>
   );
 }
 

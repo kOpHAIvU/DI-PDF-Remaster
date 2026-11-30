@@ -1,44 +1,47 @@
+import { faArrowUpFromBracket, faCloud, faFolder } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import img_empty from '~/assets/svg/img_empty_in_progress_pic.svg';
-import { faArrowUpFromBracket } from '@fortawesome/free-solid-svg-icons';
-import classNames from 'classnames/bind';
-import styles from './DocsEmpty.module.scss';
-import { useTranslation } from 'react-i18next';
-import { MouseEventHandler, useRef, useState } from 'react';
 
-const cx = classNames.bind(styles);
+import imgEmpty from '~/assets/svg/img_empty_in_progress_pic.svg';
+import { Button } from '~/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu';
+import { useTranslation } from '~/hooks/useTranslation';
 
 export function DocsEmpty({
   handleLocalClick,
   handleDriveClick,
 }: {
-  handleLocalClick: Function;
-  handleDriveClick: Function;
+  handleLocalClick: () => void;
+  handleDriveClick: () => void | Promise<void>;
 }) {
-  const { t } = useTranslation('components/DocsEmpty');
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef(null);
+  const { t } = useTranslation();
 
   return (
-    <div className={cx('docs-background')}>
-      <img src={img_empty} alt="No Document" />
-      <span> {t('noDocsFound')}</span>
-      <div style={{ position: 'relative' }}>
-        <div className={cx('no-docs-button')} onClick={() => setDropdownOpen(!dropdownOpen)}>
-          <FontAwesomeIcon className={cx('upload')} icon={faArrowUpFromBracket} />
-          {t('upload')}
-        </div>
-        {dropdownOpen && (
-          <div ref={dropdownRef} className={cx('upload-dropdown')}>
-            <div className={cx('upload-option')} onClick={() => handleLocalClick()}>
-              📁 {t('From local file')}
-            </div>
-            <div className={cx('upload-option')} onClick={async () => await handleDriveClick()}>
-              ☁️ {t('From Google Drive')}
-            </div>
-          </div>
-        )}
-      </div>
+    <div className="flex flex-col items-center justify-center gap-4 py-16">
+      <img src={imgEmpty} alt="No Document" />
+      <span className="text-[1.8rem] text-muted-foreground">{t('dashboard.noDocsFound')}</span>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="brand" className="gap-2">
+            <FontAwesomeIcon icon={faArrowUpFromBracket} />
+            {t('dashboard.uploadDocument')}
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem onClick={handleLocalClick}>
+            <FontAwesomeIcon icon={faFolder} />
+            {t('dashboard.fromLocalFile')}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => void handleDriveClick()}>
+            <FontAwesomeIcon icon={faCloud} />
+            {t('dashboard.fromGoogleDrive')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }

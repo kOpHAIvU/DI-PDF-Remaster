@@ -1,230 +1,127 @@
+import { faSpinner } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
-import { useEffect, useRef, useState } from 'react';
+import { FormEvent, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+
 import logo from '~/assets/images/logo.png';
-import styles from './SignIn.module.scss';
-import classNames from 'classnames/bind';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import Cookies from 'js-cookie';
-import { useTranslation } from 'react-i18next';
+import { ErrorBanner, FormField, GoogleAuthButton, LoadingOverlay, OrDivider } from '~/components/AuthForm';
+import { Button } from '~/components/ui/button';
+import { useAppNavigate } from '~/hooks/useAppNavigate';
+import { useTranslation } from '~/hooks/useTranslation';
+import { ApiError } from '~/services/apiClient';
+import { authService, SUCCESS_MESSAGE } from '~/services/authService';
+import { setToken } from '~/utils/authToken';
+import { getEmailError, getPasswordError } from '~/utils/validation';
 
-const cx = classNames.bind(styles);
+const SESSION_DAYS = 10;
 
-function isValidPassword(password: string) {
-  const minLength = 8;
-  const hasUpperCase = /[A-Z]/.test(password);
-  const hasLowerCase = /[a-z]/.test(password);
-  const hasNumber = /[0-9]/.test(password);
-  const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+/** Backend error messages mapped to the field + i18n key they belong to. */
+const LOGIN_FIELD_ERRORS: Record<string, string> = {
+  'Gmail has been used.': 'validation.gmailUsed',
+  "Account isn't active yet.": 'validation.accountInactive',
+};
+const GOOGLE_ACCOUNT_ERROR = 'This is a google login account.';
 
-  return password.length >= minLength && hasUpperCase && hasLowerCase && hasNumber && hasSpecialChar;
+type AccountError = 'default-account' | 'gmail-account' | undefined;
+
+interface FieldErrors {
+  email?: string | null;
+  password?: string | null;
 }
 
 function SignIn() {
-  const { t } = useTranslation('pages/SignIn');
-
-  const navigate = useNavigate();
-
-  const [isLoading, setIsLoading] = useState(false);
-  const [passwordVisbility, setPasswordVisbility] = useState(false);
-
-  const [wrongEmailInput, setWrongEmailInput] = useState(false);
-  const [emailField, setEmailField] = useState('');
-
-  const [wrongPasswordInput, setWrongPasswordInput] = useState(false);
-  const [passwordField, setPasswordField] = useState('');
-
+  const { t } = useTranslation();
+  const { goHome, goSignUp } = useAppNavigate();
   const [searchParams] = useSearchParams();
-  const [error, setError] = useState(searchParams.get('error')?.trim());
-  console.log(error, typeof error);
 
-  const refs = {
-    emailRef: useRef<HTMLInputElement>(null),
-    passwordRef: useRef<HTMLInputElement>(null),
-  };
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [accountError, setAccountError] = useState<AccountError>(searchParams.get('error')?.trim() as AccountError);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
 
-  const handleSignIn = async () => {
-    if (refs.emailRef.current?.value === '') {
-      setEmailField(t('Mandatory field'));
-      setWrongEmailInput(true);
-    } else if (!emailRegex.test(refs.emailRef.current?.value || '')) {
-      setEmailField(t('Wrong format'));
-      setWrongEmailInput(true);
-    } else {
-      setWrongEmailInput(false);
-    }
+    const nextErrors = { email: getEmailError(email), password: getPasswordError(password) };
+    setErrors(nextErrors);
+    if (nextErrors.email || nextErrors.password) return;
 
-    if (!isValidPassword(refs.passwordRef.current?.value || '')) {
-      setPasswordField(t('Password must be 8+ chars with upper, lower, number & symbol.'));
-      setWrongPasswordInput(true);
-    } else setWrongPasswordInput(false);
-
-    if (!wrongEmailInput && !wrongPasswordInput) {
-      setIsLoading(true);
-      try {
-        const res = await fetch(`${process.env.REACT_APP_BE_URI}/auth/login`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            gmail: refs.emailRef.current?.value,
-            password: refs.passwordRef.current?.value,
-          }),
-        });
-
-        if (!res.ok) {
-          const errorData = await res.json();
-          console.log('Error Response:', errorData);
-
-          if (errorData.message === 'Gmail has been used.') {
-            setEmailField(t('Gmail has been used.'));
-            setWrongEmailInput(true);
-            return;
-          } else if (errorData.message === "Account isn't active yet.") {
-            setEmailField(t(`Account isn't active yet.`));
-            setWrongEmailInput(true);
-            return;
-          } else if (errorData.message === 'This is a google login account.') {
-            setError('gmail-account');
-          }
-          throw new Error(errorData.message || 'Invalid credentials');
-        }
-
-        const responseData = await res.json();
-        console.log('Response: ', responseData);
-        if (responseData.message === 'Success') {
-          Cookies.set('DITokens', responseData.data.access_token, { expires: 10 });
-          navigate('/');
-        }
-      } catch (error) {
-        console.error('Post subject error:', error);
-        return;
-      } finally {
-        setIsLoading(false);
+    setIsLoading(true);
+    try {
+      const res = await authService.login(email, password);
+      if (res.message === SUCCESS_MESSAGE) {
+        setToken(res.data.access_token, SESSION_DAYS);
+        goHome();
       }
+    } catch (error) {
+      if (error instanceof ApiError && LOGIN_FIELD_ERRORS[error.message]) {
+        setErrors({ email: LOGIN_FIELD_ERRORS[error.message] });
+      } else if (error instanceof ApiError && error.message === GOOGLE_ACCOUNT_ERROR) {
+        setAccountError('gmail-account');
+      } else {
+        console.error('Sign in error:', error);
+      }
+    } finally {
+      setIsLoading(false);
     }
   };
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        handleSignIn();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, []);
 
   return (
-    <div className={cx('wrapper')}>
-      <div className={cx('form')}>
-        <div className={cx('form-header')}>
-          <img className={cx('header-logo')} src={logo} alt="Logo" onClick={() => navigate('/')} />
-          <h1 className={cx('sign-header')}>{t('Sign In')}</h1>
-        </div>
+    <div className="absolute right-[5vw] top-[5vh] flex h-[90vh] min-h-[600px] w-[90vw] max-w-[480px] flex-col justify-center rounded-2xl border border-border/80 bg-card/95 p-8 shadow-2xl backdrop-blur lg:right-[8vw]">
+      {/* A real <form> gives Enter-to-submit without a global keydown listener. */}
+      <form className="flex flex-col gap-5" onSubmit={(e) => void handleSubmit(e)} noValidate>
+        <button type="button" className="flex items-center justify-center gap-2" onClick={() => goHome()}>
+          <img className="h-12 w-12" src={logo} alt="Logo" />
+          <h1 className="text-[2.6rem] font-bold text-foreground">{t('common.signIn')}</h1>
+        </button>
 
-        <a
-          href={`${process.env.REACT_APP_BE_URI}/auth/google/callback`}
-          rel="noopener noreferrer"
-          className={cx('google-button')}
+        <GoogleAuthButton />
+        <OrDivider />
+
+        {accountError === 'default-account' && <ErrorBanner>{t('signIn.defaultAccountError')}</ErrorBanner>}
+        {accountError === 'gmail-account' && <ErrorBanner>{t('signIn.googleAccountError')}</ErrorBanner>}
+
+        <FormField
+          id="email"
+          label={t('common.email')}
+          autoComplete="email"
+          placeholder={t('placeholder.email')}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={errors.email && t(errors.email)}
+        />
+        <FormField
+          id="password"
+          label={t('common.password')}
+          autoComplete="current-password"
+          placeholder={t('placeholder.password')}
+          isPassword
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={errors.password && t(errors.password)}
+        />
+
+        <Button
+          type="submit"
+          variant="brand"
+          size="lg"
+          className="mt-2 h-11 text-[1.6rem] font-semibold tracking-wide"
+          disabled={isLoading}
         >
-          <img
-            className={cx('google-img')}
-            src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg"
-            alt="Google Logo"
-          />
-          <h1 className={cx('google-text')}>{t('Continue with Google')}</h1>
-        </a>
+          {isLoading && <FontAwesomeIcon icon={faSpinner} className="mr-2 animate-spin" />}
+          {t('common.signIn')}
+        </Button>
 
-        <div className={cx('separator')}>
-          <span className={cx('line')}></span>
-          <span className={cx('or-text')}>{t('or')}</span>
-          <span className={cx('line')}></span>
+        <div className="mt-2 flex items-center justify-center gap-2 text-[1.4rem]">
+          <span className="text-muted-foreground">{t('signIn.noAccount')}</span>
+          <button type="button" className="font-semibold text-brand hover:underline" onClick={() => goSignUp()}>
+            {t('common.signUp')}
+          </button>
         </div>
+      </form>
 
-        {error === 'default-account' && (
-          <div className={cx('error-text')}>
-            <span>
-              {t(
-                'This email address is currently being used with email & password. Please sign in with email & password',
-              )}
-            </span>
-          </div>
-        )}
-
-        {error === 'gmail-account' && (
-          <div className={cx('error-text')}>
-            <span>
-              {t('This email address is associated with a Google account. Please sign in using Google Sign-In.')}
-            </span>
-          </div>
-        )}
-
-        <div className={cx('container')}>
-          <div className={cx('describe')}>
-            <h1 className={cx('text')}>Email</h1>
-            <h1 className={cx('symbol')}>*</h1>
-          </div>
-          <input
-            name="email"
-            autoComplete="email"
-            ref={refs.emailRef}
-            placeholder="Input email address"
-            className={cx('input', { 'input-error': wrongEmailInput })}
-          ></input>
-          <h2 className={cx('error', { show: wrongEmailInput })}>{emailField}</h2>
-        </div>
-
-        <div className={cx('container')}>
-          <div className={cx('describe')}>
-            <h1 className={cx('text')}>{t('Password')}</h1>
-            <h1 className={cx('symbol')}>*</h1>
-          </div>
-          <div className={cx('input', { 'input-error': wrongEmailInput })}>
-            <input
-              name="password"
-              autoComplete="current-password"
-              ref={refs.passwordRef}
-              placeholder="Input password"
-              className={cx('input-password')}
-              type={passwordVisbility ? 'text' : 'password'}
-            />
-            <FontAwesomeIcon
-              className={cx('toggle-visbility')}
-              icon={passwordVisbility ? faEye : faEyeSlash}
-              onClick={() => {
-                setPasswordVisbility(!passwordVisbility);
-              }}
-            />
-          </div>
-          <h2 className={cx('error', { show: wrongPasswordInput })}>{passwordField}</h2>
-        </div>
-
-        <div className={cx('sign-button')} onClick={async () => await handleSignIn()}>
-          {t('Sign In')}
-        </div>
-
-        <div className={cx('form-footer')}>
-          <h2 className={cx('describe')}>{t('Do not have an account?')}</h2>
-          <h1 className={cx('button')} onClick={() => navigate('/auth/signup')}>
-            {t('Sign Up')}
-          </h1>
-        </div>
-      </div>
-
-      {isLoading && (
-        <div className={cx('loading-overlay')}>
-          <div className={cx('spinner')}></div>
-          <p>{t('Loading')}...</p>
-        </div>
-      )}
+      {isLoading && <LoadingOverlay />}
     </div>
   );
 }

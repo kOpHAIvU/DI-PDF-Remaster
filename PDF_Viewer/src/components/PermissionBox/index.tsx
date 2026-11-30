@@ -1,289 +1,179 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChevronDown, faCopy, faGlobe, faLock, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { useEffect, useState } from 'react';
-import { UserItem } from '../UserItem';
-import { AdminItem } from '../AdminItem';
-import { PdfData, SharedLink, SharedUser } from '../../pages/PdfViewer';
-import styles from './PermissionBox.module.scss';
-import classNames from 'classnames/bind';
-import { SearchUser } from '../SearchUser';
-import Cookies from 'js-cookie';
-import { PermissionSuccess } from '../Popup/PermissionSuccess';
-import { PermissionError } from '../Popup/PermissionError';
-import { PermissionOnProcess } from '../Popup/PermissionOnProcess';
-import { useTranslation } from 'react-i18next';
-import { ToastContainer, toast, Bounce } from 'react-toastify';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Bounce, toast, ToastContainer } from 'react-toastify';
 
-const cx = classNames.bind(styles);
+import { AdminItem } from '~/components/AdminItem';
+import { PermissionError } from '~/components/Popup/PermissionError';
+import { PermissionOnProcess } from '~/components/Popup/PermissionOnProcess';
+import { PermissionSuccess } from '~/components/Popup/PermissionSuccess';
+import { SearchUser } from '~/components/SearchUser';
+import { Button } from '~/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '~/components/ui/dropdown-menu';
+import { UserItem } from '~/components/UserItem';
+import { useTranslation } from '~/hooks/useTranslation';
+import { ACCESS, PdfData } from '~/services/types';
+import { buildShareLink } from '~/utils/file';
 
-export function PermissionBox({
-  access,
-  setPermissionPopup,
-  pdfData,
-}: {
-  access: string | undefined;
-  setPermissionPopup: Function;
-  pdfData: PdfData | null;
-}) {
-  const { t } = useTranslation('components/PermissionBox');
+import { usePermissionSharing } from './usePermissionSharing';
 
-  const token = Cookies.get('DITokens');
+const TOAST_AUTO_CLOSE_MS = 1000;
 
-  const notify = () => toast(t('Link coppied!'));
+function ShareLinkRow({ title, description, url }: { title: string; description: string; url: string }) {
+  const { t } = useTranslation();
 
-  const [isPublic, setIsPublic] = useState<boolean>(pdfData?.isPublic || false);
-  const [showDropdown, setShowDropdown] = useState(false);
-
-  const [linkResponsed, setLinkResponsed] = useState<boolean>(pdfData?.isPublic || false);
-  const [sharedUser, setSharedUser] = useState<SharedUser[] | undefined>(pdfData?.sharedWith);
-  const [link, setLink] = useState<SharedLink[]>(pdfData?.sharedLink || []);
-
-  const [saveError, setSaveError] = useState(false);
-  const [saveSuccess, setSaveSuccess] = useState(false);
-  const [saveProgress, setSaveProgress] = useState<number>(0);
-  const [saveIsLoading, setSaveIsLoading] = useState(false);
-
-  const toggleDropdown = () => setShowDropdown(!showDropdown);
-
-  useEffect(() => {
-    if (pdfData?.isPublic !== undefined) {
-      setIsPublic(pdfData.isPublic);
-    }
-  }, [pdfData]);
-
-  const toggleOption = (state: boolean) => {
-    setIsPublic(state);
-    setShowDropdown(false);
-    patchPublic(state);
-  };
-
-  console.log(pdfData);
-
-  const patchPublic = async (newState: boolean) => {
-    try {
-      const res = await fetch(`${process.env.REACT_APP_BE_URI}/pdf-files/public`, {
-        method: 'PATCH',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          fileId: pdfData?._id,
-          isPublic: newState,
-        }),
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json();
-        console.log('Error Response:', errorData);
-        throw new Error(errorData.message || 'Invalid credentials');
-      }
-
-      const responseData = await res.json();
-      console.log('Response patchPublic: ', responseData.data);
-      if (newState) {
-        setLink(responseData.data.sharedLink);
-        setLinkResponsed(true);
-      }
-    } catch (error) {
-      console.error('patchPublic error:', error);
-      return;
-    }
-  };
-
-  const postUserPermission = async () => {
-    try {
-      if (sharedUser && sharedUser.length > 0) {
-        setSaveIsLoading(true);
-
-        const responses = await Promise.all(
-          sharedUser.map(async (item, index) => {
-            const percent = ((index + 1) / sharedUser.length) * 100;
-            setSaveProgress(percent);
-
-            console.log({
-              fileId: pdfData?._id,
-              userId: item.userId,
-              access: item.access,
-            });
-            const res = await fetch(`${process.env.REACT_APP_BE_URI}/pdf-files/add-user-permission`, {
-              method: 'POST',
-              headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                fileId: pdfData?._id,
-                userId: item.userId,
-                access: item.access,
-              }),
-            });
-
-            if (!res.ok) {
-              const errorData = await res.json();
-              console.log('Error Response:', errorData);
-              setSaveIsLoading(false);
-              setSaveSuccess(false);
-              setSaveError(true);
-              setTimeout(() => {
-                setSaveError(false);
-              }, 1000);
-              throw new Error(errorData.message || 'Invalid credentials');
-            }
-
-            const responseData = await res.json();
-            console.log('Response postUserPermission: ', responseData.data);
-            return responseData.data;
-          }),
-        );
-        setSaveIsLoading(false);
-        setSaveProgress(0);
-        console.log('All permissions updated:', responses);
-        setSaveSuccess(true);
-        setTimeout(() => {
-          setSaveSuccess(false);
-          setPermissionPopup(false);
-          window.location.reload();
-        }, 1000);
-      }
-    } catch (error) {
-      console.error('postUserPermission error:', error);
-    }
+  const copy = async () => {
+    await navigator.clipboard.writeText(url);
+    toast(t('sharing.linkCopied'));
   };
 
   return (
-    <div className={cx('modal-overlay')} onClick={() => setPermissionPopup(false)}>
-      <div className={cx('modal')} onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-          <h1 style={{ fontSize: '2.5rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {t('Share')} '{pdfData?.fileName}'
+    <div className="flex items-center justify-between rounded-lg p-2.5 transition-colors hover:bg-accent/60">
+      <div>
+        <h2 className="text-[1.4rem] font-medium text-foreground">{title}</h2>
+        <p className="text-[1.2rem] font-normal text-muted-foreground">{description}</p>
+      </div>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={title}
+        className="h-8 w-8 text-muted-foreground hover:text-foreground"
+        onClick={() => void copy()}
+      >
+        <FontAwesomeIcon icon={faCopy} />
+      </Button>
+    </div>
+  );
+}
+
+function VisibilityMenu({ isPublic, onChange }: { isPublic: boolean; onChange: (isPublic: boolean) => void }) {
+  const { t } = useTranslation();
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          className="flex items-center gap-2 rounded-lg border border-input bg-secondary px-3 py-2 text-[1.4rem] font-medium text-secondary-foreground shadow-sm hover:bg-secondary/80"
+        >
+          <FontAwesomeIcon
+            icon={isPublic ? faGlobe : faLock}
+            className={isPublic ? 'text-[#38bdf8]' : 'text-destructive'}
+          />
+          <span>{isPublic ? t('sharing.public') : t('sharing.private')}</span>
+          <FontAwesomeIcon icon={faChevronDown} className="ml-1 h-3 w-3" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" side="top" className="min-w-[150px]">
+        <DropdownMenuItem className="gap-2.5 text-[1.4rem]" onClick={() => onChange(true)}>
+          <FontAwesomeIcon icon={faGlobe} className="text-[#38bdf8]" />
+          {t('sharing.public')}
+        </DropdownMenuItem>
+        <DropdownMenuItem className="gap-2.5 text-[1.4rem]" onClick={() => onChange(false)}>
+          <FontAwesomeIcon icon={faLock} className="text-destructive" />
+          {t('sharing.private')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+interface PermissionBoxProps {
+  pdfData: PdfData;
+  onClose: () => void;
+  /** Called after permissions were saved successfully (the viewer refreshes the file metadata). */
+  onSaved: () => void;
+}
+
+export function PermissionBox({ pdfData, onClose, onSaved }: PermissionBoxProps) {
+  const { t } = useTranslation();
+  const sharing = usePermissionSharing(pdfData, () => {
+    onSaved();
+    onClose();
+  });
+
+  const editorLink = sharing.links.find((link) => link.access === ACCESS.EDIT) ?? sharing.links[0];
+  const viewerLink = sharing.links.find((link) => link.access === ACCESS.VIEW) ?? sharing.links[1];
+  const showSharing = sharing.isPublic && sharing.links.length > 0;
+
+  return (
+    <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/50" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="relative flex w-[90vw] max-w-[550px] flex-col gap-3 rounded-2xl border-2 border-brand bg-card p-6 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between gap-4">
+          <h1 className="truncate text-[2rem] font-semibold text-foreground">
+            {t('sharing.title', { fileName: pdfData.fileName })}
           </h1>
-          <FontAwesomeIcon icon={faXmark} className={cx('exit')} onClick={() => setPermissionPopup(false)} />
+          <button
+            type="button"
+            aria-label="Close"
+            className="rounded-md p-1.5 text-muted-foreground transition-colors hover:text-destructive"
+            onClick={onClose}
+          >
+            <FontAwesomeIcon icon={faXmark} className="h-5 w-5" />
+          </button>
         </div>
-        {isPublic && <SearchUser fileId={pdfData?._id} sharedUser={sharedUser} setSharedUser={setSharedUser} />}
 
-        <AdminItem ownerId={pdfData?.ownerId} />
-        {isPublic && linkResponsed && (
-          <div className={cx('user-list')}>
-            {sharedUser &&
-              sharedUser.length > 0 &&
-              sharedUser.map((item, index) => {
-                return <UserItem key={index} sharedUser={item} setSharedUser={setSharedUser} />;
-              })}
-          </div>
+        {sharing.isPublic && (
+          <SearchUser fileId={pdfData._id} sharedUsers={sharing.sharedUsers} onSelect={sharing.addUser} />
         )}
 
-        {isPublic && linkResponsed && (
-          <div style={{ fontSize: '1.7rem', fontWeight: '600' }}>
-            {t('Public Access')}
-            <div
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
-              className={cx('link-container')}
-            >
-              <div>
-                <h1 style={{ fontSize: '1.4rem', fontWeight: '500' }}>{t('Editor shared link')}</h1>
-                <h1 style={{ fontSize: '1.2rem', fontWeight: '400' }}>
-                  {t('Anyone with an Internet connection and this link can edit it.')}
-                </h1>
-              </div>
-              <FontAwesomeIcon
-                icon={faCopy}
-                className={cx('copy-icon')}
-                onClick={() => {
-                  const textToCopy = `${process.env.REACT_APP_FE_URI}/file/${pdfData?._id}?shared=${link[0].token}`;
-                  navigator.clipboard
-                    .writeText(textToCopy)
-                    .then(() => {
-                      console.log('Copy to clipboard');
-                    })
-                    .catch((err) => {
-                      console.error('Error: ', err);
-                    });
+        <AdminItem ownerId={pdfData.ownerId} />
 
-                  notify();
-                }}
+        {showSharing && (
+          <>
+            {sharing.sharedUsers.length > 0 && (
+              <div className="max-h-[160px] overflow-y-auto rounded-lg border border-border p-2">
+                {sharing.sharedUsers.map((user) => (
+                  <UserItem key={user.userId} sharedUser={user} onAccessChange={sharing.changeAccess} />
+                ))}
+              </div>
+            )}
+
+            <div className="mt-1 flex flex-col gap-2 text-[1.5rem] font-semibold">
+              <span>{t('sharing.publicAccess')}</span>
+              <ShareLinkRow
+                title={t('sharing.editorLink')}
+                description={t('sharing.editorLinkDescription')}
+                url={buildShareLink(pdfData._id, editorLink?.token)}
+              />
+              <ShareLinkRow
+                title={t('sharing.viewerLink')}
+                description={t('sharing.viewerLinkDescription')}
+                url={buildShareLink(pdfData._id, viewerLink?.token)}
               />
             </div>
-            <div
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
-              className={cx('link-container')}
-            >
-              <div>
-                <h1 style={{ fontSize: '1.4rem', fontWeight: '500' }}>{t('Viewer shared link')}</h1>
-                <h1 style={{ fontSize: '1.2rem', fontWeight: '400' }}>
-                  {t('Anyone with an Internet connection and this link can view it.')}
-                </h1>
-              </div>
-              <FontAwesomeIcon
-                icon={faCopy}
-                className={cx('copy-icon')}
-                onClick={() => {
-                  const textToCopy = `${process.env.REACT_APP_FE_URI}/file/${pdfData?._id}?shared=${link[1].token}`;
-                  navigator.clipboard
-                    .writeText(textToCopy)
-                    .then(() => {
-                      console.log('Copy to clipboard');
-                    })
-                    .catch((err) => {
-                      console.error('Error: ', err);
-                    });
-
-                  notify();
-                }}
-              />
-            </div>
-          </div>
+          </>
         )}
 
-        {/* Footer */}
-        <div className={cx('dropdown-container')}>
-          <div className={cx('dropdown-selected')} onClick={toggleDropdown}>
-            <FontAwesomeIcon
-              icon={isPublic ? faGlobe : faLock}
-              style={{
-                color: isPublic ? '#79c0da' : '#900b09',
-              }}
-            />
-            {isPublic ? t('Public') : t('Private')}
-            <FontAwesomeIcon icon={faChevronDown} style={{ marginLeft: 'auto' }} />
-          </div>
-          <div className={cx('save')} onClick={postUserPermission}>
-            {t('Save')}
-          </div>
-          {showDropdown && (
-            <div className={cx('dropdown-options')}>
-              <div
-                className={cx('option')}
-                onClick={() => {
-                  toggleOption(true);
-                }}
-              >
-                <FontAwesomeIcon icon={faGlobe} style={{ marginRight: '8px', color: '#79c0da' }} />
-                {t('Public')}
-              </div>
-              <div
-                className={cx('option')}
-                onClick={() => {
-                  toggleOption(false);
-                }}
-              >
-                <FontAwesomeIcon icon={faLock} style={{ marginRight: '8px', color: '#900b09' }} />
-                {t('Private')}
-              </div>
-            </div>
-          )}
+        <div className="relative mt-3 flex items-center justify-between">
+          <VisibilityMenu isPublic={sharing.isPublic} onChange={(next) => void sharing.changeVisibility(next)} />
+          <Button
+            variant="brand"
+            className="font-semibold"
+            onClick={() => void sharing.save()}
+            disabled={sharing.isSaving}
+          >
+            {t('common.save')}
+          </Button>
         </div>
       </div>
-      {saveSuccess && <PermissionSuccess setSaveSuccess={setSaveSuccess} />}
-      {saveError && <PermissionError setSaveError={setSaveError} />}
-      {saveIsLoading && <PermissionOnProcess saveProgress={saveProgress} />}
+
+      {sharing.saveSuccess.visible && <PermissionSuccess onClose={sharing.saveSuccess.hide} />}
+      {sharing.saveError.visible && <PermissionError onClose={sharing.saveError.hide} />}
+      {sharing.isSaving && <PermissionOnProcess saveProgress={sharing.saveProgress} />}
       <ToastContainer
         position="bottom-right"
-        autoClose={1000}
-        hideProgressBar={false}
-        newestOnTop={false}
+        autoClose={TOAST_AUTO_CLOSE_MS}
         closeOnClick={false}
-        rtl={false}
         pauseOnFocusLoss
         draggable
         pauseOnHover

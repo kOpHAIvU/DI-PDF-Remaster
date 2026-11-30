@@ -1,8 +1,11 @@
-import classNames from 'classnames/bind';
-import styles from './RequireHigherPermission.module.scss';
-
-const cx = classNames.bind(styles);
+import { useTranslation } from '~/hooks/useTranslation';
 
 export function RequireHigherPermission() {
-  return <div className={cx('wrapper')}>No no</div>;
+  const { t } = useTranslation();
+
+  return (
+    <div className="rounded-md border border-border bg-card p-3 text-[1.4rem] text-muted-foreground shadow-md">
+      {t('annotation.noPermission')}
+    </div>
+  );
 }

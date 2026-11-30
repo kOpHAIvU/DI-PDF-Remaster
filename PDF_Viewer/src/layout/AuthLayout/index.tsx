@@ -1,33 +1,30 @@
-import React, { ReactNode, useEffect } from 'react';
-import styles from './AuthLayout.module.scss';
-import classNames from 'classnames/bind';
-import Cookies from 'js-cookie';
-import { useNavigate } from 'react-router-dom';
+import { ReactNode, useEffect } from 'react';
 
-const cx = classNames.bind(styles);
+import { useAuth } from '~/contexts/AuthContext';
+import { useAppNavigate } from '~/hooks/useAppNavigate';
 
-interface AuthLayoutProps {
-  children: ReactNode;
-}
+const BACKGROUND_URL =
+  'https://plus.unsplash.com/premium_photo-1661955917112-32d44c5c0f78?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D';
 
-const AuthLayout: React.FC<AuthLayoutProps> = ({ children }) => {
-  const navigate = useNavigate();
-  const token = Cookies.get('DITokens');
+/** Sign-in / sign-up shell; signed-in users are sent home. */
+function AuthLayout({ children }: { children: ReactNode }) {
+  const { goHome } = useAppNavigate();
+  const { isAuthenticated } = useAuth();
 
   useEffect(() => {
-    if (token) navigate('/');
-  }, [token, navigate]);
-  
+    if (isAuthenticated) goHome();
+  }, [isAuthenticated, goHome]);
+
   return (
-    <div>
+    <div className="relative min-h-screen">
       <img
-        className={cx('background')}
-        src="https://plus.unsplash.com/premium_photo-1661955917112-32d44c5c0f78?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+        className="absolute inset-0 z-0 h-screen min-h-[660px] w-full object-cover opacity-90"
+        src={BACKGROUND_URL}
         alt="Background"
       />
-      <main className={cx('main')}>{children}</main>
+      <main className="relative z-10">{children}</main>
     </div>
   );
-};
+}
 
 export default AuthLayout;

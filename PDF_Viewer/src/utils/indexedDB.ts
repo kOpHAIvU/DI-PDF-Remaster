@@ -47,5 +47,7 @@ export const deletePDF = async (id: string): Promise<void> => {
   try {
     const db = await initDB();
     await db.delete(STORE_NAME, id);
-  } catch (error) {}
+  } catch (error) {
+    console.warn('Delete cached PDF failed:', error);
+  }
 };

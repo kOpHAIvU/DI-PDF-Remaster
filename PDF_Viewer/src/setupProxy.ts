@@ -1,5 +1,5 @@
-import { createProxyMiddleware, responseInterceptor } from 'http-proxy-middleware';
 import type { Request } from 'express';
+import { createProxyMiddleware, responseInterceptor } from 'http-proxy-middleware';
 
 module.exports = function (app: any) {
   app.use(

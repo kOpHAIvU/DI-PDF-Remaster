@@ -1,334 +1,209 @@
+import { faSpinner, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEye, faEyeSlash, faSquareCheck, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { faSquare } from '@fortawesome/free-regular-svg-icons';
-import { useEffect, useRef, useState } from 'react';
+import { FormEvent, useState } from 'react';
+
 import logo from '~/assets/images/logo.png';
-import email from '~/assets/svg/email.svg';
-import { useNavigate } from 'react-router-dom';
-import styles from './SignUp.module.scss';
-import classNames from 'classnames/bind';
-import { useTranslation } from 'react-i18next';
+import emailIcon from '~/assets/svg/email.svg';
+import { FormField, GoogleAuthButton, LoadingOverlay, OrDivider } from '~/components/AuthForm';
+import { Button } from '~/components/ui/button';
+import { Checkbox } from '~/components/ui/checkbox';
+import { useAppNavigate } from '~/hooks/useAppNavigate';
+import { useTranslation } from '~/hooks/useTranslation';
+import { ApiError } from '~/services/apiClient';
+import { authService, SUCCESS_MESSAGE } from '~/services/authService';
+import { getEmailError, getPasswordError } from '~/utils/validation';
 
-const cx = classNames.bind(styles);
+const GMAIL_USED_ERROR = 'Gmail has been used.';
 
-function isValidPassword(password: string) {
-  const minLength = 8;
-  const hasUpperCase = /[A-Z]/.test(password);
-  const hasLowerCase = /[a-z]/.test(password);
-  const hasNumber = /[0-9]/.test(password);
-  const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+interface SignUpForm {
+  fullName: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
 
-  return password.length >= minLength && hasUpperCase && hasLowerCase && hasNumber && hasSpecialChar;
+type FieldErrors = Partial<Record<keyof SignUpForm, string | null>>;
+
+const EMPTY_FORM: SignUpForm = { fullName: '', email: '', password: '', confirmPassword: '' };
+
+const validate = (form: SignUpForm): FieldErrors => ({
+  fullName: form.fullName.trim() ? null : 'validation.required',
+  email: getEmailError(form.email),
+  password: getPasswordError(form.password),
+  confirmPassword: form.confirmPassword === form.password ? null : 'validation.passwordMismatch',
+});
+
+function VerifyEmailDialog({ email, onClose, onResend }: { email: string; onClose: () => void; onResend: () => void }) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/50 p-4">
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="relative flex max-w-md flex-col items-center gap-4 rounded-2xl border border-border bg-card p-6 text-center shadow-2xl"
+      >
+        <button
+          type="button"
+          aria-label="Close"
+          className="absolute right-4 top-4 text-muted-foreground hover:text-foreground"
+          onClick={onClose}
+        >
+          <FontAwesomeIcon icon={faXmark} className="h-5 w-5" />
+        </button>
+        <img className="h-20 w-20" src={emailIcon} alt="Email verification" />
+        <h2 className="text-[2rem] font-bold text-foreground">{t('signUp.verifyEmailTitle')}</h2>
+        <p className="text-[1.4rem] text-muted-foreground">
+          {t('signUp.verifyEmailSent')} <strong className="text-foreground">{email}</strong>. {t('signUp.checkInbox')}.
+        </p>
+        <div className="flex items-center gap-1.5 text-[1.3rem]">
+          <span className="text-muted-foreground">{t('signUp.noEmail')}</span>
+          <button type="button" className="font-semibold text-brand hover:underline" onClick={onResend}>
+            {t('signUp.resendLink')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function SignUp() {
-  const { t } = useTranslation('pages/SignUp');
+  const { t } = useTranslation();
+  const { goHome, goSignIn } = useAppNavigate();
 
-  const navigate = useNavigate();
-
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  const refs = {
-    email: useRef<HTMLInputElement>(null),
-    fullName: useRef<HTMLInputElement>(null),
-    password: useRef<HTMLInputElement>(null),
-    reTypePassword: useRef<HTMLInputElement>(null),
-  };
-
-  const [wrongFullNameInput, setWrongFullNameInput] = useState(false);
-  const [fullNameField, setFullNameField] = useState('');
-
-  const [wrongEmailInput, setWrongEmailInput] = useState(false);
-  const [emailField, setEmailField] = useState('');
-
-  const [wrongPasswordInput, setWrongPasswordInput] = useState(false);
-  const [passwordField, setPasswordField] = useState('');
-
-  const [wrongReTypePasswordInput, setWrongReTypePasswordInput] = useState(false);
-  const [reTypePasswordField, setReTypePasswordField] = useState('');
-
-  const [passwordVisbility, setPasswordVisbility] = useState(false);
-  const [reTypePasswordVisbility, setReTypePasswordVisbility] = useState(false);
-
+  const [form, setForm] = useState<SignUpForm>(EMPTY_FORM);
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [successPopup, setSuccessPopup] = useState(false);
+  const [showVerifyDialog, setShowVerifyDialog] = useState(false);
 
-  const [acceptStatus, setAcceptStatus] = useState(false);
+  const updateField = (field: keyof SignUpForm) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
-  const handleSignUp = async () => {
-    if (refs.email.current?.value === '') {
-      setEmailField(t('Mandatory field'));
-      setWrongEmailInput(true);
-    } else if (!emailRegex.test(refs.email.current?.value || '')) {
-      setEmailField(t('Wrong format'));
-      setWrongEmailInput(true);
-    } else {
-      setWrongEmailInput(false);
-    }
-
-    if (refs.fullName.current?.value === '') {
-      setFullNameField(t('Mandatory field'));
-      setWrongFullNameInput(true);
-    } else setWrongFullNameInput(false);
-
-    if (!isValidPassword(refs.password.current?.value || '')) {
-      setPasswordField(t('Password must be 8+ chars with upper, lower, number & symbol.'));
-      setWrongPasswordInput(true);
-    } else setWrongPasswordInput(false);
-
-    if (refs.reTypePassword.current?.value !== refs.password.current?.value) {
-      setReTypePasswordField(t('Passwords do not match'));
-      setWrongReTypePasswordInput(true);
-    } else setWrongReTypePasswordInput(false);
-
-    if (!wrongEmailInput && !wrongFullNameInput && !wrongPasswordInput && !wrongReTypePasswordInput) {
-      setIsLoading(true);
-      try {
-        const res = await fetch(`${process.env.REACT_APP_BE_URI}/auth/register`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            fullName: refs.fullName.current?.value,
-            gmail: refs.email.current?.value,
-            password: refs.password.current?.value,
-          }),
-        });
-
-        if (!res.ok) {
-          const errorData = await res.json();
-          console.log('Error Response:', errorData);
-
-          if (errorData.message === 'Gmail has been used.') {
-            setEmailField(t('Gmail has been used.'));
-            setWrongEmailInput(true);
-            return;
-          }
-          throw new Error(errorData.message || 'Invalid credentials');
-        }
-
-        const responseData = await res.json();
-        console.log('Response: ', responseData);
-        if (responseData.message === 'Success') {
-          setSuccessPopup(true);
-        }
-      } catch (error) {
-        console.error('Post subject error:', error);
-        return;
-      } finally {
-        setIsLoading(false);
-      }
-    }
+  const fieldError = (field: keyof SignUpForm) => {
+    const key = errors[field];
+    return key ? t(key) : null;
   };
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        if (acceptStatus) handleSignUp();
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown);
+  const payload = () => ({ fullName: form.fullName, gmail: form.email, password: form.password });
 
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, []);
-
-  const handleResendGmail = async () => {
+  const submit = async (request: typeof authService.register) => {
+    setIsLoading(true);
     try {
-      const res = await fetch(`${process.env.REACT_APP_BE_URI}/auth/send-link`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          fullName: refs.fullName.current?.value,
-          gmail: refs.email.current?.value,
-          password: refs.password.current?.value,
-        }),
-      });
-
-      if (!res.ok) {
-        const errorData = await res.json();
-        console.log('Error Response:', errorData);
-        throw new Error(errorData.message || 'Invalid credentials');
-      }
-
-      const responseData = await res.json();
-      console.log('Response: ', responseData);
-      if (responseData.message === 'Success') {
-        setSuccessPopup(true);
-      }
+      const res = await request(payload());
+      if (res.message === SUCCESS_MESSAGE) setShowVerifyDialog(true);
     } catch (error) {
-      console.error('Post subject error:', error);
-      return;
+      if (error instanceof ApiError && error.message === GMAIL_USED_ERROR) {
+        setErrors({ email: 'validation.gmailUsed' });
+      } else {
+        console.error('Sign up error:', error);
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!acceptTerms) return;
+
+    const nextErrors = validate(form);
+    setErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean)) return;
+
+    void submit(authService.register);
+  };
+
   return (
-    <div className={cx('wrapper')}>
-      <div className={cx('form')}>
-        <div className={cx('form-header')}>
-          <img className={cx('header-logo')} src={logo} alt="Logo" onClick={() => navigate('/')} />
-          <h1 className={cx('sign-header')}>{t('Sign Up')}</h1>
-        </div>
+    <div className="absolute right-[5vw] top-[3vh] flex max-h-[94vh] w-[90vw] max-w-[480px] flex-col justify-center overflow-y-auto rounded-2xl border border-border/80 bg-card/95 p-8 shadow-2xl backdrop-blur lg:right-[8vw]">
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+        <button type="button" className="flex items-center justify-center gap-2" onClick={() => goHome()}>
+          <img className="h-12 w-12" src={logo} alt="Logo" />
+          <h1 className="text-[2.6rem] font-bold text-foreground">{t('common.signUp')}</h1>
+        </button>
 
-        <a
-          href={`${process.env.REACT_APP_BE_URI}/auth/google/callback`}
-          rel="noopener noreferrer"
-          className={cx('google-button')}
-        >
-          <img
-            className={cx('google-img')}
-            src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg"
-            alt="Google Logo"
+        <GoogleAuthButton />
+        <OrDivider />
+
+        <FormField
+          id="fullName"
+          label={t('signUp.fullName')}
+          autoComplete="name"
+          placeholder={t('placeholder.fullName')}
+          value={form.fullName}
+          onChange={updateField('fullName')}
+          error={fieldError('fullName')}
+        />
+        <FormField
+          id="email"
+          label={t('common.email')}
+          autoComplete="email"
+          placeholder={t('placeholder.email')}
+          value={form.email}
+          onChange={updateField('email')}
+          error={fieldError('email')}
+        />
+        <FormField
+          id="password"
+          label={t('common.password')}
+          autoComplete="new-password"
+          placeholder={t('placeholder.password')}
+          isPassword
+          value={form.password}
+          onChange={updateField('password')}
+          error={fieldError('password')}
+        />
+        <FormField
+          id="confirmPassword"
+          label={t('signUp.confirmPassword')}
+          autoComplete="new-password"
+          placeholder={t('placeholder.confirmPassword')}
+          isPassword
+          value={form.confirmPassword}
+          onChange={updateField('confirmPassword')}
+          error={fieldError('confirmPassword')}
+        />
+
+        <label htmlFor="acceptTerms" className="flex cursor-pointer items-center gap-2 pt-1">
+          <Checkbox
+            id="acceptTerms"
+            checked={acceptTerms}
+            onCheckedChange={(checked) => setAcceptTerms(Boolean(checked))}
           />
-          <h1 className={cx('google-text')}>{t('Continue with Google')}</h1>
-        </a>
-
-        <div className={cx('separator')}>
-          <span className={cx('line')}></span>
-          <span className={cx('or-text')}>{t('or')}</span>
-          <span className={cx('line')}></span>
-        </div>
-
-        <div className={cx('container')}>
-          <div className={cx('describe')}>
-            <h1 className={cx('text')}>{t('Full name')}</h1>
-            <h1 className={cx('symbol')}>*</h1>
-          </div>
-          <input
-            ref={refs.fullName}
-            placeholder="Input full name"
-            className={cx('input', { 'input-error': wrongFullNameInput })}
-          ></input>
-          <h2 className={cx('error', { show: wrongFullNameInput })}>{fullNameField}</h2>
-        </div>
-
-        <div className={cx('container')}>
-          <div className={cx('describe')}>
-            <h1 className={cx('text')}>Email</h1>
-            <h1 className={cx('symbol')}>*</h1>
-          </div>
-          <input
-            name="email"
-            ref={refs.email}
-            placeholder="Input email address"
-            className={cx('input', { 'input-error': wrongEmailInput })}
-          ></input>
-          <h2 className={cx('error', { show: wrongEmailInput })}>{emailField}</h2>
-        </div>
-
-        <div className={cx('container')}>
-          <div className={cx('describe')}>
-            <h1 className={cx('text')}>{t('Password')}</h1>
-            <h1 className={cx('symbol')}>*</h1>
-          </div>
-          <div className={cx('input', { 'input-error': wrongPasswordInput })}>
-            <input
-              ref={refs.password}
-              placeholder="Input password"
-              className={cx('input-password')}
-              type={passwordVisbility ? 'text' : 'password'}
-            />
-            <FontAwesomeIcon
-              className={cx('toggle-visbility')}
-              icon={passwordVisbility ? faEye : faEyeSlash}
-              onClick={() => {
-                setPasswordVisbility(!passwordVisbility);
-              }}
-            />
-          </div>
-          <h2 className={cx('error', { show: wrongPasswordInput })}>{passwordField}</h2>
-        </div>
-
-        <div className={cx('container')}>
-          <div className={cx('describe')}>
-            <h1 className={cx('text')}>{t('Re-confirm Password')}</h1>
-            <h1 className={cx('symbol')}>*</h1>
-          </div>
-          <div className={cx('input', { 'input-error': wrongReTypePasswordInput })}>
-            <input
-              ref={refs.reTypePassword}
-              placeholder={t('Re-confirm Password')}
-              className={cx('input-password')}
-              type={reTypePasswordVisbility ? 'text' : 'password'}
-            />
-            <FontAwesomeIcon
-              className={cx('toggle-visbility')}
-              icon={reTypePasswordVisbility ? faEye : faEyeSlash}
-              onClick={() => {
-                setReTypePasswordVisbility(!reTypePasswordVisbility);
-              }}
-            />
-          </div>
-          <h2 className={cx('error', { show: wrongReTypePasswordInput })}>{reTypePasswordField}</h2>
-        </div>
-
-        <div className={cx('accept-box')} onClick={() => setAcceptStatus(!acceptStatus)}>
-          <FontAwesomeIcon icon={acceptStatus ? faSquareCheck : faSquare} className={cx('checkbox')} />
-          <span>
-            {t('I accept all')}
-            <strong className={cx('bold')}>{t('Terms of Service')}</strong>
-            {t('and')}
-            <strong className={cx('bold')}>{t('Privacy Policy')}</strong>
+          <span className="select-none text-[1.3rem] text-muted-foreground">
+            {t('signUp.acceptAll')}{' '}
+            <strong className="text-foreground hover:underline">{t('signUp.termsOfService')}</strong> {t('common.and')}{' '}
+            <strong className="text-foreground hover:underline">{t('signUp.privacyPolicy')}</strong>
           </span>
-        </div>
+        </label>
 
-        <div
-          className={cx('sign-button', { disable: !acceptStatus })}
-          onClick={async () => {
-            if (acceptStatus) await handleSignUp();
-          }}
+        <Button
+          type="submit"
+          variant="brand"
+          size="lg"
+          className="mt-1 h-11 text-[1.6rem] font-semibold tracking-wide disabled:opacity-50"
+          disabled={!acceptTerms || isLoading}
         >
-          {t('Sign Up')}
-        </div>
+          {isLoading && <FontAwesomeIcon icon={faSpinner} className="mr-2 animate-spin" />}
+          {t('common.signUp')}
+        </Button>
 
-        <div className={cx('form-footer')}>
-          <h2 className={cx('describe')}>{t('Already have an account?')}</h2>
-          <h1 className={cx('button')} onClick={() => navigate('/auth/signin')}>
-            {t('Sign In')}
-          </h1>
+        <div className="flex items-center justify-center gap-2 text-[1.4rem]">
+          <span className="text-muted-foreground">{t('signUp.haveAccount')}</span>
+          <button type="button" className="font-semibold text-brand hover:underline" onClick={() => goSignIn()}>
+            {t('common.signIn')}
+          </button>
         </div>
-      </div>
+      </form>
 
-      {isLoading && (
-        <div className={cx('loading-overlay')}>
-          <div className={cx('spinner')}></div>
-          <p>{t('Loading')}...</p>
-        </div>
-      )}
+      {isLoading && <LoadingOverlay />}
 
-      {successPopup && (
-        <div className={cx('overlay')}>
-          <div className={cx('success-popup')}>
-            <FontAwesomeIcon icon={faXmark} className={cx('exit')} onClick={() => setSuccessPopup(false)} />
-            <img className={cx('image')} src={email} alt="pic" />
-            <h2>{t('Verify your email address')}</h2>
-
-            <div className={cx('email-text')}>
-              <p>
-                {t('We’ve just sent a verification email to')} <strong>{refs?.email?.current?.value}</strong>.{' '}
-                {t('Please check your inbox')}.
-              </p>
-            </div>
-            <div className={cx('resend')}>
-              <p>{t(`Didn't receive an email?`)} </p>
-              <strong
-                className={cx('link')}
-                onClick={() => {
-                  handleResendGmail();
-                }}
-              >
-                {t('Resend verification link.')}
-              </strong>
-            </div>
-          </div>
-        </div>
+      {showVerifyDialog && (
+        <VerifyEmailDialog
+          email={form.email}
+          onClose={() => setShowVerifyDialog(false)}
+          onResend={() => void submit(authService.resendVerificationLink)}
+        />
       )}
     </div>
   );
