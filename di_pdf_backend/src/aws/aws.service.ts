@@ -47,7 +47,6 @@ export class AwsService {
     contentType: string,
     expiresInSeconds = 3600,
   ): Promise<string> {
-    console.log(body);
     const putCommand = new PutObjectCommand({
       Bucket: this.bucketName,
       Key: key,

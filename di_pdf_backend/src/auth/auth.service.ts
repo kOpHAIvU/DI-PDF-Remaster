@@ -102,7 +102,7 @@ export class AuthService {
       );
     }
 
-    await this.client.emit('send_activation_email', {
+    this.client.emit('send_activation_email', {
       to: user.gmail,
       name: user.fullName ?? user.gmail,
       code: user.codeId,
