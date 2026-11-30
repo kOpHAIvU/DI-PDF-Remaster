@@ -45,6 +45,12 @@
   "header": {
     "greeting": "Good day, {{name}}"
   },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
   "guestDashboard": {
     "please": "Please",
     "experienceMore": "to experience more features..."

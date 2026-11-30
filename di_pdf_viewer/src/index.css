@@ -27,7 +27,7 @@
   }
 
   body {
-    @apply font-sans text-base leading-normal antialiased;
+    @apply bg-background font-sans text-base leading-normal text-foreground antialiased;
   }
 
   button,
