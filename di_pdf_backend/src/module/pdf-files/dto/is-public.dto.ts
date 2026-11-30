@@ -1,10 +1,10 @@
-import { IsNotEmpty } from 'class-validator';
+import { IsBoolean, IsMongoId } from 'class-validator';
 import { Types } from 'mongoose';
 
 export class IsPublicDto {
-  @IsNotEmpty()
+  @IsMongoId()
   fileId: Types.ObjectId;
 
-  @IsNotEmpty()
+  @IsBoolean()
   isPublic: boolean;
 }

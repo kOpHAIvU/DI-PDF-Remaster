@@ -6,6 +6,7 @@ import { CreateRecentDocumentDto } from './dto/create-recent-document.dto';
 import { UpdateRecentDocumentDto } from './dto/update-recent-document.dto';
 import { RecentDocumentController } from './recent-document.controller';
 import { RecentDocumentService } from './recent-document.service';
+import { FileAccessGuard } from '../pdf-files/file-access.guard';
 
 describe('RecentDocumentController', () => {
   let controller: RecentDocumentController;
@@ -23,7 +24,10 @@ describe('RecentDocumentController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [RecentDocumentController],
       providers: [{ provide: RecentDocumentService, useValue: mockService }],
-    }).compile();
+    })
+      .overrideGuard(FileAccessGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     controller = module.get<RecentDocumentController>(RecentDocumentController);
     service = module.get<RecentDocumentService>(RecentDocumentService);

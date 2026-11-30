@@ -3,6 +3,8 @@ import { Controller, Get, Post, Body, Param, Request, Query } from '@nestjs/comm
 import { Public } from '@/common/decorator/customize';
 import { PaginationDto } from '@/common/dto/pagination.dto';
 
+import { CurrentFile, RequireFileRole } from '../pdf-files/file-access.decorator';
+import { FileContext, FileRole } from '../pdf-files/file-access.types';
 import { CreateUserDto } from './dto/create-user.dto';
 import { SearchFileDto } from './dto/search-file.dto';
 import { UserService } from './user.service';
@@ -28,7 +30,12 @@ export class UserController {
   }
 
   @Post('search-user')
-  async searchUser(@Body() search: SearchFileDto, @Query() paginationDto: PaginationDto) {
-    return await this.userService.searchUser(search, paginationDto);
+  @RequireFileRole(FileRole.OWNER, { from: { in: 'body', key: 'fileId' } })
+  async searchUser(
+    @CurrentFile() { file }: FileContext,
+    @Body() search: SearchFileDto,
+    @Query() paginationDto: PaginationDto,
+  ) {
+    return await this.userService.searchUser(file, search, paginationDto);
   }
 }

@@ -7,12 +7,11 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { AwsService } from '@/aws/aws.service';
 
-import { AddLinkPermissionDto } from './dto/add-link-permission.dto';
 import { AddUserPermissionDto } from './dto/add-user-permission.dto';
 import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
-import { DeleteLinkPermissionDto } from './dto/delete-link-permisson.dto';
-import { DeleteUserPermissionDto } from './dto/delete-user-permisson.dto';
-import { IsPublicDto } from './dto/is-public.dto';
+import { GRANTABLE_ACCESS, GrantableAccess, isFileOwner, isGrantable, OWNER_ACCESS, sameId } from './file-access';
+import { FileContext, PdfFileDocument } from './file-access.types';
+import { MAKE_PUBLIC_FIRST, PRESIGNED_URL_CACHE_SECONDS, PRESIGNED_URL_TTL_SECONDS } from './pdf-files.constants';
 import { AccessLevel, FileType, PdfFile } from './schemas/pdf-file.schema';
 import { Annotation } from '../annotations/schemas/annotation.schema';
 import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
@@ -81,160 +80,98 @@ export class PdfFilesService {
     };
   }
 
-  async updateRecent(fileId: Types.ObjectId | string, userId: Types.ObjectId | string, file: any) {
-    const recentDoc = await this.recentDocumentModel.findOne({
-      fileId,
-      userId,
-    });
-    const newDate = new Date();
-
-    if (recentDoc) {
-      recentDoc.date = newDate.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
-      await recentDoc.save();
-    } else {
-      await this.recentDocumentModel.create({
-        fileId: file._id.toString(),
-        userId: userId,
-        date: new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
-      });
-    }
+  /**
+   * Creates or bumps the caller's Recent entry in one atomic upsert. A find-then-create raced on the unique
+   * (fileId, userId) index when the same file was opened twice at once and failed the request.
+   */
+  async updateRecent(fileId: Types.ObjectId | string, userId: Types.ObjectId | string) {
+    await this.recentDocumentModel.updateOne(
+      { fileId: new Types.ObjectId(fileId.toString()), userId: new Types.ObjectId(userId.toString()) },
+      { $set: { date: new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) } },
+      { upsert: true },
+    );
   }
 
-  async getPdf(fileId: Types.ObjectId | string, userId: Types.ObjectId | string, shared: string | null) {
-    if (!Types.ObjectId.isValid(fileId)) {
-      throw new BadRequestException('File id not found');
+  /**
+   * Forgets the shared presigned URL after access is revoked, so later requests get a fresh one.
+   * A URL someone already holds stays valid until it expires (`PRESIGNED_URL_TTL_SECONDS`).
+   */
+  private async forgetDownloadUrl(file: PdfFileDocument) {
+    await this.redisClient.del(file._id.toString());
+  }
+
+  private async removeRecent(fileId: Types.ObjectId | string, userIds: (Types.ObjectId | string)[]) {
+    if (userIds.length === 0) return;
+    await this.recentDocumentModel.deleteMany({
+      fileId: fileId.toString(),
+      userId: { $in: userIds.map((id) => id.toString()) },
+    });
+  }
+
+  /** Access was already checked by `FileAccessGuard` (`FileRole.READ`); this loads what the viewer needs. */
+  async getPdf(fileContext: FileContext, userId: Types.ObjectId | string | undefined) {
+    const { file, access, storedAccess, link } = fileContext;
+
+    // A signed-in user who opens a link keeps that access afterwards; a link never lowers a stored role.
+    if (userId && link && access !== OWNER_ACCESS && access !== storedAccess && isGrantable(access)) {
+      const userObjectId = new Types.ObjectId(userId.toString());
+      const index = file.sharedWith.findIndex((entry) => sameId(entry.userId, userObjectId));
+      if (index === -1) file.sharedWith.push({ userId: userObjectId, access });
+      else file.sharedWith[index].access = access;
+      file.markModified('sharedWith');
+      await file.save();
     }
 
-    const file = await this.pdfFileModel.findById(fileId);
-
-    if (!file) throw new BadRequestException('File id not found');
-
-    const isOwner = file.ownerId === userId;
-
-    if (!isOwner && !file.isPublic) throw new BadRequestException('You have no permission');
-
-    let permission: string | undefined;
-    if (isOwner) permission = 'Owner';
-    else {
-      const sharedEntry = file.sharedWith.find((user) => user.userId.toString() === userId.toString());
-      permission = sharedEntry?.access;
-    }
-    if (permission === undefined && !shared) throw new BadRequestException('You have no permission');
-
-    // Nếu cache không có, lấy từ DB
     const annotation = await this.annotationModel.findOne({ pdfId: file._id });
+    if (!annotation) throw new BadRequestException('Annotation not found');
 
-    if (!annotation) {
-      throw new BadRequestException('Annotation not found');
+    const cacheKey = file._id.toString();
+    let presignedUrl: string | null = await this.redisClient.get(cacheKey);
+    if (!presignedUrl) {
+      presignedUrl = await this.awsService.getPresignedUrl(file.storagePath, PRESIGNED_URL_TTL_SECONDS);
+      if (!presignedUrl) throw new BadRequestException('File could not be loaded');
+      // Cache for less than the URL lives, so a cached URL never hands out one that is about to expire.
+      await this.redisClient.set(cacheKey, presignedUrl, 'EX', PRESIGNED_URL_CACHE_SECONDS);
     }
 
-    const userObjectId = typeof userId === 'string' ? new Types.ObjectId(userId) : userId;
+    if (userId) await this.updateRecent(file._id, userId);
 
     const ownerInformation = await this.userModel.findById(file.ownerId);
 
-    const cacheKey = fileId.toString();
-
-    let presignedUrl: string | null = await this.redisClient.get(cacheKey);
-    // console.log('URL', presignedUrl);
-
-    if (!presignedUrl) {
-      presignedUrl = await this.awsService.getPresignedUrl(file.storagePath, 3600);
-
-      if (!presignedUrl) return;
-      await this.redisClient.set(cacheKey, presignedUrl, 'EX', 3600);
-      console.log('New cache data: ', await this.redisClient.get(cacheKey));
-    }
-
-    if (shared) {
-      const sharedItem = file.sharedLink.find((link) => link.token === shared);
-      if (!sharedItem) {
-        throw new BadRequestException('Shared not found');
-      }
-
-      let access = 'Guest';
-
-      if (userId) {
-        this.updateRecent(fileId, userId, file);
-        const sharedUserIndex = file.sharedWith.findIndex((user) => user.userId.equals(userObjectId));
-
-        if (sharedUserIndex !== -1) {
-          file.sharedWith[sharedUserIndex].access = sharedItem.access;
-        } else {
-          file.sharedWith.push({
-            userId: userObjectId,
-            access: sharedItem.access,
-          });
-        }
-
-        file.markModified('sharedWith');
-        await file.save();
-
-        access = isOwner ? 'Owner' : sharedItem.access;
-      }
-
-      return {
-        file,
-        owner: {
-          gmail: ownerInformation?.gmail,
-          fullName: ownerInformation?.fullName,
-          avatar: ownerInformation?.avatar,
-        },
-        annotation,
-        access,
-        url: presignedUrl,
-      };
-    }
-
-    if (permission !== undefined) {
-      this.updateRecent(fileId, userId, file);
-      return {
-        file,
-        owner: {
-          gmail: ownerInformation?.gmail,
-          fullName: ownerInformation?.fullName,
-          avatar: ownerInformation?.avatar,
-        },
-        annotation: annotation,
-        access: isOwner ? 'Owner' : permission,
-        url: presignedUrl,
-      };
-    }
-
-    throw new BadRequestException('Shared not found');
+    return {
+      file,
+      owner: {
+        gmail: ownerInformation?.gmail,
+        fullName: ownerInformation?.fullName,
+        avatar: ownerInformation?.avatar,
+      },
+      annotation,
+      access,
+      url: presignedUrl,
+    };
   }
 
-  async setIsPublic(body: IsPublicDto, userId: Types.ObjectId | string) {
-    const file = await this.pdfFileModel.findById(body.fileId);
-    if (!file) throw new BadRequestException('File id not found');
-
-    // console.log(file.ownerId, "   ", userId)
-
-    const isOwner = file.ownerId === userId;
-    if (!isOwner) throw new BadRequestException('You have no permission');
-
-    file.isPublic = body.isPublic;
+  /** Owner only (checked by `FileAccessGuard`). */
+  async setIsPublic(file: PdfFileDocument, isPublic: boolean) {
+    file.isPublic = isPublic;
 
     if (file.isPublic) {
-      const editToken = uuidv4();
-
-      file.sharedLink.push({
-        access: AccessLevel.EDIT,
-        token: editToken,
-      });
-
-      let viewToken;
-
-      do {
-        viewToken = uuidv4();
-      } while (viewToken === editToken);
-
-      file.sharedLink.push({
-        access: AccessLevel.VIEW,
-        token: viewToken,
-      });
+      // Reuse existing links so turning sharing on again doesn't pile up tokens.
+      for (const access of GRANTABLE_ACCESS) {
+        if (!file.sharedLink.some((link) => link.access === access)) {
+          file.sharedLink.push({ access, token: this.newToken(file) });
+        }
+      }
+      file.markModified('sharedLink');
     } else {
+      // Private means owner only: every link and every invited user loses access.
+      await this.removeRecent(
+        file._id,
+        file.sharedWith.map((entry) => entry.userId),
+      );
       file.sharedLink = [];
       file.sharedWith = [];
+      await this.forgetDownloadUrl(file);
     }
 
     await file.save();
@@ -242,56 +179,37 @@ export class PdfFilesService {
     return file;
   }
 
-  async handleCheckUserPermission(userId: string | Types.ObjectId, userPermission: AddUserPermissionDto) {
-    const file = await this.pdfFileModel.findById(userPermission.fileId);
+  /** Owner only (checked by `FileAccessGuard`). `ownerId` is the caller, used for the invitation email. */
+  async addUserPermission(
+    file: PdfFileDocument,
+    ownerId: Types.ObjectId | string,
+    userPermission: AddUserPermissionDto,
+  ) {
+    const targetUserId = new Types.ObjectId(userPermission.userId.toString());
 
-    console.log('file: ', file);
+    if (isFileOwner(file, targetUserId)) throw new BadRequestException('The owner already has full access');
 
-    if (!file) throw new BadRequestException('File id not found');
+    const index = file.sharedWith.findIndex((entry) => sameId(entry.userId, targetUserId));
 
-    const targetUserObjectId =
-      typeof userPermission.userId === 'string' ? new Types.ObjectId(userPermission.userId) : userPermission.userId;
-
-    const isOwner = file.ownerId === userId;
-
-    if (!isOwner) throw new BadRequestException('You have no permission');
-
-    return { file, targetUserObjectId };
-  }
-
-  async addUserPermission(userId: string | Types.ObjectId, userPermission: AddUserPermissionDto) {
-    const { file, targetUserObjectId } = await this.handleCheckUserPermission(userId, userPermission);
-
-    const sharedUserIndex = file.sharedWith.findIndex((user) => user.userId.equals(targetUserObjectId));
-
-    if (sharedUserIndex !== -1) {
-      if (userPermission.access === 'Remove') {
-        const deletedData = await this.recentDocumentModel.deleteOne({
-          fileId: file._id.toString(),
-          userId: userPermission.userId.toString(),
-        });
-        file.sharedWith.splice(sharedUserIndex, 1);
-      } else {
-        file.sharedWith[sharedUserIndex].access = userPermission.access;
-      }
+    if (userPermission.access === AccessLevel.REMOVE) {
+      if (index === -1) return file;
+      file.sharedWith.splice(index, 1);
+      await this.removeRecent(file._id, [targetUserId]);
+      await this.forgetDownloadUrl(file);
+    } else if (index !== -1) {
+      file.sharedWith[index].access = userPermission.access;
     } else {
-      if (userPermission.access === 'Remove') return;
+      // Invited users can only open a public file, so don't let an invite silently do nothing.
+      if (!file.isPublic) throw new BadRequestException(MAKE_PUBLIC_FIRST);
 
-      const newData = {
-        userId: targetUserObjectId,
-        access: userPermission.access,
-      };
-      file.sharedWith.push(newData);
-      await this.recentDocumentModel.create({
-        fileId: file._id.toString(),
-        userId: userPermission.userId,
-        date: new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
-      });
+      const user = await this.userModel.findById(targetUserId);
+      if (!user) throw new BadRequestException('User not found');
 
-      const user = await this.userModel.findById(userPermission.userId);
-      const owner = await this.userModel.findById(userId);
+      file.sharedWith.push({ userId: targetUserId, access: userPermission.access });
+      await this.updateRecent(file._id, targetUserId);
 
-      await this.client.emit('send_invitation', { user, owner, userPermission, file });
+      const owner = await this.userModel.findById(ownerId);
+      this.client.emit('send_invitation', { user, owner, userPermission, file });
     }
 
     file.markModified('sharedWith');
@@ -300,76 +218,54 @@ export class PdfFilesService {
     return file;
   }
 
-  async handleCheckLinkPermission(userId: string | Types.ObjectId, addLinkPermission: AddLinkPermissionDto) {
-    const file = await this.pdfFileModel.findById(addLinkPermission.fileId);
+  /** Owner only (checked by `FileAccessGuard`). */
+  async addLinkPermission(file: PdfFileDocument, access: GrantableAccess) {
+    if (!file.isPublic) throw new BadRequestException(MAKE_PUBLIC_FIRST);
 
-    if (!file) throw new BadRequestException('File id not found');
+    const existedLink = file.sharedLink.find((link) => link.access === access);
+    if (existedLink) return existedLink;
 
-    const userObjectId = typeof userId === 'string' ? new Types.ObjectId(userId) : userId;
-    const isOwner = userId === file.ownerId;
-    const permission = file.sharedWith.find((sharedUser) => sharedUser.userId.equals(userObjectId));
-    if (!isOwner && permission?.access !== 'Edit') throw new BadRequestException('You have no permission');
+    const newData = { token: this.newToken(file), access };
+    file.sharedLink.push(newData);
+    file.markModified('sharedLink');
+    await file.save();
 
-    return file;
+    return newData;
   }
 
-  async addLinkPermission(userId: string | Types.ObjectId, addLinkPermission: AddLinkPermissionDto) {
-    const file = await this.handleCheckLinkPermission(userId, addLinkPermission);
-    const existedLink = file.sharedLink.find((link) => link.access === addLinkPermission.access);
-    if (existedLink) {
-      return existedLink;
-    } else {
-      let token: string;
-      const existingTokens = new Set(file.sharedLink.map((link) => link.token));
+  /** Owner only (checked by `FileAccessGuard`). */
+  async removeUserPermission(file: PdfFileDocument, targetUserId: Types.ObjectId | string) {
+    const index = file.sharedWith.findIndex((entry) => sameId(entry.userId, targetUserId));
+    if (index === -1) throw new BadRequestException('User not found');
 
-      do {
-        token = uuidv4();
-      } while (existingTokens.has(token));
+    file.sharedWith.splice(index, 1);
+    file.markModified('sharedWith');
+    await file.save();
+    await this.removeRecent(file._id, [targetUserId]);
+    await this.forgetDownloadUrl(file);
 
-      const newData = { token, access: addLinkPermission.access };
-
-      file.sharedLink.push(newData);
-      file.markModified('sharedLink');
-      await file.save();
-
-      return newData;
-    }
+    return { message: 'Permission removed successfully' };
   }
 
-  async removeUserPermission(userId: string | Types.ObjectId, removeUser: DeleteUserPermissionDto) {
-    const file = await this.pdfFileModel.findById(removeUser.fileId);
+  /** Owner only (checked by `FileAccessGuard`). */
+  async removeLinkPermission(file: PdfFileDocument, token: string) {
+    const index = file.sharedLink.findIndex((link) => link.token === token);
+    if (index === -1) throw new BadRequestException('Link not found');
 
-    if (!file) throw new BadRequestException('File id not found');
+    // Users who already joined through this link keep their stored access in `sharedWith`.
+    file.sharedLink.splice(index, 1);
+    file.markModified('sharedLink');
+    await file.save();
 
-    const isOwner = userId === file.ownerId;
-    if (!isOwner || removeUser.userId === file.ownerId) throw new BadRequestException('You have no permission');
-
-    const user = file.sharedWith.findIndex((remove) => remove.userId === removeUser.userId);
-    if (user) {
-      file.sharedWith.splice(user, 1);
-      file.markModified('sharedWith');
-      await file.save();
-
-      return { message: 'Permission removed successfully' };
-    } else throw new BadRequestException('User not found');
+    return { message: 'Permission removed successfully' };
   }
 
-  async removeLinkPermission(userId: string | Types.ObjectId, removeLink: DeleteLinkPermissionDto) {
-    const file = await this.pdfFileModel.findById(removeLink.fileId);
-
-    if (!file) throw new BadRequestException('File id not found');
-
-    const userObjectId = typeof userId === 'string' ? new Types.ObjectId(userId) : userId;
-    const isOwner = userId === file.ownerId;
-    if (!isOwner) throw new BadRequestException('You have no permission');
-
-    const link = file.sharedLink.findIndex((remove) => remove.token === removeLink.token);
-    if (link) {
-      file.sharedLink.splice(link, 1);
-      file.markModified('sharedLink');
-      await file.save();
-
-      return { message: 'Permission removed successfully' };
-    } else throw new BadRequestException('Link not found');
+  private newToken(file: { sharedLink: { token: string }[] }) {
+    const existing = new Set(file.sharedLink.map((link) => link.token));
+    let token: string;
+    do {
+      token = uuidv4();
+    } while (existing.has(token));
+    return token;
   }
 }

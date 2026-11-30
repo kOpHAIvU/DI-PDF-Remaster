@@ -6,6 +6,8 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { SearchFileDto } from './dto/search-file.dto';
 import { UserController } from './user.controller';
 import { UserService } from './user.service';
+import { FileAccessGuard } from '../pdf-files/file-access.guard';
+import { FileContext } from '../pdf-files/file-access.types';
 
 describe('UserController', () => {
   let userController: UserController;
@@ -22,7 +24,10 @@ describe('UserController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UserController],
       providers: [{ provide: UserService, useValue: mockUserService }],
-    }).compile();
+    })
+      .overrideGuard(FileAccessGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
     userController = module.get<UserController>(UserController);
     userService = module.get<UserService>(UserService);
@@ -87,9 +92,10 @@ describe('UserController', () => {
 
       mockUserService.searchUser.mockResolvedValue(mockResult);
 
-      const result = await userController.searchUser(searchDto, pagination);
+      const fileContext = { file: { _id: 'file-id' } } as unknown as FileContext;
+      const result = await userController.searchUser(fileContext, searchDto, pagination);
       expect(result).toEqual(mockResult);
-      expect(mockUserService.searchUser).toHaveBeenCalledWith(searchDto, pagination);
+      expect(mockUserService.searchUser).toHaveBeenCalledWith(fileContext.file, searchDto, pagination);
     });
   });
 });
