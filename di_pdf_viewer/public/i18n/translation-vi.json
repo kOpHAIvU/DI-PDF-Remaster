@@ -25,7 +25,8 @@
     "showPassword": "Hiện mật khẩu",
     "hidePassword": "Ẩn mật khẩu",
     "home": "Trang chủ",
-    "back": "Quay lại"
+    "back": "Quay lại",
+    "cancel": "Hủy"
   },
   "placeholder": {
     "email": "Nhập địa chỉ email",
@@ -59,6 +60,8 @@
     "dropToUpload": "Kéo và thả các tập tin PDF vào đây để tải lên",
     "recentDocuments": "Các tài liệu gần đây",
     "total": "Tổng {{count}}",
+    "storage": "Dung lượng",
+    "storageUsed": "Đã dùng {{used}} / {{limit}}",
     "defaultUpload": "Tải lên mặc định",
     "uploadDocument": "Tải tài liệu",
     "fromLocalFile": "Từ tập tin trên máy",
@@ -72,7 +75,32 @@
       "passwordProtected": "Hãy đảm bảo tài liệu tải lên không yêu cầu mật khẩu.",
       "outOfStorage": "Bạn đã sử dụng hết 1GB dữ liệu.",
       "driveTokenMissing": "Không tìm thấy mã truy cập Google Drive.",
-      "driveLoadFailed": "Không thể tải tập tin từ Google Drive."
+      "driveLoadFailed": "Không thể tải tập tin từ Google Drive.",
+      "uploadFailed": "Không thể tải tập tin lên. Vui lòng thử lại."
+    },
+    "actions": {
+      "menu": "Thao tác với {{name}}",
+      "open": "Mở",
+      "rename": "Đổi tên",
+      "removeFromRecent": "Xóa khỏi danh sách",
+      "delete": "Xóa",
+      "column": "Thao tác"
+    },
+    "rename": {
+      "title": "Đổi tên tập tin",
+      "label": "Tên tập tin",
+      "success": "Đã đổi tên tập tin",
+      "failed": "Không thể đổi tên tập tin. Vui lòng thử lại."
+    },
+    "delete": {
+      "title": "Xóa tập tin này?",
+      "description": "\"{{name}}\" và các chú thích của nó sẽ bị xóa đối với bạn và mọi người được chia sẻ. Không thể hoàn tác.",
+      "success": "Đã xóa tập tin",
+      "failed": "Không thể xóa tập tin. Vui lòng thử lại."
+    },
+    "removeFromRecent": {
+      "success": "Đã xóa khỏi danh sách của bạn. Mở lại tập tin sẽ đưa nó trở lại.",
+      "failed": "Không thể xóa tập tin khỏi danh sách. Vui lòng thử lại."
     }
   },
   "viewer": {
@@ -139,7 +167,8 @@
   "signIn": {
     "noAccount": "Bạn không có tài khoản?",
     "defaultAccountError": "Địa chỉ email này hiện đang được sử dụng với email và mật khẩu. Vui lòng đăng nhập bằng email và mật khẩu",
-    "googleAccountError": "Địa chỉ email này được liên kết với tài khoản Google. Vui lòng đăng nhập bằng Google."
+    "googleAccountError": "Địa chỉ email này được liên kết với tài khoản Google. Vui lòng đăng nhập bằng Google.",
+    "forgotPassword": "Quên mật khẩu?"
   },
   "signUp": {
     "fullName": "Họ và tên",
@@ -158,5 +187,38 @@
   "notFound": {
     "error": "MÃ LỖI",
     "pageNotFound": "Không tìm thấy trang"
+  },
+  "forgotPassword": {
+    "title": "Quên mật khẩu",
+    "description": "Nhập email bạn dùng để đăng nhập, chúng tôi sẽ gửi liên kết để đặt mật khẩu mới.",
+    "submit": "Gửi liên kết",
+    "sentTitle": "Kiểm tra email của bạn",
+    "sentDescription": "Nếu {{email}} là tài khoản DI-PDF đăng nhập bằng mật khẩu, liên kết đặt lại đang được gửi. Liên kết chỉ dùng được một lần và hết hạn sau 30 phút.",
+    "sendAgain": "Gửi lại",
+    "sendAgainIn": "Gửi lại sau {{seconds}} giây",
+    "backToSignIn": "Quay lại đăng nhập",
+    "failed": "Không thể gửi liên kết. Vui lòng thử lại."
+  },
+  "resetPassword": {
+    "title": "Đặt mật khẩu mới",
+    "newPassword": "Mật khẩu mới",
+    "confirmPassword": "Xác nhận mật khẩu mới",
+    "submit": "Đặt lại mật khẩu",
+    "success": "Đã đổi mật khẩu. Hãy đăng nhập bằng mật khẩu mới.",
+    "invalidTitle": "Liên kết không hợp lệ",
+    "invalidDescription": "Liên kết đặt lại chỉ dùng được một lần và hết hạn sau 30 phút. Hãy yêu cầu liên kết mới.",
+    "requestNew": "Yêu cầu liên kết mới",
+    "failed": "Không thể đặt lại mật khẩu. Vui lòng thử lại."
+  },
+  "changePassword": {
+    "menu": "Đổi mật khẩu",
+    "title": "Đổi mật khẩu",
+    "current": "Mật khẩu hiện tại",
+    "new": "Mật khẩu mới",
+    "confirm": "Xác nhận mật khẩu mới",
+    "success": "Đã đổi mật khẩu",
+    "wrongCurrent": "Mật khẩu hiện tại không đúng",
+    "samePassword": "Hãy chọn mật khẩu khác mật khẩu hiện tại",
+    "failed": "Không thể đổi mật khẩu. Vui lòng thử lại."
   }
 }

@@ -1,6 +1,6 @@
 # 🌐 Frontend - DI-PDF (Document Interface)
 
-This is the frontend for the **Lumin 2025 PDF collaboration platform**, built with **Next.js (App Router) + React 19 + TypeScript**.
+This is the frontend for **DI-PDF (Document Interface)**, built with **Next.js (App Router) + React 19 + TypeScript**.
 
 ---
 

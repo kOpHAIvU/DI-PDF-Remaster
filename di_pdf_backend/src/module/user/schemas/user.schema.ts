@@ -38,6 +38,16 @@ export class User {
 
   @Prop()
   usedStorage: number;
+
+  /** SHA-256 of the current password-reset token; the token itself is only in the email. */
+  @Prop({ type: String, default: null })
+  resetTokenHash: string | null;
+
+  @Prop({ type: Date, default: null })
+  resetTokenExpired: Date | null;
+
+  @Prop({ type: Date, default: null })
+  lastResetEmailAt: Date | null; // Enforces the reset-email cooldown
 }
 export const UserSchema = SchemaFactory.createForClass(User);
 UserSchema.index({ gmail: 'text', fullName: 'text' });

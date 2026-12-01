@@ -1,11 +1,14 @@
-import { Controller, Get, Post, Body, UseGuards, Query, Req, Res, UseFilters, Logger } from '@nestjs/common';
+import { Controller, Get, Post, Body, UseGuards, Query, Req, Res, UseFilters, Logger, Request } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 
 import { Public } from '@/common/decorator/customize';
 
 import { AuthService } from './auth.service';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import { CreateAuthDto } from './dto/create-auth.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { GoogleAuthGuard } from './guards/google-auth/google-auth.guard';
 import { UnauthorizedRedirectFilter } from './passport/unauthorized-exception.filter';
 
@@ -40,6 +43,23 @@ export class AuthController {
   @Public()
   verifyCode(@Query() query: any) {
     return this.authService.verifyCode(query.codeId);
+  }
+
+  @Post('change-password')
+  changePassword(@Request() req, @Body() body: ChangePasswordDto) {
+    return this.authService.changePassword(req.user._id, body);
+  }
+
+  @Post('forgot-password')
+  @Public()
+  forgotPassword(@Body() body: ForgotPasswordDto) {
+    return this.authService.forgotPassword(body);
+  }
+
+  @Post('reset-password')
+  @Public()
+  resetPassword(@Body() body: ResetPasswordDto) {
+    return this.authService.resetPassword(body);
   }
 
   @Get('google/login')

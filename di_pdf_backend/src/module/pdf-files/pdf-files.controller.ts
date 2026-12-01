@@ -9,32 +9,19 @@ import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
 import { DeleteLinkPermissionDto } from './dto/delete-link-permisson.dto';
 import { DeleteUserPermissionDto } from './dto/delete-user-permisson.dto';
 import { IsPublicDto } from './dto/is-public.dto';
+import { RenamePdfFileDto } from './dto/rename-pdf-file.dto';
 import { CurrentFile, RequireFileRole } from './file-access.decorator';
 import { FileContext, FileRole } from './file-access.types';
 import { PdfFilesService } from './pdf-files.service';
+import { PDF_UPLOAD_OPTIONS } from './pdf-upload';
 @Controller('pdf-files')
 export class PdfFilesController {
   constructor(private readonly pdfFilesService: PdfFilesService) {}
 
   @Post('upload')
-  @UseInterceptors(
-    FileInterceptor('file', {
-      // limits: {
-      //   fileSize: 20 * 1024 * 1024,
-      // },
-      // storage: diskStorage({
-      //   filename: (req, file, cb) => {
-      //     cb(null, file.originalname);
-      //   },
-      // }),
-      // fileFilter: (req, file, cb) => {
-      //   console.log(`Uploading file: ${file.filename}, size limit: 20MB`);
-      //   cb(null, true);
-      // },
-    }),
-  )
-  async uploadPdf(@UploadedFile() file: Express.Multer.File, @Request() req, @Body() fileSize: CreatePdfFileDto) {
-    return await this.pdfFilesService.uploadPdf(file, req.user._id, fileSize);
+  @UseInterceptors(FileInterceptor('file', PDF_UPLOAD_OPTIONS))
+  async uploadPdf(@UploadedFile() file: Express.Multer.File, @Request() req, @Body() body: CreatePdfFileDto) {
+    return await this.pdfFilesService.uploadPdf(file, req.user._id, body);
   }
 
   @Get(':id')
@@ -76,5 +63,18 @@ export class PdfFilesController {
   @RequireFileRole(FileRole.OWNER, { from: { in: 'body', key: 'fileId' } })
   async removeLinkPermission(@CurrentFile() { file }: FileContext, @Body() body: DeleteLinkPermissionDto) {
     return await this.pdfFilesService.removeLinkPermission(file, body.token);
+  }
+
+  // `:id` routes stay last so they never catch `public`, `delete-user-permission`, … above.
+  @Patch(':id')
+  @RequireFileRole(FileRole.OWNER)
+  async renameFile(@CurrentFile() { file }: FileContext, @Body() body: RenamePdfFileDto) {
+    return await this.pdfFilesService.renameFile(file, body.fileName);
+  }
+
+  @Delete(':id')
+  @RequireFileRole(FileRole.OWNER)
+  async deleteFile(@CurrentFile() { file }: FileContext) {
+    return await this.pdfFilesService.deleteFile(file);
   }
 }

@@ -1,6 +1,6 @@
 # 🌐 Backend - DI-PDF Application
 
-This is the backend for the **Lumin 2025 PDF collaboration platform**, built with **NestJS**.
+This is the backend for **DI-PDF (Document Interface)**, built with **NestJS**.
 
 ---
 
@@ -44,6 +44,24 @@ Then update the values accordingly.
 | `JWT_ACCESS_TOKEN_EXPIRED`                                                  | JWT access token expiry time, e.g., `30m`                                                                                                                                                                |
 | `MAIL_USER`, `MAIL_PASSWORD`                                                | Gmail account and app password. See [Google Support](https://support.google.com/accounts/answer/185833?hl=vi) and [Google Security](https://myaccount.google.com/security)                               |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_SECRET`, `GOOGLE_CALLBACK_URL`                  | Google OAuth2 credentials. Follow [Google OAuth Guide](https://developers.google.com/identity/protocols/oauth2/web-server) and create credentials at [Google Console](https://console.cloud.google.com/) |
-| `LUMIN_API_KEY`                                                             | API key from [Lumin PDF](https://developers.luminpdf.com/docs/api/intro/)                                                                                                                                |
-| `TEST_MAIL_1`, `TEST_MAIL_2`                                                | Two test email addresses used for testing purposes                                                                                                                                                       |
 | `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET` | AWS S3 configuration. Go to [AWS S3 Console](https://console.aws.amazon.com/s3) to set up your bucket                                                                                                    |
+
+### 🔌 Services
+
+These are not configured through `.env` yet. Both are hard-coded to `localhost` with the default ports (see the root README for the `docker run` commands).
+
+| Service | Address | Used for |
+| --- | --- | --- |
+| Redis | `localhost:6379` | Presigned S3 download URL cache, Nest microservice transport |
+| RabbitMQ | `amqp://localhost:5672`, queue `send_email` | Activation and invitation emails (`mail/email.consumer.ts`) |
+
+### 🧪 Checks
+
+```bash
+npm run lint       # ESLint
+npm test           # Jest unit tests
+npm run test:cov   # with coverage
+npm run test:e2e   # e2e (test/jest-e2e.json)
+```
+
+See [`/docs`](../docs) for the behaviour of each feature.

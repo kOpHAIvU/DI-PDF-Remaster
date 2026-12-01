@@ -11,3 +11,26 @@ export const PRESIGNED_URL_TTL_SECONDS = 600;
 
 /** How long the shared URL is cached in Redis; shorter than its validity so a cached URL is never stale. */
 export const PRESIGNED_URL_CACHE_SECONDS = 540;
+
+/** Largest PDF the API accepts. Mirrors `MAX_UPLOAD_SIZE` in `di_pdf_viewer/src/utils/file.ts`. */
+export const MAX_UPLOAD_SIZE_BYTES = 20 * 1024 * 1024;
+
+/** Storage each user may fill with uploads (1 GB). */
+export const STORAGE_LIMIT_BYTES = 1_000_000_000;
+
+export const PDF_MIME_TYPE = 'application/pdf';
+
+/** Every PDF file starts with these bytes, whatever type the client claims. */
+export const PDF_SIGNATURE = '%PDF-';
+
+export const NO_FILE_UPLOADED = 'No file was uploaded';
+
+export const ONLY_PDF_ALLOWED = 'Only PDF files can be uploaded';
+
+/** Message Nest gives Multer's `LIMIT_FILE_SIZE` error (413). The viewer matches it. */
+export const FILE_TOO_LARGE = 'File too large';
+
+/** Kept as-is: the viewer matches it (`PDF_ERROR.OUT_OF_MEMORY`). */
+export const OUT_OF_STORAGE = 'Out of memory!';
+
+export const USER_NOT_FOUND = 'User not found!';

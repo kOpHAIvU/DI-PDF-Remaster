@@ -39,6 +39,29 @@ export class EmailConsumer {
     });
   }
 
+  @EventPattern('send_reset_password_email')
+  async handleSendResetPasswordEmail(@Payload() data: { to: string; name: string; token: string; minutes: number }) {
+    const { to, name, token, minutes } = data;
+
+    await this.mailerService.sendMail({
+      to,
+      subject: 'Reset your DI-PDF password',
+      template: 'reset-password',
+      context: {
+        name,
+        minutes,
+        resetUrl: `${process.env.FE_URI}/auth/reset-password?token=${token}`,
+      },
+      attachments: [
+        {
+          filename: 'logo.png',
+          path: process.cwd() + '/src/mail/assets/logo.png',
+          cid: 'logo',
+        },
+      ],
+    });
+  }
+
   @EventPattern('send_invitation')
   async handleSendInvitation(@Payload() data: Invite) {
     const { user, owner, userPermission, file } = data;

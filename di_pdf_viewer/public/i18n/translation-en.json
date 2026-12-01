@@ -25,7 +25,8 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "home": "Home",
-    "back": "Back"
+    "back": "Back",
+    "cancel": "Cancel"
   },
   "placeholder": {
     "email": "Input email address",
@@ -59,6 +60,8 @@
     "dropToUpload": "Drag and drop PDF files here to upload",
     "recentDocuments": "Recent Document",
     "total": "Total {{count}}",
+    "storage": "Storage",
+    "storageUsed": "{{used}} of {{limit}} used",
     "defaultUpload": "Default Upload",
     "uploadDocument": "Upload Document",
     "fromLocalFile": "From local file",
@@ -72,7 +75,32 @@
       "passwordProtected": "Please ensure the upload file does not require any password.",
       "outOfStorage": "You have used up all 1GB of space.",
       "driveTokenMissing": "Google Drive access token not found.",
-      "driveLoadFailed": "Failed to load file from Google Drive."
+      "driveLoadFailed": "Failed to load file from Google Drive.",
+      "uploadFailed": "The file could not be uploaded. Please try again."
+    },
+    "actions": {
+      "menu": "Actions for {{name}}",
+      "open": "Open",
+      "rename": "Rename",
+      "removeFromRecent": "Remove from list",
+      "delete": "Delete",
+      "column": "Actions"
+    },
+    "rename": {
+      "title": "Rename file",
+      "label": "File name",
+      "success": "File renamed",
+      "failed": "Could not rename the file. Please try again."
+    },
+    "delete": {
+      "title": "Delete this file?",
+      "description": "\"{{name}}\" and its annotations will be deleted for you and everyone it is shared with. This can't be undone.",
+      "success": "File deleted",
+      "failed": "Could not delete the file. Please try again."
+    },
+    "removeFromRecent": {
+      "success": "Removed from your list. Opening the file again brings it back.",
+      "failed": "Could not remove the file from your list. Please try again."
     }
   },
   "viewer": {
@@ -139,7 +167,8 @@
   "signIn": {
     "noAccount": "Do not have an account?",
     "defaultAccountError": "This email address is currently being used with email & password. Please sign in with email & password",
-    "googleAccountError": "This email address is associated with a Google account. Please sign in using Google Sign-In."
+    "googleAccountError": "This email address is associated with a Google account. Please sign in using Google Sign-In.",
+    "forgotPassword": "Forgot password?"
   },
   "signUp": {
     "fullName": "Full name",
@@ -158,5 +187,38 @@
   "notFound": {
     "error": "ERROR",
     "pageNotFound": "Page not found"
+  },
+  "forgotPassword": {
+    "title": "Forgot password",
+    "description": "Enter the email you sign in with and we'll send you a link to choose a new password.",
+    "submit": "Send reset link",
+    "sentTitle": "Check your email",
+    "sentDescription": "If {{email}} belongs to a DI-PDF account that signs in with a password, a reset link is on its way. It works once and expires in 30 minutes.",
+    "sendAgain": "Send again",
+    "sendAgainIn": "Send again in {{seconds}}s",
+    "backToSignIn": "Back to sign in",
+    "failed": "Could not send the link. Please try again."
+  },
+  "resetPassword": {
+    "title": "Choose a new password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "submit": "Reset password",
+    "success": "Password changed. Sign in with your new password.",
+    "invalidTitle": "This link doesn't work",
+    "invalidDescription": "Reset links work once and expire after 30 minutes. Request a new one.",
+    "requestNew": "Request a new link",
+    "failed": "Could not reset the password. Please try again."
+  },
+  "changePassword": {
+    "menu": "Change password",
+    "title": "Change password",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password",
+    "success": "Password changed",
+    "wrongCurrent": "Current password is incorrect",
+    "samePassword": "Choose a password different from the current one",
+    "failed": "Could not change the password. Please try again."
   }
 }

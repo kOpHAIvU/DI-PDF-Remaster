@@ -1,19 +1,40 @@
-import { HttpException, HttpStatus, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  InternalServerErrorException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ClientProxy } from '@nestjs/microservices';
 import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcrypt';
+import { randomBytes } from 'crypto';
 import dayjs from 'dayjs';
 import { Model } from 'mongoose';
 
-import { comparePasswordHelper } from '@/common/helpers/util';
+import { comparePasswordHelper, hashPasswordHelper, hashTokenHelper } from '@/common/helpers/util';
 import { User } from '@/module/user/schemas/user.schema';
 import { UserService } from '@/module/user/user.service';
 
-import { RESEND_COOLDOWN_SECONDS, RESEND_TOO_SOON_MESSAGE } from './auth.constants';
+import {
+  GOOGLE_ACCOUNT_MESSAGE,
+  INVALID_RESET_LINK_MESSAGE,
+  RESEND_COOLDOWN_SECONDS,
+  RESEND_TOO_SOON_MESSAGE,
+  RESET_TOKEN_BYTES,
+  RESET_TOKEN_TTL_MINUTES,
+  SAME_PASSWORD_MESSAGE,
+  WRONG_CURRENT_PASSWORD_MESSAGE,
+} from './auth.constants';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import { CreateAuthDto } from './dto/create-auth.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { GoogleUserDto } from './dto/google-user.dto';
 import { LoginDto } from './dto/login.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 
 @Injectable()
 export class AuthService {
@@ -45,7 +66,7 @@ export class AuthService {
 
     if (!user) throw new UnauthorizedException('Account does not exist.');
 
-    if (user?.accountType === 'GMAIL') throw new UnauthorizedException('This is a google login account.');
+    if (user?.accountType === 'GMAIL') throw new UnauthorizedException(GOOGLE_ACCOUNT_MESSAGE);
 
     if (user?.isActive === false) throw new UnauthorizedException("Account isn't active yet.");
 
@@ -69,7 +90,7 @@ export class AuthService {
 
     if (!user) throw new UnauthorizedException('Account does not exist.');
 
-    if (user?.accountType === 'GMAIL') throw new UnauthorizedException('This is a google login account.');
+    if (user?.accountType === 'GMAIL') throw new UnauthorizedException(GOOGLE_ACCOUNT_MESSAGE);
 
     if (user.codeExpired) {
       const currentTime = new Date();
@@ -133,45 +154,78 @@ export class AuthService {
     return await this.userService.handleActiveAccount(codeId);
   }
 
-  // async changePassword(userId, oldPassword: string, newPassword: string) {
-  //   const user = await this.userModel.findById(userId);
+  /** Signed-in email/password users only. Also cancels any reset link that is still pending. */
+  async changePassword(userId: string, { currentPassword, newPassword }: ChangePasswordDto) {
+    const user = await this.userModel.findById(userId);
+    if (!user) throw new UnauthorizedException('Account does not exist.');
+    if (user.accountType === 'GMAIL') throw new BadRequestException(GOOGLE_ACCOUNT_MESSAGE);
 
-  //   if (!user) {
-  //     throw new NotFoundException('User not found...');
-  //   }
+    if (!(await comparePasswordHelper(currentPassword, user.password))) {
+      throw new BadRequestException(WRONG_CURRENT_PASSWORD_MESSAGE);
+    }
+    if (currentPassword === newPassword) throw new BadRequestException(SAME_PASSWORD_MESSAGE);
 
-  //   const passwordMatch = await bcrypt.compare(oldPassword, user.password);
-  //   if (!passwordMatch) {
-  //     throw new UnauthorizedException('Wrong credentials');
-  //   }
+    user.password = await this.hashNewPassword(newPassword);
+    user.resetTokenHash = null;
+    user.resetTokenExpired = null;
+    await user.save();
+    return { changed: true };
+  }
 
-  //   const newHashedPassword = await bcrypt.hash(newPassword, 10);
-  //   user.password = newHashedPassword;
-  //   await user.save();
-  // }
+  /**
+   * Emails a single-use reset link to an active email/password account. The answer is the same whether or not
+   * the account exists, is a Google account or is in the 60 s cooldown, so it can't be used to find accounts.
+   * The cooldown slot and the new token are claimed in one atomic update.
+   */
+  async forgotPassword({ gmail }: ForgotPasswordDto) {
+    const now = dayjs();
+    const token = randomBytes(RESET_TOKEN_BYTES).toString('hex');
 
-  // async forgotPassword(gmail: string) {
-  //   const user = await this.userModel.findOne({ gmail });
+    const user = await this.userModel.findOneAndUpdate(
+      {
+        gmail,
+        accountType: { $ne: 'GMAIL' },
+        isActive: true,
+        $or: [
+          { lastResetEmailAt: null },
+          { lastResetEmailAt: { $lte: now.subtract(RESEND_COOLDOWN_SECONDS, 'second').toDate() } },
+        ],
+      },
+      {
+        resetTokenHash: hashTokenHelper(token),
+        resetTokenExpired: now.add(RESET_TOKEN_TTL_MINUTES, 'minute').toDate(),
+        lastResetEmailAt: now.toDate(),
+      },
+    );
 
-  //   if (user) {
-  //     const payload = { username: user?.gmail, sub: user?._id };
-  //     const token = this.jwtService.sign(payload);
+    if (user) {
+      this.client.emit('send_reset_password_email', {
+        to: user.gmail,
+        name: user.fullName ?? user.gmail,
+        token,
+        minutes: RESET_TOKEN_TTL_MINUTES,
+      });
+    }
+    return { sent: true };
+  }
 
-  //     this.mailerService.sendMail({
-  //       to: user.gmail,
-  //       subject: 'Password Reset Request',
-  //       template: 'forgot_password',
-  //       context: {
-  //         name: user.fullName,
-  //         resetLink: `${process.env.FE_URI}/reset-password?token=${token}`,
-  //       },
-  //     });
+  /** Sets a new password from a reset link. The token works once: it is cleared in the same update. */
+  async resetPassword({ token, newPassword }: ResetPasswordDto) {
+    const password = await this.hashNewPassword(newPassword);
+    const user = await this.userModel.findOneAndUpdate(
+      { resetTokenHash: hashTokenHelper(token), resetTokenExpired: { $gt: new Date() } },
+      { password, resetTokenHash: null, resetTokenExpired: null },
+    );
+    if (!user) throw new BadRequestException(INVALID_RESET_LINK_MESSAGE);
+    return { reset: true };
+  }
 
-  //     return 'Email sended';
-  //   }
-
-  //   throw new NotFoundException('Gmail not found...');
-  // }
+  /** `hashPasswordHelper` logs and returns undefined on failure; never store that as a password. */
+  private async hashNewPassword(password: string) {
+    const hash = await hashPasswordHelper(password);
+    if (!hash) throw new InternalServerErrorException();
+    return hash;
+  }
 
   async validateGoogleUser(googleUser: GoogleUserDto) {
     const user = await this.userService.findByGmail(googleUser.gmail);

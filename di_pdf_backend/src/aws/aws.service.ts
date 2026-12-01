@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -29,6 +29,10 @@ export class AwsService {
     });
 
     return await this.s3Client.send(command);
+  }
+
+  async deleteFile(key: string) {
+    return await this.s3Client.send(new DeleteObjectCommand({ Bucket: this.bucketName, Key: key }));
   }
 
   async getFile(key: string) {

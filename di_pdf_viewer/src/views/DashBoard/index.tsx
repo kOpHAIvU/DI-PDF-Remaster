@@ -12,23 +12,28 @@ import {
   Icon,
   Input,
 } from '@vulh/dsys';
-import { ChangeEvent, DragEvent, useRef, useState } from 'react';
+import { ChangeEvent, DragEvent, useCallback, useRef, useState } from 'react';
 
 import { DocsEmpty } from '~/components/DocsEmpty';
 import { GuestDashboard } from '~/components/GuestDashboard';
 import { UploadProcess } from '~/components/Popup/UploadProcess';
 import { UploadSucess } from '~/components/Popup/UploadSucess';
 import { UploadWarning } from '~/components/Popup/UploadWarning';
+import { StorageUsage } from '~/components/StorageUsage';
 import { useAuth } from '~/contexts/AuthContext';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useInfiniteScroll } from '~/hooks/useInfiniteScroll';
 import { useTranslation } from '~/hooks/useTranslation';
 
+import { DeleteFileDialog } from './components/DeleteFileDialog';
 import { DocumentTable } from './components/DocumentTable';
+import { RenameFileDialog } from './components/RenameFileDialog';
+import { useDocumentActions } from './hooks/useDocumentActions';
 import { useGoogleDrivePicker } from './hooks/useGoogleDrivePicker';
 import { usePdfUpload } from './hooks/usePdfUpload';
 import { useRecentDocuments } from './hooks/useRecentDocuments';
+import { useStorageUsage } from './hooks/useStorageUsage';
 
 function DashBoard() {
   const { t } = useTranslation();
@@ -41,7 +46,16 @@ function DashBoard() {
   const [isDragging, setIsDragging] = useState(false);
 
   const documents = useRecentDocuments(isAuthenticated);
-  const { upload, showWarning, isUploading, warning, warningText, success } = usePdfUpload(documents.reload);
+  const storage = useStorageUsage(isAuthenticated);
+  const { reload: reloadDocuments } = documents;
+  const { reload: reloadStorage } = storage;
+  const handleUploaded = useCallback(() => {
+    reloadDocuments();
+    reloadStorage();
+  }, [reloadDocuments, reloadStorage]);
+  const { upload, showWarning, isUploading, warning, warningText, success } = usePdfUpload(handleUploaded);
+  // A rename, delete or removal changes the list; a delete also frees storage.
+  const actions = useDocumentActions(handleUploaded);
   const openDrivePicker = useGoogleDrivePicker({ onPicked: (file) => void upload(file), onError: showWarning });
 
   useInfiniteScroll(loadMoreRef, documents.loadMore, documents.hasMore);
@@ -99,24 +113,27 @@ function DashBoard() {
           <Badge variant="secondary">{t('dashboard.total', { count: documents.totalRecords })}</Badge>
         </div>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size={sm ? 'default' : 'sm'}>
-              <Icon icon={faArrowUpFromBracket} />
-              {t('dashboard.defaultUpload')}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-[200px]">
-            <DropdownMenuItem onClick={openLocalPicker}>
-              <Icon icon={faFolder} />
-              {t('dashboard.fromLocalFile')}
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={openDrivePicker}>
-              <Icon icon={faCloud} />
-              {t('dashboard.fromGoogleDrive')}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+          {storage.usage && <StorageUsage usage={storage.usage} />}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button size={sm ? 'default' : 'sm'}>
+                <Icon icon={faArrowUpFromBracket} />
+                {t('dashboard.defaultUpload')}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-[200px]">
+              <DropdownMenuItem onClick={openLocalPicker}>
+                <Icon icon={faFolder} />
+                {t('dashboard.fromLocalFile')}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={openDrivePicker}>
+                <Icon icon={faCloud} />
+                {t('dashboard.fromGoogleDrive')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
 
         <Input ref={inputRef} accept=".pdf" id="file" type="file" onChange={handleFileChange} className="hidden" />
       </div>
@@ -130,6 +147,9 @@ function DashBoard() {
           isDesc={documents.isDesc}
           onToggleSort={documents.toggleSort}
           onOpen={goToFile}
+          onRename={actions.startRename}
+          onDelete={actions.startDelete}
+          onRemoveFromRecent={actions.removeFromRecent}
         />
       )}
       <div ref={loadMoreRef} className="mt-4 h-8" />
@@ -137,6 +157,19 @@ function DashBoard() {
       {warning.visible && <UploadWarning onClose={warning.hide} text={warningText} />}
       {success.visible && <UploadSucess onClose={success.hide} />}
       {isUploading && <UploadProcess />}
+
+      <RenameFileDialog
+        row={actions.renaming}
+        isBusy={actions.isBusy}
+        onCancel={actions.cancelRename}
+        onSubmit={(fileName) => void actions.rename(fileName)}
+      />
+      <DeleteFileDialog
+        row={actions.deleting}
+        isBusy={actions.isBusy}
+        onCancel={actions.cancelDelete}
+        onConfirm={() => void actions.confirmDelete()}
+      />
     </div>
   );
 }

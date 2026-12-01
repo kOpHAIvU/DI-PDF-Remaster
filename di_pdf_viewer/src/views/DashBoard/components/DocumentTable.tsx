@@ -22,6 +22,7 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { getAvatarUrl } from '~/utils/user';
 
 import { SKELETON_ROWS } from './constants';
+import { DocumentActionsMenu } from './DocumentActionsMenu';
 import { DocumentTableProps } from './types';
 
 function SkeletonRows({ showOwner }: { showOwner: boolean }) {
@@ -44,13 +45,23 @@ function SkeletonRows({ showOwner }: { showOwner: boolean }) {
             <Skeleton className="mb-1 h-4 w-20" />
             <Skeleton className="h-3 w-16" />
           </TableCell>
+          <TableCell />
         </TableRow>
       ))}
     </>
   );
 }
 
-export function DocumentTable({ rows, isLoading, isDesc, onToggleSort, onOpen }: DocumentTableProps) {
+export function DocumentTable({
+  rows,
+  isLoading,
+  isDesc,
+  onToggleSort,
+  onOpen,
+  onRename,
+  onDelete,
+  onRemoveFromRecent,
+}: DocumentTableProps) {
   const { t } = useTranslation();
   const { profile } = useAuth();
   // Phones drop the owner column; the owner moves under the file name instead.
@@ -68,6 +79,9 @@ export function DocumentTable({ rows, isLoading, isDesc, onToggleSort, onOpen }:
                 {t('dashboard.lastUpdated')}
                 <Icon icon={isDesc ? faArrowUp : faArrowDown} size="xs" />
               </Button>
+            </TableHead>
+            <TableHead className="w-12">
+              <span className="sr-only">{t('dashboard.actions.column')}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -102,6 +116,16 @@ export function DocumentTable({ rows, isLoading, isDesc, onToggleSort, onOpen }:
                 <Text variant="muted" size="xs">
                   {row.time}
                 </Text>
+              </TableCell>
+              <TableCell className="text-right">
+                <DocumentActionsMenu
+                  row={row}
+                  isOwner={!!profile && row.ownerId === profile._id}
+                  onOpen={onOpen}
+                  onRename={onRename}
+                  onDelete={onDelete}
+                  onRemoveFromRecent={onRemoveFromRecent}
+                />
               </TableCell>
             </TableRow>
           ))}
