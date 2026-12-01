@@ -1,6 +1,6 @@
 ---
 name: ui-ux-design
-description: Senior product-designer workflow for di_pdf_viewer — audit a screen or flow, find UX gaps, and ship polished UI built only from @vulh/dsys components and tokens. Use when the user asks to improve, redesign, polish, review or critique UI/UX, make a wireframe or mockup, fix a confusing flow, or add a screen. Works with the frontend-design, web-design-guidelines, i18n, composition-patterns and react-best-practices skills.
+description: Senior product-designer workflow for di_pdf_viewer — audit a screen or flow, find UX gaps, and ship polished UI built only from @vulh/dsys components and tokens. Use when the user asks to improve, redesign, polish, review or critique UI/UX, make a wireframe or mockup, fix a confusing flow, or add a screen. Works with the frontend-design, unslop, web-design-guidelines, i18n, composition-patterns and react-best-practices skills.
 ---
 
 # UI/UX design (senior designer mode)
@@ -87,7 +87,8 @@ Before coding a non-trivial change, present:
 4. Trade-offs and anything that needs a backend change (new error code, rate limit, endpoint).
 
 Keep rationale in the reply, not in the UI. For copy, hierarchy and restraint, apply the `frontend-design`
-skill (dsys tokens and Montserrat stay fixed for in-app screens).
+skill (dsys tokens and Montserrat stay fixed for in-app screens). When a screen looks generic or
+AI-generated, run the `unslop` skill's audit (`references/signs.md`) in polish mode.
 
 ## 4. Build — dsys rules (non-negotiable)
 
