@@ -1,10 +1,12 @@
 'use client';
 
-import { Button, Card, Heading, Text, toast } from '@vulh/dsys';
+import { Button, toast } from '@vulh/dsys';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { FormEvent, useState } from 'react';
 
-import { FormField, LoadingOverlay } from '~/components/AuthForm';
+import { AuthHeading, FormField } from '~/components/AuthForm';
+import { ROUTES } from '~/constants/routes';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
 import { useTranslation } from '~/hooks/useTranslation';
 import { ApiError } from '~/services/apiClient';
@@ -17,12 +19,14 @@ import { ResetPasswordErrors } from './types';
 /** Landing page of the reset email (`/auth/reset-password?token=…`). */
 function ResetPassword() {
   const { t } = useTranslation();
-  const { goSignIn, goForgotPassword } = useAppNavigate();
+  const { goSignIn } = useAppNavigate();
   const token = useSearchParams().get('token');
 
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [errors, setErrors] = useState<ResetPasswordErrors>({});
+  // One show/hide state for both password fields, so their eye icons stay in sync.
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isInvalid, setIsInvalid] = useState(!token);
 
@@ -55,45 +59,46 @@ function ResetPassword() {
 
   if (isInvalid) {
     return (
-      <Card className="w-full max-w-md px-5 text-center shadow-2xl sm:px-8">
-        <Heading level={1}>{t('resetPassword.invalidTitle')}</Heading>
-        <Text variant="muted">{t('resetPassword.invalidDescription')}</Text>
-        <Button onClick={() => goForgotPassword({ replace: true })}>{t('resetPassword.requestNew')}</Button>
-      </Card>
+      <div className="flex flex-col gap-5">
+        <AuthHeading title={t('resetPassword.invalidTitle')} subtitle={t('resetPassword.invalidDescription')} />
+        <Button size="lg" className="max-lg:h-11" asChild>
+          <Link href={ROUTES.AUTH.FORGOT_PASSWORD} replace>
+            {t('resetPassword.requestNew')}
+          </Link>
+        </Button>
+      </div>
     );
   }
 
   return (
-    <Card className="relative w-full max-w-md px-5 shadow-2xl sm:px-8">
-      <form className="flex flex-col gap-5" onSubmit={(e) => void handleSubmit(e)} noValidate>
-        <Heading level={1} className="text-center">
-          {t('resetPassword.title')}
-        </Heading>
-        <FormField
-          id="new-password"
-          label={t('resetPassword.newPassword')}
-          autoComplete="new-password"
-          isPassword
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={errors.password && t(errors.password)}
-        />
-        <FormField
-          id="confirm-new-password"
-          label={t('resetPassword.confirmPassword')}
-          autoComplete="new-password"
-          isPassword
-          value={confirm}
-          onChange={(e) => setConfirm(e.target.value)}
-          error={errors.confirm && t(errors.confirm)}
-        />
-        <Button type="submit" size="lg" loading={isLoading}>
-          {t('resetPassword.submit')}
-        </Button>
-      </form>
-
-      {isLoading && <LoadingOverlay />}
-    </Card>
+    <form className="flex flex-col gap-5" onSubmit={(e) => void handleSubmit(e)} noValidate>
+      <AuthHeading title={t('resetPassword.title')} />
+      <FormField
+        id="new-password"
+        label={t('resetPassword.newPassword')}
+        autoComplete="new-password"
+        isPassword
+        passwordVisible={passwordVisible}
+        onPasswordVisibleChange={setPasswordVisible}
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        error={errors.password && t(errors.password)}
+      />
+      <FormField
+        id="confirm-new-password"
+        label={t('resetPassword.confirmPassword')}
+        autoComplete="new-password"
+        isPassword
+        passwordVisible={passwordVisible}
+        onPasswordVisibleChange={setPasswordVisible}
+        value={confirm}
+        onChange={(e) => setConfirm(e.target.value)}
+        error={errors.confirm && t(errors.confirm)}
+      />
+      <Button type="submit" size="lg" className="max-lg:h-11" loading={isLoading}>
+        {t('resetPassword.submit')}
+      </Button>
+    </form>
   );
 }
 

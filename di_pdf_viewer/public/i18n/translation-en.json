@@ -15,8 +15,8 @@
     "you": "(You)",
     "noName": "No Name",
     "notAvailable": "N/A",
-    "signIn": "Sign In",
-    "signUp": "Sign Up",
+    "signIn": "Sign in",
+    "signUp": "Sign up",
     "logout": "Logout",
     "continueWithGoogle": "Continue with Google",
     "goToDashboard": "Go to Dashboard",
@@ -29,19 +29,19 @@
     "cancel": "Cancel"
   },
   "placeholder": {
-    "email": "Input email address",
-    "password": "Input password",
+    "email": "name@example.com",
+    "password": "Enter your password",
     "fullName": "Input full name",
     "confirmPassword": "Re-confirm password",
     "searchUser": "Insert gmail or name"
   },
   "validation": {
     "required": "Mandatory field",
-    "invalidEmail": "Wrong format",
+    "invalidEmail": "Enter a valid email, like name@example.com",
     "invalidPassword": "Password must be 8+ chars with upper, lower, number & symbol.",
     "passwordMismatch": "Passwords do not match",
     "gmailUsed": "Gmail has been used.",
-    "accountInactive": "Account isn't active yet."
+    "passwordRequired": "Enter your password"
   },
   "header": {
     "greeting": "Good day, {{name}}"
@@ -60,8 +60,6 @@
     "dropToUpload": "Drag and drop PDF files here to upload",
     "recentDocuments": "Recent Document",
     "total": "Total {{count}}",
-    "storage": "Storage",
-    "storageUsed": "{{used}} of {{limit}} used",
     "defaultUpload": "Default Upload",
     "uploadDocument": "Upload Document",
     "fromLocalFile": "From local file",
@@ -78,6 +76,8 @@
       "driveLoadFailed": "Failed to load file from Google Drive.",
       "uploadFailed": "The file could not be uploaded. Please try again."
     },
+    "storage": "Storage",
+    "storageUsed": "{{used}} of {{limit}} used",
     "actions": {
       "menu": "Actions for {{name}}",
       "open": "Open",
@@ -165,37 +165,73 @@
     "permissionUpdateFailed": "Unable to update permissions"
   },
   "signIn": {
-    "noAccount": "Do not have an account?",
-    "defaultAccountError": "This email address is currently being used with email & password. Please sign in with email & password",
-    "googleAccountError": "This email address is associated with a Google account. Please sign in using Google Sign-In.",
-    "forgotPassword": "Forgot password?"
+    "noAccount": "Don't have an account?",
+    "defaultAccountError": "This email signs in with a password. Use your email and password below",
+    "googleAccountError": "This email uses Google. Continue with Google above.",
+    "subtitle": "Pick up where your team left off",
+    "submitting": "Signing in…",
+    "googleFailed": "Try again, or use your email and password",
+    "invalidCredentials": "Check them and try again, or",
+    "networkError": "Check your connection and try again",
+    "forgotPassword": "Forgot password?",
+    "googleFailedTitle": "Google sign-in didn't complete",
+    "invalidCredentialsTitle": "Email or password is incorrect",
+    "resetPasswordLink": "reset your password",
+    "networkErrorTitle": "Can't reach DI-PDF",
+    "inactiveTitle": "This account isn't activated yet",
+    "inactive": "Open the activation link we emailed you, or get a new one."
   },
   "signUp": {
     "fullName": "Full name",
-    "confirmPassword": "Re-confirm Password",
+    "confirmPassword": "Confirm password",
     "acceptAll": "I accept all",
     "termsOfService": "Terms of Service",
     "privacyPolicy": "Privacy Policy",
     "haveAccount": "Already have an account?",
-    "verifyEmailTitle": "Verify your email address",
-    "verifyEmailSent": "We’ve just sent a verification email to",
-    "checkInbox": "Please check your inbox",
-    "noEmail": "Didn't receive an email?",
-    "resendLink": "Resend verification link.",
-    "resendLinkIn": "Resend in {{seconds}}s"
+    "createAccount": "Create account",
+    "failedTitle": "Couldn't create your account",
+    "failed": "Check your connection and try again"
   },
   "notFound": {
     "error": "ERROR",
     "pageNotFound": "Page not found"
   },
+  "authPreview": {
+    "fileName": "Service agreement Q3.pdf",
+    "page": "Page {{current}} of {{total}}",
+    "comment": "Can we move this to 30 days?",
+    "shared": "Shared with {{count}} people · Can edit"
+  },
+  "activate": {
+    "expiredTitle": "This activation link has expired",
+    "expiredDescription": "Links work for {{minutes}} minutes. Send a new one to {{email}} and open it from your inbox.",
+    "expiredDescriptionNoEmail": "Links work for {{minutes}} minutes. Send a new one and open it from your inbox.",
+    "resend": "Resend activation email",
+    "resendIn": "Resend in {{seconds}}s",
+    "sent": "New link sent. Check your inbox.",
+    "resendFailed": "We couldn't send the email. Check your connection and try again.",
+    "invalidTitle": "This activation link isn't valid",
+    "invalidDescription": "It may have been used already. If your account is active, sign in.",
+    "failedTitle": "We couldn't check your link",
+    "failedDescription": "Check your connection and try again.",
+    "tryAgain": "Try again",
+    "signIn": "Sign in",
+    "createAccount": "Create an account",
+    "backToSignIn": "Back to sign in",
+    "success": "Your account is activated. Welcome to DI-PDF"
+  },
+  "verifyEmail": {
+    "title": "Check your email",
+    "description": "We sent an activation link to {{email}}. It works for {{minutes}} minutes.",
+    "wrongEmail": "Use a different email"
+  },
   "forgotPassword": {
-    "title": "Forgot password",
-    "description": "Enter the email you sign in with and we'll send you a link to choose a new password.",
+    "title": "Reset your password",
+    "description": "Enter the email you signed up with. We'll send you a link to set a new password.",
     "submit": "Send reset link",
-    "sentTitle": "Check your email",
-    "sentDescription": "If {{email}} belongs to a DI-PDF account that signs in with a password, a reset link is on its way. It works once and expires in 30 minutes.",
-    "sendAgain": "Send again",
-    "sendAgainIn": "Send again in {{seconds}}s",
+    "sentTitle": "Check your inbox",
+    "sentDescription": "If an account uses this email, a reset link is on its way. It works for {{minutes}} minutes.",
+    "sendAgainIn": "Resend in {{seconds}}s",
     "backToSignIn": "Back to sign in",
     "failed": "Could not send the link. Please try again."
   },

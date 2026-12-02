@@ -1,7 +1,7 @@
 import { ENV } from '~/config/env';
 
 import { apiRequest } from './apiClient';
-import { RegisterPayload, TokenPayload } from './types';
+import { ActivationResend, ActivationResult, RegisterPayload, TokenPayload } from './types';
 
 export const authService = {
   googleLoginUrl: `${ENV.BE_URI}/auth/google/callback`,
@@ -10,10 +10,15 @@ export const authService = {
     apiRequest<TokenPayload>('/auth/login', { method: 'POST', body: { gmail, password }, auth: false }),
 
   register: (payload: RegisterPayload) =>
-    apiRequest<unknown>('/auth/register', { method: 'POST', body: payload, auth: false }),
+    apiRequest<ActivationResend>('/auth/register', { method: 'POST', body: payload, auth: false }),
 
-  resendVerificationLink: (payload: RegisterPayload) =>
-    apiRequest<unknown>('/auth/send-link', { method: 'POST', body: payload, auth: false }),
+  /** Resend from the "Check your email" page. 429 + `retryAfter` while cooling down. */
+  resendVerificationLink: (gmail: string) =>
+    apiRequest<ActivationResend>('/auth/send-link', { method: 'POST', body: { gmail }, auth: false }),
+
+  /** Resend from an expired activation link; restarts the link's expiry. 429 + `retryAfter` while cooling down. */
+  resendActivation: (codeId: string) =>
+    apiRequest<ActivationResend>('/auth/resend-activation', { method: 'POST', body: { codeId }, auth: false }),
 
   /** Always answers the same, whether or not the account exists. */
   forgotPassword: (gmail: string) =>
@@ -27,7 +32,7 @@ export const authService = {
     apiRequest<unknown>('/auth/change-password', { method: 'POST', body: { currentPassword, newPassword } }),
 
   verifyCode: (codeId: string) =>
-    apiRequest<TokenPayload>('/auth/verify-code', {
+    apiRequest<ActivationResult>('/auth/verify-code', {
       method: 'POST',
       query: { codeId },
       body: { codeId },
