@@ -31,18 +31,18 @@ These run before any request is sent.
 |---|---|---|
 | A1 | Email is empty | `validation.required` under the email field |
 | A2 | Email isn't shaped like `local@domain.tld` | `validation.invalidEmail` under the email field |
-| A3 | Password is under 8 characters, or is missing an uppercase letter, a lowercase letter, a digit or a symbol | `validation.invalidPassword`, and no request is sent |
+| A3 | Password is empty | `validation.passwordRequired`, and no request is sent. Sign-in has **no strength rule** (that belongs to sign-up) |
 
 ### Checks on the server (`AuthService.login`, run in this order)
 
 | # | Case | Backend reply | What the user sees |
 |---|---|---|---|
-| A4 | Email isn't registered | 401 `Account does not exist.` | **Nothing.** The error only goes to `console.error` |
-| A5 | The account was created with Google (`accountType === 'GMAIL'`) | 401 `This is a google login account.` | Banner `signIn.googleAccountError` ("sign in with Google") |
-| A6 | Registered but not activated (`isActive === false`) | 401 `Account isn't active yet.` | `validation.accountInactive` under the email field |
-| A7 | Wrong password | 401 `Wrong password.` | **Nothing.** The error only goes to `console.error` |
+| A4 | Email isn't registered | 401 `Email or password is incorrect.` (the same reply as A7, so the answer never reveals whether an account exists) | Alert `signIn.invalidCredentialsTitle` / `signIn.invalidCredentials` with a "reset your password" link |
+| A5 | The account was created with Google (`accountType === 'GMAIL'`) | 401 `This is a google login account.` | Alert `signIn.googleAccountError` ("continue with Google") |
+| A7 | Wrong password | 401 `Email or password is incorrect.` | Same alert as A4 |
+| A6 | Right password, but the account isn't activated (`isActive === false`). Checked **after** the password, so only someone who knows it learns this | 401 `Account isn't active yet.` | Warning alert "This account isn't activated yet" with an outline **Resend activation email** button (`POST /auth/send-link` with the typed email, then a 60 s countdown). The resend can't leak anything: only someone who knows the password gets here |
 | A8 | `gmail` or `password` empty (only reachable by calling the API directly) | 400 from `LoginDto` validation | n/a |
-| A9 | Network error or server down | The `fetch` call throws | **Nothing.** The error only goes to `console.error` |
+| A9 | Network error or server down | The `fetch` call throws (or a 5xx) | Alert `signIn.networkErrorTitle` / `signIn.networkError` |
 | A10 | Success | `{ message: 'Success', data: { access_token } }` | Token saved for **10 days**, then sent to Home |
 
 ---
@@ -61,9 +61,9 @@ The button in `components/AuthForm` links straight to `/auth/google/callback`, n
 |---|---|---|
 | B1 | Email is new | A `GMAIL` account is created, already active, with `usedStorage: 0`. The browser goes to `/auth/activate?token=…`, the token is saved for **30 minutes**, then Home |
 | B2 | Email already belongs to a Google account | Same as B1, but no account is created |
-| B3 | Email belongs to an email/password account | `validateGoogleUser` throws, the strategy calls `done(null, false)`, and the browser goes to `/auth/signin?error=default-account`. Banner `signIn.defaultAccountError` ("sign in with email and password") |
-| B4 | User cancels on Google's consent screen | Passport fails, then `UnauthorizedRedirectFilter` sends the browser to `?error=default-account`. **The banner wrongly says the email is used with a password** |
-| B5 | Google returns an error, or the OAuth config is wrong or missing | Same as B4: the same misleading banner |
+| B3 | Email belongs to an email/password account | `validateGoogleUser` throws `This account has a password.`, the strategy passes it to `done(null, false, { message })`, `GoogleAuthGuard` turns it into a 401 with that message, and `UnauthorizedRedirectFilter` sends the browser to `/auth/signin?error=default-account`. Alert `signIn.defaultAccountError` ("sign in with email and password") |
+| B4 | User cancels on Google's consent screen | Passport fails with another message, so the filter sends the browser to `?error=google-failed`. Warning alert `signIn.googleFailedTitle` / `signIn.googleFailed` ("try again, or use your email and password") |
+| B5 | Google returns an error, or the OAuth config is wrong or missing | Same as B4 (`?error=google-failed`) |
 
 ---
 
@@ -73,10 +73,14 @@ The registration email links here. A successful activation also signs the user i
 
 | # | Case | Result |
 |---|---|---|
-| C1 | Valid code that hasn't expired | `isActive` is set to true, `codeId` and `codeExpired` are cleared, a token is returned and saved for **30 minutes**, then Home |
-| C2 | Code doesn't exist or was already used | 400 `Invalid or expired activation code.`, user is sent to Sign Up with no message |
-| C3 | Code expired | **The user record is deleted**, 400 `Activation code has expired.`, user is sent to Sign Up |
-| C4 | `/auth/activate` opened with neither `token` nor `codeId` | The loading spinner never stops |
+| C1 | Valid code that hasn't expired | `isActive` is set to true and `codeExpired` cleared (`codeId` is kept), a token is returned and saved for **30 minutes**, then the dashboard with the toast "Your account is activated. Welcome to DI-PDF" |
+| C1b | The same link opened again after activating | `{ alreadyActive: true }` and no token, so an old email never signs anyone in; the dashboard, no toast |
+| C2 | Code doesn't exist | 400 `Invalid or expired activation code.` "This activation link isn't valid" screen with **Sign in** and **Create an account** |
+| C3 | Code expired | The account is **kept**; 410 `Activation code has expired.` with the account's `gmail`. "This activation link has expired" screen with **Resend activation email** (60 s cooldown) |
+| C4 | `/auth/activate` opened with neither `token` nor `codeId` | Same screen as C2 (no endless spinner) |
+| C5 | Network failure or 5xx | "We couldn't check your link" screen with **Try again** |
+
+Every screen and its copy: [design/signin-redesign-spec.md](./design/signin-redesign-spec.md) section 6.5.
 
 ---
 
@@ -150,12 +154,7 @@ The menu item only shows for accounts whose `accountType` isn't `GMAIL`.
 
 | # | Issue | Where | Scenarios |
 |---|---|---|---|
-| 1 | No message when the account doesn't exist, the password is wrong, or the network fails. `LOGIN_FIELD_ERRORS` doesn't map those messages, and it maps `Gmail has been used.`, which login never returns | `di_pdf_viewer/src/views/SignIn/index.tsx` | A4, A7, A9 |
-| 2 | Login applies the sign-up password-strength rules, so anyone whose password doesn't meet them can't log in from the form | `SignIn/index.tsx` → `getPasswordError` | A3 |
-| 3 | Cancelling Google, or any Google failure, shows the "default-account" message | `unauthorized-exception.filter.ts`, `google.strategy.ts` | B4, B5 |
-| 4 | Session lengths differ by login method: 10 days for email/password, 30 minutes for Google and activation | `SignIn` (`SESSION_DAYS`), `Active` (`ACTIVATION_SESSION_MS`) | A10, B1, C1 |
-| 5 | The JWT is passed in the URL query string, and `googleCallback` logs the full `req` and the token | `auth.controller.ts` | B1, B2 |
-| 6 | Opening an expired activation link permanently deletes the account | `user.service.ts` → `handleActiveAccount` | C3 |
-| 7 | `/auth/activate` with no parameters spins forever | `views/Active/index.tsx` | C4 |
-| 8 | `LocalStrategy`, `LocalAuthGuard` and `AuthService.validateUser` aren't used by any route | `auth/passport/local.*` | n/a |
-| 9 | Changing or resetting the password doesn't end other sessions: a JWT issued before the change keeps working until it expires (`JWT_ACCESS_TOKEN_EXPIRED`) | `auth/passport/jwt.strategy.ts` | E8, E13 |
+| 1 | Session lengths differ by login method: 10 days for email/password, 30 minutes for Google and activation | `SignIn` (`SESSION_DAYS`), `Active` (`ACTIVATION_SESSION_MS`) | A10, B1, C1 |
+| 2 | The JWT is passed in the URL query string, and `googleCallback` logs the full `req` and the token | `auth.controller.ts` | B1, B2 |
+| 3 | `LocalStrategy`, `LocalAuthGuard` and `AuthService.validateUser` aren't used by any route | `auth/passport/local.*` | n/a |
+| 4 | Changing or resetting the password doesn't end other sessions: a JWT issued before the change keeps working until it expires (`JWT_ACCESS_TOKEN_EXPIRED`) | `auth/passport/jwt.strategy.ts` | E8, E13 |

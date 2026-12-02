@@ -8,12 +8,12 @@ There are two ways to get an account: the **sign-up form** (an email/password ac
 
 | Area | Files |
 |---|---|
-| Backend | `di_pdf_backend/src/auth/auth.controller.ts`, `auth.service.ts` (`sendLink`), `auth.constants.ts`, `dto/create-auth.dto.ts`, `module/user/user.service.ts` (`handleRegister`, `handleActiveAccount`), `mail/email.module.ts`, `mail/email.consumer.ts`, `mail/templates/register.hbs` |
-| Frontend | `di_pdf_viewer/src/views/SignUp`, `views/Active`, `constants/auth.ts`, `hooks/useCountdown.ts`, `services/authService.ts`, `utils/validation.ts` |
+| Backend | `di_pdf_backend/src/auth/auth.controller.ts`, `auth.service.ts` (`sendLink`, `resendActivation`), `auth.constants.ts`, `dto/create-auth.dto.ts`, `dto/send-link.dto.ts`, `dto/resend-activation.dto.ts`, `module/user/user.service.ts` (`handleRegister`, `handleActiveAccount`), `mail/email.module.ts`, `mail/email.consumer.ts`, `mail/templates/register.hbs` |
+| Frontend | `di_pdf_viewer/src/views/SignUp`, `views/VerifyEmail`, `views/Active`, `utils/pendingActivation.ts`, `utils/email.ts`, `components/ResendActivation`, `constants/auth.ts`, `hooks/useCountdown.ts`, `services/authService.ts`, `utils/validation.ts` |
 
 **Email delivery:** the backend never sends mail from the request. It publishes `send_activation_email` to the RabbitMQ queue `send_email`, and `EmailConsumer` (same process, connected as a microservice in `main.ts`) renders `register.hbs` and sends it through Gmail SMTP (`MAIL_USER` / `MAIL_PASSWORD`). If RabbitMQ is down, registration still succeeds but no email arrives.
 
-**Activation link format:** `${FE_URI}/auth/activate?codeId=<uuid>`. The code is valid for **10 minutes** from registration.
+**Activation link format:** `${FE_URI}/auth/activate?codeId=<uuid>`. The code is valid for **10 minutes** from the last email (registration or a resend).
 
 ---
 
@@ -22,7 +22,7 @@ There are two ways to get an account: the **sign-up form** (an email/password ac
 ```
 SignUp form ─▶ checks in browser ─▶ POST /auth/register ─▶ UserService.handleRegister
       ─▶ inactive user { codeId, codeExpired: +10 min, lastEmailSentAt: now } ─▶ emit send_activation_email
-      ─▶ "Verify your email" dialog (resend locked 60 s) ─▶ user clicks the link ─▶ /auth/activate?codeId=…
+      ─▶ /auth/verify-email "Check your email" page (masked address, Resend) ─▶ user clicks the link ─▶ /auth/activate?codeId=…
       ─▶ POST /auth/verify-code ─▶ account active + signed in (login section C)
 ```
 
@@ -50,43 +50,48 @@ These run before any request is sent. All errors are shown under their field at 
 | # | Case | Backend reply | What the user sees |
 |---|---|---|---|
 | A7 | `gmail`, `fullName` or `password` empty (only reachable through the API) | 400 from `CreateAuthDto` | n/a |
-| A8 | Email fails the server regex | 401 `Invalid gmail format` | **Nothing.** Only `console.error` |
+| A8 | Email fails the server regex | 401 `Invalid gmail format` | Alert `signUp.failedTitle` / `signUp.failed` above the fields |
 | A9 | Email already registered (email **or** Google account) | 400 `Gmail has been used.` | `validation.gmailUsed` under email |
-| A10 | Network error or server down | `fetch` throws | **Nothing.** Only `console.error` |
-| A11 | Success | `{ message: 'Success' }`. A `DEFAULT` account is created with `isActive: false`, a new `codeId`, `codeExpired` = now + 10 min, `lastEmailSentAt` = now, `usedStorage: 0`. The activation email is queued | The **Verify your email** dialog opens with the address, and the resend button counts down from 60 s |
+| A10 | Network error or server down | `fetch` throws | Alert `signUp.failedTitle` ("Couldn't create your account") / `signUp.failed` ("Check your connection and try again") above the fields |
+| A11 | Success | `{ message: 'Success', data: { gmail } }` (only the address: never the user document, which holds the code). A `DEFAULT` account is created with `isActive: false`, a new `codeId`, `codeExpired` = now + 10 min, `lastEmailSentAt` = now, `usedStorage: 0`. The activation email is queued | The browser stores `{ gmail, sentAt }` in session storage and goes to **`/auth/verify-email`**: "Check your email" with the masked address (`h*****@gmail.com`), **Resend activation email** counting down from 60 s, "Use a different email" and "Back to sign in" |
 
 The server does **not** check password strength. Only the browser does (A5).
 
 ---
 
-## B. Resending the verification email (`POST /auth/send-link`)
+## B. Resending the verification email
 
-The dialog's **Resend link** button re-sends the same form payload (`fullName`, `gmail`, `password`) to `/auth/send-link`. Only `gmail` is used, but the DTO requires all three.
+Two endpoints send the activation email again. Both are `@Public`, share the server's 60 s cooldown (`RESEND_COOLDOWN_SECONDS` in `auth.constants.ts`, claimed with one atomic `findOneAndUpdate` on `lastEmailSentAt`, so double clicks or two tabs can't send two emails), keep the **same** `codeId`, and restart `codeExpired` at now + 10 min. The browser copy in `constants/auth.ts` only drives the countdown label (`components/ResendActivation`).
 
-The 60 s cooldown is enforced on the **server** (`RESEND_COOLDOWN_SECONDS` in `auth.constants.ts`). The browser copy in `constants/auth.ts` only drives the countdown label. The slot is claimed with one atomic `findOneAndUpdate` on `lastEmailSentAt`, so double clicks or two tabs can't send two emails.
+- **`POST /auth/send-link { gmail }`**: the **Resend activation email** button on `/auth/verify-email`. It starts in its 60 s cooldown (sign-up just sent the first email); a 429 syncs it to the server's remaining time.
+  Sign-in uses it too: signing in to an unactivated account (right password) shows **Resend activation email**, so someone who left the page or lost the email can get back into the activation flow.
+- **`POST /auth/resend-activation { codeId }`**: the expired-link screen on `/auth/activate`. The page never sends on its own, because mail scanners open links.
 
 | # | Case | Backend reply | What the user sees |
 |---|---|---|---|
-| B1 | Clicked during the countdown | Not possible: the button is disabled and shows `signUp.resendLinkIn` (`Resend in {{seconds}}s`) | — |
-| B2 | Email isn't registered | 401 `Account does not exist.` | Nothing. Only `console.error` |
-| B3 | Account is a Google account | 401 `This is a google login account.` | Nothing. Only `console.error` |
-| B4 | The 10-minute code has expired | 401 `The code has expired.` | Nothing. Only `console.error` (see known issue 1) |
-| B5 | Less than 60 s since the last email (page reloaded, another tab, direct API call) | **429** `Please wait before requesting another verification link.` with `retryAfter` (seconds) | The countdown restarts from the server's `retryAfter`, so the label matches the real wait |
-| B6 | Allowed | `{ message: 'Success' }`, `lastEmailSentAt` = now, email queued with the **same** `codeId` | The countdown restarts at 60 s |
-
-Resending does **not** extend `codeExpired`. Every email carries the code created at registration.
+| B1 | Clicked during the countdown | Not possible: the button is disabled and shows `Resend in {{seconds}}s` (`activate.resendIn`) | — |
+| B2 | send-link: email isn't registered | 401 `Account does not exist.` | Nothing (only `console.error`) |
+| B3 | send-link: Google account | 401 `This is a google login account.` | Nothing (only `console.error`) |
+| B4 | send-link: account already active | 400 `Account is already active.` | Nothing (only `console.error`) |
+| B5 | resend-activation: unknown code, or account already active | 400 `Invalid or expired activation code.` | The "link isn't valid" screen |
+| B6 | Less than 60 s since the last email | **429** `Please wait before requesting another verification link.` with `retryAfter` (seconds) | The countdown restarts from the server's `retryAfter` |
+| B7 | Network error or 5xx | `fetch` throws | Destructive alert `activate.resendFailed`, the button stays enabled |
+| B8 | Allowed | `{ gmail }`, `lastEmailSentAt` = now, `codeExpired` = now + 10 min, email queued | Activate page: success alert `activate.sent`. Both: the button shows `Resend in {{seconds}}s` for 60 s |
 
 ---
 
 ## C. Opening the activation link
 
-Covered in detail in [login-scenarios.md](./login-scenarios.md), section C. In short:
+Covered in detail in [login-scenarios.md](./login-scenarios.md), section C. Current behaviour of `/auth/activate`:
 
 | # | Case | Result |
 |---|---|---|
-| C1 | Valid, within 10 min | Account activated, signed in for 30 min, sent Home |
-| C2 | Unknown or already used code | Sent to Sign Up with no message |
-| C3 | Expired code | **The account is deleted**, then sent to Sign Up. The email can now be registered again |
+| C1 | Valid, within 10 min | Account activated (the `codeId` is kept), signed in for 30 min, sent to the dashboard with the toast "Your account is activated. Welcome to DI-PDF" |
+| C1b | Same link opened again after activating | `{ alreadyActive: true }`, no token: sent to the dashboard with **no toast**. Signed in only if this browser still has the session |
+| C2 | Unknown code | 400 → "This activation link isn't valid" with **Sign in** and **Create an account** |
+| C3 | Expired code | **410 Gone** with `{ gmail }`; the account is kept → "This activation link has expired", naming the address, with **Resend activation email** (B) |
+| C4 | No `codeId` or `token` | The "link isn't valid" screen (no endless spinner) |
+| C6 | Network error or 5xx | "We couldn't check your link" with **Try again** |
 
 ---
 
@@ -103,9 +108,6 @@ Covered in detail in [login-scenarios.md](./login-scenarios.md), section C. In s
 
 | # | Issue | Where | Scenarios |
 |---|---|---|---|
-| 1 | Once the 10-minute code expires, resend is refused and registering again says `Gmail has been used.`. The user is stuck until they open the expired link (which deletes the account) | `auth.service.ts` → `sendLink`, `user.service.ts` → `handleRegister` | B4, A9, C3 |
-| 2 | Resend never issues a new code or extends the expiry, so after 10 minutes resending is pointless | `sendLink` | B6 |
-| 3 | Server errors other than `Gmail has been used.` and 429 show nothing to the user | `views/SignUp/index.tsx` → `submit` | A8, A10, B2–B4 |
+| 3 | Sign-up server errors other than `Gmail has been used.` show nothing to the user | `views/SignUp/index.tsx` → `submit` | A8, A10, B2–B4 |
 | 4 | `POST /user` is public and creates an account without activation | `module/user/user.controller.ts` | D2 |
-| 5 | Resend for an account that is already active passes every check and sends an email with `codeId=null` | `sendLink` (doesn't check `isActive`) | — |
 | 6 | Password strength is only checked in the browser | `handleRegister` | A5 |
