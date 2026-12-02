@@ -1,4 +1,11 @@
-import { BadRequestException, Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Inject,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ClientProxy } from '@nestjs/microservices';
 import { InjectModel } from '@nestjs/mongoose';
@@ -6,6 +13,11 @@ import dayjs from 'dayjs';
 import { Model, Types } from 'mongoose';
 import { v4 as uuidv4 } from 'uuid';
 
+import {
+  ACTIVATION_CODE_TTL_MINUTES,
+  ACTIVATION_EXPIRED_MESSAGE,
+  INVALID_ACTIVATION_MESSAGE,
+} from '@/auth/auth.constants';
 import { CreateAuthDto } from '@/auth/dto/create-auth.dto';
 import { PaginationDto } from '@/common/dto/pagination.dto';
 import { hashPasswordHelper } from '@/common/helpers/util';
@@ -14,7 +26,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { SearchFileDto } from './dto/search-file.dto';
 import { User } from './schemas/user.schema';
 import { PRIVATE_USER_FIELDS } from './user.constants';
-import { StorageUsage } from './user.types';
+import { StorageUsage, ActivationResult } from './user.types';
 import { PdfFileDocument } from '../pdf-files/file-access.types';
 import { STORAGE_LIMIT_BYTES } from '../pdf-files/pdf-files.constants';
 import { PdfFile } from '../pdf-files/schemas/pdf-file.schema';
@@ -145,7 +157,7 @@ export class UserService {
       accountType: 'DEFAULT',
       isActive: false,
       codeId: codeId,
-      codeExpired: dayjs().add(10, 'minutes'),
+      codeExpired: dayjs().add(ACTIVATION_CODE_TTL_MINUTES, 'minute'),
       lastEmailSentAt: new Date(),
       usedStorage: 0,
     });
@@ -156,33 +168,41 @@ export class UserService {
       code: codeId,
     });
 
-    return {
-      user,
-    };
+    // Never return the user document: it holds the activation code (and the password hash), which would let the
+    // caller activate the account without opening the email.
+    return { gmail: user.gmail };
   }
 
   async findByGmail(gmail: string) {
     return await this.userModel.findOne({ gmail });
   }
 
-  async handleActiveAccount(codeId: string) {
+  async handleActiveAccount(codeId: string): Promise<ActivationResult> {
     if (!codeId) {
-      throw new BadRequestException('Invalid activation code.');
+      throw new BadRequestException(INVALID_ACTIVATION_MESSAGE);
     }
 
     const user = await this.userModel.findOne({ codeId: codeId });
 
     if (!user) {
-      throw new BadRequestException('Invalid or expired activation code.');
+      throw new BadRequestException(INVALID_ACTIVATION_MESSAGE);
     }
 
+    // The link was opened again after activating: no new token, the frontend just goes to the dashboard.
+    if (user.isActive) {
+      return { alreadyActive: true };
+    }
+
+    // Keep the account so the user can ask for a new link from the same page (POST /auth/resend-activation).
     if (dayjs().isAfter(user.codeExpired)) {
-      await this.userModel.deleteOne({ _id: user._id });
-      throw new BadRequestException('Activation code has expired.');
+      throw new HttpException(
+        { statusCode: HttpStatus.GONE, message: ACTIVATION_EXPIRED_MESSAGE, gmail: user.gmail },
+        HttpStatus.GONE,
+      );
     }
 
     user.isActive = true;
-    user.codeId = null;
+    // Keep codeId so opening the link again is recognised as "already active" instead of "invalid".
     user.codeExpired = null;
     await user.save();
 

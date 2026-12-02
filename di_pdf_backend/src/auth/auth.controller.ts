@@ -3,12 +3,15 @@ import { JwtService } from '@nestjs/jwt';
 
 import { Public } from '@/common/decorator/customize';
 
+import { GOOGLE_SIGNIN_ERROR } from './auth.constants';
 import { AuthService } from './auth.service';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { CreateAuthDto } from './dto/create-auth.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
+import { ResendActivationDto } from './dto/resend-activation.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { SendLinkDto } from './dto/send-link.dto';
 import { GoogleAuthGuard } from './guards/google-auth/google-auth.guard';
 import { UnauthorizedRedirectFilter } from './passport/unauthorized-exception.filter';
 
@@ -35,8 +38,14 @@ export class AuthController {
 
   @Post('send-link')
   @Public()
-  sendLink(@Body() registerDto: CreateAuthDto) {
-    return this.authService.sendLink(registerDto);
+  sendLink(@Body() dto: SendLinkDto) {
+    return this.authService.sendLink(dto.gmail);
+  }
+
+  @Post('resend-activation')
+  @Public()
+  resendActivation(@Body() dto: ResendActivationDto) {
+    return this.authService.resendActivation(dto.codeId);
   }
 
   @Post('verify-code')
@@ -76,7 +85,7 @@ export class AuthController {
   async googleCallback(@Req() req, @Res() res) {
     if (!req.user) {
       this.logger.warn('Google authentication failed, redirecting to sign in');
-      return res.redirect(`${process.env.FE_URI}/auth/signin?error=default-account`);
+      return res.redirect(`${process.env.FE_URI}/auth/signin?error=${GOOGLE_SIGNIN_ERROR.FAILED}`);
     }
     const payload = {
       username: req.user.user?.gmail ? req.user.user?.gmail : req.user.newUser?.gmail,

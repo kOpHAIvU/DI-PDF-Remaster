@@ -18,10 +18,15 @@ import { Model } from 'mongoose';
 import { comparePasswordHelper, hashPasswordHelper, hashTokenHelper } from '@/common/helpers/util';
 import { User } from '@/module/user/schemas/user.schema';
 import { UserService } from '@/module/user/user.service';
+import { ActivationResult } from '@/module/user/user.types';
 
 import {
+  ACTIVATION_CODE_TTL_MINUTES,
   GOOGLE_ACCOUNT_MESSAGE,
+  INVALID_ACTIVATION_MESSAGE,
+  INVALID_CREDENTIALS_MESSAGE,
   INVALID_RESET_LINK_MESSAGE,
+  PASSWORD_ACCOUNT_MESSAGE,
   RESEND_COOLDOWN_SECONDS,
   RESEND_TOO_SOON_MESSAGE,
   RESET_TOKEN_BYTES,
@@ -47,33 +52,29 @@ export class AuthService {
 
   async validateUser(gmail: string, pass: string): Promise<User | null> {
     const user = await this.userService.findByGmail(gmail);
-
-    if (!user) {
-      throw new UnauthorizedException('User not found');
-    }
+    if (!user?.password) return null;
 
     const isValidPassword = await comparePasswordHelper(pass, user.password);
-
-    if (!user || !isValidPassword) return null;
-
-    return user;
+    return isValidPassword ? user : null;
   }
 
+  /**
+   * Unknown email and wrong password get the same 401 (`INVALID_CREDENTIALS_MESSAGE`), and "not active yet" is only
+   * told to someone who knows the password, so the answer never reveals whether an email is registered.
+   */
   async login(loginDto: LoginDto) {
     const { gmail, password } = loginDto;
 
     const user = await this.userService.findByGmail(gmail);
 
-    if (!user) throw new UnauthorizedException('Account does not exist.');
+    if (!user) throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
 
-    if (user?.accountType === 'GMAIL') throw new UnauthorizedException(GOOGLE_ACCOUNT_MESSAGE);
-
-    if (user?.isActive === false) throw new UnauthorizedException("Account isn't active yet.");
+    if (user.accountType === 'GMAIL') throw new UnauthorizedException(GOOGLE_ACCOUNT_MESSAGE);
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) {
-      throw new UnauthorizedException('Wrong password.');
-    }
+    if (!isPasswordValid) throw new UnauthorizedException(INVALID_CREDENTIALS_MESSAGE);
+
+    if (user.isActive === false) throw new UnauthorizedException("Account isn't active yet.");
 
     const payload = { username: user.gmail, sub: user._id };
     return {
@@ -85,23 +86,42 @@ export class AuthService {
     return await this.userService.handleRegister(registerDto);
   };
 
-  sendLink = async (registerDto: CreateAuthDto) => {
-    const user = await this.userService.findByGmail(registerDto.gmail);
+  /** Resend from the "Check your email" page after sign-up. Only names the address, never the code. */
+  sendLink = async (gmail: string) => {
+    const user = await this.userService.findByGmail(gmail);
 
     if (!user) throw new UnauthorizedException('Account does not exist.');
 
     if (user?.accountType === 'GMAIL') throw new UnauthorizedException(GOOGLE_ACCOUNT_MESSAGE);
 
-    if (user.codeExpired) {
-      const currentTime = new Date();
-      const codeExpiryTime = new Date(user.codeExpired);
+    if (user.isActive) throw new BadRequestException('Account is already active.');
 
-      if (currentTime > codeExpiryTime) {
-        throw new UnauthorizedException('The code has expired.');
-      }
-    }
+    await this.sendActivationEmail(user);
 
-    // Claim the send slot atomically so double clicks / parallel requests can't bypass the cooldown.
+    return { gmail: user.gmail };
+  };
+
+  /**
+   * Resend from an activation link that has expired (screen 11 in the login-flow wireframe). The `codeId` came
+   * from the user's inbox, so it is enough to identify them; the reply names the address so the page can say
+   * where the new email went. Never returns the code itself.
+   */
+  resendActivation = async (codeId: string) => {
+    const user = await this.userModel.findOne({ codeId });
+
+    if (!user || user.isActive) throw new BadRequestException(INVALID_ACTIVATION_MESSAGE);
+
+    await this.sendActivationEmail(user);
+
+    return { gmail: user.gmail };
+  };
+
+  /**
+   * Emails the activation link again and restarts its expiry. The cooldown slot is claimed atomically, so double
+   * clicks or parallel requests can't bypass it (429 with `retryAfter` when too soon). The code stays the same,
+   * so a link the user already has works again too.
+   */
+  private async sendActivationEmail(user: User & { _id: unknown }) {
     const now = dayjs();
     const claimed = await this.userModel.findOneAndUpdate(
       {
@@ -111,7 +131,10 @@ export class AuthService {
           { lastEmailSentAt: { $lte: now.subtract(RESEND_COOLDOWN_SECONDS, 'second').toDate() } },
         ],
       },
-      { lastEmailSentAt: now.toDate() },
+      {
+        lastEmailSentAt: now.toDate(),
+        codeExpired: now.add(ACTIVATION_CODE_TTL_MINUTES, 'minute').toDate(),
+      },
     );
 
     if (!claimed) {
@@ -128,29 +151,9 @@ export class AuthService {
       name: user.fullName ?? user.gmail,
       code: user.codeId,
     });
+  }
 
-    // this.mailerService.sendMail({
-    //   to: user.gmail,
-    //   subject: 'Activate your DI-PDF account',
-    //   template: 'register',
-    //   context: {
-    //     url: process.env.FE_URI,
-    //     name: user?.fullName ?? user.gmail,
-    //     activationCode: user.codeId,
-    //   },
-    //   attachments: [
-    //     {
-    //       filename: 'logo.png',
-    //       path: process.cwd() + '/src/mail/assets/logo.png',
-    //       cid: 'logo',
-    //     },
-    //   ],
-    // });
-
-    return { user };
-  };
-
-  async verifyCode(codeId: string): Promise<{ access_token: string }> {
+  async verifyCode(codeId: string): Promise<ActivationResult> {
     return await this.userService.handleActiveAccount(codeId);
   }
 
@@ -231,7 +234,7 @@ export class AuthService {
     const user = await this.userService.findByGmail(googleUser.gmail);
 
     if (user) {
-      if (user.accountType != 'GMAIL') throw new Error('This account have a password');
+      if (user.accountType != 'GMAIL') throw new Error(PASSWORD_ACCOUNT_MESSAGE);
       const payload = { username: user.gmail, sub: user._id };
 
       return {

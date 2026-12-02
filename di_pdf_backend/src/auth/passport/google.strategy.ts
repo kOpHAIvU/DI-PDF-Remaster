@@ -31,7 +31,8 @@ export class GoogleStrategy extends PassportStrategy(Strategy) {
       done(null, user);
     } catch (error) {
       this.logger.warn(`Google auth failed: ${error instanceof Error ? error.message : String(error)}`);
-      return done(null, false);
+      // The guard turns the message into the right `?error=` on the sign-in page.
+      return done(null, false, { message: error instanceof Error ? error.message : undefined });
     }
   }
 }

@@ -16,18 +16,20 @@ const userId = new Types.ObjectId().toString();
 describe('UserService', () => {
   let service: UserService;
   let select: jest.Mock;
-  let userModel: { findById: jest.Mock };
+  let userModel: { findById: jest.Mock; findOne: jest.Mock };
+  let jwtService: { sign: jest.Mock };
 
   beforeEach(async () => {
     select = jest.fn();
-    userModel = { findById: jest.fn().mockReturnValue({ select }) };
+    userModel = { findById: jest.fn().mockReturnValue({ select }), findOne: jest.fn() };
+    jwtService = { sign: jest.fn().mockReturnValue('signed-jwt') };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UserService,
         mockModel(PdfFile.name),
         { provide: getModelToken(User.name), useValue: userModel },
-        mockProvider(JwtService),
+        { provide: JwtService, useValue: jwtService },
         mockProvider('EMAIL_SERVICE'),
       ],
     }).compile();
@@ -62,6 +64,40 @@ describe('UserService', () => {
     it('refuses an unknown user', async () => {
       select.mockResolvedValue(null);
       await expect(service.getStorageUsage(userId)).rejects.toThrow('User not found.');
+    });
+  });
+
+  describe('handleActiveAccount', () => {
+    const inactiveUser = () => ({
+      _id: userId,
+      gmail: 'anna@example.com',
+      isActive: false,
+      codeId: 'code-1',
+      codeExpired: new Date(Date.now() + 60_000),
+      save: jest.fn(),
+    });
+
+    it('activates the account, keeps the code and signs the user in', async () => {
+      const user = inactiveUser();
+      userModel.findOne.mockResolvedValue(user);
+      await expect(service.handleActiveAccount('code-1')).resolves.toEqual({ access_token: 'signed-jwt' });
+      expect(user.isActive).toBe(true);
+      expect(user.codeId).toBe('code-1');
+      expect(user.codeExpired).toBeNull();
+      expect(user.save).toHaveBeenCalled();
+    });
+
+    it('answers "already active" without a token when the link is opened again', async () => {
+      const user = { ...inactiveUser(), isActive: true, codeExpired: null };
+      userModel.findOne.mockResolvedValue(user);
+      await expect(service.handleActiveAccount('code-1')).resolves.toEqual({ alreadyActive: true });
+      expect(jwtService.sign).not.toHaveBeenCalled();
+      expect(user.save).not.toHaveBeenCalled();
+    });
+
+    it('refuses an unknown code', async () => {
+      userModel.findOne.mockResolvedValue(null);
+      await expect(service.handleActiveAccount('nope')).rejects.toThrow();
     });
   });
 });
