@@ -14,8 +14,8 @@ This document covers the Dashboard (`/`): the Recent documents list and every wa
 | Limit | Value | Enforced by |
 |---|---|---|
 | File type | `application/pdf` only | Browser (`isValidUploadFile`, the file input filters `.pdf`) **and** server: Multer refuses other MIME types, and the bytes must start with `%PDF-` |
-| File size | 20 MB (`MAX_UPLOAD_SIZE` / `MAX_UPLOAD_SIZE_BYTES`) | Browser and server (Multer `limits.fileSize`, 413 above it) |
-| Storage per user | 1 GB (`STORAGE_LIMIT_BYTES`, `usedStorage`) | Server, using the size **it measured**. Reserved in one atomic update, so parallel uploads can't go over |
+| File size | 1 MB = 1,000,000 bytes (`MAX_UPLOAD_SIZE` / `MAX_UPLOAD_SIZE_BYTES`) | Browser and server (Multer `limits.fileSize`, 413 above it) |
+| Storage per user | 5 MB = 5,000,000 bytes (`STORAGE_LIMIT_BYTES`, `usedStorage`) | Server, using the size **it measured**. Reserved in one atomic update, so parallel uploads can't go over |
 | Password-protected PDFs | Refused | Browser only (pdf.js `PasswordException`) |
 
 ---
@@ -32,7 +32,7 @@ This document covers the Dashboard (`/`): the Recent documents list and every wa
 
 | # | Case | Result |
 |---|---|---|
-| A10 | Dashboard opens | Shows "*used* of *limit* used" (decimal units, e.g. `120.5 MB of 1 GB used`) and a progress bar. Not cached |
+| A10 | Dashboard opens | Shows "*used* of *limit* used" (decimal units, e.g. `1.2 MB of 5 MB used`) and a progress bar. Not cached |
 | A11 | 90 % of the quota or more | Label and bar turn to the destructive colour |
 | A12 | After a successful upload | Re-read together with the Recent list |
 | A13 | Request fails | The bar isn't shown. Logged only |
@@ -85,13 +85,13 @@ file ─▶ isValidUploadFile ─▶ isPasswordProtectedPdf ─▶ POST /pdf-fil
 
 | # | Case | Result |
 |---|---|---|
-| B1 | Not a PDF, or larger than 20 MB | Warning toast `dashboard.errors.invalidFile` (2 s). No request |
+| B1 | Not a PDF, or larger than 1 MB | Warning toast `dashboard.errors.invalidFile` (2 s). No request |
 | B2 | Password-protected PDF | Warning toast `dashboard.errors.passwordProtected`. No request |
 | B3 | Signed out (API called directly) | 401 from `JwtAuthGuard` |
 | B4 | API called without a file | 400 `No file was uploaded` |
 | B5 | API gets a non-PDF MIME type, or bytes that don't start with `%PDF-` | 400 `Only PDF files can be uploaded`, warning toast `dashboard.errors.invalidFile` |
-| B6 | API gets more than 20 MB | 413 `File too large`, warning toast `dashboard.errors.invalidFile` |
-| B7 | `usedStorage` + the file's real size > 1 GB | 400 `Out of memory!`, warning toast `dashboard.errors.outOfStorage`. Nothing is stored |
+| B6 | API gets more than 1 MB | 413 `File too large`, warning toast `dashboard.errors.invalidFile` |
+| B7 | `usedStorage` + the file's real size > 5 MB | 400 `Out of memory!`, warning toast `dashboard.errors.outOfStorage`. Nothing is stored |
 | B8 | S3 or the database fails after the quota was reserved | The quota is given back, and the S3 object, file, Recent entry and annotation document created so far are removed. Warning toast `dashboard.errors.uploadFailed` |
 | B9 | Any other server or network error | Warning toast `dashboard.errors.uploadFailed` |
 | B10 | Success | Quota increased by the real size, file stored in S3, a `PdfFile` (private, `type` = `DEFAULT` unless sent, `fileSize` = real size), a Recent entry and an **empty** annotation document are created. Success toast, then the list reloads |

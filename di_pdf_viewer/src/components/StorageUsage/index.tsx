@@ -6,7 +6,7 @@ import { formatBytes } from '~/utils/file';
 import { STORAGE_WARNING_RATIO } from './constants';
 import { StorageUsageProps } from './types';
 
-/** "120 MB of 1 GB used" with a bar; turns to the destructive colour near the quota. */
+/** "1.2 MB of 5 MB used" with a bar; turns to the destructive colour near the quota. */
 export function StorageUsage({ usage, className }: StorageUsageProps) {
   const { t, i18n } = useTranslation();
   const ratio = usage.limit > 0 ? Math.min(1, usage.used / usage.limit) : 0;

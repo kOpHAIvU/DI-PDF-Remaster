@@ -71,9 +71,9 @@
     "lastUpdated": "Last Updated",
     "noDocsFound": "There is no document found",
     "errors": {
-      "invalidFile": "Please ensure the upload file is not more than 20MB and in .pdf format.",
+      "invalidFile": "Please ensure the upload file is not more than 1MB and in .pdf format.",
       "passwordProtected": "Please ensure the upload file does not require any password.",
-      "outOfStorage": "You have used up all 1GB of space.",
+      "outOfStorage": "You have used up all 5MB of space.",
       "driveTokenMissing": "Google Drive access token not found.",
       "driveLoadFailed": "Failed to load file from Google Drive.",
       "uploadFailed": "The file could not be uploaded. Please try again."

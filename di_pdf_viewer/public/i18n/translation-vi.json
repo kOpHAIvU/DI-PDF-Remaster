@@ -71,9 +71,9 @@
     "lastUpdated": "Cập nhật lần cuối",
     "noDocsFound": "Không tìm thấy tài liệu nào",
     "errors": {
-      "invalidFile": "Hãy đảm bảo file không quá 20MB và ở định dạng pdf.",
+      "invalidFile": "Hãy đảm bảo file không quá 1MB và ở định dạng pdf.",
       "passwordProtected": "Hãy đảm bảo tài liệu tải lên không yêu cầu mật khẩu.",
-      "outOfStorage": "Bạn đã sử dụng hết 1GB dữ liệu.",
+      "outOfStorage": "Bạn đã sử dụng hết 5MB dữ liệu.",
       "driveTokenMissing": "Không tìm thấy mã truy cập Google Drive.",
       "driveLoadFailed": "Không thể tải tập tin từ Google Drive.",
       "uploadFailed": "Không thể tải tập tin lên. Vui lòng thử lại."

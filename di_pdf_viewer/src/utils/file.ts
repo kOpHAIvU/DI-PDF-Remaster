@@ -7,7 +7,8 @@ const loadPdfJs = async () => {
   return pdfjsLib;
 };
 
-export const MAX_UPLOAD_SIZE = 20 * 1024 * 1024;
+/** 1 MB, in decimal units like the storage quota. Mirrors `MAX_UPLOAD_SIZE_BYTES` in the backend. */
+export const MAX_UPLOAD_SIZE = 1_000_000;
 export const PDF_MIME_TYPE = 'application/pdf';
 
 const BYTE_UNITS = ['B', 'KB', 'MB', 'GB'] as const;

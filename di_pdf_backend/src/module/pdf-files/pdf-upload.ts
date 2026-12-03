@@ -3,7 +3,7 @@ import { MulterOptions } from '@nestjs/platform-express/multer/interfaces/multer
 
 import { MAX_UPLOAD_SIZE_BYTES, ONLY_PDF_ALLOWED, PDF_MIME_TYPE, PDF_SIGNATURE } from './pdf-files.constants';
 
-/** Multer options for `POST /pdf-files/upload`: kept in memory, one PDF, at most 20 MB (413 above that). */
+/** Multer options for `POST /pdf-files/upload`: kept in memory, one PDF, at most 1 MB (413 above that). */
 export const PDF_UPLOAD_OPTIONS: MulterOptions = {
   limits: { fileSize: MAX_UPLOAD_SIZE_BYTES, files: 1 },
   fileFilter: (_req, file, callback) => {

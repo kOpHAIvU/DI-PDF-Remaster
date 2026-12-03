@@ -12,11 +12,11 @@ export const PRESIGNED_URL_TTL_SECONDS = 600;
 /** How long the shared URL is cached in Redis; shorter than its validity so a cached URL is never stale. */
 export const PRESIGNED_URL_CACHE_SECONDS = 540;
 
-/** Largest PDF the API accepts. Mirrors `MAX_UPLOAD_SIZE` in `di_pdf_viewer/src/utils/file.ts`. */
-export const MAX_UPLOAD_SIZE_BYTES = 20 * 1024 * 1024;
+/** Largest PDF the API accepts (1 MB, decimal like the quota). Mirrors `MAX_UPLOAD_SIZE` in `di_pdf_viewer/src/utils/file.ts`. */
+export const MAX_UPLOAD_SIZE_BYTES = 1_000_000;
 
-/** Storage each user may fill with uploads (1 GB). */
-export const STORAGE_LIMIT_BYTES = 1_000_000_000;
+/** Storage each user may fill with uploads (5 MB). */
+export const STORAGE_LIMIT_BYTES = 5_000_000;
 
 export const PDF_MIME_TYPE = 'application/pdf';
 
