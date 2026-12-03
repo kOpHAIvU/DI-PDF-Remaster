@@ -47,9 +47,9 @@ You also need a MongoDB database, an AWS S3 bucket, a Gmail app password, Google
 
 - 📂 **Documents**
   - Upload from your computer (file picker or drag and drop) or import from Google Drive
-  - PDF only, up to 20 MB (checked by the browser and the API), password-protected PDFs refused, 1 GB of storage per user
+  - PDF only, up to 1 MB (checked by the browser and the API), password-protected PDFs refused, 5 MB of storage per user
   - Recent documents list with infinite scroll and date sorting
-  - Storage bar showing how much of the 1 GB is used
+  - Storage bar showing how much of the 5 MB is used
   - Rename and delete your files; remove files shared with you from your list
 
 - 👁 **Viewer**
