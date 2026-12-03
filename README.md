@@ -4,41 +4,169 @@ A web app to **view, annotate and share PDF files**, with real-time collaboratio
 
 ---
 
-## 📁 Project Structure
+## 📑 Contents
 
-This repository includes both **frontend** and **backend** projects. Please refer to each part for specific setup instructions.
-
-- [`/di_pdf_viewer`](./di_pdf_viewer/README.md) — Next.js (App Router) + React 19 web application
-  (UI from the [`@vulh/dsys`](https://github.com/kOpHAIvU/dsys) git submodule at `di_pdf_viewer/dsys`; clone with
-  `git clone --recurse-submodules`, or run `git submodule update --init`)
-- [`/di_pdf_backend`](./di_pdf_backend/README.md) — NestJS API server (MongoDB, Redis, RabbitMQ, AWS S3, Socket.io)
-- [`/docs`](#-documentation) — behaviour and scenario documentation
-
-✅ **Be sure to follow the README in each folder to correctly set up the `.env` configuration files.**
+- [Overview](#-overview)
+- [Repository layout](#-repository-layout)
+- [Prerequisites](#-prerequisites)
+- [Quick start](#-quick-start)
+- [Ports and URLs](#-ports-and-urls)
+- [Features](#-features)
+- [Documentation](#-documentation)
+- [Checks](#-checks)
+- [Troubleshooting](#-troubleshooting)
+- [Not built yet](#️-not-built-yet)
 
 ---
 
-## 🐳 Quick Setup: Redis & RabbitMQ with Docker
+## 🧭 Overview
 
-The backend needs both running on `localhost` with the default ports (the hosts are not configurable yet).
+| Part | Stack |
+|---|---|
+| Frontend — [`di_pdf_viewer`](./di_pdf_viewer/README.md) | Next.js 16 (App Router), React 19, TypeScript, Apryse WebViewer, i18next, [`@vulh/dsys`](https://github.com/kOpHAIvU/dsys) UI kit |
+| Backend — [`di_pdf_backend`](./di_pdf_backend/README.md) | NestJS 11, MongoDB (Mongoose), Redis, RabbitMQ, AWS S3, Socket.io |
 
-- **Run Redis** (download-URL cache)
+The browser talks to the backend over REST (`/api/...`) and Socket.io. The backend stores files in S3, metadata in
+MongoDB, caches download URLs in Redis and sends emails through a RabbitMQ queue.
+
+---
+
+## 📁 Repository layout
+
+```text
+DI-PDF-Remaster/
+├── di_pdf_viewer/    # Next.js web app (see its README)
+│   └── dsys/         # @vulh/dsys UI kit — git submodule, not an npm package
+├── di_pdf_backend/   # NestJS API server (see its README)
+└── docs/             # Behaviour and scenario documentation
+```
+
+---
+
+## 🧰 Prerequisites
+
+**Local tools**
+
+- Node.js (a current LTS release) and npm
+- Docker (for MongoDB, Redis and RabbitMQ)
+- Git with access to the `dsys` submodule (it uses an SSH URL — see [Troubleshooting](#-troubleshooting))
+
+**External accounts / keys**
+
+| You need | Used for | Goes in |
+|---|---|---|
+| AWS S3 bucket + access key | Storing uploaded PDFs | backend `.env` |
+| Gmail address + [app password](https://support.google.com/accounts/answer/185833) | Activation, invitation and reset emails | backend `.env` |
+| Google OAuth client ID + secret | "Sign in with Google" | backend `.env` |
+| Google client ID + API key | Google Drive import | frontend `.env` |
+| [Apryse](https://docs.apryse.com/web/guides/get-started/react) WebViewer license key (demo key works) | Rendering and annotating PDFs | frontend `.env` |
+
+---
+
+## 🚀 Quick start
+
+### 1. Clone with the submodule
+
+```bash
+git clone --recurse-submodules git@github.com:kOpHAIvU/DI-PDF-Remaster.git
+```
+
+Already cloned without it? From the repo root:
+
+```bash
+git submodule update --init
+```
+
+### 2. Start MongoDB, Redis and RabbitMQ
+
+**MongoDB** (compose file in the backend folder; user `root`, password `123456`):
+
+```bash
+cd di_pdf_backend && docker compose -p di_pdf up -d
+```
+
+**Redis** (download-URL cache):
 
 ```bash
 docker run -d --name lumin-redis -p 6379:6379 redis
 ```
 
-- **Run RabbitMQ** (email queue: activation and invitation emails)
+**RabbitMQ** (email queue):
 
 ```bash
 docker run -d --hostname lumin-rabbitmq --name lumin-rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
 ```
 
-You also need a MongoDB database, an AWS S3 bucket, a Gmail app password, Google OAuth credentials and an Apryse WebViewer license key (see each app's README).
+> ⚠️ Redis and RabbitMQ must run on `localhost` with their default ports: the backend does not read their address from
+> `.env` yet.
+
+### 3. Configure the backend
+
+```bash
+cd di_pdf_backend
+cp .env.example .env
+```
+
+Fill in `.env` — every variable is described in the [backend README](./di_pdf_backend/README.md#-environment-variables-description).
+For the local setup above, typical values are:
+
+```dotenv
+MONGODB_URI=mongodb://root:123456@localhost:27017/di_pdf?authSource=admin
+FE_URI=http://localhost:3000
+PORT=8081
+GOOGLE_CALLBACK_URL=http://localhost:8081/api/auth/google/callback
+```
+
+Add `http://localhost:8081/api/auth/google/callback` as an authorised redirect URI on your Google OAuth client.
+
+### 4. Configure the frontend
+
+```bash
+cd di_pdf_viewer
+cp .env.example .env
+```
+
+Fill in `.env` — see the [frontend README](./di_pdf_viewer/README.md#-environment-variables-description). Local values:
+
+```dotenv
+NEXT_PUBLIC_BE_URI=http://localhost:8081/api
+NEXT_PUBLIC_SOCKET_URI=http://localhost:8081
+```
+
+### 5. Install and run
+
+In one terminal:
+
+```bash
+cd di_pdf_backend && npm install && npm run dev
+```
+
+In another terminal:
+
+```bash
+cd di_pdf_viewer && npm install && npm run dev
+```
+
+`npm install` in the frontend also builds the `dsys` submodule and copies the WebViewer assets into `public/lib/webviewer`.
+
+Open **http://localhost:3000** and sign up — the activation email is sent from the Gmail account you configured.
 
 ---
 
-## 🚀 Features
+## 🔌 Ports and URLs
+
+| Service | Address |
+|---|---|
+| Frontend | http://localhost:3000 |
+| Backend API | http://localhost:8081/api |
+| Socket.io | http://localhost:8081 |
+| MongoDB | `localhost:27017` |
+| Redis | `localhost:6379` |
+| RabbitMQ | `localhost:5672` (management UI: http://localhost:15672, `guest` / `guest`) |
+
+---
+
+## ✨ Features
 
 - 🔐 **Accounts**
   - Sign up with email and password, verified by an activation email (resend with a 60 s cooldown)
@@ -69,14 +197,12 @@ You also need a MongoDB database, an AWS S3 bucket, a Gmail app password, Google
 - 👥 **Real-time collaboration**
   - Annotation changes appear live for everyone with the file open (Socket.io)
 
-- 🚀 **Performance**
+- ⚡ **Performance**
   - PDFs cached in IndexedDB, API responses cached in memory, download URLs cached in Redis
 
-- 🌐 **Multilingual**
-  - English 🇺🇸 / Vietnamese 🇻🇳
+- 🌐 **Multilingual** — English 🇺🇸 / Vietnamese 🇻🇳
 
-- 📱 **Responsive**
-  - Works on phones and tablets
+- 📱 **Responsive** — works on phones and tablets
 
 ---
 
@@ -97,12 +223,30 @@ Each document lists every scenario and its result as the code behaves today, fol
 
 ## 🧪 Checks
 
+Run these inside each app folder before opening a pull request.
+
 | App | Lint | Types | Tests |
 |---|---|---|---|
 | `di_pdf_backend` | `npm run lint` | — | `npm test` (Jest), `npm run test:cov`, `npm run test:e2e` |
 | `di_pdf_viewer` | `npm run lint` | `npm run typecheck` | `npm test` (Vitest) |
 
-Test coverage is still thin: the backend's main suite is `file-access.guard.spec.ts`, most other specs only check that the class can be created, the e2e test is the Nest scaffold, and the frontend has one test file (`utils/breakpoints.test.ts`).
+Test coverage is still thin: the backend's main suite is `file-access.guard.spec.ts`, most other specs only check that
+the class can be created, the e2e test is the Nest scaffold, and the frontend has one test file
+(`utils/breakpoints.test.ts`).
+
+---
+
+## 🩺 Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `di_pdf_viewer/dsys` is empty, or `npm install` fails building dsys | Run `git submodule update --init` from the repo root. |
+| Submodule clone fails with `Permission denied (publickey)` | Add an SSH key to GitHub, or run `git config --global url."https://github.com/".insteadOf git@github.com:` and retry. |
+| Backend exits with `PORT configuration is not set` | `di_pdf_backend/.env` is missing or has no `PORT`. |
+| Backend hangs or fails at startup with Redis / AMQP connection errors | Redis or RabbitMQ is not running on `localhost` — see step 2. |
+| Browser shows CORS errors | `FE_URI` in the backend `.env` must match the frontend origin exactly (e.g. `http://localhost:3000`). |
+| PDF viewer stays blank | Check `NEXT_PUBLIC_LICENSE_KEY`, and run `npm install` again so the WebViewer assets are copied. |
+| No activation email arrives | `MAIL_USER` / `MAIL_PASSWORD` must be a Gmail address and an app password, not the account password. |
 
 ---
 
