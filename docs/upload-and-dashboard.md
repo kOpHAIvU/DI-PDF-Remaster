@@ -39,6 +39,8 @@ This document covers the Dashboard (`/`): the Recent documents list and every wa
 
 ### Recent documents table (`GET /recent-document?page&limit&isDesc`)
 
+> A redesign is planned: grid of cards with first-page previews, a list view, and the columns Your access, Sharing, Last opened and File size. See [recent-documents-redesign.md](./recent-documents-redesign.md).
+
 A file appears in your Recent list when you upload it, open it, are invited to it (file-roles C10) or join it through a share link (file-roles A10).
 
 | # | Case | Result |
@@ -125,3 +127,4 @@ Uses `react-google-drive-picker` with `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `NEXT_P
 | 2 | The Drive access token is read from the previous `authResponse`, so the very first pick after loading the page may fail with `driveTokenMissing` until the picker is opened again (not yet verified in a browser) | `useGoogleDrivePicker.ts` | C3 |
 | 3 | Recent sorting loads every entry and parses a localized date string. Dates are stored as `vi-VN` strings, not `Date` | `recent-document.service.ts` → `findAll` | A4 |
 | 4 | Password-protected PDFs are only refused in the browser | `usePdfUpload.ts` | B2 |
+| 5 | The Recent list response spreads whole documents: every user with the file in their list receives the owner's `User` (password hash, `codeId`, reset-token hash, email) and the file's `storagePath` and share-link tokens | `recent-document.service.ts` → `findAll` | A4 |
