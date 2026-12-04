@@ -93,6 +93,14 @@ export interface TokenPayload {
   access_token: string;
 }
 
+/** `POST /auth/verify-code`: a first activation signs in; opening the link again only says the account is active. */
+export type ActivationResult = TokenPayload | { alreadyActive: true };
+
+/** `POST /auth/resend-activation`: where the new link went. */
+export interface ActivationResend {
+  gmail: string;
+}
+
 export interface RegisterPayload {
   fullName: string;
   gmail: string;

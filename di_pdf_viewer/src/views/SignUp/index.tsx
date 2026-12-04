@@ -1,41 +1,22 @@
 'use client';
 
-import {
-  Button,
-  Card,
-  Checkbox,
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  Field,
-  FieldLabel,
-  Heading,
-  Text,
-} from '@vulh/dsys';
-import Image from 'next/image';
+import { Button, Checkbox, Field, FieldLabel, Text } from '@vulh/dsys';
+import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 
-import logo from '~/assets/svg/di-pdf-logo-v2.svg';
-import emailIcon from '~/assets/svg/email.svg';
-import { FormField, GoogleAuthButton, LoadingOverlay, OrDivider } from '~/components/AuthForm';
-import { RESEND_COOLDOWN_SECONDS } from '~/constants/auth';
+import { AuthAlert, AuthHeading, FormField, GoogleAuthButton, OrDivider } from '~/components/AuthForm';
+import { EMAIL_INPUT_PROPS } from '~/constants/auth';
+import { ROUTES } from '~/constants/routes';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
-import { useCountdown } from '~/hooks/useCountdown';
 import { useTranslation } from '~/hooks/useTranslation';
 import { ApiError } from '~/services/apiClient';
 import { authService } from '~/services/authService';
 import { SUCCESS_MESSAGE } from '~/services/constants';
+import { savePendingActivation } from '~/utils/pendingActivation';
 import { getEmailError, getPasswordError } from '~/utils/validation';
 
-import { EMPTY_FORM, GMAIL_USED_ERROR, TOO_MANY_REQUESTS } from './constants';
+import { EMPTY_FORM, GMAIL_USED_ERROR } from './constants';
 import { FieldErrors, SignUpForm } from './types';
-
-const retryAfterSeconds = (error: ApiError) => {
-  const retryAfter = (error.body as { retryAfter?: unknown } | undefined)?.retryAfter;
-  return typeof retryAfter === 'number' && retryAfter > 0 ? retryAfter : RESEND_COOLDOWN_SECONDS;
-};
 
 const validate = (form: SignUpForm): FieldErrors => ({
   fullName: form.fullName.trim() ? null : 'validation.required',
@@ -44,61 +25,17 @@ const validate = (form: SignUpForm): FieldErrors => ({
   confirmPassword: form.confirmPassword === form.password ? null : 'validation.passwordMismatch',
 });
 
-function VerifyEmailDialog({
-  email,
-  open,
-  onClose,
-  resendAvailableAt,
-  onResend,
-}: {
-  email: string;
-  open: boolean;
-  onClose: () => void;
-  /** Epoch ms when the resend button unlocks. */
-  resendAvailableAt: number;
-  onResend: () => void;
-}) {
-  const { t } = useTranslation();
-  const secondsLeft = useCountdown(resendAvailableAt);
-
-  return (
-    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogContent closeLabel={t('common.close')} className="items-center text-center">
-        <Image className="mx-auto size-12" src={emailIcon} alt="" />
-        <DialogHeader className="items-center text-center">
-          <DialogTitle>{t('signUp.verifyEmailTitle')}</DialogTitle>
-          <DialogDescription>
-            {t('signUp.verifyEmailSent')}{' '}
-            <Text weight="semibold" asChild>
-              <strong>{email}</strong>
-            </Text>
-            . {t('signUp.checkInbox')}.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="flex items-center justify-center gap-1">
-          <Text variant="muted">{t('signUp.noEmail')}</Text>
-          <Button variant="link" size="sm" className="px-1" disabled={secondsLeft > 0} onClick={onResend}>
-            {secondsLeft > 0 ? t('signUp.resendLinkIn', { seconds: secondsLeft }) : t('signUp.resendLink')}
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
-}
-
 function SignUp() {
   const { t } = useTranslation();
-  const { goHome, goSignIn } = useAppNavigate();
+  const { goVerifyEmail } = useAppNavigate();
 
   const [form, setForm] = useState<SignUpForm>(EMPTY_FORM);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [acceptTerms, setAcceptTerms] = useState(false);
+  // One show/hide state for both password fields, so their eye icons stay in sync.
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [showVerifyDialog, setShowVerifyDialog] = useState(false);
-  const [resendAvailableAt, setResendAvailableAt] = useState(0);
-
-  const startResendCooldown = (seconds: number) => setResendAvailableAt(Date.now() + seconds * 1000);
-
+  const [submitFailed, setSubmitFailed] = useState(false);
   const updateField = (field: keyof SignUpForm) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
@@ -107,25 +44,22 @@ function SignUp() {
     return key ? t(key) : null;
   };
 
-  const payload = () => ({ fullName: form.fullName, gmail: form.email, password: form.password });
-
-  const submit = async (request: typeof authService.register) => {
+  const submit = async () => {
     setIsLoading(true);
+    setSubmitFailed(false);
     try {
-      const res = await request(payload());
+      const res = await authService.register({ fullName: form.fullName, gmail: form.email, password: form.password });
       if (res.message === SUCCESS_MESSAGE) {
-        // Both register and resend just sent an email, so both start the cooldown.
-        startResendCooldown(RESEND_COOLDOWN_SECONDS);
-        setShowVerifyDialog(true);
+        // The "Check your email" page reads the address (and when it was sent, for the resend countdown).
+        savePendingActivation({ gmail: res.data.gmail, sentAt: Date.now() });
+        goVerifyEmail();
       }
     } catch (error) {
-      if (error instanceof ApiError && error.status === TOO_MANY_REQUESTS) {
-        // Server still in cooldown (e.g. page reloaded or another tab resent): sync to its remaining time.
-        startResendCooldown(retryAfterSeconds(error));
-      } else if (error instanceof ApiError && error.message === GMAIL_USED_ERROR) {
+      if (error instanceof ApiError && error.message === GMAIL_USED_ERROR) {
         setErrors({ email: 'validation.gmailUsed' });
       } else {
         console.error('Sign up error:', error);
+        setSubmitFailed(true);
       }
     } finally {
       setIsLoading(false);
@@ -140,103 +74,93 @@ function SignUp() {
     setErrors(nextErrors);
     if (Object.values(nextErrors).some(Boolean)) return;
 
-    void submit(authService.register);
+    void submit();
   };
 
   return (
-    <Card className="relative w-full max-w-md px-5 shadow-2xl sm:px-8">
-      <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
-        <div className="flex items-center justify-center gap-3">
-          <Button type="button" variant="ghost" size="icon-lg" aria-label={t('common.home')} onClick={() => goHome()}>
-            <Image className="size-8" src={logo} alt="" priority />
-          </Button>
-          <Heading level={1}>{t('common.signUp')}</Heading>
-        </div>
+    <form className="flex flex-1 flex-col gap-5 md:flex-none" onSubmit={handleSubmit} noValidate>
+      <AuthHeading title={t('common.signUp')} />
 
-        <GoogleAuthButton />
-        <OrDivider />
+      <GoogleAuthButton disabled={isLoading} />
+      <OrDivider />
 
-        <FormField
-          id="fullName"
-          label={t('signUp.fullName')}
-          autoComplete="name"
-          placeholder={t('placeholder.fullName')}
-          value={form.fullName}
-          onChange={updateField('fullName')}
-          error={fieldError('fullName')}
-        />
-        <FormField
-          id="email"
-          label={t('common.email')}
-          autoComplete="email"
-          placeholder={t('placeholder.email')}
-          value={form.email}
-          onChange={updateField('email')}
-          error={fieldError('email')}
-        />
-        <FormField
-          id="password"
-          label={t('common.password')}
-          autoComplete="new-password"
-          placeholder={t('placeholder.password')}
-          isPassword
-          value={form.password}
-          onChange={updateField('password')}
-          error={fieldError('password')}
-        />
-        <FormField
-          id="confirmPassword"
-          label={t('signUp.confirmPassword')}
-          autoComplete="new-password"
-          placeholder={t('placeholder.confirmPassword')}
-          isPassword
-          value={form.confirmPassword}
-          onChange={updateField('confirmPassword')}
-          error={fieldError('confirmPassword')}
-        />
+      {submitFailed && <AuthAlert title={t('signUp.failedTitle')}>{t('signUp.failed')}</AuthAlert>}
 
-        <Field orientation="horizontal" className="items-center gap-2 pt-1">
-          <Checkbox
-            id="acceptTerms"
-            checked={acceptTerms}
-            onCheckedChange={(checked) => setAcceptTerms(Boolean(checked))}
-          />
-          <FieldLabel htmlFor="acceptTerms" className="cursor-pointer font-normal text-muted-foreground">
-            <span>
-              {t('signUp.acceptAll')}{' '}
-              <Text weight="semibold" asChild>
-                <strong>{t('signUp.termsOfService')}</strong>
-              </Text>{' '}
-              {t('common.and')}{' '}
-              <Text weight="semibold" asChild>
-                <strong>{t('signUp.privacyPolicy')}</strong>
-              </Text>
-            </span>
-          </FieldLabel>
-        </Field>
-
-        <Button type="submit" size="lg" className="mt-1" disabled={!acceptTerms} loading={isLoading}>
-          {t('common.signUp')}
-        </Button>
-
-        <div className="flex items-center justify-center gap-1">
-          <Text variant="muted">{t('signUp.haveAccount')}</Text>
-          <Button type="button" variant="link" size="sm" className="px-1" onClick={() => goSignIn()}>
-            {t('common.signIn')}
-          </Button>
-        </div>
-      </form>
-
-      {isLoading && <LoadingOverlay />}
-
-      <VerifyEmailDialog
-        email={form.email}
-        open={showVerifyDialog}
-        onClose={() => setShowVerifyDialog(false)}
-        resendAvailableAt={resendAvailableAt}
-        onResend={() => void submit(authService.resendVerificationLink)}
+      <FormField
+        id="fullName"
+        label={t('signUp.fullName')}
+        autoComplete="name"
+        placeholder={t('placeholder.fullName')}
+        value={form.fullName}
+        onChange={updateField('fullName')}
+        error={fieldError('fullName')}
       />
-    </Card>
+      <FormField
+        id="email"
+        label={t('common.email')}
+        autoComplete="email"
+        {...EMAIL_INPUT_PROPS}
+        placeholder={t('placeholder.email')}
+        value={form.email}
+        onChange={updateField('email')}
+        error={fieldError('email')}
+      />
+      <FormField
+        id="password"
+        label={t('common.password')}
+        autoComplete="new-password"
+        placeholder={t('placeholder.password')}
+        isPassword
+        passwordVisible={passwordVisible}
+        onPasswordVisibleChange={setPasswordVisible}
+        value={form.password}
+        onChange={updateField('password')}
+        error={fieldError('password')}
+      />
+      <FormField
+        id="confirmPassword"
+        label={t('signUp.confirmPassword')}
+        autoComplete="new-password"
+        placeholder={t('placeholder.confirmPassword')}
+        isPassword
+        passwordVisible={passwordVisible}
+        onPasswordVisibleChange={setPasswordVisible}
+        value={form.confirmPassword}
+        onChange={updateField('confirmPassword')}
+        error={fieldError('confirmPassword')}
+      />
+
+      <Field orientation="horizontal" className="items-center gap-2 pt-1">
+        <Checkbox
+          id="acceptTerms"
+          checked={acceptTerms}
+          onCheckedChange={(checked) => setAcceptTerms(Boolean(checked))}
+        />
+        <FieldLabel htmlFor="acceptTerms" className="cursor-pointer font-normal text-muted-foreground">
+          <span>
+            {t('signUp.acceptAll')}{' '}
+            <Text weight="semibold" asChild>
+              <strong>{t('signUp.termsOfService')}</strong>
+            </Text>{' '}
+            {t('common.and')}{' '}
+            <Text weight="semibold" asChild>
+              <strong>{t('signUp.privacyPolicy')}</strong>
+            </Text>
+          </span>
+        </FieldLabel>
+      </Field>
+
+      <Button type="submit" size="lg" className="mt-1 max-lg:h-11" disabled={!acceptTerms} loading={isLoading}>
+        {t('signUp.createAccount')}
+      </Button>
+
+      <div className="flex items-center justify-center gap-1 max-md:mt-auto">
+        <Text variant="muted">{t('signUp.haveAccount')}</Text>
+        <Button variant="link" size="sm" className="px-1" asChild>
+          <Link href={ROUTES.AUTH.SIGN_IN}>{t('common.signIn')}</Link>
+        </Button>
+      </div>
+    </form>
   );
 }
 

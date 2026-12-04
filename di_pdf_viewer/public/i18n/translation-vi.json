@@ -29,7 +29,7 @@
     "cancel": "Hủy"
   },
   "placeholder": {
-    "email": "Nhập địa chỉ email",
+    "email": "name@example.com",
     "password": "Nhập mật khẩu",
     "fullName": "Nhập họ và tên",
     "confirmPassword": "Xác nhận mật khẩu",
@@ -37,11 +37,11 @@
   },
   "validation": {
     "required": "Trường bắt buộc",
-    "invalidEmail": "Định dạng sai",
+    "invalidEmail": "Nhập email hợp lệ, ví dụ name@example.com",
     "invalidPassword": "Mật khẩu phải có 8+ ký tự bao gồm chữ hoa, chữ thường, số và ký hiệu.",
     "passwordMismatch": "Mật khẩu không khớp",
     "gmailUsed": "Gmail đã được sử dụng.",
-    "accountInactive": "Tài khoản chưa được kích hoạt."
+    "passwordRequired": "Nhập mật khẩu"
   },
   "header": {
     "greeting": "Ngày tốt lành, {{name}}"
@@ -60,8 +60,6 @@
     "dropToUpload": "Kéo và thả các tập tin PDF vào đây để tải lên",
     "recentDocuments": "Các tài liệu gần đây",
     "total": "Tổng {{count}}",
-    "storage": "Dung lượng",
-    "storageUsed": "Đã dùng {{used}} / {{limit}}",
     "defaultUpload": "Tải lên mặc định",
     "uploadDocument": "Tải tài liệu",
     "fromLocalFile": "Từ tập tin trên máy",
@@ -78,6 +76,8 @@
       "driveLoadFailed": "Không thể tải tập tin từ Google Drive.",
       "uploadFailed": "Không thể tải tập tin lên. Vui lòng thử lại."
     },
+    "storage": "Dung lượng",
+    "storageUsed": "Đã dùng {{used}} / {{limit}}",
     "actions": {
       "menu": "Thao tác với {{name}}",
       "open": "Mở",
@@ -165,10 +165,21 @@
     "permissionUpdateFailed": "Không thể cập nhật quyền"
   },
   "signIn": {
-    "noAccount": "Bạn không có tài khoản?",
-    "defaultAccountError": "Địa chỉ email này hiện đang được sử dụng với email và mật khẩu. Vui lòng đăng nhập bằng email và mật khẩu",
-    "googleAccountError": "Địa chỉ email này được liên kết với tài khoản Google. Vui lòng đăng nhập bằng Google.",
-    "forgotPassword": "Quên mật khẩu?"
+    "noAccount": "Chưa có tài khoản?",
+    "defaultAccountError": "Email này đăng nhập bằng mật khẩu. Hãy dùng email và mật khẩu bên dưới",
+    "googleAccountError": "Email này dùng Google. Hãy chọn Tiếp tục với Google ở trên.",
+    "subtitle": "Tiếp tục công việc cùng nhóm của bạn",
+    "submitting": "Đang đăng nhập…",
+    "googleFailed": "Hãy thử lại hoặc dùng email và mật khẩu",
+    "invalidCredentials": "Hãy kiểm tra và thử lại, hoặc",
+    "networkError": "Kiểm tra kết nối mạng và thử lại",
+    "forgotPassword": "Quên mật khẩu?",
+    "googleFailedTitle": "Đăng nhập Google chưa hoàn tất",
+    "invalidCredentialsTitle": "Email hoặc mật khẩu không đúng",
+    "resetPasswordLink": "đặt lại mật khẩu",
+    "networkErrorTitle": "Không thể kết nối tới DI-PDF",
+    "inactiveTitle": "Tài khoản này chưa được kích hoạt",
+    "inactive": "Hãy mở liên kết kích hoạt chúng tôi đã gửi qua email, hoặc nhận liên kết mới."
   },
   "signUp": {
     "fullName": "Họ và tên",
@@ -177,24 +188,49 @@
     "termsOfService": "Điều khoản Dịch vụ",
     "privacyPolicy": "Chính sách bảo mật",
     "haveAccount": "Đã có tài khoản?",
-    "verifyEmailTitle": "Xác minh địa chỉ email của bạn",
-    "verifyEmailSent": "Chúng tôi vừa gửi một email xác minh tới",
-    "checkInbox": "Vui lòng kiểm tra hộp thư của bạn",
-    "noEmail": "Không nhận được email?",
-    "resendLink": "Gửi lại liên kết xác minh.",
-    "resendLinkIn": "Gửi lại sau {{seconds}} giây"
+    "createAccount": "Tạo tài khoản",
+    "failedTitle": "Không thể tạo tài khoản",
+    "failed": "Kiểm tra kết nối mạng và thử lại"
   },
   "notFound": {
     "error": "MÃ LỖI",
     "pageNotFound": "Không tìm thấy trang"
   },
+  "authPreview": {
+    "fileName": "Hợp đồng dịch vụ Q3.pdf",
+    "page": "Trang {{current}}/{{total}}",
+    "comment": "Mình đổi thành 30 ngày được không?",
+    "shared": "Đã chia sẻ với {{count}} người · Có thể chỉnh sửa"
+  },
+  "activate": {
+    "expiredTitle": "Liên kết kích hoạt đã hết hạn",
+    "expiredDescription": "Liên kết chỉ dùng được trong {{minutes}} phút. Hãy gửi liên kết mới tới {{email}} rồi mở nó từ hộp thư của bạn.",
+    "expiredDescriptionNoEmail": "Liên kết chỉ dùng được trong {{minutes}} phút. Hãy gửi liên kết mới rồi mở nó từ hộp thư của bạn.",
+    "resend": "Gửi lại email kích hoạt",
+    "resendIn": "Gửi lại sau {{seconds}} giây",
+    "sent": "Đã gửi liên kết mới. Hãy kiểm tra hộp thư.",
+    "resendFailed": "Không gửi được email. Hãy kiểm tra kết nối mạng và thử lại.",
+    "invalidTitle": "Liên kết kích hoạt không hợp lệ",
+    "invalidDescription": "Có thể liên kết đã được dùng. Nếu tài khoản của bạn đã kích hoạt, hãy đăng nhập.",
+    "failedTitle": "Không kiểm tra được liên kết",
+    "failedDescription": "Hãy kiểm tra kết nối mạng và thử lại.",
+    "tryAgain": "Thử lại",
+    "signIn": "Đăng nhập",
+    "createAccount": "Tạo tài khoản",
+    "backToSignIn": "Quay lại đăng nhập",
+    "success": "Tài khoản của bạn đã được kích hoạt. Chào mừng bạn đến với DI-PDF"
+  },
+  "verifyEmail": {
+    "title": "Kiểm tra email của bạn",
+    "description": "Chúng tôi đã gửi liên kết kích hoạt tới {{email}}. Liên kết dùng được trong {{minutes}} phút.",
+    "wrongEmail": "Dùng email khác"
+  },
   "forgotPassword": {
-    "title": "Quên mật khẩu",
-    "description": "Nhập email bạn dùng để đăng nhập, chúng tôi sẽ gửi liên kết để đặt mật khẩu mới.",
-    "submit": "Gửi liên kết",
-    "sentTitle": "Kiểm tra email của bạn",
-    "sentDescription": "Nếu {{email}} là tài khoản DI-PDF đăng nhập bằng mật khẩu, liên kết đặt lại đang được gửi. Liên kết chỉ dùng được một lần và hết hạn sau 30 phút.",
-    "sendAgain": "Gửi lại",
+    "title": "Đặt lại mật khẩu",
+    "description": "Nhập email bạn đã dùng để đăng ký. Chúng tôi sẽ gửi liên kết để bạn đặt mật khẩu mới.",
+    "submit": "Gửi liên kết đặt lại",
+    "sentTitle": "Kiểm tra hộp thư",
+    "sentDescription": "Nếu có tài khoản dùng email này, liên kết đặt lại mật khẩu đang được gửi tới. Liên kết dùng được trong {{minutes}} phút.",
     "sendAgainIn": "Gửi lại sau {{seconds}} giây",
     "backToSignIn": "Quay lại đăng nhập",
     "failed": "Không thể gửi liên kết. Vui lòng thử lại."

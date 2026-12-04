@@ -10,6 +10,7 @@ import { UserService } from '@/module/user/user.service';
 
 import {
   GOOGLE_ACCOUNT_MESSAGE,
+  INVALID_CREDENTIALS_MESSAGE,
   INVALID_RESET_LINK_MESSAGE,
   SAME_PASSWORD_MESSAGE,
   STRONG_PASSWORD_PATTERN,
@@ -83,6 +84,53 @@ describe('AuthService (passwords)', () => {
       await expect(service.changePassword('u1', { currentPassword: CURRENT, newPassword: NEXT })).rejects.toThrow(
         GOOGLE_ACCOUNT_MESSAGE,
       );
+    });
+  });
+
+  describe('login', () => {
+    const login = (password = CURRENT) => service.login({ gmail: 'a@b.co', password });
+    const userService = { findByGmail: jest.fn() };
+    const findByGmail = (user: unknown) => userService.findByGmail.mockResolvedValue(user);
+
+    beforeEach(async () => {
+      const module = await Test.createTestingModule({
+        providers: [
+          AuthService,
+          { provide: UserService, useValue: userService },
+          { provide: JwtService, useValue: { sign: jest.fn().mockReturnValue('jwt') } },
+          { provide: getModelToken(User.name), useValue: userModel },
+          { provide: 'EMAIL_SERVICE', useValue: client },
+        ],
+      }).compile();
+      service = module.get<AuthService>(AuthService);
+    });
+
+    it('answers an unknown email and a wrong password the same way', async () => {
+      findByGmail(null);
+      await expect(login()).rejects.toThrow(INVALID_CREDENTIALS_MESSAGE);
+
+      findByGmail({ accountType: 'DEFAULT', isActive: true, password: await bcrypt.hash(CURRENT, 4) });
+      await expect(login(NEXT)).rejects.toThrow(INVALID_CREDENTIALS_MESSAGE);
+    });
+
+    it('only says "not active" to someone with the right password', async () => {
+      findByGmail({ accountType: 'DEFAULT', isActive: false, password: await bcrypt.hash(CURRENT, 4) });
+      await expect(login(NEXT)).rejects.toThrow(INVALID_CREDENTIALS_MESSAGE);
+      await expect(login()).rejects.toThrow("Account isn't active yet.");
+    });
+
+    it('points Google accounts to Google and signs in a valid account', async () => {
+      findByGmail({ accountType: 'GMAIL' });
+      await expect(login()).rejects.toThrow(GOOGLE_ACCOUNT_MESSAGE);
+
+      findByGmail({
+        _id: 'u1',
+        gmail: 'a@b.co',
+        accountType: 'DEFAULT',
+        isActive: true,
+        password: await bcrypt.hash(CURRENT, 4),
+      });
+      await expect(login()).resolves.toEqual({ access_token: 'jwt' });
     });
   });
 

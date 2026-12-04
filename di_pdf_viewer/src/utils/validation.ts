@@ -26,5 +26,8 @@ export const getEmailError = (email: string): string | null => {
   return null;
 };
 
+/** Returns `key` (default `validation.required`) for an empty value, or null. */
+export const getRequiredError = (value: string, key = 'validation.required'): string | null => (value ? null : key);
+
 export const getPasswordError = (password: string): string | null =>
   isValidPassword(password) ? null : 'validation.invalidPassword';
