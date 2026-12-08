@@ -53,7 +53,9 @@ export function DocumentActionsMenu({
       <DropdownMenuContent
         align="end"
         // Solid white surface (the theme's popover colour in dark mode), so the menu never shows the card through.
-        className="bg-white text-neutral-950 shadow-lg dark:bg-popover dark:text-popover-foreground"
+        // Same width as the Upload menu, with roomier items: the labels are short, so it would otherwise shrink to
+        // dsys's 8rem minimum.
+        className="min-w-[200px] bg-white text-neutral-950 shadow-lg dark:bg-popover dark:text-popover-foreground [&_[role=menuitem]]:py-2"
         onClick={(event) => event.stopPropagation()}
       >
         <DropdownMenuItem onSelect={() => onOpen(row.fileId)}>
