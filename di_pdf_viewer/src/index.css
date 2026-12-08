@@ -10,11 +10,10 @@
 @source not '../dsys/public';
 @source not '../dsys/scripts';
 
-/* Colors come from the dsys tokens (dsys/styles/tokens.css); only the app font is customised here. */
-@theme {
-  /* Montserrat is self-hosted by next/font (src/app/layout.tsx), exposed as --font-montserrat. */
-  --font-sans: var(--font-montserrat), Montserrat, sans-serif;
-}
+/*
+ * Colors and type come from dsys. The font is dsys's: Tailwind's default `font-sans` system stack
+ * (ui-sans-serif, system-ui, …), so don't override `--font-sans` here.
+ */
 
 @utility animate-slide-in-right {
   animation: slideInFromRight 0.5s ease-out forwards;
