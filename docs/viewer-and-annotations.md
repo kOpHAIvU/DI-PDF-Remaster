@@ -1,6 +1,6 @@
 # Viewer and Annotation Scenarios
 
-This document covers the PDF viewer page (`/file/<id>`): loading, navigation, zoom, download, the annotation tools and how annotations are saved, as the code behaves today. Who may open, edit or share a file is covered in [file-roles-scenarios.md](./file-roles-scenarios.md). Live sync between users is covered in [collaboration-and-caching.md](./collaboration-and-caching.md).
+This document covers the PDF viewer page (`/file/<id>`): loading, navigation, zoom, download, the annotation tools and how annotations are saved, as the code behaves today. Who may open, edit or share a file is covered in [file-roles-scenarios.md](./file-roles-scenarios.md). Live sync between users is covered in [collaboration-and-caching.md](./collaboration-and-caching.md). The agreed design for the planned changes (right-click menus, anchored style editor, save status) is [design/viewer-redesign-spec.md](./design/viewer-redesign-spec.md).
 
 **Source files**
 
@@ -42,7 +42,7 @@ The server XFDF is always the source of truth: it replaces the cached XFDF on ev
 | Back | Everyone | `goBack()` |
 | File name | Everyone | — |
 | Save | Owner, Edit | Saves now (section E). Shows a spinner while saving |
-| Download | Everyone | `instance.UI.downloadPdf({ filename })`. The PDF is downloaded with its current annotations included. On failure a `viewer.downloadFailed` toast shows for 1 s |
+| Download | Everyone | `instance.UI.downloadPdf({ filename })`. The PDF is downloaded with its current annotations included. On failure a toast shows for 1 s (`DOWNLOAD_WARNING_MS`). It reuses `UploadWarning`, so its title is "Cannot upload this file" (`popup.cannotUpload`) above the `viewer.downloadFailed` text |
 | Share | Owner | Opens `PermissionBox` (file-roles, "Share roles"). After a save, metadata is re-read without reloading the document |
 
 ---
@@ -79,14 +79,22 @@ The options are applied to the WebViewer tool with `setStyles`, so they affect t
 
 ### Editing a selected annotation
 
-Clicking an annotation opens a popup next to the click (kept inside the window). On phones it docks to the bottom edge instead (max 60 % of the height, scrollable).
+Selecting an annotation opens a popup. Its position is the last **left-click** point minus 50 px (`POPUP_OFFSET`), clamped to the window as if the popup were 300 × 200 px (`POPUP_SIZE`); the real popups are about 260 px (shape) and 370 px (text) tall, so near the bottom edge they run off screen. A newly drawn annotation is selected at once, so the popup also opens over a shape right after drawing it. On phones it docks to the bottom edge instead (max 60 % of the height, scrollable).
 
 | Selected | Popup (`ShapePop` / `TextPop`) |
 |---|---|
 | Shape | Fill / stroke colour, stroke width, opacity, **Delete** |
 | Free text (subject `Free Text`) | Font, size, text colour, fill / border colour, border width, opacity, **Delete** |
 
-Every change is applied straight to the annotation and redrawn. Opening the share dialog closes the popup.
+Every change is applied straight to the annotation and redrawn. Opening the share dialog closes the popup. The popup has no close button; it closes when the annotation is deselected.
+
+### Right-click
+
+WebViewer's own context menu is disabled (`contextMenuPopup` in `useWebViewer.ts`) and the app adds none, so right-clicking the page shows no menu. If the right-click selects an annotation, the popup opens at the previous left-click point (or not at all if there was none), because the position is only updated by `onClick`.
+
+### Keyboard
+
+`Delete` / `Backspace` do nothing on a selected annotation (not in `ALLOWED_HOTKEYS`); deleting needs the popup's **Delete** button. There is no undo toast, but `Ctrl+Z` works.
 
 ---
 
@@ -114,3 +122,11 @@ Every local add, modify or delete exports the **whole document's XFDF**, broadca
 | 4 | The whole XFDF is saved every time, so two editors saving close together overwrite each other (last write wins) | `annotations.service.ts` → `create` | E2 |
 | 5 | The toolbar has no highlight, ink, sticky note or signature tools | `constants/annotationTools.ts` | D |
 | 6 | No dark mode for the viewer yet (the app's Toaster is fixed to `theme="light"`) | `app/providers.tsx` | — |
+| 7 | No right-click menu, and a right-click selection opens the style popup at the stale left-click point | `useWebViewer.ts`, `PdfViewer/index.tsx` | D |
+| 8 | The style popup is clamped with a fixed 300 × 200 size, so the taller shape and text popups can run off the bottom of the window; it also opens over a shape right after it is drawn | `PdfViewer/constants.ts`, `PdfViewer/index.tsx` | D |
+| 9 | The download-failure toast is titled "Cannot upload this file" and disappears after 1 s | `PdfViewer/index.tsx`, `Popup/UploadWarning` | B |
+| 10 | New free-text boxes default to 50 % opacity, which also fades the text | `DropDown/Text` | D |
+| 11 | `Delete` / `Backspace` don't delete the selected annotation | `useWebViewer.ts` | D |
+| 12 | Colour swatches are announced as `rgba(…)` values; the font size list has 513 entries including `0pt` | `AnnotationControls` | D |
+
+Planned fixes for 1, 2 and 7–12: [design/viewer-redesign-spec.md](./design/viewer-redesign-spec.md).

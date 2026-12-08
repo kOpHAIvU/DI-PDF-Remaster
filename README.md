@@ -220,6 +220,13 @@ Each document lists every scenario and its result as the code behaves today, fol
 | [file-roles-scenarios.md](./docs/file-roles-scenarios.md) | Roles, sharing, share links, permission endpoints |
 | [collaboration-and-caching.md](./docs/collaboration-and-caching.md) | Socket.io protocol, caches, Redis and RabbitMQ |
 
+Design specs (the agreed look and states of a screen, for people and coding agents):
+
+| Spec | Covers |
+|---|---|
+| [design/signin-redesign-spec.md](./docs/design/signin-redesign-spec.md) | Sign in, sign up, password and activation screens |
+| [design/viewer-redesign-spec.md](./docs/design/viewer-redesign-spec.md) | PDF viewer: right-click menus, anchored style editor, save status (proposed) |
+
 ---
 
 ## 🧪 Checks
