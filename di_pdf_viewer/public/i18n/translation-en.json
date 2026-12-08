@@ -102,10 +102,12 @@
     "actions": {
       "menu": "Actions for {{name}}",
       "open": "Open",
+      "share": "Share",
       "rename": "Rename",
       "removeFromRecent": "Remove from list",
       "delete": "Delete",
-      "column": "Actions"
+      "column": "Actions",
+      "shareFailed": "Could not load the sharing settings. Please try again."
     },
     "rename": {
       "title": "Rename file",

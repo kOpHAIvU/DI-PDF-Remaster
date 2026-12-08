@@ -186,7 +186,7 @@ Remove `documentOwner` and `lastUpdated` once nothing uses them.
 | R3 | Scroll to the bottom | Next page appended (as A5) |
 | R4 | Click "Last opened" | Toggles newest/oldest and reloads from page 1 (as A6) |
 | R5 | Click a card or row | Opens `/file/<id>` (as A7) |
-| R6 | Your own file | Badge **Owner**, no tooltip. ⋮: Open, Rename, Delete |
+| R6 | Your own file | Badge **Owner**, no tooltip. ⋮: Open, Share, Rename, Delete |
 | R7 | Shared with you | Badge **Can edit** / **Can view**, tooltip "Owned by …". ⋮: Open, Remove from list |
 | R8 | Owner makes a file private | It disappears from other users' lists on their next load; comes back if shared again |
 | R9 | Open a file | Its `openedAt` updates, so it moves to the top on the next load |
@@ -224,3 +224,5 @@ Remove `documentOwner` and `lastUpdated` once nothing uses them.
 | P3 backfill | `PUT /pdf-files/:id/thumbnail` (multipart field `thumbnail`, `FileRole.EDIT`). A file that already has a preview keeps it and the call answers `{ thumbnail: false }`. The viewer only sends it when `GET /pdf-files/:id` has no `thumbnailPath` |
 | Avatars | The sharing stack uses dsys `Avatar` with the first letter as the fallback; up to 3 (`SHARING_AVATARS`) |
 | Sort control | Only in the toolbar, for both views. The list's "Last opened" header is plain text (it still reports the order with `aria-sort`), so there is one sort control, not two |
+| Share from the Dashboard | Owners get **Share** in the ⋮ menu. It opens the viewer's share dialog (`PermissionBox`) with data from `GET /pdf-files/:id/sharing` (owner only: name, owner, visibility, people, links). Unlike `GET /pdf-files/:id`, it doesn't bump "Last opened" or sign a download URL. The list reloads when the dialog closes |
+| Row menu surface | The ⋮ menu has an explicit white background (`bg-white`, the popover colour in dark mode) and a stronger shadow, so cards never show through it |

@@ -17,7 +17,7 @@ import { DocumentCardProps } from './types';
  * One file in the grid. The file name is a link stretched over the whole card, so the card opens the file on click
  * and Enter; the ⋮ menu and the access badge sit above it.
  */
-export function DocumentCard({ row, onOpen, onRename, onDelete, onRemoveFromRecent }: DocumentCardProps) {
+export function DocumentCard({ row, onOpen, onShare, onRename, onDelete, onRemoveFromRecent }: DocumentCardProps) {
   const { i18n } = useTranslation();
 
   return (
@@ -27,6 +27,7 @@ export function DocumentCard({ row, onOpen, onRename, onDelete, onRemoveFromRece
         row={row}
         isOwner={row.access === ACCESS.OWNER}
         onOpen={onOpen}
+        onShare={onShare}
         onRename={onRename}
         onDelete={onDelete}
         onRemoveFromRecent={onRemoveFromRecent}

@@ -8,6 +8,8 @@ export type DocumentView = 'grid' | 'list';
 export interface DocumentRowActions {
   onOpen: (fileId: string) => void;
   /** Owner only. */
+  onShare: (row: RecentDocument) => void;
+  /** Owner only. */
   onRename: (row: RecentDocument) => void;
   /** Owner only. */
   onDelete: (row: RecentDocument) => void;

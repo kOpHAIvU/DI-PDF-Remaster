@@ -58,6 +58,7 @@ export function DocumentTable({
   isLoading,
   isDesc,
   onOpen,
+  onShare,
   onRename,
   onDelete,
   onRemoveFromRecent,
@@ -131,6 +132,7 @@ export function DocumentTable({
                   row={row}
                   isOwner={row.access === ACCESS.OWNER}
                   onOpen={onOpen}
+                  onShare={onShare}
                   onRename={onRename}
                   onDelete={onDelete}
                   onRemoveFromRecent={onRemoveFromRecent}

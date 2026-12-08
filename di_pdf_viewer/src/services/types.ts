@@ -53,6 +53,16 @@ export interface PdfData {
   hasThumbnail: boolean;
 }
 
+/** `GET /pdf-files/:id/sharing` (owner only): what the share dialog needs. */
+export interface SharingResponse {
+  _id: string;
+  fileName: string;
+  ownerId: string;
+  isPublic: boolean;
+  sharedWith: SharedUser[];
+  sharedLink: SharedLink[];
+}
+
 export interface PdfDetail {
   pdf: PdfData;
   xfdf: string;

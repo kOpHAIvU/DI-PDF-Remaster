@@ -102,10 +102,12 @@
     "actions": {
       "menu": "Thao tác với {{name}}",
       "open": "Mở",
+      "share": "Chia sẻ",
       "rename": "Đổi tên",
       "removeFromRecent": "Xóa khỏi danh sách",
       "delete": "Xóa",
-      "column": "Thao tác"
+      "column": "Thao tác",
+      "shareFailed": "Không thể tải cài đặt chia sẻ. Vui lòng thử lại."
     },
     "rename": {
       "title": "Đổi tên tập tin",

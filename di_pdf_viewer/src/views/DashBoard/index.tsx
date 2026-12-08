@@ -16,6 +16,7 @@ import { ChangeEvent, DragEvent, useCallback, useRef, useState } from 'react';
 
 import { DocsEmpty } from '~/components/DocsEmpty';
 import { GuestDashboard } from '~/components/GuestDashboard';
+import { PermissionBox } from '~/components/PermissionBox';
 import { UploadProcess } from '~/components/Popup/UploadProcess';
 import { UploadSucess } from '~/components/Popup/UploadSucess';
 import { UploadWarning } from '~/components/Popup/UploadWarning';
@@ -25,6 +26,7 @@ import { useAppNavigate } from '~/hooks/useAppNavigate';
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useInfiniteScroll } from '~/hooks/useInfiniteScroll';
 import { useTranslation } from '~/hooks/useTranslation';
+import { documentService } from '~/services/documentService';
 
 import { DeleteFileDialog } from './components/DeleteFileDialog';
 import { DocumentGrid } from './components/DocumentGrid';
@@ -158,6 +160,7 @@ function DashBoard() {
               rows={documents.rows}
               isLoading={documents.isLoading}
               onOpen={goToFile}
+              onShare={actions.startShare}
               onRename={actions.startRename}
               onDelete={actions.startDelete}
               onRemoveFromRecent={actions.removeFromRecent}
@@ -168,6 +171,7 @@ function DashBoard() {
               isLoading={documents.isLoading}
               isDesc={documents.isDesc}
               onOpen={goToFile}
+              onShare={actions.startShare}
               onRename={actions.startRename}
               onDelete={actions.startDelete}
               onRemoveFromRecent={actions.removeFromRecent}
@@ -181,6 +185,14 @@ function DashBoard() {
       {success.visible && <UploadSucess onClose={success.hide} />}
       {isUploading && <UploadProcess />}
 
+      {actions.sharing && (
+        // Closing reloads the list (closeShare), so saving only has to drop the cached pages.
+        <PermissionBox
+          pdfData={actions.sharing}
+          onClose={actions.closeShare}
+          onSaved={documentService.invalidateRecentDocuments}
+        />
+      )}
       <RenameFileDialog
         row={actions.renaming}
         isBusy={actions.isBusy}

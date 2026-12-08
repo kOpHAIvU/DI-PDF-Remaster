@@ -4,16 +4,17 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from '~/hooks/useTranslation';
 import { documentService } from '~/services/documentService';
 import { pdfService } from '~/services/pdfService';
-import { RecentDocument } from '~/services/types';
+import { PdfData, RecentDocument } from '~/services/types';
 
 /**
- * Rename / delete / remove-from-list for a Recent row, with the dialog state they need.
+ * Share / rename / delete / remove-from-list for a Recent row, with the dialog state they need.
  * `onChanged` runs after any change succeeds (the Dashboard reloads its list and storage there).
  */
 export function useDocumentActions(onChanged: () => void) {
   const { t } = useTranslation();
   const [renaming, setRenaming] = useState<RecentDocument | null>(null);
   const [deleting, setDeleting] = useState<RecentDocument | null>(null);
+  const [sharing, setSharing] = useState<PdfData | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
   const run = useCallback(
@@ -73,8 +74,30 @@ export function useDocumentActions(onChanged: () => void) {
     [run],
   );
 
+  /** Owner only. Loads the sharing settings, then the Dashboard opens the share dialog. */
+  const startShare = useCallback(
+    async (row: RecentDocument) => {
+      try {
+        setSharing(await pdfService.getSharing(row.fileId));
+      } catch (error) {
+        console.error('dashboard.actions.shareFailed:', error);
+        toast.error(t('dashboard.actions.shareFailed'));
+      }
+    },
+    [t],
+  );
+
+  /** Visibility changes are saved as soon as they're picked, so reload the list whenever the dialog closes. */
+  const closeShare = useCallback(() => {
+    setSharing(null);
+    onChanged();
+  }, [onChanged]);
+
   return {
     isBusy,
+    sharing,
+    startShare: (row: RecentDocument) => void startShare(row),
+    closeShare,
     renaming,
     startRename: setRenaming,
     cancelRename: () => setRenaming(null),

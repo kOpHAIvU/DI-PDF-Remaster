@@ -6,7 +6,7 @@ import { thumbnailFileName } from '~/utils/thumbnail';
 import { ApiError, apiRequest } from './apiClient';
 import { THUMBNAIL_FIELD, UPLOAD_TYPE } from './constants';
 import { documentService } from './documentService';
-import { PdfDetail, SharedLink, PdfResponse } from './types';
+import { ACCESS, PdfData, PdfDetail, SharedLink, PdfResponse, SharingResponse } from './types';
 
 export const pdfService = {
   getPdf: async (pdfId: string, shared?: string | null): Promise<PdfDetail> => {
@@ -25,6 +25,26 @@ export const pdfService = {
         updatedAt: data.file.updatedAt,
         hasThumbnail: !!data.file.thumbnailPath,
       },
+    };
+  },
+
+  /**
+   * Owner only. The share dialog's data without opening the file: no "Last opened" bump, no download URL.
+   * The fields the dialog doesn't use are left empty.
+   */
+  getSharing: async (fileId: string): Promise<PdfData> => {
+    const { data } = await apiRequest<SharingResponse>(`/pdf-files/${fileId}/sharing`);
+    return {
+      _id: data._id,
+      fileName: data.fileName,
+      ownerId: data.ownerId,
+      isPublic: data.isPublic,
+      sharedWith: data.sharedWith ?? [],
+      sharedLink: data.sharedLink ?? [],
+      access: ACCESS.OWNER,
+      url: '',
+      updatedAt: '',
+      hasThumbnail: false,
     };
   },
 
