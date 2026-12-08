@@ -1,4 +1,4 @@
-# PDF viewer design spec (annotation tools, right-click menus, style editor, save status)
+# PDF viewer design spec (full-page layout, annotation tools, right-click menus, style editor, save status)
 
 Design spec for the PDF viewer page (`/file/<id>`) in `di_pdf_viewer`: what each part looks like, which components and
 tokens it uses, every state, and every string. It is written to be read by people **and by coding agents**: when you
@@ -6,14 +6,14 @@ change the viewer, follow this file, and update it in the same PR if the design 
 
 | | |
 |---|---|
-| **Status** | Proposed, not implemented. Section 5 describes the viewer as built today; sections 6–10 are the changes. New tools ship in two phases (section 10.1) |
+| **Status** | Proposed, not implemented. Section 5 describes the viewer as built today; sections 6–11 are the changes. New tools ship in two phases (section 11.1) |
 | **Wireframe** | "PDF Viewer & Annotations wireframe" design canvas (claude.ai artifact `3a8cv6ErSu6j342CLxsAXk`, owner's account): page **As built** and page **Proposed** |
 | **Behaviour and edge cases** | [viewer-and-annotations.md](../viewer-and-annotations.md), [file-roles-scenarios.md](../file-roles-scenarios.md), [collaboration-and-caching.md](../collaboration-and-caching.md) |
 | **Design rules** | `.claude/skills/ui-ux-design`, `unslop` (polish mode), `web-design-guidelines` |
 
 **Which source wins.** Code is what ships, this spec is the agreed design, the canvas is the sketch it came from.
 If code and spec disagree, treat it as a bug in one of them and fix it in the same PR. If the canvas disagrees with
-this spec, this spec wins (section 14 lists the known differences).
+this spec, this spec wins (section 15 lists the known differences).
 
 ---
 
@@ -22,7 +22,11 @@ this spec, this spec wins (section 14 lists the known differences).
 | Part | File(s) | Wireframe board(s) |
 |---|---|---|
 | Page shell | `src/views/PdfViewer/index.tsx` | As built: Owner · default |
-| Viewer header (Back, name, Save, Download, Share) | `components/ViewerHeader.tsx` | All boards; save status on Proposed boards 1–3 |
+| **New:** full-page route layout (no app header) | `src/app/(viewer)/file/[id]` (moved out of `(main)`) | Proposed: Full page |
+| **New:** viewer header with status, presence and avatar | `components/ViewerHeader.tsx` | Proposed: every board |
+| **New:** account menu (shared with the app header) | `~/components/AccountMenu` (new, extracted from `Header`) | Proposed: Account menu, Phone full page |
+| **New:** keyboard shortcuts dialog | `~/components/ShortcutsDialog` (new) | Proposed: Keyboard shortcuts |
+| Viewer header (Back, name, Save, Download, Share) today | `components/ViewerHeader.tsx` | As built boards |
 | Zoom and page bar | `components/ViewerControls.tsx` | All boards |
 | Shape / Type toolbar and panels (today) | `components/AnnotationToolbar.tsx`, `components/DropDown/{Shape,Text}` | As built: Shape panel, Type panel |
 | **New:** tool rail (replaces the Shape / Type toolbar) | `components/ToolRail` (new), `constants/annotationTools.ts` | Proposed: More tools row |
@@ -40,8 +44,8 @@ Constants (today, `src/views/PdfViewer/constants.ts` and hooks):
 | Constant | Value | Used for | Change |
 |---|---|---|---|
 | `AUTOSAVE_INTERVAL_MS` | 10 000 | Autosave tick | Keep |
-| `DOWNLOAD_WARNING_MS` | 1 000 | Download-failure toast | **5 000** (section 8.3) |
-| `POPUP_SIZE` | 300 × 200 | Clamping the style popup | **Remove**: the popover measures itself (section 7) |
+| `DOWNLOAD_WARNING_MS` | 1 000 | Download-failure toast | **5 000** (section 9.3) |
+| `POPUP_SIZE` | 300 × 200 | Clamping the style popup | **Remove**: the popover measures itself (section 8) |
 | `POPUP_OFFSET` | 50 | Popup offset from the click | **Remove** |
 | `ZOOM_LEVELS` | 50, 75, 90, 100, 125, 150, 200 | Zoom select and steps | Keep |
 | `LONG_PRESS_MS` | — | **New**, 500: long-press opens the phone sheet | Add |
@@ -50,17 +54,19 @@ Constants (today, `src/views/PdfViewer/constants.ts` and hooks):
 
 ## 2. Design principles
 
-1. **One floating surface at a time.** A menu, the style editor and a toolbar panel never show together. Opening
+1. **The document is the page.** The viewer is full screen: one 56 px header, then the document. Nothing else
+   competes for height.
+2. **One floating surface at a time.** A menu, the style editor and a toolbar panel never show together. Opening
    one closes the others.
-2. **Edit where the thing is.** The style editor is anchored to the annotation it edits, never to the place the
+3. **Edit where the thing is.** The style editor is anchored to the annotation it edits, never to the place the
    pointer happened to be.
-3. **Quiet status, loud failure.** Routine autosave is a small muted line in the header; only a failure is red and
+4. **Quiet status, loud failure.** Routine autosave is a small muted line in the header; only a failure is red and
    offers a way out.
-4. **Same action, same place.** Every action in a menu also exists elsewhere (toolbar, header, shortcut); menus are a
+5. **Same action, same place.** Every action in a menu also exists elsewhere (toolbar, header, shortcut); menus are a
    shortcut, never the only path.
-5. **dsys only.** Components from `@vulh/dsys`, colours from semantic tokens, icons from Font Awesome via
+6. **dsys only.** Components from `@vulh/dsys`, colours from semantic tokens, icons from Font Awesome via
    `<Icon />`. Exception: the PDF page and annotation colours are document content, not UI.
-6. **Sentence case**, no trailing period on titles, labels, buttons and menu items.
+7. **Sentence case**, no trailing period on titles, labels, buttons and menu items.
 
 ## 3. Tokens
 
@@ -75,6 +81,7 @@ dsys 0.3.2 (`dsys/styles/tokens.css`), light and dark through the `.dark` class.
 | Share, selected swatch ring, slider | `bg-primary`, `ring-primary` | `oklch(0.511 0.262 276.966)` | `oklch(0.673 0.182 276.935)` |
 | Delete, save failed | `text-destructive` | `oklch(0.577 0.245 27.325)` | `oklch(0.704 0.191 22.216)` |
 | "View only" badge | `Badge variant="secondary"` | `oklch(0.97 0 0)` | `oklch(0.269 0 0)` |
+| Presence avatars (phase 2) | `bg-primary`, `bg-chart-2`, `bg-muted` | `oklch(0.511 0.262 276.966)`, `oklch(0.6 0.118 184.704)` | `oklch(0.673 0.182 276.935)`, `oklch(0.696 0.17 162.48)` |
 | Phone sheet backdrop | `bg-overlay` | `oklch(0 0 0 / 50%)` | `oklch(0 0 0 / 70%)` |
 | Document area | WebViewer theme (`UI.setTheme`) | WebViewer light | WebViewer dark |
 | Radius | `rounded-md` controls and menus, `rounded-xl` cards and viewer frame | `--radius` = 10 px | same |
@@ -85,7 +92,9 @@ Montserrat (`--font-sans`). Sizes in px.
 
 | Element | Component | Size / line height | Weight |
 |---|---|---|---|
-| File name | `Heading level={1}` | 18 / 28 (`md`), 16 / 24 on phones (`sm`) | 600 |
+| File name | `Heading level={1}` | 18 / 28 today; **16 / 22** in the full-page header (all widths) | 600 |
+| Header meta line (save status, owner) | `Text size="xs"` | 12 / 16 | 400 |
+| Account menu labels | `DropdownMenuLabel` | 12 / 16, muted | 500 |
 | Header buttons, menu items | `Button size="sm"`, `DropdownMenuItem` | 14 / 20 | 500 / 400 |
 | Save status | `Text size="xs"` | 12 / 16 | 400 |
 | Menu shortcuts | `DropdownMenuShortcut` + `Kbd` | 12 | 500 |
@@ -110,21 +119,92 @@ Reference for the parts this spec keeps. Measurements at 1440 × 900.
 - **Panels and style editors:** `SegmentedToggle`, `ColorSwatches` (8 colours, 7 per row in 280 px), `SliderRow`
   with an outline `Badge` value, `DeleteAnnotationButton`.
 
-## 6. Right-click menus
+## 6. Full-page layout, header and account menu
+
+### 6.1 Layout
+
+- The viewer leaves the app shell: move the route to its own group (`src/app/(viewer)/file/[id]`, no
+  `DashBoardLayout`), so the app `Header` (logo, theme, language, greeting, avatar) is not drawn. The page is
+  `h-dvh flex flex-col bg-background`.
+- **Viewer header** 56 px (`h-14 border-b bg-card px-3`, `px-2` on phones), then the document area fills the rest
+  (`flex-1`), edge to edge: no outer `rounded-xl` card, no frame margin. WebViewer's background shows around the page.
+- The zoom and page bar floats over the document, centred, `bottom-2`; the tool rail floats at `left-3 top-3` (11.2).
+- Loading, not found and no permission keep their screens, but full page too (no app header); NoPermission and
+  NotFound get their own "Go to dashboard" button.
+
+### 6.2 Viewer header
+
+Left to right:
+
+| Part | Detail | Who |
+|---|---|---|
+| Back | ghost round `icon` button, `faArrowLeft`, "Back to dashboard". Goes back in history when the previous page is in this app, otherwise to the dashboard (`ROUTES.HOME`) | Everyone |
+| Name block | `flex-1 min-w-0`. Row 1: file name `h1` (16 / 22, 600, truncated, full name in `title`) + "View only" badge (9.5). Row 2: meta line, 12 px: the save status (9.1) for editors, "Owned by {{name}}" for viewers | Everyone |
+| Presence (phase 2) | Up to 2 avatars 28 px, overlapping by 6 px with a 2 px `ring-card`, then a "+N" muted circle; `aria-label` "{{count}} people are viewing"; tooltip lists names. Hidden below `md` | Everyone |
+| Save now | ghost `icon-sm`, `faCloudArrowUp`, tooltip "Save now" + `Kbd` Ctrl S; spins while saving. Hidden below `sm` (autosave and the status cover phones) | Owner, Edit |
+| Download | outline `sm` with label; `icon-sm` below `sm` | Everyone |
+| Share | default `sm` with label; `icon-sm` below `sm` | Owner |
+| Separator | vertical, 24 px | Everyone |
+| Avatar | ghost round 36 px button holding a 32 px `Avatar` (photo or fallback), `aria-label` "Account menu"; opens 6.4 | Signed in |
+
+- Guests opening a share link (not signed in) see outline "Sign in" instead of the avatar.
+- Ctrl+S saves now (and blocks the browser's "save page"), Ctrl+P is left to the browser.
+
+### 6.3 Zoom menu
+
+The zoom `Select` gets two items above the levels, then a separator: **Fit width** (`faArrowsLeftRight`) and
+**Fit page** (`faExpand`) (`UI.FitMode.FitWidth` / `FitPage`). While a fit mode is on, the trigger shows the
+resulting percentage; zooming in or out leaves the fit mode.
+
+### 6.4 Account menu
+
+dsys `DropdownMenu`, `align="end"`, 280 px, from the avatar. The same component replaces the menu in the app `Header`,
+so the dashboard and the viewer stay in step.
+
+1. **Account:** 36 px avatar, full name (500), email (12 px, muted), both truncated.
+2. separator
+3. **Dashboard** (`faHouse`).
+4. **Keyboard shortcuts** (`faKeyboard`) with `Kbd` "?"; opens 6.5.
+5. separator
+6. **Theme** label, then a three-way `ToggleGroup` (outline, `sm`, full width) inside the menu: Light (`faSun`), Dark
+   (`faMoon`), Auto (`faCircleHalfStroke`, follows the system). Choosing does not close the menu, so the change can
+   be seen. Uses the existing `ThemeContext` (`THEMES.LIGHT / DARK / SYSTEM`).
+7. **Language** label, then a `DropdownMenuRadioGroup`: English, Tiếng Việt (each in its own language). Switching
+   keeps the menu open and re-renders every string.
+8. separator
+9. **Change password** (`faKey`; hidden for Google accounts, as today) opens `ChangePasswordDialog`.
+10. **Log out** (`faRightFromBracket`, destructive). With unsaved changes it saves first (9.2), then logs out.
+
+On phones the same menu opens below the avatar, `right-2`, full 280 px.
+
+### 6.5 Keyboard shortcuts dialog
+
+dsys `Dialog`, `max-w-[600px]`, opened from the account menu or with **?** (Shift+/) when focus is not in a text
+field. Title "Keyboard shortcuts", description "Tool keys work when the document has focus. On a Mac, use ⌘ instead
+of Ctrl." Two sections, each a 2-column grid of rows (label left, `Kbd` right, 28 px rows):
+
+- **Tools:** P Select, H Highlight, U Underline, K Strikeout, F Draw, E Eraser, R Rectangle, O Ellipse, L Line,
+  A Arrow, T Text, N Note, S Sign, I Stamp.
+- **Document:** Ctrl + Zoom in, Ctrl − Zoom out, Ctrl S Save now, Ctrl Z Undo, Ctrl Y Redo, Del Delete selected,
+  Esc Cancel or deselect, Shift F10 Open menu, ? Show shortcuts.
+
+Viewers see only the Document section, without Save, Undo, Redo and Delete.
+
+## 7. Right-click menus
 
 Replaces nothing: WebViewer's own context menu stays disabled (`contextMenuPopup`), and today the app shows no menu
 at all.
 
-### 6.1 Logic
+### 7.1 Logic
 
 1. Listen to `contextmenu` on WebViewer's document (inside its iframe / shadow root, not a React wrapper:
    events from inside WebViewer may not reach the app's DOM). Always `preventDefault()` on the page area so the
    browser menu does not show.
 2. Find the target with `annotationManager.getAnnotationByMouseEvent(event)`.
-3. Close any open toolbar panel and style editor (principle 1).
+3. Close any open toolbar panel and style editor (principle 2).
 4. **On an annotation, Owner / Edit:** select it (`annotationManager.selectAnnotation`), then open the annotation
-   menu (6.2) at the pointer.
-5. **On an annotation, View / Guest:** treat it as the page (6.4): no edit actions.
+   menu (7.2) at the pointer.
+5. **On an annotation, View / Guest:** treat it as the page (7.4): no edit actions.
 6. **On empty page area:** keep the current selection cleared and open the page menu (6.3 for Owner / Edit, 6.4 for
    View / Guest). Remember the click point in page coordinates for "Add text here" / "Add shape".
 7. **Position:** a dsys `DropdownMenu` (controlled `open`) whose trigger is a zero-size element placed at the
@@ -135,30 +215,30 @@ at all.
 9. Right-click outside the page (grey document area, toolbar, header): browser default, no app menu.
 10. The menu is never shown while a tool is drawing (pointer down); right-click during a drag cancels the drag.
 
-### 6.2 Annotation menu (Owner / Edit)
+### 7.2 Annotation menu (Owner / Edit)
 
 | Item | Icon | Shortcut | Action |
 |---|---|---|---|
-| Edit style… | `faPalette` | — | Opens the anchored style editor (section 7) for this annotation. For a note: **Open note** (`faNoteSticky` (regular)) opens the note popover (10.6) instead |
-| Copy text | `faCopy` | — | Text markups only (10.4): copies the text under the markup |
+| Edit style… | `faPalette` | — | Opens the anchored style editor (section 8) for this annotation. For a note: **Open note** (`faNoteSticky` (regular)) opens the note popover (11.6) instead |
+| Copy text | `faCopy` | — | Text markups only (11.4): copies the text under the markup |
 | Duplicate | `faClone` | Ctrl D | Copy offset by 10 pt down-right, selected after creation |
 | Copy | `faCopy` | Ctrl C | Copies the annotation (XFDF) to an app clipboard |
 | — separator — | | | |
 | Bring to front | `faAnglesUp` | — | `annotationManager.bringToFront` |
 | Send to back | `faAnglesDown` | — | `annotationManager.bringToBack` |
 | — separator — | | | |
-| Delete | `faTrashCan` | Del | `DropdownMenuItem variant="destructive"`; deletes and shows the undo toast (8.4) |
+| Delete | `faTrashCan` | Del | `DropdownMenuItem variant="destructive"`; deletes and shows the undo toast (9.4) |
 
 All changes go through the normal `annotationChanged` path, so they broadcast and autosave like any edit.
 
-### 6.3 Page menu (Owner / Edit)
+### 7.3 Page menu (Owner / Edit)
 
 | Item | Icon | Shortcut | Action |
 |---|---|---|---|
-| Add note here | `faNoteSticky` (regular) | N | Places a note at the click point and opens its popover (10.6) |
+| Add note here | `faNoteSticky` (regular) | N | Places a note at the click point and opens its popover (11.6) |
 | Add text here | `faTextHeight` | — | Creates a free-text annotation at the click point with the Type panel's current style, then starts editing its text |
 | Add shape ▸ | `faShapes` | — | `DropdownMenuSub`: Rectangle, Ellipse, Polygon, Line, Arrow (icons as `SHAPE_TOOLS`). Switches to that tool with the Shape panel's current style; the next drag draws it |
-| Add signature here | `faSignature` | — | Places the most recent saved signature at the click point; with none saved, opens the signature dialog (10.7) first |
+| Add signature here | `faSignature` | — | Places the most recent saved signature at the click point; with none saved, opens the signature dialog (11.7) first |
 | Paste | `faPaste` | Ctrl V | Disabled while the app clipboard is empty; pastes at the click point |
 | — separator — | | | |
 | Zoom in | `faMagnifyingGlassPlus` | Ctrl + | Same as the zoom bar |
@@ -166,11 +246,11 @@ All changes go through the normal `annotationChanged` path, so they broadcast an
 | — separator — | | | |
 | Download | `faDownload` | — | Same as the header button |
 
-### 6.4 Page menu (View / Guest)
+### 7.4 Page menu (View / Guest)
 
 Copy text (`faCopy`, Ctrl C, disabled with no text selection) · separator · Zoom in · Zoom out · separator · Download.
 
-### 6.5 Phones: long-press sheet
+### 7.5 Phones: long-press sheet
 
 Below `sm`, a touch long-press (`LONG_PRESS_MS` = 500, cancelled by moving more than 10 px) on an annotation
 opens a dsys `Drawer` from the bottom instead of a menu:
@@ -181,21 +261,21 @@ opens a dsys `Drawer` from the bottom instead of a menu:
   Delete (destructive).
 - `DrawerFooter`: outline "Cancel".
 - Long-press on empty page: the sheet shows the page items from 6.3 / 6.4 instead.
-- "Edit style" closes the sheet and opens the style editor docked to the bottom (section 7.3).
+- "Edit style" closes the sheet and opens the style editor docked to the bottom (section 8.3).
 
-## 7. Style editor (selected annotation)
+## 8. Style editor (selected annotation)
 
 Today `ShapePop` / `TextPop` open at the last **left-click** point minus 50 px, clamped with a fixed 300 × 200 size,
 so they can open in the wrong place after a right-click or keyboard selection and run off the bottom (the real
 heights are about 260 px and 370 px). They also open over a shape the moment it is drawn.
 
-### 7.1 When it opens
+### 8.1 When it opens
 
 - Single click on an annotation with the Pan / select tool, or "Edit style…" from a menu.
 - **Not** right after drawing: a newly created annotation is selected without opening the editor.
 - Never together with a toolbar panel or a menu.
 
-### 7.2 Desktop and tablet (`sm` and up)
+### 8.2 Desktop and tablet (`sm` and up)
 
 - dsys `Popover` (controlled) with a virtual anchor: a fixed, zero-pointer-event box over the annotation's
   window rectangle (page rect → window via the display mode's `pageToWindow`, refreshed on scroll, zoom and page
@@ -208,17 +288,17 @@ heights are about 260 px and 370 px). They also open over a shape the moment it 
 - Body: unchanged ShapePop / TextPop controls.
 - Esc or close: closes and deselects; focus returns to the viewer.
 
-### 7.3 Phones (below `sm`)
+### 8.3 Phones (below `sm`)
 
 Keep the docked position (`fixed inset-x-2 bottom-2 max-h-[60vh] overflow-y-auto`) and add the same header row with
 the close button, so it can be dismissed without tapping the document.
 
-## 8. Feedback and status
+## 9. Feedback and status
 
-### 8.1 Save status (replaces the "On saving" toast)
+### 9.1 Save status (replaces the "On saving" toast)
 
-A `SaveStatus` line in the viewer header, left of Save (Owner / Edit only; hidden below `sm`, where the Save
-button's icon carries the state).
+A `SaveStatus` line under the file name in the viewer header (the meta line, 6.2), Owner / Edit only, at every
+width.
 
 | State | When | Shows | Role |
 |---|---|---|---|
@@ -228,46 +308,46 @@ button's icon carries the state).
 | Failed | Save rejected or network error | `faTriangleExclamation` + "Couldn't save" + link button "Retry", destructive | `alert` |
 
 - Autosave keeps retrying every 10 s while Failed; Retry saves at once.
-- A 403 (access revoked) shows "You no longer have edit access" and stops retrying (copy in section 11).
+- A 403 (access revoked) shows "You no longer have edit access" and stops retrying (copy in section 12).
 - The bottom-right `OnSave` toast is removed.
 
-### 8.2 Leaving with unsaved work
+### 9.2 Leaving with unsaved work
 
 - `beforeunload` warning while the state is Unsaved, Saving or Failed.
 - On `pagehide` / `visibilitychange` to hidden: send the pending XFDF with `fetch(…, { keepalive: true })`.
 
-### 8.3 Download failure
+### 9.3 Download failure
 
 Own toast instead of `UploadWarning`: destructive `StatusToast`, title "Couldn't download the file", description as
 today (`viewer.downloadFailed`), close button, visible 5 s (`DOWNLOAD_WARNING_MS`).
 
-### 8.4 Delete with undo
+### 9.4 Delete with undo
 
 After Delete (menu, Del key or the style editor), a dsys `toaster` toast "Annotation deleted" with action "Undo"
 (5 s). Undo restores it (same as Ctrl+Z).
 
-### 8.5 Read-only badge
+### 9.5 Read-only badge
 
 View / Guest: `Badge variant="secondary"` with `faEye` + "View only" right after the file name, so the missing
-Save and toolbar are explained.
+Save and tools are explained. The meta line under it says "Owned by {{name}}".
 
-## 9. Other changes
+## 10. Other changes
 
 | # | Change | Why |
 |---|---|---|
-| 9.1 | Delete / Backspace delete the selected annotation (add to `ALLOWED_HOTKEYS` handling) | Today the key does nothing |
-| 9.2 | New free-text default opacity 100 % (frame fill keeps its own colour) | At 50 % the text itself is faded |
-| 9.3 | The active tool is always visible and Select returns to Pan: done by the tool rail (section 10.2) | Closing a panel leaves the tool on with no sign |
-| 9.4 | Font size: presets 8–72 pt plus a number input (1–512) instead of 513 entries including `0pt` | Hard to use, `0pt` is invalid |
-| 9.5 | Swatch `aria-label`s are colour names ("No colour", "Black", "Red", "Blue", "Teal", "Yellow", "Light blue", "White") | Screen readers read `rgba(...)` today |
+| 10.1 | Delete / Backspace delete the selected annotation (add to `ALLOWED_HOTKEYS` handling) | Today the key does nothing |
+| 10.2 | New free-text default opacity 100 % (frame fill keeps its own colour) | At 50 % the text itself is faded |
+| 10.3 | The active tool is always visible and Select returns to Pan: done by the tool rail (section 11.2) | Closing a panel leaves the tool on with no sign |
+| 10.4 | Font size: presets 8–72 pt plus a number input (1–512) instead of 513 entries including `0pt` | Hard to use, `0pt` is invalid |
+| 10.5 | Swatch `aria-label`s are colour names ("No colour", "Black", "Red", "Blue", "Teal", "Yellow", "Light blue", "White") | Screen readers read `rgba(...)` today |
 
-## 10. Annotation tools
+## 11. Annotation tools
 
 Adds highlight, freehand drawing, notes, signatures and stamps (known issue 5 in
 [viewer-and-annotations.md](../viewer-and-annotations.md)), and replaces the bottom-right Shape / Type toolbar with a
 tool rail that has room for them.
 
-### 10.1 Scope and phases
+### 11.1 Scope and phases
 
 | Tool | WebViewer tool(s) | Phase |
 |---|---|---|
@@ -281,9 +361,9 @@ tool rail that has room for them.
 | Stamp | `AnnotationCreateRubberStamp`, `AnnotationCreateStamp` (image) | 2 |
 
 Not planned: redaction, measurement and form fields (separately licensed WebViewer features), comment threads
-(section 15).
+(section 16).
 
-### 10.2 Tool rail
+### 11.2 Tool rail
 
 - **Desktop and tablet (`sm` and up):** a vertical `Card` inside the viewer frame, `absolute left-3 top-3`,
   `p-1 gap-0.5 shadow-lg`, holding a vertical single `ToggleGroup` (`orientation="vertical"`, items 36 × 36,
@@ -303,18 +383,18 @@ Not planned: redaction, measurement and form fields (separately licensed WebView
 - Shortcuts are WebViewer's defaults, added to `ALLOWED_HOTKEYS`: P select (Pan), Esc back to Select, H highlight,
   U underline, K strikeout, G squiggly, F draw, E eraser, R / O / L / A shapes (as today), T text, N note, S sign,
   I stamp. Check each against the installed WebViewer version's `UI.hotkeys.Keys`.
-- One floating surface at a time (principle 1): opening a panel closes menus and the style editor, and the other way
+- One floating surface at a time (principle 2): opening a panel closes menus and the style editor, and the other way
   round.
 
-### 10.3 Common rules for new annotations
+### 11.3 Common rules for new annotations
 
 - New annotations get `Author` = the signed-in user's full name (guests cannot edit, so there is always one).
 - Styles chosen in a panel apply to the next annotation (`setStyles`) and are remembered for the session.
 - Every create, change and delete goes through `annotationChanged`, so it broadcasts and autosaves as today.
 - After creating, the tool stays on (draw several highlights in a row); the new annotation is not opened in the style
-  editor (section 7.1).
+  editor (section 8.1).
 
-### 10.4 Highlight (text markup)
+### 11.4 Highlight (text markup)
 
 - **Panel:** "Markup" `SegmentedToggle` of icons: Highlight (`faHighlighter`), Underline (`faUnderline`),
   Strikeout (`faStrikethrough`), Squiggly (`faWaveSquare`); "Colour" swatches (7 opaque `COLORS`); "Opacity"
@@ -325,7 +405,7 @@ Not planned: redaction, measurement and form fields (separately licensed WebView
   is created.
 - **Style editor:** colour, opacity, Delete. Annotation menu adds "Copy text".
 
-### 10.5 Draw
+### 11.5 Draw
 
 - **Panel:** "Draw" `SegmentedToggle` of icons: Pen (`faPen`), Highlighter pen (`faHighlighter`), Eraser
   (`faEraser`); "Thickness" slider 1–20 px; "Colour" swatches (7 opaque); "Opacity" slider. Eraser hides colour and
@@ -335,7 +415,7 @@ Not planned: redaction, measurement and form fields (separately licensed WebView
   (WebViewer default). The eraser removes whole strokes it crosses, only on annotations the user may edit.
 - **Style editor:** colour, thickness, opacity, Delete.
 
-### 10.6 Note
+### 11.6 Note
 
 - **Use:** click places a 24 px note icon (`AnnotationCreateSticky`) and opens the **note popover** anchored to the
   icon (`side="right"`, flips left): author avatar 24 px, name, "Just now · page {{page}}", a "More note actions"
@@ -344,9 +424,9 @@ Not planned: redaction, measurement and form fields (separately licensed WebView
 - Cancel on a brand-new empty note deletes it. Save with empty text is disabled.
 - Clicking a note icon opens the popover read-only for viewers (no editing, no footer) and editable for editors.
 - **Collaboration:** the note's text is the annotation's `Contents`, so it syncs like any annotation. Replies are
-  section 15.
+  section 16.
 
-### 10.7 Sign
+### 11.7 Sign
 
 Signatures here are pictures of a signature, **not** certified digital signatures; the dialog says so.
 
@@ -365,31 +445,47 @@ Signatures here are pictures of a signature, **not** certified digital signature
   placed annotation. Clearing site data removes them.
 - **Style editor:** no colour controls; Delete only.
 
-### 10.8 Stamp (phase 2)
+### 11.8 Stamp (phase 2)
 
 - **Panel:** "Stamps" grid, 2 columns of 40 px buttons: Approved, Reviewed, Draft, Rejected, Confidential (stamp text
   is document content, in English, uppercase), and one button with check and cross marks; "Image": outline
   "Upload image" (`faUpload`), hint "PNG or JPG, up to 1 MB." Choosing one arms placement like a signature.
 - **Style editor:** opacity, Delete.
 
-### 10.9 Backend contract
+### 11.9 Backend contract
 
 - **Request size.** The whole document's XFDF is sent on every save (`POST /annotations`) and broadcast over
   Socket.io. Ink strokes, signatures and image stamps make it much larger: raise the JSON body limit for that route
   (Nest's default is 100 KB) to 5 MB and the gateway's `maxHttpBufferSize` (Socket.io default 1 MB) to match, and
-  answer 413 above it. The save status (8.1) shows "Couldn't save" for a 413 with "This document has too many large
+  answer 413 above it. The save status (9.1) shows "Couldn't save" for a 413 with "This document has too many large
   annotations".
 - **Images** (signatures, stamps) are embedded in the XFDF as base64. The frontend rejects files over
   `MAX_STAMP_IMAGE_BYTES` and downsizes images to at most 600 px on the long side before embedding.
 - **Author:** the backend does not check annotation authorship; any editor can change or delete any annotation,
-  signatures included (as today for shapes). Section 15 covers locking.
+  signatures included (as today for shapes). Section 16 covers locking.
 
-## 11. Copy
+## 12. Copy
 
 New keys in `public/i18n/translation-{en,vi}.json` (namespace `viewer`, `annotation`, `popup`):
 
 | Key | English | Vietnamese |
 |---|---|---|
+| `viewer.backToDashboard` | Back to dashboard | Quay lại bảng điều khiển |
+| `viewer.ownedBy` | Owned by {{name}} | Chủ sở hữu: {{name}} |
+| `viewer.saveNow` | Save now | Lưu ngay |
+| `viewer.presence` | {{count}} people are viewing | {{count}} người đang xem |
+| `viewer.fitWidth` | Fit width | Vừa chiều rộng |
+| `viewer.fitPage` | Fit page | Vừa trang |
+| `account.menu` | Account menu | Menu tài khoản |
+| `account.dashboard` | Dashboard | Bảng điều khiển |
+| `account.shortcuts` | Keyboard shortcuts | Phím tắt |
+| `account.theme` | Theme | Giao diện |
+| `theme.auto` | Auto | Tự động |
+| `account.language` | Language | Ngôn ngữ |
+| `shortcuts.title` | Keyboard shortcuts | Phím tắt |
+| `shortcuts.description` | Tool keys work when the document has focus. On a Mac, use ⌘ instead of Ctrl. | Phím công cụ hoạt động khi tài liệu đang được chọn. Trên Mac, dùng ⌘ thay cho Ctrl. |
+| `shortcuts.tools` / `shortcuts.document` | Tools, Document | Công cụ, Tài liệu |
+| `shortcuts.items.*` | Select, Highlight, … Show shortcuts (labels as in 6.5) | Chọn, Đánh dấu, … Hiện phím tắt |
 | `viewer.menu.editStyle` | Edit style… | Chỉnh kiểu… |
 | `viewer.menu.duplicate` | Duplicate | Nhân bản |
 | `viewer.menu.copy` | Copy | Sao chép |
@@ -462,15 +558,18 @@ New keys in `public/i18n/translation-{en,vi}.json` (namespace `viewer`, `annotat
 | `viewer.saveStatus.tooLarge` | This document has too many large annotations | Tài liệu có quá nhiều chú thích dung lượng lớn |
 | `annotation.colors.*` | No colour, Black, Red, Blue, Teal, Yellow, Light blue, White | Không màu, Đen, Đỏ, Xanh dương, Xanh mòng két, Vàng, Xanh nhạt, Trắng |
 
-Existing keys reused: `common.delete`, `common.download`, `common.close`, `common.cancel`, `viewer.zoomIn`,
+Existing keys reused: `theme.light`, `theme.dark`, `common.logout`, `changePassword.menu`, `common.signIn`, `common.delete`, `common.download`, `common.close`, `common.cancel`, `viewer.zoomIn`,
 `viewer.zoomOut`, `viewer.downloadFailed`, `annotation.shapes.*`. Removed after the change: `popup.saving` (if no
 other screen uses it).
 
 Shortcut labels (`Ctrl D`, `Ctrl C`, `Ctrl V`, `Del`, `Ctrl +`, `Ctrl −`) are not translated; show `⌘` instead of
 `Ctrl` on macOS.
 
-## 12. Accessibility
+## 13. Accessibility
 
+- The viewer page has one `h1` (the file name) and one `main` (the document area); the header is a `header`.
+- The account menu's theme `ToggleGroup` is a `radiogroup` inside the menu; arrow keys move within it and Tab leaves
+  it, so the rest of the menu stays reachable.
 - Menus are dsys `DropdownMenu` (`role="menu"`, `menuitem`, arrow keys, type-ahead, Esc). Open them from the
   keyboard with Shift+F10 or the Menu key while an annotation is selected; the menu then anchors to the annotation's
   top-left corner.
@@ -487,8 +586,14 @@ Shortcut labels (`Ctrl D`, `Ctrl C`, `Ctrl V`, `Del`, `Ctrl +`, `Ctrl −`) are 
 - Disabled menu items stay in the list (and are announced as disabled), so the menu shape does not change.
 - Colours are never the only signal: Failed has an icon and text, the destructive item has its own label.
 
-## 13. Acceptance criteria
+## 14. Acceptance criteria
 
+- [ ] `/file/:id` has no app header; the document fills the window under the 56 px header at 1440, 768 and 390 px.
+- [ ] Account menu: Dashboard, shortcuts, theme (applies at once, menu stays open), language, change password, log
+      out (saves first). Same menu in the app header.
+- [ ] "?" opens the shortcuts dialog except while typing; Ctrl+S saves now.
+- [ ] Back goes to the dashboard when the viewer was opened from a link.
+- [ ] Fit width and Fit page in the zoom menu.
 - [ ] Right-click an annotation (Owner / Edit): it gets selected and the annotation menu opens at the pointer, fully on
       screen near every edge.
 - [ ] Right-click empty page: page menu; "Add text here" creates a text box at that point; "Add shape ▸" arms the tool.
@@ -513,7 +618,7 @@ Shortcut labels (`Ctrl D`, `Ctrl C`, `Ctrl V`, `Del`, `Ctrl +`, `Ctrl −`) are 
 - [ ] Light and dark, English and Vietnamese, at 1440, 768 and 390 px.
 - [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass.
 
-## 14. Canvas
+## 15. Canvas
 
 Hand-built with dsys 0.3.2 tokens, Montserrat and Font Awesome 6.7.2 paths, matching the component classes. It is
 not built from the dsys components themselves. Every board has a dark-theme tweak, and the As built boards a role
@@ -522,41 +627,50 @@ tweak (Owner / Edit / View / Guest).
 | Canvas board | Spec |
 |---|---|
 | As built · Owner · default (interactive) | Section 5 |
-| As built · Shape panel + ShapePop | Section 5, 7 (today's behaviour) |
-| As built · Edit · Type panel + TextPop + saving | Section 5, 8.1 (today's toast) |
+| As built · Shape panel + ShapePop | Section 5, 8 (today's behaviour) |
+| As built · Edit · Type panel + TextPop + saving | Section 5, 9.1 (today's toast) |
 | As built · View / Guest | Section 5 |
 | As built · A1 · Loading | [viewer-and-annotations.md](../viewer-and-annotations.md) A1 |
-| As built · Phone · docked ShapePop | Section 5, 7.3 |
-| Proposed · Right-click an annotation | Section 6.2, 8.1 (Saved) |
-| Proposed · Right-click empty page | Section 6.3, 8.1 (Saving) |
-| Proposed · Edit style: anchored popover + save failed | Section 7.2, 8.1 (Failed) |
-| Proposed · Right-click as View / Guest | Section 6.4, 8.5 |
-| Proposed · Phone long-press sheet | Section 6.5 |
-| Proposed · Tool rail + Highlight | Section 10.2, 10.4 |
-| Proposed · Draw | Section 10.5 (Saving status) |
-| Proposed · Note | Section 10.6 |
-| Proposed · Sign: create a signature (dialog) | Section 10.7 |
-| Proposed · Sign: saved signatures + placing | Section 10.7 |
-| Proposed · Stamp (phase 2) | Section 10.8 |
-| Proposed · Phone tool strip + Highlight | Section 10.2 (phones), 10.4 |
+| As built · Phone · docked ShapePop | Section 5, 8.3 |
+| Proposed · Right-click an annotation | Section 7.2, 9.1 (Saved) |
+| Proposed · Right-click empty page | Section 7.3, 9.1 (Saving) |
+| Proposed · Edit style: anchored popover + save failed | Section 8.2, 9.1 (Failed) |
+| Proposed · Right-click as View / Guest | Section 7.4, 9.5 |
+| Proposed · Phone long-press sheet | Section 7.5 |
+| Proposed · Tool rail + Highlight | Section 11.2, 11.4 |
+| Proposed · Draw | Section 11.5 (Saving status) |
+| Proposed · Note | Section 11.6 |
+| Proposed · Sign: create a signature (dialog) | Section 11.7 |
+| Proposed · Sign: saved signatures + placing | Section 11.7 |
+| Proposed · Stamp (phase 2) | Section 11.8 |
+| Proposed · Phone tool strip + Highlight | Section 11.2 (phones), 11.4 |
+| Proposed · Full page: no app header, avatar next to Share | Section 6.1–6.3 |
+| Proposed · Account menu | Section 6.4 |
+| Proposed · Keyboard shortcuts dialog | Section 6.5 |
+| Proposed · Phone: full page + account menu | Section 6.1, 6.4 |
 
 Known differences, where this spec and the code win:
 
 - The As built style popups sit at one fixed sample point, not at the real click point.
-- Proposed boards are static pictures of one moment; the menus do not open from a real right-click in Play.
+- Proposed boards are static pictures of one moment; the menus do not open from a real right-click in Play. The avatar menu, its theme and language choices, the shortcuts dialog (from the menu) and the zoom menu do work in Play.
 - The "Unsaved changes" state, the undo toast, the download toast's new title, the active-tool highlight and the
-  font-size control (sections 8.3, 8.4, 9) are not drawn.
+  font-size control (sections 9.3, 9.4, 10) are not drawn.
 - The document area's grey is an approximation of WebViewer's theme.
 - Tool boards show one tool each; tooltips, the Type and Upload signature tabs, the eraser and the read-only note
   popover are not drawn.
-- The five right-click and style-editor boards still show the old bottom-right Shape / Type toolbar; the tool rail
-  (10.2) replaces it everywhere.
+- Every Proposed board uses the full-page layout (section 6) and the tool rail (11.2). The As built page keeps today's
+  app header and bottom-right toolbar.
+- Presence avatars show sample initials ("MT", "LP", "+1"); they are phase 2 (6.2).
 - File name, page count, user name and page content are placeholders.
 
-## 15. Future consideration (not planned)
+## 16. Future consideration (not planned)
 
 - Comment threads: replies under a note, resolve, mentions.
 - Locking an annotation to its author (signatures above all), which needs the backend to check authorship.
 - Callout, cloud and polyline shapes; measurement and redaction (licensed WebViewer features).
 - Keeping saved signatures on the server so they follow the user between browsers.
+- Presence needs a Socket.io event listing who is in the file's room (`presence:update` with user id, name and
+  avatar); until then the header shows no presence.
+- Renaming the file from the viewer header (owner), like the dashboard's rename.
+- A page thumbnails panel (WebViewer's left panel) toggled from the zoom bar.
 - Saving only changed annotations instead of the whole XFDF, to fix last-write-wins (known issue 4).

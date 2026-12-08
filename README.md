@@ -225,7 +225,7 @@ Design specs (the agreed look and states of a screen, for people and coding agen
 | Spec | Covers |
 |---|---|
 | [design/signin-redesign-spec.md](./docs/design/signin-redesign-spec.md) | Sign in, sign up, password and activation screens |
-| [design/viewer-redesign-spec.md](./docs/design/viewer-redesign-spec.md) | PDF viewer: annotation tools (highlight, draw, note, sign, stamp), right-click menus, anchored style editor, save status (proposed) |
+| [design/viewer-redesign-spec.md](./docs/design/viewer-redesign-spec.md) | PDF viewer: full-page layout and account menu, annotation tools (highlight, draw, note, sign, stamp), right-click menus, anchored style editor, save status (proposed) |
 
 ---
 

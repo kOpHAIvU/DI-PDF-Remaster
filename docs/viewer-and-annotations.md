@@ -129,4 +129,4 @@ Every local add, modify or delete exports the **whole document's XFDF**, broadca
 | 11 | `Delete` / `Backspace` don't delete the selected annotation | `useWebViewer.ts` | D |
 | 12 | Colour swatches are announced as `rgba(…)` values; the font size list has 513 entries including `0pt` | `AnnotationControls` | D |
 
-Planned fixes for 1, 2, 5 and 7–12 (5: highlight, draw, note, sign and stamp tools in section 10): [design/viewer-redesign-spec.md](./design/viewer-redesign-spec.md).
+Planned fixes for 1, 2, 5 and 7–12 (5: highlight, draw, note, sign and stamp tools in section 11): [design/viewer-redesign-spec.md](./design/viewer-redesign-spec.md).
