@@ -215,7 +215,8 @@ Remove `documentOwner` and `lastUpdated` once nothing uses them.
 | Topic | What was built |
 |---|---|
 | Relative time | Relative up to 3 days ("Opened 3 days ago", as in the wireframe), then a short date ("Nov 28", with the year when it isn't this year). `utils/date.ts` → `formatRelative` |
-| `openedAt` | Sent as `null` for an entry the migration hasn't reached yet; the row then shows no time. Run the migration with `npm run migrate:recent-opened-at` in `di_pdf_backend` |
+| `openedAt` | Sent as `null` for an entry the migration hasn't reached yet; the row then shows no time. Run the migration with `npm run migrate:recent-opened-at` in `di_pdf_backend`: it also fixes the id types (next row) |
+| Id types | `RecentDocument.fileId/userId` and `PdfFile.ownerId` are real ObjectId paths now. They were Mixed, so uploads stored string ids and opening a file stored ObjectIds, and the list only matched one kind. The migration converts old string ids and merges the duplicates this left (keeping the most recently opened) |
 | `POST /recent-document` | Now one atomic upsert, like `updateRecent`, and both write `openedAt` and the legacy `date` |
 | Access filter | `resolveFileAccess(file, userId)` with no token: a user who joined through a link is in `sharedWith`, so they keep their row |
 | `totalRecords` | Counts the caller's entries, including rows hidden because the file is gone or no longer shared (as before) |

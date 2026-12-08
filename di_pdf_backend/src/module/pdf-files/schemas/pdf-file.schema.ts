@@ -38,7 +38,8 @@ export class PdfFile {
   @Prop()
   fileSize: number;
 
-  @Prop({ type: Types.ObjectId, ref: 'User' })
+  // A real ObjectId path (`Types.ObjectId` made it Mixed, and uploads stored the owner id as a string).
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User' })
   ownerId: Types.ObjectId;
 
   @Prop()
