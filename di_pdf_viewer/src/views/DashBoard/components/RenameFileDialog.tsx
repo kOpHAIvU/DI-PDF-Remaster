@@ -1,4 +1,3 @@
-import { faPen } from '@fortawesome/free-solid-svg-icons';
 import {
   Button,
   Dialog,
@@ -12,7 +11,6 @@ import {
 } from '@vulh/dsys';
 import { FormEvent, useState } from 'react';
 
-import { DialogIcon } from '~/components/DialogIcon';
 import { useTranslation } from '~/hooks/useTranslation';
 
 import { RenameFileDialogProps } from './types';
@@ -25,7 +23,6 @@ export function RenameFileDialog({ row, isBusy, onCancel, onSubmit }: RenameFile
     <Dialog open={!!row} onOpenChange={(open) => !open && onCancel()}>
       <DialogContent closeLabel={t('common.close')}>
         <DialogHeader>
-          <DialogIcon icon={faPen} />
           <DialogTitle>{t('dashboard.rename.title')}</DialogTitle>
         </DialogHeader>
         {/* Keyed so the field starts from the current name each time the dialog opens for a row. */}

@@ -1,4 +1,3 @@
-import { faTrash } from '@fortawesome/free-solid-svg-icons';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -10,7 +9,6 @@ import {
   Button,
 } from '@vulh/dsys';
 
-import { DialogIcon } from '~/components/DialogIcon';
 import { useTranslation } from '~/hooks/useTranslation';
 
 import { DeleteFileDialogProps } from './types';
@@ -27,7 +25,6 @@ export function DeleteFileDialog({ rows, isBusy, onCancel, onConfirm }: DeleteFi
     <AlertDialog open={rows.length > 0} onOpenChange={(open) => !open && !isBusy && onCancel()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <DialogIcon icon={faTrash} tone="destructive" />
           <AlertDialogTitle>
             {isMany ? t('dashboard.delete.titleMany', { count: rows.length }) : t('dashboard.delete.title')}
           </AlertDialogTitle>

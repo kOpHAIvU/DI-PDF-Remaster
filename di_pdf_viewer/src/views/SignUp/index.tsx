@@ -1,6 +1,5 @@
 'use client';
 
-import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import {
   Button,
   Card,
@@ -19,8 +18,8 @@ import Image from 'next/image';
 import { FormEvent, useState } from 'react';
 
 import logo from '~/assets/svg/di-pdf-logo-v2.svg';
+import emailIcon from '~/assets/svg/email.svg';
 import { FormField, GoogleAuthButton, LoadingOverlay, OrDivider } from '~/components/AuthForm';
-import { DialogIcon } from '~/components/DialogIcon';
 import { RESEND_COOLDOWN_SECONDS } from '~/constants/auth';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
 import { useCountdown } from '~/hooks/useCountdown';
@@ -65,8 +64,8 @@ function VerifyEmailDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent closeLabel={t('common.close')} className="items-center text-center">
+        <Image className="mx-auto size-12" src={emailIcon} alt="" />
         <DialogHeader className="items-center text-center">
-          <DialogIcon icon={faEnvelope} tone="primary" className="sm:mx-auto" />
           <DialogTitle>{t('signUp.verifyEmailTitle')}</DialogTitle>
           <DialogDescription>
             {t('signUp.verifyEmailSent')}{' '}

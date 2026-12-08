@@ -1,9 +1,7 @@
-import { faKey } from '@fortawesome/free-solid-svg-icons';
 import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, toast } from '@vulh/dsys';
 import { FormEvent, useState } from 'react';
 
 import { FormField } from '~/components/AuthForm';
-import { DialogIcon } from '~/components/DialogIcon';
 import { useTranslation } from '~/hooks/useTranslation';
 import { ApiError } from '~/services/apiClient';
 import { authService } from '~/services/authService';
@@ -21,7 +19,6 @@ export function ChangePasswordDialog({ open, onClose }: ChangePasswordDialogProp
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent closeLabel={t('common.close')}>
         <DialogHeader>
-          <DialogIcon icon={faKey} />
           <DialogTitle>{t('changePassword.title')}</DialogTitle>
         </DialogHeader>
         {/* Mounted only while open, so the fields start empty every time. */}
