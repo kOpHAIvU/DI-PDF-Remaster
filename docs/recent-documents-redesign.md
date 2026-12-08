@@ -1,7 +1,8 @@
 # Recent documents redesign (implementation spec)
 
-Status: **planned**. [upload-and-dashboard.md](./upload-and-dashboard.md) describes the Dashboard as the code behaves
-today. This document describes the change to build, and replaces sections A4–A9 of that document once it ships.
+Status: **implemented** (all four steps of section 7). It replaces sections A4–A9 of
+[upload-and-dashboard.md](./upload-and-dashboard.md). Choices made while building it are under
+[Implementation notes](#implementation-notes).
 
 Wireframe: the "Recent documents: grid + list" artboards of the Upload and Dashboard design canvas (Main, Loading,
 Mobile).
@@ -206,3 +207,19 @@ Remove `documentOwner` and `lastUpdated` once nothing uses them.
 2. `openedAt` + migration + Mongo sort/pagination.
 3. New fields in the response, frontend grid/list and i18n (fallback icon everywhere).
 4. Thumbnails on upload, then the viewer backfill.
+
+---
+
+## Implementation notes
+
+| Topic | What was built |
+|---|---|
+| Relative time | Relative up to 3 days ("Opened 3 days ago", as in the wireframe), then a short date ("Nov 28", with the year when it isn't this year). `utils/date.ts` → `formatRelative` |
+| `openedAt` | Sent as `null` for an entry the migration hasn't reached yet; the row then shows no time. Run the migration with `npm run migrate:recent-opened-at` in `di_pdf_backend` |
+| `POST /recent-document` | Now one atomic upsert, like `updateRecent`, and both write `openedAt` and the legacy `date` |
+| Access filter | `resolveFileAccess(file, userId)` with no token: a user who joined through a link is in `sharedWith`, so they keep their row |
+| `totalRecords` | Counts the caller's entries, including rows hidden because the file is gone or no longer shared (as before) |
+| P2 thumbnail on upload | Multer drops a preview whose MIME type isn't WebP/JPEG; the service checks size and magic bytes. The preview is stored after the PDF, file, Recent entry and annotation, and a failure there only skips it |
+| P3 backfill | `PUT /pdf-files/:id/thumbnail` (multipart field `thumbnail`, `FileRole.EDIT`). A file that already has a preview keeps it and the call answers `{ thumbnail: false }`. The viewer only sends it when `GET /pdf-files/:id` has no `thumbnailPath` |
+| Avatars | The sharing stack uses dsys `Avatar` with the first letter as the fallback; up to 3 (`SHARING_AVATARS`) |
+| Sort control | Shown in the toolbar for both views (as in the wireframe); the list also keeps its sortable "Last opened" header |

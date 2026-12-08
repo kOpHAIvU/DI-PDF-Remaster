@@ -48,7 +48,7 @@ You also need a MongoDB database, an AWS S3 bucket, a Gmail app password, Google
 - 📂 **Documents**
   - Upload from your computer (file picker or drag and drop) or import from Google Drive
   - PDF only, up to 1 MB (checked by the browser and the API), password-protected PDFs refused, 5 MB of storage per user
-  - Recent documents list with infinite scroll and date sorting
+  - Recent documents as a grid of first-page previews or a list, with your access, sharing, size and last opened; infinite scroll, newest/oldest
   - Storage bar showing how much of the 5 MB is used
   - Rename and delete your files; remove files shared with you from your list
 
@@ -89,7 +89,7 @@ Each document lists every scenario and its result as the code behaves today, fol
 | [signup-scenarios.md](./docs/signup-scenarios.md) | Sign-up form, activation email, resend cooldown |
 | [login-scenarios.md](./docs/login-scenarios.md) | Email/password login, Google OAuth, activation link, sessions, forgot / reset / change password |
 | [upload-and-dashboard.md](./docs/upload-and-dashboard.md) | Recent documents, local / drag-and-drop / Google Drive upload, limits and quota |
-| [recent-documents-redesign.md](./docs/recent-documents-redesign.md) | Planned: grid/list Recent documents with previews, access, sharing, last opened, size |
+| [recent-documents-redesign.md](./docs/recent-documents-redesign.md) | Grid/list Recent documents with previews, access, sharing, last opened, size |
 | [viewer-and-annotations.md](./docs/viewer-and-annotations.md) | Opening a file, navigation, zoom, download, annotation tools, autosave |
 | [file-roles-scenarios.md](./docs/file-roles-scenarios.md) | Roles, sharing, share links, permission endpoints |
 | [collaboration-and-caching.md](./docs/collaboration-and-caching.md) | Socket.io protocol, caches, Redis and RabbitMQ |

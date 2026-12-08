@@ -39,7 +39,7 @@ This document covers the Dashboard (`/`): the Recent documents list and every wa
 
 ### Recent documents table (`GET /recent-document?page&limit&isDesc`)
 
-> A redesign is planned: grid of cards with first-page previews, a list view, and the columns Your access, Sharing, Last opened and File size. See [recent-documents-redesign.md](./recent-documents-redesign.md).
+> **Redesigned.** The list is now a grid of cards with first-page previews or a list, with Your access, Sharing, Last opened and File size. Scenarios R1–R12 in [recent-documents-redesign.md](./recent-documents-redesign.md) replace A4–A9 below, which describe the old table.
 
 A file appears in your Recent list when you upload it, open it, are invited to it (file-roles C10) or join it through a share link (file-roles A10).
 
@@ -125,6 +125,6 @@ Uses `react-google-drive-picker` with `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `NEXT_P
 |---|---|---|---|
 | 1 | Deleting a file doesn't notify people who have it open. Their next save gets 404 and the next load shows NotFound | `pdf-files.service.ts` → `deleteFile` | A16 |
 | 2 | The Drive access token is read from the previous `authResponse`, so the very first pick after loading the page may fail with `driveTokenMissing` until the picker is opened again (not yet verified in a browser) | `useGoogleDrivePicker.ts` | C3 |
-| 3 | Recent sorting loads every entry and parses a localized date string. Dates are stored as `vi-VN` strings, not `Date` | `recent-document.service.ts` → `findAll` | A4 |
+| 3 | ~~Recent sorting loads every entry and parses a localized date string~~. Fixed: sorted and paginated in MongoDB by `openedAt` (recent-documents-redesign §2) | `recent-document.service.ts` → `findAll` | A4 |
 | 4 | Password-protected PDFs are only refused in the browser | `usePdfUpload.ts` | B2 |
-| 5 | The Recent list response spreads whole documents: every user with the file in their list receives the owner's `User` (password hash, `codeId`, reset-token hash, email) and the file's `storagePath` and share-link tokens | `recent-document.service.ts` → `findAll` | A4 |
+| 5 | ~~The Recent list response spreads whole documents (owner's password hash, `codeId`, reset-token hash, email; the file's `storagePath` and share-link tokens)~~. Fixed: built field by field in `recent-document.mapper.ts` | `recent-document.service.ts` → `findAll` | A4 |
