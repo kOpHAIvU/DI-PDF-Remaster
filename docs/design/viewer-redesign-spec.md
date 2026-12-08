@@ -49,7 +49,7 @@ Constants (today, `src/views/PdfViewer/constants.ts` and hooks):
 | `POPUP_OFFSET` | 50 | Popup offset from the click | **Remove** |
 | `ZOOM_LEVELS` | 50, 75, 90, 100, 125, 150, 200 | Zoom select and steps | Keep |
 | `LONG_PRESS_MS` | — | **New**, 500: long-press opens the phone sheet | Add |
-| `MAX_STAMP_IMAGE_BYTES` | — | **New**, 1 MB: largest image for an image stamp or an uploaded signature | Add (frontend and backend) |
+| `MAX_STAMP_IMAGE_BYTES` | — | **New**, 1 MB: largest image file accepted for an image stamp or an uploaded signature (downsized before embedding, 11.9) | Add (frontend) |
 | `MAX_SAVED_SIGNATURES` | — | **New**, 3: signatures kept per browser | Add |
 
 ## 2. Design principles
@@ -183,12 +183,13 @@ dsys `Dialog`, `max-w-[600px]`, opened from the account menu or with **?** (Shif
 field. Title "Keyboard shortcuts", description "Tool keys work when the document has focus. On a Mac, use ⌘ instead
 of Ctrl." Two sections, each a 2-column grid of rows (label left, `Kbd` right, 28 px rows):
 
-- **Tools:** P Select, H Highlight, U Underline, K Strikeout, F Draw, E Eraser, R Rectangle, O Ellipse, L Line,
-  A Arrow, T Text, N Note, S Sign, I Stamp.
-- **Document:** Ctrl + Zoom in, Ctrl − Zoom out, Ctrl S Save now, Ctrl Z Undo, Ctrl Y Redo, Del Delete selected,
-  Esc Cancel or deselect, Shift F10 Open menu, ? Show shortcuts.
+- **Tools:** P Select, H Highlight, U Underline, K Strikeout, G Squiggly, F Draw, E Eraser, R Rectangle,
+  O Ellipse, L Line, A Arrow, T Text, N Note, S Sign, Q Stamp, I Image stamp.
+- **Document:** Ctrl + Zoom in, Ctrl − Zoom out, Ctrl S Save now, Ctrl Z Undo, Ctrl Y Redo (⌘⇧Z on a Mac),
+  Del Delete selected, Esc Cancel or deselect, Shift F10 Open menu, ? Show shortcuts.
 
-Viewers see only the Document section, without Save, Undo, Redo and Delete.
+Viewers see only the Document section, without Save, Undo, Redo and Delete. The keys and where each comes from are
+listed in 11.2.
 
 ## 7. Right-click menus
 
@@ -335,7 +336,7 @@ Save and tools are explained. The meta line under it says "Owned by {{name}}".
 
 | # | Change | Why |
 |---|---|---|
-| 10.1 | Delete / Backspace delete the selected annotation (add to `ALLOWED_HOTKEYS` handling) | Today the key does nothing |
+| 10.1 | Delete (WebViewer's `delete` hotkey, added to `ALLOWED_HOTKEYS`) and Backspace (app handler) delete the selected annotation | Today the key does nothing |
 | 10.2 | New free-text default opacity 100 % (frame fill keeps its own colour) | At 50 % the text itself is faded |
 | 10.3 | The active tool is always visible and Select returns to Pan: done by the tool rail (section 11.2) | Closing a panel leaves the tool on with no sign |
 | 10.4 | Font size: presets 8–72 pt plus a number input (1–512) instead of 513 entries including `0pt` | Hard to use, `0pt` is invalid |
@@ -380,9 +381,28 @@ Not planned: redaction, measurement and form fields (separately licensed WebView
 - **Phones (below `sm`):** the rail becomes a horizontal strip (`absolute inset-x-2 bottom-16`, items 40 × 40,
   scrolls sideways), and the panel docks above it full width (`inset-x-2`), showing only its first two sections.
 - **Read-only:** no rail (as today's toolbar).
-- Shortcuts are WebViewer's defaults, added to `ALLOWED_HOTKEYS`: P select (Pan), Esc back to Select, H highlight,
-  U underline, K strikeout, G squiggly, F draw, E eraser, R / O / L / A shapes (as today), T text, N note, S sign,
-  I stamp. Check each against the installed WebViewer version's `UI.hotkeys.Keys`.
+- **Shortcuts.** Checked against WebViewer 11.4.0 (the version in the lockfile): its `UI.hotkeys.Keys` and the
+  key-to-tool map in `webviewer-ui.min.js`. Tool keys are WebViewer's defaults and only need adding to
+  `ALLOWED_HOTKEYS`:
+
+  | Key | WebViewer tool | Rail item |
+  |---|---|---|
+  | P | `Pan` | Select |
+  | Esc | `AnnotationEdit` | Select (cancels the active tool) |
+  | H / U / K / G | `AnnotationCreateText{Highlight,Underline,Strikeout,Squiggly}` | Highlight |
+  | F | `AnnotationCreateFreeHand` | Draw (pen) |
+  | E | `AnnotationEraserTool` | Draw (eraser) |
+  | R / O / L / A | `AnnotationCreate{Rectangle,Ellipse,Line,Arrow}` | Shape (as today) |
+  | T | `AnnotationCreateFreeText` | Text |
+  | N | `AnnotationCreateSticky` | Note |
+  | S | `AnnotationCreateSignature` | Sign |
+  | Q | `AnnotationCreateRubberStamp` | Stamp (preset stamps) |
+  | I | `AnnotationCreateStamp` | Stamp (image) |
+
+  Also WebViewer's: Ctrl = / Ctrl − zoom, Ctrl Z undo, Ctrl Y redo (⌘⇧Z on a Mac), Delete. **App-defined** (WebViewer
+  has no such key): Ctrl S save now, Backspace delete, ? shortcuts dialog, Shift F10 / Menu key annotation menu. The
+  highlighter pen (`AnnotationCreateFreeHandHighlight`) and Polygon have no key. Keep WebViewer's Ctrl P (print),
+  Ctrl O (open file), Ctrl F (search) and C (callout) out of `ALLOWED_HOTKEYS`: the app has no such features.
 - One floating surface at a time (principle 2): opening a panel closes menus and the style editor, and the other way
   round.
 
@@ -454,13 +474,15 @@ Signatures here are pictures of a signature, **not** certified digital signature
 
 ### 11.9 Backend contract
 
-- **Request size.** The whole document's XFDF is sent on every save (`POST /annotations`) and broadcast over
-  Socket.io. Ink strokes, signatures and image stamps make it much larger: raise the JSON body limit for that route
-  (Nest's default is 100 KB) to 5 MB and the gateway's `maxHttpBufferSize` (Socket.io default 1 MB) to match, and
-  answer 413 above it. The save status (9.1) shows "Couldn't save" for a 413 with "This document has too many large
-  annotations".
-- **Images** (signatures, stamps) are embedded in the XFDF as base64. The frontend rejects files over
-  `MAX_STAMP_IMAGE_BYTES` and downsizes images to at most 600 px on the long side before embedding.
+- **Request size: default limits kept (accepted for this demo).** The whole document's XFDF is sent on every save
+  (`POST /annotations`) and broadcast over Socket.io. The backend keeps Nest's default JSON body limit (100 KB) and
+  Socket.io's default `maxHttpBufferSize` (1 MB); no backend change. A document with a few signatures, image stamps
+  or long ink strokes can pass 100 KB: the save is then refused with 413, and the save status (9.1) shows
+  "Couldn't save" with "This document has too many large annotations" (Retry stays, the work stays in the browser
+  until the tab closes). Listed as a known limitation in `docs/viewer-and-annotations.md`.
+- **Images** (signatures, stamps) are embedded in the XFDF as base64. To stay under the limit for longer, the
+  frontend rejects files over `MAX_STAMP_IMAGE_BYTES` and downsizes images to at most 600 px on the long side before
+  embedding (a typical signature is then 10–30 KB).
 - **Author:** the backend does not check annotation authorship; any editor can change or delete any annotation,
   signatures included (as today for shapes). Section 16 covers locking.
 
@@ -613,8 +635,9 @@ Shortcut labels (`Ctrl D`, `Ctrl C`, `Ctrl V`, `Del`, `Ctrl +`, `Ctrl −`) are 
 - [ ] Notes: place, write, save, cancel (an empty new note disappears), reopen; read-only for viewers.
 - [ ] Signatures: draw, type and upload; save up to 3; place, resize, delete; the "not a certified digital
       signature" sentence is in the dialog.
-- [ ] A document with several signatures and long ink strokes still saves (no 413 under 5 MB); a 413 shows the
-      "too many large annotations" status.
+- [ ] Uploaded images are downsized to 600 px before embedding; a save refused with 413 (over the default 100 KB
+      body limit, accepted for this demo) shows the "too many large annotations" status with Retry.
+- [ ] Every key in 11.2 picks its tool; Ctrl P, Ctrl O, Ctrl F and C do nothing.
 - [ ] Light and dark, English and Vietnamese, at 1440, 768 and 390 px.
 - [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass.
 

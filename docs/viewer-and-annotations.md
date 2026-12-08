@@ -96,6 +96,8 @@ WebViewer's own context menu is disabled (`contextMenuPopup` in `useWebViewer.ts
 
 `Delete` / `Backspace` do nothing on a selected annotation (not in `ALLOWED_HOTKEYS`); deleting needs the popup's **Delete** button. There is no undo toast, but `Ctrl+Z` works.
 
+`ALLOWED_HOTKEYS` lets through only these WebViewer 11.4.0 defaults: `P` Pan, `Esc` back to Edit, `F` freehand, `T` free text, `O` ellipse, `R` rectangle, `A` arrow, `L` line, `Ctrl+Z` undo, `Ctrl+Y` redo. Every other WebViewer hotkey (zoom, print, search, the other tools) is turned off.
+
 ---
 
 ## E. Saving annotations
@@ -128,5 +130,6 @@ Every local add, modify or delete exports the **whole document's XFDF**, broadca
 | 10 | New free-text boxes default to 50 % opacity, which also fades the text | `DropDown/Text` | D |
 | 11 | `Delete` / `Backspace` don't delete the selected annotation | `useWebViewer.ts` | D |
 | 12 | Colour swatches are announced as `rgba(…)` values; the font size list has 513 entries including `0pt` | `AnnotationControls` | D |
+| 13 | Saves use the default request limits (Nest JSON body 100 KB, Socket.io 1 MB). Accepted for this demo: once signatures, image stamps or long ink strokes push the XFDF past 100 KB, saving fails with 413 | `main.ts`, `common/gateway/gateway.ts` | E2 |
 
-Planned fixes for 1, 2, 5 and 7–12 (5: highlight, draw, note, sign and stamp tools in section 11): [design/viewer-redesign-spec.md](./design/viewer-redesign-spec.md).
+Planned fixes for 1, 2, 5 and 7–12 (5: highlight, draw, note, sign and stamp tools in section 11; 13 is accepted, and the spec only makes it visible in the save status, section 11.9): [design/viewer-redesign-spec.md](./design/viewer-redesign-spec.md).
