@@ -21,8 +21,10 @@ import { canEditDocument, isOwner } from '~/utils/access';
 import { downloadBlob } from '~/utils/file';
 import { hasInAppHistory } from '~/utils/navigationHistory';
 
+import { ActionSheet } from './components/ActionSheet';
 import { AnnotationToolbar } from './components/AnnotationToolbar';
 import { SelectionEditor } from './components/SelectionEditor';
+import { ViewerContextMenu } from './components/ViewerContextMenu';
 import { ViewerControls } from './components/ViewerControls';
 import { ViewerHeader } from './components/ViewerHeader';
 import { DOWNLOAD_WARNING_MS } from './constants';
@@ -34,6 +36,7 @@ import { useFirstPagePreview } from './hooks/useFirstPagePreview';
 import { usePageNavigation } from './hooks/usePageNavigation';
 import { usePdfDocument } from './hooks/usePdfDocument';
 import { usePdfZoom } from './hooks/usePdfZoom';
+import { useViewerMenus } from './hooks/useViewerMenus';
 
 /** Re-exported for existing imports; the types now live in `~/services/types`. */
 export type { PdfData, SharedLink, SharedUser } from '~/services/types';
@@ -70,16 +73,6 @@ function PdfViewer() {
 
   const { save: saveAnnotations } = autosave;
   const saveNow = useCallback(() => void saveAnnotations(), [saveAnnotations]);
-  const selected = session.selection.length === 1 ? session.selection[0] : null;
-
-  useEditorShortcuts({
-    engine,
-    canEdit,
-    selection: session.selection,
-    onSave: saveNow,
-    onShowShortcuts: () => setShortcutsOpen(true),
-  });
-
   useEffect(() => {
     if (permissionPopup) engine?.clearSelection();
   }, [permissionPopup, engine]);
@@ -97,6 +90,25 @@ function PdfViewer() {
         }),
       );
   };
+
+  const menus = useViewerMenus({
+    engine,
+    viewerRef,
+    canEdit,
+    selection: session.selection,
+    onZoomIn: zoom.zoomIn,
+    onZoomOut: zoom.zoomOut,
+    onDownload: handleDownload,
+  });
+
+  useEditorShortcuts({
+    engine,
+    canEdit,
+    selection: session.selection,
+    actions: menus.actions,
+    onSave: saveNow,
+    onShowShortcuts: () => setShortcutsOpen(true),
+  });
 
   // Back in history when the previous page is in this app; a file opened from a link goes to the dashboard.
   const handleBack = () => (hasInAppHistory() ? goBack() : goHome());
@@ -186,9 +198,22 @@ function PdfViewer() {
         />
       )}
 
-      {canEdit && engine && selected && !permissionPopup && (
-        <SelectionEditor key={selected.id} engine={engine} annotation={selected} />
+      {canEdit && engine && menus.editing && !permissionPopup && !menus.menu && (
+        <SelectionEditor
+          key={menus.editing.id}
+          engine={engine}
+          annotation={menus.editing}
+          onClose={menus.editor.close}
+          onDelete={() => menus.editing && menus.actions.remove([menus.editing.id])}
+        />
       )}
+
+      {menus.menu &&
+        (menus.menu.sheet ? (
+          <ActionSheet menu={menus.menu} items={menus.items} onClose={menus.closeMenu} />
+        ) : (
+          <ViewerContextMenu menu={menus.menu} items={menus.items} onClose={menus.closeMenu} />
+        ))}
 
       <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} canEdit={canEdit} />
     </div>

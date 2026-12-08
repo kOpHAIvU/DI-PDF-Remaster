@@ -88,8 +88,8 @@ export interface SerializedAnnotation {
   resources: Record<string, Uint8Array>;
 }
 
-/** A change this user made, one per user action and annotation. */
-export type LocalChange = { type: 'upsert'; id: string } | { type: 'delete'; id: string };
+/** A change this user made, one per user action and annotation. `created` marks a new annotation. */
+export type LocalChange = { type: 'upsert'; id: string; created?: boolean } | { type: 'delete'; id: string };
 
 /** A collaborator's saved change, applied without an undo step and without being saved again. */
 export type RemoteChange = { type: 'upsert'; annotation: StoredAnnotation } | { type: 'delete'; id: string };
@@ -152,7 +152,13 @@ export interface PdfEngine {
   apply(change: RemoteChange, loadResource: ResourceLoader): Promise<void>;
   update(id: string, patch: Partial<ToolStyle> & { contents?: string }): Promise<void>;
   remove(ids: string[]): Promise<void>;
-  duplicate(ids: string[]): Promise<string[]>;
+  /** Copies, selected after creation: 10 pt down-right, or with the first one's corner at `at`. Answers the new ids. */
+  duplicate(ids: string[], at?: { page: number; point: Point }): Promise<string[]>;
+  /** A text box at a page point with the Text tool's style, selected. Answers its id. */
+  createText(page: number, point: Point): Promise<string | null>;
+  /** Text selected in the document (not annotations). */
+  hasTextSelection(): boolean;
+  getSelectedText(): Promise<string>;
   reorder(id: string, to: 'front' | 'back'): Promise<void>;
   undo(): void;
   redo(): void;

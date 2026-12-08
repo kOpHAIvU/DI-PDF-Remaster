@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 
 import type { AnnotationInfo, PdfEngine } from '~/lib/pdf-engine';
 
-import { FitMode, SaveStatusValue } from '../types';
+import { FitMode, MenuItem, MenuState, SaveStatusValue } from '../types';
 
 export type ToolPanel = 'shape' | 'text';
 
@@ -47,4 +47,14 @@ export interface AnnotationToolbarProps {
 export interface SelectionEditorProps {
   engine: PdfEngine;
   annotation: AnnotationInfo;
+  /** Closes and deselects. */
+  onClose: () => void;
+  /** Deletes with the Undo toast. */
+  onDelete: () => void;
+}
+
+export interface ViewerMenuProps {
+  menu: MenuState;
+  items: MenuItem[];
+  onClose: () => void;
 }

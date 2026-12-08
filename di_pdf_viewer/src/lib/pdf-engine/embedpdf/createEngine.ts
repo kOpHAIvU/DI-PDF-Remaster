@@ -2,14 +2,25 @@ import type { useAnnotation } from '@embedpdf/react/annotation';
 import type { useHistory } from '@embedpdf/react/history';
 import type { useInteraction } from '@embedpdf/react/interaction';
 import type { useDocuments } from '@embedpdf/react/runtime';
+import type { useSelection } from '@embedpdf/react/selection';
 import type { useStage } from '@embedpdf/react/stage';
 
-import { BUNDLE_FORMAT, BUNDLE_VERSION, ENGINE_TOOL_IDS, KIND_BY_SUBTYPE, MAX_ZOOM, MIN_ZOOM } from '../constants';
+import {
+  BUNDLE_FORMAT,
+  BUNDLE_VERSION,
+  DUPLICATE_OFFSET,
+  ENGINE_TOOL_IDS,
+  KIND_BY_SUBTYPE,
+  MAX_ZOOM,
+  MIN_ZOOM,
+  TEXT_BOX_SIZE,
+} from '../constants';
 import {
   AnnotationInfo,
   EngineEvents,
   FitMode,
   PdfEngine,
+  Point,
   RemoteChange,
   ResourceLoader,
   SerializedAnnotation,
@@ -23,6 +34,7 @@ type StageApi = ReturnType<typeof useStage>;
 type HistoryApi = ReturnType<typeof useHistory>;
 type InteractionApi = ReturnType<typeof useInteraction>;
 type DocumentsApi = ReturnType<typeof useDocuments>;
+type TextSelectionApi = ReturnType<typeof useSelection>;
 
 /** The engine's refs, as far as this adapter reads them. */
 interface PageRef {
@@ -71,6 +83,7 @@ export interface EngineDeps {
   history: HistoryApi;
   interaction: InteractionApi;
   documents: DocumentsApi;
+  textSelection: TextSelectionApi;
   /** The element the stage fills: viewport coordinates are relative to it. */
   container: HTMLElement;
 }
@@ -105,7 +118,15 @@ function toEnginePatch(patch: Partial<ToolStyle> & { contents?: string }) {
  * Builds the app's `PdfEngine` over EmbedPDF's capabilities for one open document. Every EmbedPDF call the app makes
  * goes through here, so the rest of the app never sees EmbedPDF's types.
  */
-export function createEngine({ annotation, stage, history, interaction, documents, container }: EngineDeps) {
+export function createEngine({
+  annotation,
+  stage,
+  history,
+  interaction,
+  documents,
+  textSelection,
+  container,
+}: EngineDeps) {
   const listeners = new Map<keyof EngineEvents, Set<(value: never) => void>>();
   const idByRef = new Map<string, string>();
   const toolStyles = new Map<ToolId, Partial<ToolStyle>>();
@@ -113,6 +134,10 @@ export function createEngine({ annotation, stage, history, interaction, document
   let tool: ToolId = 'select';
   // Load and remote changes run with this above 0, so their events are not reported as the user's changes.
   let applyingDepth = 0;
+  // Ids on the document as of the last event: undo and redo of a delete arrive as a re-read, not a create, so a re-read
+  // is compared against this. Off until the saved rows are loaded, so the PDF's own annotations aren't saved as rows.
+  let knownIds = new Set<string>();
+  let tracking = false;
 
   const emit = <K extends keyof EngineEvents>(event: K, value: EngineEvents[K]) =>
     listeners.get(event)?.forEach((fn) => (fn as (v: EngineEvents[K]) => void)(value));
@@ -191,7 +216,10 @@ export function createEngine({ annotation, stage, history, interaction, document
     annotation.onCreated(({ annotation: created, origin }) => {
       const item = created as unknown as EngineAnnotation;
       remember(item);
-      if (applyingDepth === 0 && origin.kind === 'local' && item.nm) emit('change', { type: 'upsert', id: item.nm });
+      if (item.nm) knownIds.add(item.nm);
+      if (applyingDepth === 0 && origin.kind === 'local' && item.nm) {
+        emit('change', { type: 'upsert', id: item.nm, created: true });
+      }
     }),
     annotation.onUpdated(({ annotation: updated, origin }) => {
       const item = updated as unknown as EngineAnnotation;
@@ -202,6 +230,7 @@ export function createEngine({ annotation, stage, history, interaction, document
       for (const ref of refs as unknown as AnnotationRef[]) {
         const id = idByRef.get(refKey(ref));
         idByRef.delete(refKey(ref));
+        if (id) knownIds.delete(id);
         if (id && applyingDepth === 0 && origin.kind === 'local') emit('change', { type: 'delete', id });
       }
     }),
@@ -222,6 +251,19 @@ export function createEngine({ annotation, stage, history, interaction, document
     stage.onCameraChanged(() => emit('viewport', undefined)),
   );
   list().forEach(remember);
+
+  const currentIds = () => new Set(list().flatMap((item) => (item.nm ? [item.nm] : [])));
+  cleanups.push(
+    annotation.onResynced(() => {
+      list().forEach(remember);
+      const now = currentIds();
+      if (tracking && applyingDepth === 0) {
+        now.forEach((id) => !knownIds.has(id) && emit('change', { type: 'upsert', id }));
+        knownIds.forEach((id) => !now.has(id) && emit('change', { type: 'delete', id }));
+      }
+      knownIds = now;
+    }),
+  );
 
   const engine: PdfEngine & { destroy: () => void } = {
     zoom: {
@@ -299,14 +341,18 @@ export function createEngine({ annotation, stage, history, interaction, document
       const box = container.getBoundingClientRect();
       return new DOMRect(box.left + rect.x, box.top + rect.y, rect.width, rect.height);
     },
-    load: (rows: StoredAnnotation[], loadResource: ResourceLoader) =>
-      withoutEvents(() => importRows(rows, loadResource)),
+    load: async (rows: StoredAnnotation[], loadResource: ResourceLoader) => {
+      await withoutEvents(() => importRows(rows, loadResource));
+      knownIds = currentIds();
+      tracking = true;
+    },
     apply: (change: RemoteChange, loadResource: ResourceLoader) =>
       withoutEvents(async () => {
         const id = change.type === 'delete' ? change.id : change.annotation.id;
         const existing = findById(id);
         if (existing) await annotation.delete(existing.ref as never);
         if (change.type === 'upsert') await importRows([change.annotation], loadResource);
+        knownIds = currentIds();
       }),
     update: async (id: string, patch: Partial<ToolStyle> & { contents?: string }) => {
       const item = findById(id);
@@ -318,14 +364,32 @@ export function createEngine({ annotation, stage, history, interaction, document
         if (item) await annotation.delete(item.ref as never);
       }
     },
-    duplicate: async (ids: string[]) => {
-      const refs = ids
-        .map(findById)
-        .filter((item): item is EngineAnnotation => !!item)
-        .map((item) => item.ref);
-      const result = await annotation.duplicate(refs as never, { select: true } as never);
+    duplicate: async (ids: string[], at?: { page: number; point: Point }) => {
+      const items = ids.map(findById).filter((item): item is EngineAnnotation => !!item);
+      if (items.length === 0) return [];
+      const first = items[0].rect;
+      const offset =
+        at && first
+          ? { x: at.point.x - first.x, y: at.point.y - first.y }
+          : { x: DUPLICATE_OFFSET, y: DUPLICATE_OFFSET };
+      const result = await annotation.duplicate(
+        items.map((item) => item.ref) as never,
+        { select: true, offset, ...(at ? { page: at.page - 1 } : {}) } as never,
+      );
       return (result.annotations as unknown as EngineAnnotation[]).map((item) => item.nm ?? refKey(item.ref));
     },
+    createText: async (page: number, point: Point) => {
+      const draft = { subtype: 'free-text', rect: { ...point, ...TEXT_BOX_SIZE } };
+      const { annotation: created } = await annotation.create(page - 1, draft as never, undefined, {
+        tool: 'free-text',
+        select: true,
+      });
+      // Start typing in it, as a click with the Text tool does (spec 7.3).
+      annotation.text.begin(created.ref);
+      return (created as unknown as EngineAnnotation).nm;
+    },
+    hasTextSelection: () => textSelection.hasSelection(),
+    getSelectedText: () => textSelection.readText(),
     reorder: async (id: string, to: 'front' | 'back') => {
       const item = findById(id);
       if (item) await annotation.reorder([item.ref] as never, to === 'front' ? 'end' : 'start');

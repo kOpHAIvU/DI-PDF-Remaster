@@ -100,14 +100,34 @@ new text box starts in typing mode. Every swatch has a colour name as its access
 
 ### Editing a selected annotation
 
-`SelectionEditor` shows the same form (`components/AnnotationStyle`) for the one selected annotation, with **Delete**
-at the end. It sits beside the annotation in a popover and follows it while the page scrolls or zooms; on phones it
-docks to the bottom edge (max 60 % of the height, scrollable). Each change applies at once and is one undo step.
-Opening the share dialog clears the selection. Selecting several annotations shows no editor.
+`SelectionEditor` shows the same form (`components/AnnotationStyle`) under a title row ("Rectangle", "Text", …) with a
+close button, and **Delete** at the end. It opens when the user clicks one annotation with Select, or from "Edit
+style…"; **not** right after drawing (the new annotation is selected without it) and not from a right-click
+(`useStyleEditor`). On larger screens it is a popover below the annotation (flips above when there is no room,
+scrolls inside), follows it while the page scrolls or zooms, and hides while the annotation is off screen. On phones
+it docks to the bottom edge. Each change is one undo step. Close or Esc closes it and deselects. Opening the share
+dialog or a menu closes it.
 
-### Right-click
+### Right-click and long-press (`useViewerContextMenu`, `ViewerContextMenu`, `ActionSheet`)
 
-No menu yet (spec section 7 is the next slice); the browser's menu is not replaced.
+Only a press over a page opens an app menu; elsewhere the browser keeps its own. Opening one leaves the drawing tool
+and closes the editor; scrolling or zooming closes it. The desktop menu is a dsys dropdown at the pointer; on touch a
+500 ms long-press (cancelled by moving more than 10 px) opens the same rows as a bottom sheet.
+
+| Target | Who | Rows |
+|---|---|---|
+| Annotation | Owner, Edit | Edit style…, Duplicate (Ctrl D), Copy (Ctrl C) · Bring to front, Send to back · Delete (Del) |
+| Page | Owner, Edit | Add text here (starts typing), Add shape ▸ (picks the tool), Paste (Ctrl V, at the click point; disabled when nothing copied still exists) · Zoom in, Zoom out · Download |
+| Page or annotation | View, Guest | Copy text (disabled with no text selected) · Zoom in, Zoom out · Download |
+
+Duplicate lands 10 pt down-right and is selected. Copy keeps the annotation ids in an app clipboard (lost on reload).
+
+### Delete with undo
+
+Delete from the menu, the sheet, the editor or the `Delete` / `Backspace` key shows a toast "Annotation deleted" with
+**Undo** for 5 s (`DELETE_UNDO_MS`); Undo is the same as Ctrl+Z. Undo and redo of a delete reach the engine as a
+re-read of the page's annotations; the adapter compares ids before and after and reports them as changes, so they are
+saved.
 
 ---
 
@@ -141,9 +161,10 @@ are not reported.
 | 4 | ~~The whole XFDF is saved every time, last write wins~~ Fixed: per-annotation rows with versions (E2, E8) | `annotations.service.ts` | E2 |
 | 5 | The toolbar has no highlight, ink, sticky note or signature tools (the engine has them; spec section 11 adds the UI) | `AnnotationToolbar.tsx` | D |
 | 6 | No dark mode for the document area yet (the app's Toaster is fixed to `theme="light"`) | `app/providers.tsx` | — |
-| 7 | No right-click menu (spec section 7) | `PdfViewer/index.tsx` | D |
+| 7 | ~~No right-click menu~~ Fixed (D) | `useViewerContextMenu.ts` | D |
 | 8 | ~~The style popup opens at the last click point and can run off screen~~ Fixed: anchored to the annotation, with collision handling | `SelectionEditor.tsx` | D |
 | 9 | ~~The download-failure toast is titled "Cannot upload this file" and disappears after 1 s~~ Fixed: own title, 5 s, close button | `PdfViewer/index.tsx` | B |
 | 10 | ~~New free-text boxes default to 50 % opacity~~ Fixed: 100 % | `components/AnnotationStyle` | D |
 | 11 | Annotations saved before the engine change (XFDF) are not shown; `scripts/drop-xfdf-annotations.ts` deletes them | backend | A |
-| 12 | Delete has no undo toast yet (spec 9.4); `Ctrl+Z` brings it back | `useEditorShortcuts.ts` | D |
+| 12 | ~~Delete has no undo toast~~ Fixed (D, "Delete with undo") | `useAnnotationActions.ts` | D |
+| 13 | Bring to front / Send to back is not saved: rows carry no drawing order, so a reload shows the saved order | `annotations.service.ts` | D |

@@ -1,3 +1,5 @@
+import type { AnnotationKind } from '~/lib/pdf-engine';
+
 /** How long the "Couldn't download the file" toast stays (spec 9.3). */
 export const DOWNLOAD_WARNING_MS = 5000;
 
@@ -19,3 +21,31 @@ export const SOCKET_EVENTS = {
 export const ZOOM_LEVELS = [50, 75, 90, 100, 125, 150, 200];
 export const MIN_ZOOM = ZOOM_LEVELS[0];
 export const MAX_ZOOM = ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
+
+/** A touch held this long opens the action sheet (spec 7.5); moving more than `LONG_PRESS_SLOP_PX` cancels it. */
+export const LONG_PRESS_MS = 500;
+export const LONG_PRESS_SLOP_PX = 10;
+
+/** How long the "Annotation deleted" toast with Undo stays (spec 9.4). */
+export const DELETE_UNDO_MS = 5000;
+
+/** How long a new annotation keeps the style editor from opening when the engine selects it (spec 8.1). */
+export const CREATED_SELECT_WINDOW_MS = 1000;
+
+/** i18n key of each annotation kind's name: the style editor's title and the sheet's title (spec 7.5, 8.2). */
+export const KIND_LABEL_KEYS: Record<AnnotationKind, string> = {
+  rectangle: 'annotation.shapes.rectangle',
+  ellipse: 'annotation.shapes.ellipse',
+  polygon: 'annotation.shapes.polygon',
+  line: 'annotation.shapes.line',
+  arrow: 'annotation.shapes.arrow',
+  text: 'annotation.text',
+  highlight: 'annotation.markups.highlight',
+  underline: 'annotation.markups.underline',
+  strikeout: 'annotation.markups.strikeout',
+  squiggly: 'annotation.markups.squiggly',
+  ink: 'viewer.tools.draw',
+  note: 'viewer.tools.note',
+  image: 'viewer.tools.stamp',
+  other: 'viewer.menu.label',
+};

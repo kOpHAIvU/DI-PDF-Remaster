@@ -179,6 +179,34 @@
       "retry": "Thử lại",
       "noAccess": "Bạn không còn quyền chỉnh sửa",
       "tooLarge": "Tài liệu có quá nhiều chú thích dung lượng lớn"
+    },
+    "menu": {
+      "editStyle": "Chỉnh kiểu…",
+      "duplicate": "Nhân bản",
+      "copy": "Sao chép",
+      "paste": "Dán",
+      "bringToFront": "Đưa lên trên cùng",
+      "sendToBack": "Đưa xuống dưới cùng",
+      "addTextHere": "Thêm chữ tại đây",
+      "addShape": "Thêm hình",
+      "copyText": "Sao chép văn bản",
+      "label": "Thao tác chú thích",
+      "pageLabel": "Thao tác trang"
+    },
+    "sheet": {
+      "description": "{{type}} · trang {{page}}"
+    },
+    "annotationDeleted": "Đã xóa chú thích",
+    "undo": "Hoàn tác",
+    "tools": {
+      "select": "Chọn",
+      "highlight": "Đánh dấu",
+      "draw": "Vẽ",
+      "shape": "Hình dạng",
+      "text": "Chữ",
+      "note": "Ghi chú",
+      "sign": "Ký tên",
+      "stamp": "Con dấu"
     }
   },
   "sharing": {
@@ -271,6 +299,13 @@
       "yellow": "Vàng",
       "lightBlue": "Xanh nhạt",
       "white": "Trắng"
+    },
+    "text": "Chữ",
+    "markups": {
+      "highlight": "Tô sáng",
+      "underline": "Gạch chân",
+      "strikeout": "Gạch ngang",
+      "squiggly": "Gạch lượn sóng"
     }
   },
   "popup": {

@@ -179,6 +179,34 @@
       "retry": "Retry",
       "noAccess": "You no longer have edit access",
       "tooLarge": "This document has too many large annotations"
+    },
+    "menu": {
+      "editStyle": "Edit style…",
+      "duplicate": "Duplicate",
+      "copy": "Copy",
+      "paste": "Paste",
+      "bringToFront": "Bring to front",
+      "sendToBack": "Send to back",
+      "addTextHere": "Add text here",
+      "addShape": "Add shape",
+      "copyText": "Copy text",
+      "label": "Annotation actions",
+      "pageLabel": "Page actions"
+    },
+    "sheet": {
+      "description": "{{type}} · page {{page}}"
+    },
+    "annotationDeleted": "Annotation deleted",
+    "undo": "Undo",
+    "tools": {
+      "select": "Select",
+      "highlight": "Highlight",
+      "draw": "Draw",
+      "shape": "Shape",
+      "text": "Text",
+      "note": "Note",
+      "sign": "Sign",
+      "stamp": "Stamp"
     }
   },
   "sharing": {
@@ -271,6 +299,13 @@
       "yellow": "Yellow",
       "lightBlue": "Light blue",
       "white": "White"
+    },
+    "text": "Text",
+    "markups": {
+      "highlight": "Highlight",
+      "underline": "Underline",
+      "strikeout": "Strikeout",
+      "squiggly": "Squiggly"
     }
   },
   "popup": {

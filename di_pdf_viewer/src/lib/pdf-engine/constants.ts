@@ -48,6 +48,12 @@ export const ARROW_LINE_ENDINGS = { start: 'none', end: 'open-arrow' } as const;
 export const MIN_ZOOM = 0.25;
 export const MAX_ZOOM = 4;
 
+/** How far a duplicate lands from its source, in PDF points (spec 7.2). */
+export const DUPLICATE_OFFSET = 10;
+
+/** A text box made from the page menu ("Add text here"), as the Text tool's click makes it. */
+export const TEXT_BOX_SIZE = { width: 180, height: 40 };
+
 /** The format tag of an annotation bundle the engine imports. */
 export const BUNDLE_FORMAT = 'embedpdf/annotations';
 export const BUNDLE_VERSION = 1;

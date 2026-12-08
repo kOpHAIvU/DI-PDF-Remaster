@@ -6,7 +6,7 @@ import { historyPlugin, useHistory } from '@embedpdf/react/history';
 import { interactionPlugin, PagePointerSource, useInteraction } from '@embedpdf/react/interaction';
 import { RenderLayer, renderPlugin } from '@embedpdf/react/render';
 import { DocumentGate, useDocuments, Viewer } from '@embedpdf/react/runtime';
-import { SelectionLayer, selectionPlugin } from '@embedpdf/react/selection';
+import { SelectionLayer, selectionPlugin, useSelection } from '@embedpdf/react/selection';
 import { Stage, stagePlugin, useStage } from '@embedpdf/react/stage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -28,6 +28,7 @@ function EngineBridge({
   const history = useHistory();
   const interaction = useInteraction();
   const documents = useDocuments();
+  const textSelection = useSelection();
   const onReadyRef = useRef(onReady);
   onReadyRef.current = onReady;
   const readOnlyRef = useRef(readOnly);
@@ -39,12 +40,20 @@ function EngineBridge({
   // a facade whose listeners are gone.
   useEffect(() => {
     if (!container.current) return undefined;
-    const next = createEngine({ annotation, stage, history, interaction, documents, container: container.current });
+    const next = createEngine({
+      annotation,
+      stage,
+      history,
+      interaction,
+      documents,
+      textSelection,
+      container: container.current,
+    });
     next.setReadOnly(readOnlyRef.current);
     setFacade(next);
     onReadyRef.current(next);
     return () => next.destroy();
-  }, [annotation, stage, history, interaction, documents, container]);
+  }, [annotation, stage, history, interaction, documents, textSelection, container]);
 
   useEffect(() => {
     facade?.setReadOnly(readOnly);

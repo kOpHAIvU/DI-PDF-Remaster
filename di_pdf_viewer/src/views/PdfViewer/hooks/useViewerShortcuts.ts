@@ -16,6 +16,11 @@ export function useViewerShortcuts(handlers: ViewerShortcutHandlers) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const { onSave, onShowShortcuts, onTool, onUndo, onRedo, onDelete, onEscape } = handlersRef.current;
+      const clipboardKeys = {
+        d: handlersRef.current.onDuplicate,
+        c: handlersRef.current.onCopy,
+        v: handlersRef.current.onPaste,
+      };
       const key = event.key.toLowerCase();
       const mod = hasModifierKey(event) && !event.altKey;
 
@@ -26,7 +31,10 @@ export function useViewerShortcuts(handlers: ViewerShortcutHandlers) {
       }
       if (isTypingTarget(event.target)) return;
 
-      if (mod && onUndo && key === 'z' && !event.shiftKey) {
+      const clipboardKey = mod && !event.shiftKey ? clipboardKeys[key as keyof typeof clipboardKeys] : undefined;
+      if (clipboardKey) {
+        if (clipboardKey()) event.preventDefault();
+      } else if (mod && onUndo && key === 'z' && !event.shiftKey) {
         event.preventDefault();
         onUndo();
       } else if (mod && onRedo && (key === 'y' || (key === 'z' && event.shiftKey))) {
