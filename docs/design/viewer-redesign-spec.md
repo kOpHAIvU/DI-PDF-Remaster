@@ -29,7 +29,7 @@ this spec, this spec wins (section 15 lists the known differences).
 | **New:** viewer header with status, presence and avatar | `components/ViewerHeader.tsx` | Proposed: every board |
 | **New:** account menu (shared with the app header) | `~/components/AccountMenu` (new, extracted from `Header`) | Proposed: Account menu, Phone full page |
 | **New:** keyboard shortcuts dialog | `~/components/ShortcutsDialog` (new) | Proposed: Keyboard shortcuts |
-| **New:** share dialog (invite row, people list, general access, Copy link) | `~/components/ShareDialog` (replaces `PermissionBox`, `SearchUser`, `UserItem`, `AdminItem`, `Popup/Permission*`) | Proposed: Share ×4; As built: Share dialog |
+| **New:** share dialog (file card, invite panel, people list, general access cards, link card) | `~/components/ShareDialog` (replaces `PermissionBox`, `SearchUser`, `UserItem`, `AdminItem`, `Popup/Permission*`) | Proposed: Share ×5; As built: Share dialog |
 | Viewer header (Back, name, Save, Download, Share) today | `components/ViewerHeader.tsx` | As built boards |
 | Zoom and page bar | `components/ViewerControls.tsx` | All boards |
 | Shape / Type toolbar and panels (today) | `components/AnnotationToolbar.tsx`, `components/DropDown/{Shape,Text}` | As built: Shape panel, Type panel |
@@ -200,81 +200,104 @@ listed in 11.2.
 ### 6.6 Share dialog
 
 Opened by Share in the viewer header (Owner only, as today). Replaces `components/PermissionBox` (as built: board
-"As built · Share dialog"). The look follows Lumin PDF's share flow (invite with a role, a plain list of people,
-link access in one place, Copy link at the bottom); the wording and the rules are ours. Server behaviour is unchanged
+"As built · Share dialog"). The flow follows Lumin PDF's share dialog (invite with a role, a plain list of people, link
+access in one place); the layout, wording and rules are ours. Server behaviour is unchanged
 ([file-roles-scenarios.md](../file-roles-scenarios.md) B–E); only the dialog changes.
 
 **Problems with the dialog today**
 
 | # | Today | Change |
 |---|---|---|
-| S1 | Invited people sit in a bordered box, unlike the owner row above it; the owner has a bordered "Docs Owner" badge | One plain list: owner and invited people use the same rows; "Owner" and the role pickers are plain muted text, no borders |
-| S2 | "Public / Private" is a menu in the footer, next to Save, but it saves at once while roles wait for Save | **General access** in its own section: Restricted or Anyone with the link. Every change in the dialog saves at once, so there is no Save button |
-| S3 | "Public" reads as "anyone can open it", but a public file still needs a link or an invite (A4) | "Anyone with the link", with a description of what it allows |
+| S1 | Invited people sit in a bordered box, unlike the owner row above it; the owner has a bordered "Docs Owner" badge | One plain list: owner and invited people use the same rows; "Owner" is plain muted text, roles are borderless pills |
+| S2 | "Public / Private" is a menu in the footer, next to Save, but it saves at once while roles wait for Save | **General access** in its own section, as two radio cards. Every change saves at once, so there is no Save button |
+| S3 | "Public" reads as "anyone can open it", but a public file still needs a link or an invite (A4) | "Anyone with the link", with a one-line description on each card and under the link |
 | S4 | Going private wipes every invited user and both links (B4) with no warning | "Restrict access?" confirm that says how many people lose access |
-| S5 | While private, search and the list are hidden with no hint why | The owner row stays, with "Set general access to “Anyone with the link” to invite people." |
+| S5 | While private, search and the list are hidden with no hint why | The owner row stays, with a dashed note "Choose “Anyone with the link” below to invite people." |
 | S6 | Picks and role changes wait for Save, look saved, and are lost on close; Remove sits in the role list | Invite, role changes and removals save at once, each confirmed by a toast; removal has Undo |
-| S7 | Two link rows with copy icons and long descriptions; the "Link copied!" toast lasts 1 s and doesn't say which link | One **Copy link** button in the footer; the link's role picks the viewer or editor link; the toast says what that link allows and stays 4 s |
-| S8 | Search has no loading or empty state, no arrow keys; placeholder "Insert gmail or name"; saving shows "On uploading..." | A combobox with spinner, "No one found", "Has access", arrow keys and Enter; no progress toast |
+| S7 | Two link rows with copy icons and long descriptions; the link is never shown; the "Link copied!" toast lasts 1 s and doesn't say which link | One **link card**: Viewer / Editor toggle, the link itself in a read-only field, **Copy**; the toast says what that link allows and stays 4 s |
+| S8 | Search has no loading or empty state, no arrow keys; placeholder "Insert gmail or name"; saving shows "On uploading..." | A combobox with chips, spinner, "No one found", "Has access", arrow keys and Enter; no progress toast |
+| S9 | The dialog says "Share" but not what is shared; nothing says invited people get an email | File card in the header (thumbnail, name, page count); a hint under the invite field |
 
-**Layout.** dsys `Dialog`, `sm:max-w-[540px]`, `gap-5`, `p-6`; the footer is a full-width band (`-mx-6 -mb-6 px-6 py-4
-border-t bg-muted rounded-b-xl`). Below `sm` it is a `Drawer` (bottom sheet, `max-h-[88dvh]`, scrolls) with a sticky
-footer, and the invite row wraps: search on its own line, role and Invite below.
+**Layout.** dsys `Dialog`, `sm:max-w-[600px]`, `gap-[18px]`, `p-6`, one column (`grid-cols-[minmax(0,1fr)]` so the
+long link truncates instead of widening the dialog). The footer is a full-width band (`-mx-6 -mb-6 px-6 py-3.5
+border-t bg-muted rounded-b-xl`). Below `sm` it is a `Drawer` (bottom sheet, `max-h-[90dvh]`, scrolls) with a sticky
+footer; the invite field takes its own line with role and Invite below, the access cards stack, and the link card puts
+the Viewer / Editor toggle above the link.
 
-1. **Header:** `DialogTitle` "Share" (20 px, 600). Under it the file: `faFilePdf` (`text-destructive`, 14 px) and the
-   file name (14 px, muted, truncated). Close X top-right.
-2. **Invite row** (only with "Anyone with the link"): `flex gap-2`, 40 px tall controls.
-   - **Search:** an `InputGroup` (`faUserPlus`, placeholder "Add people by name or email") that anchors a `Popover`
-     with a `Command` list (`shouldFilter={false}`; results come from the server). Debounce `SEARCH_DEBOUNCE_MS`
-     **300** (today 500); a `Spinner` at the end while searching. Up to 8 results: 28 px avatar, name, email. People
-     who already have access are disabled with "Has access"; the owner is never listed (C4). Empty: "No one found for
-     “{{query}}”". Picking a person (click or Enter) turns them into a removable chip in the input; several can be
-     picked.
-   - **Role:** outline `Select` `w-[112px]`: Can view (default), Can edit.
+1. **File card (header).** A 40 × 52 page thumbnail (`rounded-md border bg-white shadow-xs`, the first page from the
+   engine's thumbnail API, or lines as a placeholder while it loads) with a small "PDF" tag (`bg-destructive
+   text-white`, 8 px, 700). Next to it the `DialogTitle` "Share “{{name}}”" (18 px, 600, truncated) and a 13 px muted
+   line "{{count}} pages · Only you can change who has access". Close X top-right.
+2. **Invite panel** (only with "Anyone with the link"): `rounded-xl bg-muted p-3`, 40 px controls.
+   - **Field:** an `InputGroup` that wraps (`faUserPlus`, placeholder "Add people by name or email") and anchors a
+     `Popover` with a `Command` list (`shouldFilter={false}`; results come from the server). Debounce
+     `SEARCH_DEBOUNCE_MS` **300** (today 500); a `Spinner` at the end while searching. Up to 8 results: 28 px avatar,
+     name, email; the highlighted one shows an `↵` `Kbd`. People who already have access are disabled with "Has access";
+     the owner is never listed (C4). Empty: "No one found for “{{query}}”". A 12 px footer in the list: "↑ ↓ to move ·
+     Enter to add · Esc to close". Picking a person (click or Enter) turns them into a chip in the field (24 px avatar,
+     name, `faXmark` button); several can be picked; Backspace in an empty field removes the last chip.
+   - **Role:** outline `Select` `w-[112px]` on `bg-background`: Can view (default), Can edit.
    - **Invite:** primary, disabled until someone is picked. Sends one `add-user-permission` per person (C10), adds
-     them to the list, clears the input and shows the toast "Invited {{name}}" ("Invited {{count}} people") with
+     them to the list, clears the field and shows the toast "Invited {{name}}" ("Invited {{count}} people") with
      "They'll get an email." Errors keep the chip and show the server message (C8, C9) in a toast.
-3. **People with access** (label 14 px 600). One plain list, 48 px rows: 32 px avatar, name (600, truncated; "(you)"
-   for the viewer), email (12 px, muted). No box, no borders.
-   - **Owner** first, trailing "Owner" (14 px, `text-muted-foreground`, plain text, right-aligned with the pickers'
-     labels).
-   - **Invited people:** trailing ghost `Select` trigger (no border, muted text, `faChevronDown` 10 px): Can edit,
-     Can view, separator, **Remove access** (destructive). A change saves at once (C5 / C6); while it saves the trigger
-     shows a `Spinner`; a failure reverts it and shows "Couldn't change access for {{name}}".
-   - **Remove access** takes the row away and shows the toast "Removed {{name}}" with **Undo** for 5 s. The request
-     is sent when the toast closes, so Undo needs no second request (and sends no second invitation email).
-   - **Restricted:** only the owner row, then a muted 12 px note with `faCircleInfo`: "Set general access to “Anyone
-     with the link” to invite people."
-4. **General access** (label 14 px 600), separated from the list by a `Separator`. One row: 32 px circle icon
-   (`faEarthAsia` on `bg-primary/12 text-primary`, or `faLock` on `bg-muted`), then a text-style `DropdownMenu` trigger
-   with the current choice (14 px 600, `faChevronDown`) and a 12 px muted description; trailing, with link access
-   only, the **link role** ghost `Select`: Can view (copies the viewer link) or Can edit (copies the editor link).
-   - **Restricted:** "Only you can open this file."
-   - **Anyone with the link:** "Anyone with the link can open this file. Signed-out visitors can only view." (A9)
-   - Choosing "Anyone with the link" saves at once (`PATCH /pdf-files/public`, B5). Choosing "Restricted" opens the
-     confirm first.
-5. **Footer band:** left outline **Copy link** (`faLink`; disabled while Restricted), right primary **Done** (closes).
-   Copy link copies the link for the chosen link role and shows the toast **"Link copied"** with "Viewer link: anyone
-   who opens it can view." or "Editor link: signed-in people can edit, signed-out visitors can only view." (4 s,
-   `COPIED_TOAST_MS`). If the clipboard is blocked, the toast reads "Couldn't copy the link" and shows the link in a
-   read-only `Input` to copy by hand.
+   - **Hint** under the controls: `faEnvelope` + "People you invite get an email with a link to this file." (12 px,
+     muted).
+3. **People with access.** A header row: label (14 px 600) on the left; on the right, with link access, a stack of up
+   to 3 avatars (24 px, `-ml-1.5`, `ring-2 ring-background`) and "{{count}} people" (12 px, muted). Then one plain
+   list, 52 px rows that highlight on hover (`hover:bg-accent rounded-lg`, padded so the highlight sits outside the
+   text edge): 32 px avatar, name (600, truncated; "(you)" for the viewer), email (12 px, muted). No box, no borders.
+   With more than 5 people the list scrolls (`max-h-[264px]`) on desktop.
+   - **Owner** first, trailing "Owner" (13 px, 500, `text-muted-foreground`, plain text).
+   - **Invited people:** trailing role **pill**: a ghost `Button` `rounded-full h-[30px] px-2.5` (13 px, 500,
+     `faChevronDown` 10 px) that opens a `DropdownMenu` (220 px, aligned end) with a `DropdownMenuRadioGroup`:
+     **Can edit** "Add and change annotations", **Can view** "Read and download" (two-line items, the check on the
+     current one), separator, **Remove access** (`faTrashCan`, destructive). A change saves at once (C5 / C6); while it
+     saves the pill shows a `Spinner`; a failure reverts it and shows "Couldn't change access for {{name}}".
+   - **Remove access** takes the row away, updates the count and shows the toast "Removed {{name}}" with **Undo**
+     (outline, `faRotateLeft`) for 5 s. The request is sent when the toast closes, so Undo needs no second request (and
+     sends no second invitation email).
+   - **Restricted:** only the owner row, then a dashed note (`border border-dashed rounded-lg px-3 py-2.5`, 13 px,
+     muted, `faCircleInfo`): "Choose “Anyone with the link” below to invite people."
+4. **General access** (label 14 px 600), after a `Separator`. A `RadioGroup` of two cards side by side (stacked on
+   phones): `rounded-[10px] border p-3`, a 32 px circle icon, title (14 px 600) and a 12 px muted line. The chosen
+   card has `border-primary ring-1 ring-primary bg-primary/6`.
+   - **Restricted** (`faLock` on `bg-muted`): "Only you can open it".
+   - **Anyone with the link** (`faEarthAsia` on `bg-primary/12 text-primary`): "Plus the people you invite".
+   - Choosing "Anyone with the link" saves at once (`PATCH /pdf-files/public`, B5) and shows the invite panel and the
+     link card. Choosing "Restricted" opens the confirm first.
+5. **Link card** (only with "Anyone with the link"): `rounded-[10px] border bg-card p-3`. One row: a two-option
+   `ToggleGroup` (segmented, 32 px) **Viewer** (`faEye`) / **Editor** (`faPen`) picks which link; a read-only field
+   (`bg-muted border-input`, monospace 13 px, `faLink`, truncated) shows that link; primary **Copy** (`faCopy`). Under
+   it a 12 px muted line with `faCircleInfo`:
+   - Viewer: "Anyone who opens it can view and download."
+   - Editor: "Signed-in people who open it can edit. Signed-out visitors can only view." (A9)
+
+   Copy shows the toast **"Link copied"** with "Viewer link: anyone who opens it can view." or "Editor link: signed-in
+   people can edit, signed-out visitors can only view." (4 s, `COPIED_TOAST_MS`). Clicking the field selects the whole
+   link. If the clipboard is blocked, the toast reads "Couldn't copy the link. Select it and copy it by hand." and the
+   link is selected.
+6. **Footer band:** left `faCircleCheck` + "Changes save automatically" (12 px, muted); right primary **Done**
+   (closes).
 
 **Confirm "Restrict access?"** dsys `AlertDialog`, `max-w-[440px]`: "{{count}} people will lose access and both links
-will stop working. If you allow link access again, you get new links and need to invite people again." (with no
-invited people: "Both links will stop working."). Outline "Cancel" (default focus), destructive "Restrict access".
-After it: toast "Sharing turned off" with "Only you can open this file now."
+will stop working. If you turn sharing on again, you get new links and need to add people again." (with no invited
+people: "Both links will stop working."). Outline "Cancel" (default focus), destructive "Restrict access". After it:
+toast "Sharing turned off" with "Only you can open this file now."
 
-**Toasts** use the app's sonner `Toaster`, bottom centre on desktop (above the dialog's overlay) and full width at the
-bottom on phones, 4 s, with a close button; Undo toasts 5 s.
+**Toasts** use the app's sonner `Toaster`, bottom centre on desktop (above the dialog's overlay, 360 px) and full width
+at the bottom on phones, 4 s, with a close button; Undo toasts 5 s.
 
-**States drawn:** Proposed · Share (with the "Link copied" toast), Share: inviting people, Share: confirm "Restrict
-access", Share on a phone. Restricted, removal with Undo, errors and the empty search are described here, not drawn
-(General access, the link role and Copy link work in Play).
+**States drawn:** Proposed · Share (with the "Link copied" toast), Share: inviting people, Share: change or remove
+access (role menu open; Remove access shows the Undo toast in Play), Share: restrict access, Share on a phone.
+Restricted, errors and the empty search are described here, not drawn (the access cards, the Viewer / Editor toggle,
+Copy and Remove / Undo work in Play).
 
 **Accessibility.** The search input has `role="combobox"` and drives the `Command` list (`aria-expanded`,
-`aria-activedescendant`, disabled options announced); chips are buttons "Remove {{name}}". Role pickers are labelled
-"Access for {{name}}", the link role "Role for people with the link", General access "General access". Toasts are
-`role="status"`. After Invite, focus returns to the search; after a removal, to the next row's picker.
+`aria-activedescendant`, disabled options announced); chips are buttons "Remove {{name}}". Role pills are labelled
+"Access for {{name}}" with `aria-haspopup="menu"`; the access cards are a radio group "General access" (arrow keys move
+between them); the toggle is "Which link". The dialog is labelled by its title, so screen readers hear the file name.
+Toasts are `role="status"`. After Invite, focus returns to the search; after a removal, to the next row's pill; after
+Undo, to the restored row's pill.
 
 ## 7. Right-click menus
 
@@ -592,30 +615,38 @@ New keys in `public/i18n/translation-{en,vi}.json` (namespace `viewer`, `annotat
 | `account.menu` | Account menu | Menu tài khoản |
 | `account.dashboard` | Dashboard | Bảng điều khiển |
 | `account.shortcuts` | Keyboard shortcuts | Phím tắt |
-| `sharing.title` | Share | Chia sẻ |
+| `sharing.title` | Share “{{name}}” | Chia sẻ “{{name}}” |
+| `sharing.fileMeta` | {{count}} pages · Only you can change who has access | {{count}} trang · Chỉ bạn có thể thay đổi ai có quyền truy cập |
+| `sharing.inviteHint` | People you invite get an email with a link to this file. | Người bạn mời sẽ nhận email có liên kết đến tệp này. |
+| `sharing.searchHelp` | ↑ ↓ to move · Enter to add · Esc to close | ↑ ↓ để di chuyển · Enter để thêm · Esc để đóng |
+| `sharing.peopleCount` | {{count}} people | {{count}} người |
 | `sharing.addPeople` | Add people by name or email | Thêm người bằng tên hoặc email |
 | `sharing.role.edit` / `.view` / `.remove` | Can edit / Can view / Remove access | Có thể chỉnh sửa / Có thể xem / Xóa quyền truy cập |
+| `sharing.role.editDescription` / `.viewDescription` | Add and change annotations / Read and download | Thêm và sửa chú thích / Đọc và tải xuống |
 | `sharing.invite` | Invite | Mời |
 | `sharing.noResults` / `sharing.hasAccess` | No one found for “{{query}}” / Has access | Không tìm thấy ai cho “{{query}}” / Đã có quyền |
 | `sharing.removePerson` | Remove {{name}} | Bỏ {{name}} |
 | `sharing.people` | People with access | Người có quyền truy cập |
 | `sharing.you` / `sharing.owner` | (you) / Owner | (bạn) / Chủ sở hữu |
-| `sharing.restrictedHint` | Set general access to “Anyone with the link” to invite people. | Đặt quyền truy cập chung thành “Bất kỳ ai có liên kết” để mời người khác. |
+| `sharing.restrictedHint` | Choose “Anyone with the link” below to invite people. | Chọn “Bất kỳ ai có liên kết” bên dưới để mời người khác. |
 | `sharing.general` | General access | Quyền truy cập chung |
-| `sharing.restricted` / `.restrictedDescription` | Restricted / Only you can open this file. | Hạn chế / Chỉ bạn có thể mở tệp này. |
-| `sharing.anyone` / `.anyoneDescription` | Anyone with the link / Anyone with the link can open this file. Signed-out visitors can only view. | Bất kỳ ai có liên kết / Bất kỳ ai có liên kết đều có thể mở tệp này. Khách chưa đăng nhập chỉ xem được. |
-| `sharing.linkRole` | Role for people with the link | Quyền cho người có liên kết |
-| `sharing.copyLink` | Copy link | Sao chép liên kết |
+| `sharing.restricted` / `.restrictedDescription` | Restricted / Only you can open it | Hạn chế / Chỉ bạn có thể mở |
+| `sharing.anyone` / `.anyoneDescription` | Anyone with the link / Plus the people you invite | Bất kỳ ai có liên kết / Cùng những người bạn mời |
+| `sharing.whichLink` / `.viewerLink` / `.editorLink` | Which link / Viewer / Editor | Liên kết nào / Người xem / Người chỉnh sửa |
+| `sharing.viewerLinkHelp` | Anyone who opens it can view and download. | Ai mở liên kết đều có thể xem và tải xuống. |
+| `sharing.editorLinkHelp` | Signed-in people who open it can edit. Signed-out visitors can only view. | Người đã đăng nhập có thể chỉnh sửa. Khách chưa đăng nhập chỉ xem được. |
+| `sharing.copy` | Copy | Sao chép |
+| `sharing.autosaved` / `common.done` | Changes save automatically / Done | Thay đổi được lưu tự động / Xong |
 | `sharing.toast.copied` | Link copied | Đã sao chép liên kết |
 | `sharing.toast.copiedViewer` | Viewer link: anyone who opens it can view. | Liên kết xem: ai mở liên kết đều có thể xem. |
 | `sharing.toast.copiedEditor` | Editor link: signed-in people can edit, signed-out visitors can only view. | Liên kết chỉnh sửa: người đã đăng nhập có thể chỉnh sửa, khách chưa đăng nhập chỉ xem được. |
-| `sharing.toast.copyFailed` | Couldn't copy the link | Không thể sao chép liên kết |
+| `sharing.toast.copyFailed` | Couldn't copy the link. Select it and copy it by hand. | Không thể sao chép liên kết. Hãy chọn và sao chép thủ công. |
 | `sharing.toast.invited` / `.invitedMany` / `.invitedDescription` | Invited {{name}} / Invited {{count}} people / They'll get an email. | Đã mời {{name}} / Đã mời {{count}} người / Họ sẽ nhận được email. |
 | `sharing.toast.removed` / `common.undo` | Removed {{name}} / Undo | Đã xóa {{name}} / Hoàn tác |
 | `sharing.toast.changeFailed` | Couldn't change access for {{name}} | Không thể thay đổi quyền của {{name}} |
 | `sharing.toast.restricted` / `.restrictedDescription` | Sharing turned off / Only you can open this file now. | Đã tắt chia sẻ / Giờ chỉ bạn có thể mở tệp này. |
 | `sharing.restrict.title` / `.confirm` | Restrict access? / Restrict access | Hạn chế quyền truy cập? / Hạn chế quyền truy cập |
-| `sharing.restrict.description` | {{count}} people will lose access and both links will stop working. If you allow link access again, you get new links and need to invite people again. | {{count}} người sẽ mất quyền truy cập và cả hai liên kết sẽ ngừng hoạt động. Nếu cho phép truy cập bằng liên kết lại, bạn sẽ có liên kết mới và cần mời lại mọi người. |
+| `sharing.restrict.description` | {{count}} people will lose access and both links will stop working. If you turn sharing on again, you get new links and need to add people again. | {{count}} người sẽ mất quyền truy cập và cả hai liên kết sẽ ngừng hoạt động. Nếu bật chia sẻ lại, bạn sẽ có liên kết mới và cần thêm lại mọi người. |
 | `sharing.restrict.descriptionNoPeople` | Both links will stop working. | Cả hai liên kết sẽ ngừng hoạt động. |
 | `sharing.noLongerOwner` | You can no longer change sharing for this file | Bạn không còn quyền thay đổi chia sẻ của tệp này |
 | `common.done` | Done | Xong |
@@ -760,12 +791,13 @@ Shortcut labels (`Ctrl D`, `Ctrl C`, `Ctrl V`, `Del`, `Ctrl +`, `Ctrl −`) are 
 - [ ] No file outside `src/lib/pdf-engine/embedpdf` imports `@embedpdf/*`; `@pdftron/webviewer` is gone from
       `package.json`.
 - [ ] Two editors changing different annotations at the same time both keep their changes after reload.
-- [ ] Share: owner and invited people are one plain list (no box, no bordered "Owner"); invite, role changes and
+- [ ] Share: the header shows the file card (thumbnail, name, page count); owner and invited people are one plain
+      list (no box, no bordered "Owner") with role pills whose menu describes each role; invite, role changes and
       removals save at once with a toast; removal has a 5 s Undo that sends nothing.
-- [ ] Share: Restricted asks first and names how many people lose access; while Restricted, the invite row is hidden,
-      the hint shows and Copy link is disabled.
-- [ ] Share: Copy link copies the viewer or editor link per the link role and shows the "Link copied" toast (4 s)
-      saying what it allows; a blocked clipboard shows the link to copy by hand.
+- [ ] Share: General access is two radio cards; Restricted asks first and names how many people lose access; while
+      Restricted, the invite panel and link card are hidden and the dashed hint shows.
+- [ ] Share: the link card shows the link chosen by the Viewer / Editor toggle; Copy copies it and shows the "Link
+      copied" toast (4 s) saying what it allows; a blocked clipboard selects the link to copy by hand.
 - [ ] Share: the search works with arrow keys and Enter, shows a spinner, "No one found" and "Has access", never lists
       the owner; phones get a bottom sheet with a sticky footer.
 - [ ] Light and dark, English and Vietnamese, at 1440, 768 and 390 px.
@@ -802,8 +834,9 @@ tweak (Owner / Edit / View / Guest).
 | Proposed · Account menu | Section 6.4 |
 | Proposed · Keyboard shortcuts dialog | Section 6.5 |
 | Proposed · Phone: full page + account menu | Section 6.1, 6.4 |
-| Proposed · Share: invite row, people, general access, "Link copied" toast | Section 6.6 |
-| Proposed · Share: inviting people (search) | Section 6.6 |
+| Proposed · Share: file card, invite panel, people, general access, link card, "Link copied" toast | Section 6.6 |
+| Proposed · Share: inviting people (chips + search results) | Section 6.6 |
+| Proposed · Share: change or remove access (role menu, Undo toast) | Section 6.6 |
 | Proposed · Share: confirm "Restrict access" | Section 6.6 |
 | Proposed · Share on a phone (bottom sheet) | Section 6.6 |
 
