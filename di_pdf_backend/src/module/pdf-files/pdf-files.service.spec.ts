@@ -8,6 +8,8 @@ import { mockProvider } from '@/common/testing/mock-providers';
 
 import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
 import {
+  INVALID_THUMBNAIL,
+  MAX_THUMBNAIL_SIZE_BYTES,
   NO_FILE_UPLOADED,
   ONLY_PDF_ALLOWED,
   OUT_OF_STORAGE,
@@ -15,7 +17,7 @@ import {
   USER_NOT_FOUND,
 } from './pdf-files.constants';
 import { PdfFilesService } from './pdf-files.service';
-import { isPdfBuffer, PDF_UPLOAD_OPTIONS } from './pdf-upload';
+import { isPdfBuffer, PDF_UPLOAD_OPTIONS, thumbnailExtension } from './pdf-upload';
 import { PdfFile } from './schemas/pdf-file.schema';
 import { EMPTY_XFDF } from '../annotations/annotations.constants';
 import { Annotation } from '../annotations/schemas/annotation.schema';
@@ -33,6 +35,12 @@ const pdfFile = (bytes = '%PDF-1.7 body', size = 1024) =>
     originalname: 'report.pdf',
     mimetype: 'application/pdf',
   }) as Express.Multer.File;
+
+const WEBP_BYTES = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBPVP8 ')]);
+const JPEG_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0]);
+
+const image = (buffer: Buffer, mimetype: string, size = buffer.length) =>
+  ({ buffer, size, mimetype, fieldname: 'thumbnail', originalname: 'thumb' }) as Express.Multer.File;
 
 describe('PdfFilesService', () => {
   let service: PdfFilesService;
@@ -52,6 +60,7 @@ describe('PdfFilesService', () => {
     pdfFileModel = {
       create: jest.fn().mockResolvedValue({ _id: pdfId }),
       deleteOne: jest.fn().mockResolvedValue({}),
+      updateOne: jest.fn().mockResolvedValue({ modifiedCount: 1 }),
     };
     recentModel = { create: jest.fn().mockResolvedValue({}), deleteMany: jest.fn().mockResolvedValue({}) };
     annotationModel = { create: jest.fn().mockResolvedValue({}), deleteMany: jest.fn().mockResolvedValue({}) };
@@ -132,6 +141,67 @@ describe('PdfFilesService', () => {
       expect(annotationModel.deleteMany).toHaveBeenCalledWith({ pdfId });
       expect(userModel.updateOne).toHaveBeenCalled();
     });
+
+    it('writes openedAt on the Recent entry', async () => {
+      await service.uploadPdf(pdfFile(), userId, dto);
+      expect(recentModel.create).toHaveBeenCalledWith(expect.objectContaining({ openedAt: expect.any(Date) }));
+    });
+
+    it('stores a valid preview at thumbnails/<fileId>.<ext>, outside the quota', async () => {
+      await service.uploadPdf(pdfFile(undefined, 2048), userId, dto, image(WEBP_BYTES, 'image/webp'));
+
+      const key = `thumbnails/${pdfId.toString()}.webp`;
+      expect(aws.uploadFile).toHaveBeenCalledWith(key, WEBP_BYTES, 'image/webp');
+      expect(pdfFileModel.updateOne).toHaveBeenCalledWith({ _id: pdfId }, { $set: { thumbnailPath: key } });
+      expect(userModel.findOneAndUpdate.mock.calls[0][1]).toEqual({ $inc: { usedStorage: 2048 } });
+    });
+
+    it('ignores a preview whose bytes are not the claimed type, and still uploads', async () => {
+      await expect(
+        service.uploadPdf(pdfFile(), userId, dto, image(Buffer.from('<svg/>'), 'image/webp')),
+      ).resolves.toBeDefined();
+      expect(aws.uploadFile).toHaveBeenCalledTimes(1);
+      expect(pdfFileModel.updateOne).not.toHaveBeenCalled();
+    });
+
+    it('still uploads when the preview cannot be stored', async () => {
+      aws.uploadFile.mockResolvedValueOnce({}).mockRejectedValueOnce(new Error('S3 down'));
+      await expect(service.uploadPdf(pdfFile(), userId, dto, image(JPEG_BYTES, 'image/jpeg'))).resolves.toBeDefined();
+      expect(pdfFileModel.updateOne).not.toHaveBeenCalled();
+    });
+
+    it('deletes the stored preview when a later step fails', async () => {
+      pdfFileModel.updateOne.mockRejectedValue(new Error('db down'));
+      await expect(service.uploadPdf(pdfFile(), userId, dto, image(JPEG_BYTES, 'image/jpeg'))).rejects.toThrow(
+        'db down',
+      );
+      expect(aws.deleteFile).toHaveBeenCalledWith(`thumbnails/${pdfId.toString()}.jpg`);
+    });
+  });
+
+  describe('setThumbnail', () => {
+    it('stores the preview of a file that has none', async () => {
+      const file = { _id: pdfId, thumbnailPath: null };
+      await expect(service.setThumbnail(file as never, image(JPEG_BYTES, 'image/jpeg'))).resolves.toEqual({
+        thumbnail: true,
+      });
+      expect(aws.uploadFile).toHaveBeenCalledWith(`thumbnails/${pdfId.toString()}.jpg`, JPEG_BYTES, 'image/jpeg');
+    });
+
+    it('keeps an existing preview', async () => {
+      const file = { _id: pdfId, thumbnailPath: 'thumbnails/x.webp' };
+      await expect(service.setThumbnail(file as never, image(JPEG_BYTES, 'image/jpeg'))).resolves.toEqual({
+        thumbnail: false,
+      });
+      expect(aws.uploadFile).not.toHaveBeenCalled();
+    });
+
+    it('refuses an invalid image', async () => {
+      const file = { _id: pdfId, thumbnailPath: null };
+      await expect(service.setThumbnail(file as never, image(Buffer.from('GIF89a'), 'image/gif'))).rejects.toThrow(
+        INVALID_THUMBNAIL,
+      );
+    });
   });
 
   describe('renameFile', () => {
@@ -164,6 +234,11 @@ describe('PdfFilesService', () => {
       expect(userModel.updateOne).toHaveBeenCalled();
     });
 
+    it('deletes the preview too', async () => {
+      await service.deleteFile({ ...file, thumbnailPath: 'thumbnails/x.webp' } as never);
+      expect(aws.deleteFile).toHaveBeenCalledWith('thumbnails/x.webp');
+    });
+
     it('does not touch the quota when the size is unknown', async () => {
       await service.deleteFile({ ...file, fileSize: undefined } as never);
       expect(userModel.updateOne).not.toHaveBeenCalled();
@@ -186,5 +261,25 @@ describe('pdf-upload', () => {
 
     filter({}, { mimetype: 'application/pdf' } as Express.Multer.File, callback);
     expect(callback).toHaveBeenLastCalledWith(null, true);
+  });
+});
+
+describe('thumbnailExtension', () => {
+  it('accepts WebP and JPEG whose bytes match the type', () => {
+    expect(thumbnailExtension(image(WEBP_BYTES, 'image/webp'))).toBe('webp');
+    expect(thumbnailExtension(image(JPEG_BYTES, 'image/jpeg'))).toBe('jpg');
+  });
+
+  it('refuses other types, mismatched bytes and images over 100 KB', () => {
+    expect(thumbnailExtension(image(JPEG_BYTES, 'image/png'))).toBeUndefined();
+    expect(thumbnailExtension(image(JPEG_BYTES, 'image/webp'))).toBeUndefined();
+    expect(thumbnailExtension(image(JPEG_BYTES, 'image/jpeg', MAX_THUMBNAIL_SIZE_BYTES + 1))).toBeUndefined();
+    expect(thumbnailExtension(undefined)).toBeUndefined();
+  });
+
+  it('drops a preview of another type in Multer instead of failing the upload', () => {
+    const callback = jest.fn();
+    PDF_UPLOAD_OPTIONS.fileFilter!({}, { fieldname: 'thumbnail', mimetype: 'image/png' } as never, callback);
+    expect(callback).toHaveBeenCalledWith(null, false);
   });
 });

@@ -44,6 +44,10 @@ export class PdfFile {
   @Prop()
   storagePath: string;
 
+  /** S3 key of the first-page preview (`thumbnails/<fileId>.<ext>`), if one was sent. Not counted in `usedStorage`. */
+  @Prop({ type: String, default: null })
+  thumbnailPath: string | null;
+
   @Prop()
   type: FileType;
 
