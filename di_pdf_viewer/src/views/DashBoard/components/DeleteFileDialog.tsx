@@ -22,7 +22,7 @@ export function DeleteFileDialog({ row, isBusy, onCancel, onConfirm }: DeleteFil
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{t('dashboard.delete.title')}</AlertDialogTitle>
-          <AlertDialogDescription>{t('dashboard.delete.description', { name: row?.filename })}</AlertDialogDescription>
+          <AlertDialogDescription>{t('dashboard.delete.description', { name: row?.fileName })}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isBusy}>{t('common.cancel')}</AlertDialogCancel>

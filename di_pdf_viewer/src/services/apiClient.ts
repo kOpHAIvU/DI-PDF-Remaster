@@ -41,12 +41,18 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const token = getToken();
 
   if (auth && token) headers.Authorization = `Bearer ${token}`;
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  // FormData sets its own multipart Content-Type (with the boundary); everything else is sent as JSON.
+  const isForm = body instanceof FormData;
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
+
+  let requestBody: BodyInit | undefined;
+  if (isForm) requestBody = body;
+  else if (body !== undefined) requestBody = JSON.stringify(body);
 
   const res = await fetch(buildUrl(path, query), {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: requestBody,
     signal,
   });
   const payload = await parseJson(res);

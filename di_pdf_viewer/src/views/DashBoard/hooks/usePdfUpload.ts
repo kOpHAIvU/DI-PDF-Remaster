@@ -6,6 +6,7 @@ import { ApiError } from '~/services/apiClient';
 import { PDF_ERROR } from '~/services/constants';
 import { pdfService } from '~/services/pdfService';
 import { isPasswordProtectedPdf, isValidUploadFile } from '~/utils/file';
+import { renderPdfThumbnail } from '~/utils/thumbnail';
 
 const WARNING_MS = 2000;
 const SUCCESS_MS = 1000;
@@ -58,7 +59,9 @@ export function usePdfUpload(onUploaded: () => void) {
 
       setIsUploading(true);
       try {
-        await pdfService.upload(file);
+        // Best effort: without a preview the file still uploads and the Dashboard shows the fallback icon.
+        const thumbnail = await renderPdfThumbnail(file);
+        await pdfService.upload(file, thumbnail);
         showSuccessToast(onUploaded);
       } catch (error) {
         console.error('Upload failed:', error);

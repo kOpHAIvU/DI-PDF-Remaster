@@ -67,13 +67,34 @@
     "fromLocalFile": "From local file",
     "fromGoogleDrive": "From Google Drive",
     "fileName": "File name",
-    "documentOwner": "Document Owner",
-    "lastUpdated": "Last Updated",
+    "yourAccess": "Your access",
+    "sharing": "Sharing",
+    "lastOpened": "Last opened",
+    "openedAt": "Opened {{time}}",
+    "fileSize": "Size",
+    "sortBy": "Sort by {{field}}",
+    "ownedBy": "Owned by {{name}}",
+    "access": {
+      "owner": "Owner",
+      "edit": "Can edit",
+      "view": "Can view"
+    },
+    "share": {
+      "private": "Private",
+      "link": "Anyone with the link",
+      "people_one": "{{count}} person",
+      "people_other": "{{count}} people"
+    },
+    "view": {
+      "label": "View",
+      "grid": "Grid",
+      "list": "List"
+    },
     "noDocsFound": "There is no document found",
     "errors": {
-      "invalidFile": "Please ensure the upload file is not more than 20MB and in .pdf format.",
+      "invalidFile": "Please ensure the upload file is not more than 1 MB and in .pdf format.",
       "passwordProtected": "Please ensure the upload file does not require any password.",
-      "outOfStorage": "You have used up all 1GB of space.",
+      "outOfStorage": "You have used up all 5 MB of space.",
       "driveTokenMissing": "Google Drive access token not found.",
       "driveLoadFailed": "Failed to load file from Google Drive.",
       "uploadFailed": "The file could not be uploaded. Please try again."

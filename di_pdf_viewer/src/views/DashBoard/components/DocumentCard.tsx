@@ -1,0 +1,55 @@
+import { Card, Text } from '@vulh/dsys';
+import Link from 'next/link';
+
+import { ROUTES } from '~/constants/routes';
+import { useTranslation } from '~/hooks/useTranslation';
+import { ACCESS } from '~/services/types';
+import { formatBytes } from '~/utils/file';
+
+import { AccessBadge } from './AccessBadge';
+import { DocumentActionsMenu } from './DocumentActionsMenu';
+import { DocumentPreview } from './DocumentPreview';
+import { LastOpened } from './LastOpened';
+import { SharingSummary } from './SharingSummary';
+import { DocumentCardProps } from './types';
+
+/**
+ * One file in the grid. The file name is a link stretched over the whole card, so the card opens the file on click
+ * and Enter; the ⋮ menu and the access badge sit above it.
+ */
+export function DocumentCard({ row, onOpen, onRename, onDelete, onRemoveFromRecent }: DocumentCardProps) {
+  const { i18n } = useTranslation();
+
+  return (
+    <Card className="group relative gap-0 overflow-hidden py-0 transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-md">
+      <DocumentPreview src={row.thumbnailUrl} variant="card" className="border-b" />
+      <DocumentActionsMenu
+        row={row}
+        isOwner={row.access === ACCESS.OWNER}
+        onOpen={onOpen}
+        onRename={onRename}
+        onDelete={onDelete}
+        onRemoveFromRecent={onRemoveFromRecent}
+        className="absolute top-2 right-2 z-10 size-8 bg-card/80 backdrop-blur-xs hover:bg-card"
+      />
+      <div className="flex min-w-0 flex-col gap-1 p-3">
+        <Link
+          href={ROUTES.FILE.detail(row.fileId)}
+          title={row.fileName}
+          className="truncate text-sm font-medium outline-none after:absolute after:inset-0 after:content-['']"
+        >
+          {row.fileName}
+        </Link>
+        <Text variant="muted" size="xs" className="truncate">
+          {formatBytes(row.fileSize, i18n.language)}
+          {row.openedAt && ' · '}
+          <LastOpened openedAt={row.openedAt} withPrefix />
+        </Text>
+        <div className="mt-1 flex min-w-0 items-center justify-between gap-2">
+          <SharingSummary sharing={row.sharing} />
+          <AccessBadge row={row} className="shrink-0" />
+        </div>
+      </div>
+    </Card>
+  );
+}

@@ -27,9 +27,12 @@ import { useInfiniteScroll } from '~/hooks/useInfiniteScroll';
 import { useTranslation } from '~/hooks/useTranslation';
 
 import { DeleteFileDialog } from './components/DeleteFileDialog';
+import { DocumentGrid } from './components/DocumentGrid';
 import { DocumentTable } from './components/DocumentTable';
+import { RecentToolbar } from './components/RecentToolbar';
 import { RenameFileDialog } from './components/RenameFileDialog';
 import { useDocumentActions } from './hooks/useDocumentActions';
+import { useDocumentView } from './hooks/useDocumentView';
 import { useGoogleDrivePicker } from './hooks/useGoogleDrivePicker';
 import { usePdfUpload } from './hooks/usePdfUpload';
 import { useRecentDocuments } from './hooks/useRecentDocuments';
@@ -46,6 +49,7 @@ function DashBoard() {
   const [isDragging, setIsDragging] = useState(false);
 
   const documents = useRecentDocuments(isAuthenticated);
+  const { view, setView } = useDocumentView();
   const storage = useStorageUsage(isAuthenticated);
   const { reload: reloadDocuments } = documents;
   const { reload: reloadStorage } = storage;
@@ -141,16 +145,36 @@ function DashBoard() {
       {documents.isEmpty ? (
         <DocsEmpty handleLocalClick={openLocalPicker} handleDriveClick={openDrivePicker} />
       ) : (
-        <DocumentTable
-          rows={documents.rows}
-          isLoading={documents.isLoading}
-          isDesc={documents.isDesc}
-          onToggleSort={documents.toggleSort}
-          onOpen={goToFile}
-          onRename={actions.startRename}
-          onDelete={actions.startDelete}
-          onRemoveFromRecent={actions.removeFromRecent}
-        />
+        <>
+          <RecentToolbar
+            isDesc={documents.isDesc}
+            onToggleSort={documents.toggleSort}
+            view={view}
+            onViewChange={setView}
+          />
+          {/* Switching view re-renders the same rows: no refetch, the scroll position stays. */}
+          {view === 'grid' ? (
+            <DocumentGrid
+              rows={documents.rows}
+              isLoading={documents.isLoading}
+              onOpen={goToFile}
+              onRename={actions.startRename}
+              onDelete={actions.startDelete}
+              onRemoveFromRecent={actions.removeFromRecent}
+            />
+          ) : (
+            <DocumentTable
+              rows={documents.rows}
+              isLoading={documents.isLoading}
+              isDesc={documents.isDesc}
+              onToggleSort={documents.toggleSort}
+              onOpen={goToFile}
+              onRename={actions.startRename}
+              onDelete={actions.startDelete}
+              onRemoveFromRecent={actions.removeFromRecent}
+            />
+          )}
+        </>
       )}
       <div ref={loadMoreRef} className="mt-4 h-8" />
 

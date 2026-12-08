@@ -67,13 +67,34 @@
     "fromLocalFile": "Từ tập tin trên máy",
     "fromGoogleDrive": "Từ Google Drive",
     "fileName": "Tên tập tin",
-    "documentOwner": "Chủ sở hữu tập tin",
-    "lastUpdated": "Cập nhật lần cuối",
+    "yourAccess": "Quyền của bạn",
+    "sharing": "Chia sẻ",
+    "lastOpened": "Mở gần đây",
+    "openedAt": "Đã mở {{time}}",
+    "fileSize": "Dung lượng",
+    "sortBy": "Sắp xếp theo {{field}}",
+    "ownedBy": "Chủ sở hữu: {{name}}",
+    "access": {
+      "owner": "Chủ sở hữu",
+      "edit": "Có thể chỉnh sửa",
+      "view": "Chỉ xem"
+    },
+    "share": {
+      "private": "Riêng tư",
+      "link": "Bất kỳ ai có đường liên kết",
+      "people_one": "{{count}} người",
+      "people_other": "{{count}} người"
+    },
+    "view": {
+      "label": "Chế độ xem",
+      "grid": "Lưới",
+      "list": "Danh sách"
+    },
     "noDocsFound": "Không tìm thấy tài liệu nào",
     "errors": {
-      "invalidFile": "Hãy đảm bảo file không quá 20MB và ở định dạng pdf.",
+      "invalidFile": "Hãy đảm bảo file không quá 1 MB và ở định dạng pdf.",
       "passwordProtected": "Hãy đảm bảo tài liệu tải lên không yêu cầu mật khẩu.",
-      "outOfStorage": "Bạn đã sử dụng hết 1GB dữ liệu.",
+      "outOfStorage": "Bạn đã sử dụng hết 5 MB dữ liệu.",
       "driveTokenMissing": "Không tìm thấy mã truy cập Google Drive.",
       "driveLoadFailed": "Không thể tải tập tin từ Google Drive.",
       "uploadFailed": "Không thể tải tập tin lên. Vui lòng thử lại."

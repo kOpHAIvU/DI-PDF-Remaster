@@ -1,10 +1,11 @@
-import { RecentDocument } from '~/services/types';
+import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
-export interface DocumentTableProps {
-  rows: RecentDocument[];
-  isLoading: boolean;
-  isDesc: boolean;
-  onToggleSort: () => void;
+import { RecentDocument, RecentSharing } from '~/services/types';
+
+export type DocumentView = 'grid' | 'list';
+
+/** Row actions shared by the grid and the list. */
+export interface DocumentRowActions {
   onOpen: (fileId: string) => void;
   /** Owner only. */
   onRename: (row: RecentDocument) => void;
@@ -14,13 +15,61 @@ export interface DocumentTableProps {
   onRemoveFromRecent: (row: RecentDocument) => void;
 }
 
-export interface DocumentActionsMenuProps {
+export interface DocumentGridProps extends DocumentRowActions {
+  rows: RecentDocument[];
+  isLoading: boolean;
+}
+
+export interface DocumentTableProps extends DocumentGridProps {
+  isDesc: boolean;
+  onToggleSort: () => void;
+}
+
+export interface DocumentCardProps extends DocumentRowActions {
+  row: RecentDocument;
+}
+
+export interface DocumentPreviewProps {
+  src: string | null;
+  /** `card`: the grid's page image; `thumb`: the list's 32×44 thumbnail. */
+  variant: 'card' | 'thumb';
+  className?: string;
+}
+
+export interface AccessBadgeProps {
+  row: RecentDocument;
+  className?: string;
+}
+
+export interface AccessBadgeStyle {
+  icon: IconDefinition;
+  variant: 'default' | 'secondary' | 'outline';
+  labelKey: string;
+}
+
+export interface SharingSummaryProps {
+  sharing: RecentSharing;
+  className?: string;
+}
+
+export interface LastOpenedProps {
+  openedAt: string | null;
+  /** Prefix with "Opened …" (card) instead of the bare time (list column). */
+  withPrefix?: boolean;
+  className?: string;
+}
+
+export interface RecentToolbarProps {
+  isDesc: boolean;
+  onToggleSort: () => void;
+  view: DocumentView;
+  onViewChange: (view: DocumentView) => void;
+}
+
+export interface DocumentActionsMenuProps extends DocumentRowActions {
   row: RecentDocument;
   isOwner: boolean;
-  onOpen: (fileId: string) => void;
-  onRename: (row: RecentDocument) => void;
-  onDelete: (row: RecentDocument) => void;
-  onRemoveFromRecent: (row: RecentDocument) => void;
+  className?: string;
 }
 
 export interface RenameFileDialogProps {

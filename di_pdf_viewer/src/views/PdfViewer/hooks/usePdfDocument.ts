@@ -4,7 +4,9 @@ import { ApiError } from '~/services/apiClient';
 import { PDF_ERROR } from '~/services/constants';
 import { pdfService } from '~/services/pdfService';
 import { PdfData } from '~/services/types';
+import { canEditDocument } from '~/utils/access';
 import { deletePDF, getPDFWithAnnotations, savePDFWithAnnotations, updateXFDF } from '~/utils/indexedDB';
+import { renderPdfThumbnail } from '~/utils/thumbnail';
 
 export type PdfStatus = 'loading' | 'ready' | 'not-found' | 'no-permission';
 
@@ -14,6 +16,16 @@ export type PdfStatus = 'loading' | 'ready' | 'not-found' | 'no-permission';
  * The server's XFDF is the source of truth (collaborators may have saved since our last visit);
  * it is written back to IndexedDB so the cache stays in sync.
  */
+/** Renders and sends the Dashboard preview of a file that has none. Never surfaces an error: it's cosmetic. */
+async function backfillThumbnail(pdfId: string, blob: Blob) {
+  try {
+    const thumbnail = await renderPdfThumbnail(blob);
+    if (thumbnail) await pdfService.uploadThumbnail(pdfId, thumbnail);
+  } catch (error) {
+    console.warn('Preview backfill failed:', error);
+  }
+}
+
 export function usePdfDocument(pdfId: string | undefined, shared: string | null) {
   const [status, setStatus] = useState<PdfStatus>('loading');
   const [pdfData, setPdfData] = useState<PdfData | null>(null);
@@ -42,6 +54,9 @@ export function usePdfDocument(pdfId: string | undefined, shared: string | null)
         setInitialXfdf(xfdf);
         setFile({ blob: stored.file, fileName: stored.fileName });
         setStatus('ready');
+
+        // Files uploaded before previews existed get one the first time an Owner or Edit user opens them.
+        if (!pdf.hasThumbnail && canEditDocument(pdf.access)) void backfillThumbnail(pdf._id, stored.file);
       } catch (error) {
         console.error('Error fetching PDF:', error);
         if (cancelled) return;

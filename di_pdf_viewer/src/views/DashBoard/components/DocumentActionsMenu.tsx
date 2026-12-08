@@ -30,6 +30,7 @@ export function DocumentActionsMenu({
   onRename,
   onDelete,
   onRemoveFromRecent,
+  className,
 }: DocumentActionsMenuProps) {
   const { t } = useTranslation();
 
@@ -39,8 +40,9 @@ export function DocumentActionsMenu({
         <Button
           variant="ghost"
           size="icon"
-          aria-label={t('dashboard.actions.menu', { name: row.filename })}
-          // The row itself opens the file on click.
+          className={className}
+          aria-label={t('dashboard.actions.menu', { name: row.fileName })}
+          // The row or card itself opens the file on click.
           onClick={(event) => event.stopPropagation()}
         >
           <Icon icon={faEllipsisVertical} />

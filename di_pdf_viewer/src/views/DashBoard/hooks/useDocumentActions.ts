@@ -39,7 +39,7 @@ export function useDocumentActions(onChanged: () => void) {
     async (fileName: string) => {
       if (!renaming) return;
       const trimmed = fileName.trim();
-      if (!trimmed || trimmed === renaming.filename) {
+      if (!trimmed || trimmed === renaming.fileName) {
         setRenaming(null);
         return;
       }
