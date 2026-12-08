@@ -8,7 +8,7 @@ import { RenderLayer, renderPlugin } from '@embedpdf/react/render';
 import { DocumentGate, useDocuments, Viewer } from '@embedpdf/react/runtime';
 import { SelectionLayer, selectionPlugin } from '@embedpdf/react/selection';
 import { Stage, stagePlugin, useStage } from '@embedpdf/react/stage';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { ARROW_LINE_ENDINGS } from '../constants';
 import { PdfEngineViewProps } from '../types';
@@ -33,20 +33,18 @@ function EngineBridge({
   const readOnlyRef = useRef(readOnly);
   readOnlyRef.current = readOnly;
 
-  const facade = useMemo(
-    () =>
-      container.current
-        ? createEngine({ annotation, stage, history, interaction, documents, container: container.current })
-        : null,
-    [annotation, stage, history, interaction, documents, container],
-  );
+  const [facade, setFacade] = useState<ReturnType<typeof createEngine> | null>(null);
 
+  // Built and destroyed in the same effect, so a re-run (Strict Mode, a new capability) never leaves the app holding
+  // a facade whose listeners are gone.
   useEffect(() => {
-    if (!facade) return undefined;
-    facade.setReadOnly(readOnlyRef.current);
-    onReadyRef.current(facade);
-    return () => facade.destroy();
-  }, [facade]);
+    if (!container.current) return undefined;
+    const next = createEngine({ annotation, stage, history, interaction, documents, container: container.current });
+    next.setReadOnly(readOnlyRef.current);
+    setFacade(next);
+    onReadyRef.current(next);
+    return () => next.destroy();
+  }, [annotation, stage, history, interaction, documents, container]);
 
   useEffect(() => {
     facade?.setReadOnly(readOnly);
