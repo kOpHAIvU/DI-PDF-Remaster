@@ -9,6 +9,7 @@ change the viewer, follow this file, and update it in the same PR if the design 
 | **Status** | Proposed, not implemented. Section 5 describes the viewer as built today; sections 6–11 are the changes. New tools ship in two phases (section 11.1) |
 | **Wireframe** | "PDF Viewer & Annotations wireframe" design canvas (claude.ai artifact `3a8cv6ErSu6j342CLxsAXk`, owner's account): page **As built** and page **Proposed** |
 | **Behaviour and edge cases** | [viewer-and-annotations.md](../viewer-and-annotations.md), [file-roles-scenarios.md](../file-roles-scenarios.md), [collaboration-and-caching.md](../collaboration-and-caching.md) |
+| **PDF engine** | [pdf-engine-decision.md](./pdf-engine-decision.md): EmbedPDF behind our facade `@/lib/pdf-engine` replaces Apryse WebViewer. Sections 6–16 use the facade's names; section 5 (as built) keeps WebViewer's |
 | **Design rules** | `.claude/skills/ui-ux-design`, `unslop` (polish mode), `web-design-guidelines` |
 
 **Which source wins.** Code is what ships, this spec is the agreed design, the canvas is the sketch it came from.
@@ -22,6 +23,8 @@ this spec, this spec wins (section 15 lists the known differences).
 | Part | File(s) | Wireframe board(s) |
 |---|---|---|
 | Page shell | `src/views/PdfViewer/index.tsx` | As built: Owner · default |
+| **New:** PDF engine facade (EmbedPDF adapter, keymap) | `src/lib/pdf-engine/` (replaces `hooks/useWebViewer.ts`) | — |
+| **New:** per-annotation storage, batch save, resources | `di_pdf_backend/src/module/annotations` | — |
 | **New:** full-page route layout (no app header) | `src/app/(viewer)/file/[id]` (moved out of `(main)`) | Proposed: Full page |
 | **New:** viewer header with status, presence and avatar | `components/ViewerHeader.tsx` | Proposed: every board |
 | **New:** account menu (shared with the app header) | `~/components/AccountMenu` (new, extracted from `Header`) | Proposed: Account menu, Phone full page |
@@ -83,7 +86,7 @@ dsys 0.3.2 (`dsys/styles/tokens.css`), light and dark through the `.dark` class.
 | "View only" badge | `Badge variant="secondary"` | `oklch(0.97 0 0)` | `oklch(0.269 0 0)` |
 | Presence avatars (phase 2) | `bg-primary`, `bg-chart-2`, `bg-muted` | `oklch(0.511 0.262 276.966)`, `oklch(0.6 0.118 184.704)` | `oklch(0.673 0.182 276.935)`, `oklch(0.696 0.17 162.48)` |
 | Phone sheet backdrop | `bg-overlay` | `oklch(0 0 0 / 50%)` | `oklch(0 0 0 / 70%)` |
-| Document area | WebViewer theme (`UI.setTheme`) | WebViewer light | WebViewer dark |
+| Document area (around the pages; pages stay white) | `bg-muted` | `oklch(0.97 0 0)` | `oklch(0.269 0 0)` |
 | Radius | `rounded-md` controls and menus, `rounded-xl` cards and viewer frame | `--radius` = 10 px | same |
 
 ## 4. Typography
@@ -127,7 +130,7 @@ Reference for the parts this spec keeps. Measurements at 1440 × 900.
   `DashBoardLayout`), so the app `Header` (logo, theme, language, greeting, avatar) is not drawn. The page is
   `h-dvh flex flex-col bg-background`.
 - **Viewer header** 56 px (`h-14 border-b bg-card px-3`, `px-2` on phones), then the document area fills the rest
-  (`flex-1`), edge to edge: no outer `rounded-xl` card, no frame margin. WebViewer's background shows around the page.
+  (`flex-1`), edge to edge: no outer `rounded-xl` card, no frame margin. The engine's viewport fills it on `bg-muted`.
 - The zoom and page bar floats over the document, centred, `bottom-2`; the tool rail floats at `left-3 top-3` (11.2).
 - Loading, not found and no permission keep their screens, but full page too (no app header); NoPermission and
   NotFound get their own "Go to dashboard" button.
@@ -193,17 +196,15 @@ listed in 11.2.
 
 ## 7. Right-click menus
 
-Replaces nothing: WebViewer's own context menu stays disabled (`contextMenuPopup`), and today the app shows no menu
-at all.
+New: today the app shows no menu at all. The engine has no context menu of its own; the app draws it.
 
 ### 7.1 Logic
 
-1. Listen to `contextmenu` on WebViewer's document (inside its iframe / shadow root, not a React wrapper:
-   events from inside WebViewer may not reach the app's DOM). Always `preventDefault()` on the page area so the
-   browser menu does not show.
-2. Find the target with `annotationManager.getAnnotationByMouseEvent(event)`.
+1. Listen to `contextmenu` on the engine's viewport element (same DOM as the app; no iframe). Always
+   `preventDefault()` on the page area so the browser menu does not show.
+2. Find the target with `engine.hitTest(event.clientX, event.clientY)`: an annotation id, or a page and point.
 3. Close any open toolbar panel and style editor (principle 2).
-4. **On an annotation, Owner / Edit:** select it (`annotationManager.selectAnnotation`), then open the annotation
+4. **On an annotation, Owner / Edit:** select it (`engine.select([id])`), then open the annotation
    menu (7.2) at the pointer.
 5. **On an annotation, View / Guest:** treat it as the page (7.4): no edit actions.
 6. **On empty page area:** keep the current selection cleared and open the page menu (6.3 for Owner / Edit, 6.4 for
@@ -223,10 +224,10 @@ at all.
 | Edit style… | `faPalette` | — | Opens the anchored style editor (section 8) for this annotation. For a note: **Open note** (`faNoteSticky` (regular)) opens the note popover (11.6) instead |
 | Copy text | `faCopy` | — | Text markups only (11.4): copies the text under the markup |
 | Duplicate | `faClone` | Ctrl D | Copy offset by 10 pt down-right, selected after creation |
-| Copy | `faCopy` | Ctrl C | Copies the annotation (XFDF) to an app clipboard |
+| Copy | `faCopy` | Ctrl C | Copies the annotation (its stored row) to an app clipboard |
 | — separator — | | | |
-| Bring to front | `faAnglesUp` | — | `annotationManager.bringToFront` |
-| Send to back | `faAnglesDown` | — | `annotationManager.bringToBack` |
+| Bring to front | `faAnglesUp` | — | `engine.reorder(id, 'front')` |
+| Send to back | `faAnglesDown` | — | `engine.reorder(id, 'back')` |
 | — separator — | | | |
 | Delete | `faTrashCan` | Del | `DropdownMenuItem variant="destructive"`; deletes and shows the undo toast (9.4) |
 
@@ -272,7 +273,7 @@ heights are about 260 px and 370 px). They also open over a shape the moment it 
 
 ### 8.1 When it opens
 
-- Single click on an annotation with the Pan / select tool, or "Edit style…" from a menu.
+- Single click on an annotation with the Select tool, or "Edit style…" from a menu.
 - **Not** right after drawing: a newly created annotation is selected without opening the editor.
 - Never together with a toolbar panel or a menu.
 
@@ -315,7 +316,7 @@ width.
 ### 9.2 Leaving with unsaved work
 
 - `beforeunload` warning while the state is Unsaved, Saving or Failed.
-- On `pagehide` / `visibilitychange` to hidden: send the pending XFDF with `fetch(…, { keepalive: true })`.
+- On `pagehide` / `visibilitychange` to hidden: send the pending batch (11.9) with `fetch(…, { keepalive: true })`.
 
 ### 9.3 Download failure
 
@@ -336,9 +337,9 @@ Save and tools are explained. The meta line under it says "Owned by {{name}}".
 
 | # | Change | Why |
 |---|---|---|
-| 10.1 | Delete (WebViewer's `delete` hotkey, added to `ALLOWED_HOTKEYS`) and Backspace (app handler) delete the selected annotation | Today the key does nothing |
+| 10.1 | Delete (the engine's own binding) and Backspace (app keymap) delete the selected annotation | Today the key does nothing |
 | 10.2 | New free-text default opacity 100 % (frame fill keeps its own colour) | At 50 % the text itself is faded |
-| 10.3 | The active tool is always visible and Select returns to Pan: done by the tool rail (section 11.2) | Closing a panel leaves the tool on with no sign |
+| 10.3 | The active tool is always visible and Select returns to `select`: done by the tool rail (section 11.2) | Closing a panel leaves the tool on with no sign |
 | 10.4 | Font size: presets 8–72 pt plus a number input (1–512) instead of 513 entries including `0pt` | Hard to use, `0pt` is invalid |
 | 10.5 | Swatch `aria-label`s are colour names ("No colour", "Black", "Red", "Blue", "Teal", "Yellow", "Light blue", "White") | Screen readers read `rgba(...)` today |
 
@@ -350,19 +351,21 @@ tool rail that has room for them.
 
 ### 11.1 Scope and phases
 
-| Tool | WebViewer tool(s) | Phase |
+| Tool | Facade `ToolId` (PDF annotation subtype) | Phase |
 |---|---|---|
-| Select | `Pan` (as today), `AnnotationEdit` when an annotation is clicked | 1 |
-| Highlight (text markup) | `AnnotationCreateTextHighlight`, `…TextUnderline`, `…TextStrikeout`, `…TextSquiggly` | 1 |
-| Draw | `AnnotationCreateFreeHand`, `AnnotationCreateFreeHandHighlight`, `AnnotationEraserTool` | 1 |
-| Shape | as today (Rectangle, Ellipse, Polygon, Line, Arrow) | — |
-| Text | as today (`AnnotationCreateFreeText`) | — |
-| Note | `AnnotationCreateSticky` | 1 |
-| Sign | `AnnotationCreateSignature` (ink or image, from the app's own dialog) | 1 |
-| Stamp | `AnnotationCreateRubberStamp`, `AnnotationCreateStamp` (image) | 2 |
+| Select | `select` (pan, and select on click) | 1 |
+| Highlight (text markup) | `highlight`, `underline`, `strikeout`, `squiggly` (Highlight, Underline, StrikeOut, Squiggly) | 1 |
+| Draw | `pen`, `highlighterPen` (Ink; the highlighter uses multiply blending), `eraser` (app logic: deletes whole Ink strokes it crosses) | 1 |
+| Shape | `rectangle`, `ellipse`, `polygon`, `line`, `arrow` (Square, Circle, Polygon, Line) | 1 (move to the engine) |
+| Text | `text` (FreeText) | 1 (move to the engine) |
+| Note | `note` (Text, the sticky note) | 1 |
+| Sign | `signature` (Stamp with the signature image, from the app's own dialog) | 1 |
+| Stamp | `stamp` (preset stamps), `imageStamp` (Stamp with an uploaded image) | 2 |
 
-Not planned: redaction, measurement and form fields (separately licensed WebViewer features), comment threads
-(section 16).
+Shape and Text exist today on WebViewer; with the engine change (see
+[pdf-engine-decision.md](./pdf-engine-decision.md)) they are rebuilt on the facade in phase 1, looking as in 11.2.
+
+Not planned: redaction, measurement and form fields, comment threads (section 16).
 
 ### 11.2 Tool rail
 
@@ -381,28 +384,28 @@ Not planned: redaction, measurement and form fields (separately licensed WebView
 - **Phones (below `sm`):** the rail becomes a horizontal strip (`absolute inset-x-2 bottom-16`, items 40 × 40,
   scrolls sideways), and the panel docks above it full width (`inset-x-2`), showing only its first two sections.
 - **Read-only:** no rail (as today's toolbar).
-- **Shortcuts.** Checked against WebViewer 11.4.0 (the version in the lockfile): its `UI.hotkeys.Keys` and the
-  key-to-tool map in `webviewer-ui.min.js`. Tool keys are WebViewer's defaults and only need adding to
-  `ALLOWED_HOTKEYS`:
+- **Shortcuts.** The app's own keymap (`src/lib/pdf-engine/keymap.ts`); the engine binds only Delete and Esc. Keys
+  follow common PDF-editor conventions, so people coming from Acrobat-style tools find them where they expect. Tool
+  keys work while focus is on the document, never in a text field:
 
-  | Key | WebViewer tool | Rail item |
+  | Key | `ToolId` | Rail item |
   |---|---|---|
-  | P | `Pan` | Select |
-  | Esc | `AnnotationEdit` | Select (cancels the active tool) |
-  | H / U / K / G | `AnnotationCreateText{Highlight,Underline,Strikeout,Squiggly}` | Highlight |
-  | F | `AnnotationCreateFreeHand` | Draw (pen) |
-  | E | `AnnotationEraserTool` | Draw (eraser) |
-  | R / O / L / A | `AnnotationCreate{Rectangle,Ellipse,Line,Arrow}` | Shape (as today) |
-  | T | `AnnotationCreateFreeText` | Text |
-  | N | `AnnotationCreateSticky` | Note |
-  | S | `AnnotationCreateSignature` | Sign |
-  | Q | `AnnotationCreateRubberStamp` | Stamp (preset stamps) |
-  | I | `AnnotationCreateStamp` | Stamp (image) |
+  | P | `select` | Select |
+  | Esc | `select` (cancels the active tool, then clears the selection) | Select |
+  | H / U / K / G | `highlight` / `underline` / `strikeout` / `squiggly` | Highlight |
+  | F | `pen` | Draw (pen) |
+  | E | `eraser` | Draw (eraser) |
+  | R / O / L / A | `rectangle` / `ellipse` / `line` / `arrow` | Shape (as today) |
+  | T | `text` | Text |
+  | N | `note` | Note |
+  | S | `signature` | Sign |
+  | Q | `stamp` | Stamp (preset stamps) |
+  | I | `imageStamp` | Stamp (image) |
 
-  Also WebViewer's: Ctrl = / Ctrl − zoom, Ctrl Z undo, Ctrl Y redo (⌘⇧Z on a Mac), Delete. **App-defined** (WebViewer
-  has no such key): Ctrl S save now, Backspace delete, ? shortcuts dialog, Shift F10 / Menu key annotation menu. The
-  highlighter pen (`AnnotationCreateFreeHandHighlight`) and Polygon have no key. Keep WebViewer's Ctrl P (print),
-  Ctrl O (open file), Ctrl F (search) and C (callout) out of `ALLOWED_HOTKEYS`: the app has no such features.
+  Document keys: Ctrl = / Ctrl − zoom, Ctrl Z undo, Ctrl Y and Ctrl Shift Z redo (⌘ on a Mac), Delete and Backspace
+  delete, Ctrl D duplicate, Ctrl C / Ctrl V copy and paste an annotation, Ctrl S save now, ? shortcuts dialog,
+  Shift F10 / Menu key annotation menu. The highlighter pen and Polygon have no key. Ctrl P, Ctrl O and Ctrl F keep
+  the browser's behaviour.
 - One floating surface at a time (principle 2): opening a panel closes menus and the style editor, and the other way
   round.
 
@@ -419,7 +422,7 @@ Not planned: redaction, measurement and form fields (separately licensed WebView
 - **Panel:** "Markup" `SegmentedToggle` of icons: Highlight (`faHighlighter`), Underline (`faUnderline`),
   Strikeout (`faStrikethrough`), Squiggly (`faWaveSquare`); "Colour" swatches (7 opaque `COLORS`); "Opacity"
   slider; a muted `xs` hint "Drag over text to mark it. Scanned pages have no text to select."
-- **Defaults:** Highlight yellow 100 % (WebViewer draws highlights with multiply blending, so text stays readable),
+- **Defaults:** Highlight yellow 100 % (drawn with multiply blending, so text stays readable),
   Underline blue, Strikeout red, Squiggly red.
 - **Use:** drag across text. Pages with no text layer: the pill reads "This page has no text to select" and nothing
   is created.
@@ -431,13 +434,13 @@ Not planned: redaction, measurement and form fields (separately licensed WebView
   (`faEraser`); "Thickness" slider 1–20 px; "Colour" swatches (7 opaque); "Opacity" slider. Eraser hides colour and
   opacity and shows only thickness.
 - **Defaults:** Pen black 3 px 100 %; Highlighter pen yellow 12 px 50 %.
-- **Use:** each stroke is one annotation; strokes drawn without lifting the tool for 1 s join one ink annotation
-  (WebViewer default). The eraser removes whole strokes it crosses, only on annotations the user may edit.
+- **Use:** each stroke is one annotation; strokes drawn within 1 s of the last one join the same ink
+  annotation (one undo step). The eraser removes whole strokes it crosses, only on annotations the user may edit.
 - **Style editor:** colour, thickness, opacity, Delete.
 
 ### 11.6 Note
 
-- **Use:** click places a 24 px note icon (`AnnotationCreateSticky`) and opens the **note popover** anchored to the
+- **Use:** click places a 24 px note icon (`note`) and opens the **note popover** anchored to the
   icon (`side="right"`, flips left): author avatar 24 px, name, "Just now · page {{page}}", a "More note actions"
   ghost button (`faEllipsis`: Delete); a `Textarea` labelled "Note" with placeholder "Write a note…" and autofocus;
   "Colour" swatches; footer outline "Cancel" and primary "Save note".
@@ -474,15 +477,21 @@ Signatures here are pictures of a signature, **not** certified digital signature
 
 ### 11.9 Backend contract
 
-- **Request size: default limits kept (accepted for this demo).** The whole document's XFDF is sent on every save
-  (`POST /annotations`) and broadcast over Socket.io. The backend keeps Nest's default JSON body limit (100 KB) and
-  Socket.io's default `maxHttpBufferSize` (1 MB); no backend change. A document with a few signatures, image stamps
-  or long ink strokes can pass 100 KB: the save is then refused with 413, and the save status (9.1) shows
-  "Couldn't save" with "This document has too many large annotations" (Retry stays, the work stays in the browser
-  until the tab closes). Listed as a known limitation in `docs/viewer-and-annotations.md`.
-- **Images** (signatures, stamps) are embedded in the XFDF as base64. To stay under the limit for longer, the
-  frontend rejects files over `MAX_STAMP_IMAGE_BYTES` and downsizes images to at most 600 px on the long side before
-  embedding (a typical signature is then 10–30 KB).
+Full contract in [pdf-engine-decision.md](./pdf-engine-decision.md) section 4. In short:
+
+- **One row per annotation.** `GET /annotations/:pdfId` loads them; saves send only what changed since the last save
+  as `PUT /annotations/:pdfId/batch` (upserts and deletes, each with a `baseVersion`). This replaces the whole-file
+  XFDF and fixes last-write-wins (known issue 4).
+- **Conflicts.** A stale `baseVersion` answers 409 for that op with the server's row; the engine applies it and the
+  save status stays Saved (other ops in the batch still save).
+- **Images** (signatures, stamps) are uploaded once to `POST /annotations/:pdfId/resources` (multipart, up to
+  `MAX_STAMP_IMAGE_BYTES`), stored in S3 under their SHA-256, and named by hash in the row. The frontend downsizes
+  them to at most 600 px on the long side first.
+- **Request size.** Default limits are kept (Nest JSON 100 KB, Socket.io 1 MB) and are now ample, since batches are
+  small and images travel once. A 413 still shows "Couldn't save" with "This document has too many large
+  annotations".
+- **Live updates.** After a successful batch the server emits `annotations:changed { pdfId, ops, by }` to the file's
+  room; clients apply it with `engine.apply` (no undo step, no save).
 - **Author:** the backend does not check annotation authorship; any editor can change or delete any annotation,
   signatures included (as today for shapes). Section 16 covers locking.
 
@@ -603,7 +612,7 @@ Shortcut labels (`Ctrl D`, `Ctrl C`, `Ctrl V`, `Del`, `Ctrl +`, `Ctrl −`) are 
 - The tool rail is a `toolbar` (`aria-orientation="vertical"`): arrow keys move between tools, Enter/Space picks one,
   Tab leaves the rail. Each item's tooltip also shows on keyboard focus.
 - Drawing tools need a pointer; every annotation they make can still be selected, edited and deleted from the
-  keyboard (Tab through annotations is WebViewer's default).
+  keyboard (Tab moves through the selected page's annotations, in page order).
 - The signature dialog's Type tab is the keyboard path for signing.
 - Disabled menu items stay in the list (and are announced as disabled), so the menu shape does not change.
 - Colours are never the only signal: Failed has an icon and text, the destructive item has its own label.
@@ -635,9 +644,13 @@ Shortcut labels (`Ctrl D`, `Ctrl C`, `Ctrl V`, `Del`, `Ctrl +`, `Ctrl −`) are 
 - [ ] Notes: place, write, save, cancel (an empty new note disappears), reopen; read-only for viewers.
 - [ ] Signatures: draw, type and upload; save up to 3; place, resize, delete; the "not a certified digital
       signature" sentence is in the dialog.
-- [ ] Uploaded images are downsized to 600 px before embedding; a save refused with 413 (over the default 100 KB
-      body limit, accepted for this demo) shows the "too many large annotations" status with Retry.
-- [ ] Every key in 11.2 picks its tool; Ctrl P, Ctrl O, Ctrl F and C do nothing.
+- [ ] Uploaded images are downsized to 600 px and uploaded once; a document with several signatures and long ink
+      strokes saves; a 413 shows the "too many large annotations" status with Retry.
+- [ ] Every key in 11.2 picks its tool, and none fires while typing in a text field; Ctrl P, Ctrl O and Ctrl F keep
+      the browser's behaviour.
+- [ ] No file outside `src/lib/pdf-engine/embedpdf` imports `@embedpdf/*`; `@pdftron/webviewer` is gone from
+      `package.json`.
+- [ ] Two editors changing different annotations at the same time both keep their changes after reload.
 - [ ] Light and dark, English and Vietnamese, at 1440, 768 and 390 px.
 - [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass.
 
@@ -678,7 +691,7 @@ Known differences, where this spec and the code win:
 - Proposed boards are static pictures of one moment; the menus do not open from a real right-click in Play. The avatar menu, its theme and language choices, the shortcuts dialog (from the menu) and the zoom menu do work in Play.
 - The "Unsaved changes" state, the undo toast, the download toast's new title, the active-tool highlight and the
   font-size control (sections 9.3, 9.4, 10) are not drawn.
-- The document area's grey is an approximation of WebViewer's theme.
+- The document area is drawn in WebViewer's grey; with the new engine it is `bg-muted` (section 3).
 - Tool boards show one tool each; tooltips, the Type and Upload signature tabs, the eraser and the read-only note
   popover are not drawn.
 - Every Proposed board uses the full-page layout (section 6) and the tool rail (11.2). The As built page keeps today's
@@ -690,10 +703,9 @@ Known differences, where this spec and the code win:
 
 - Comment threads: replies under a note, resolve, mentions.
 - Locking an annotation to its author (signatures above all), which needs the backend to check authorship.
-- Callout, cloud and polyline shapes; measurement and redaction (licensed WebViewer features).
+- Callout, cloud and polyline shapes; measurement and redaction (EmbedPDF has plugins for both).
 - Keeping saved signatures on the server so they follow the user between browsers.
 - Presence needs a Socket.io event listing who is in the file's room (`presence:update` with user id, name and
   avatar); until then the header shows no presence.
 - Renaming the file from the viewer header (owner), like the dashboard's rename.
-- A page thumbnails panel (WebViewer's left panel) toggled from the zoom bar.
-- Saving only changed annotations instead of the whole XFDF, to fix last-write-wins (known issue 4).
+- A page thumbnails panel toggled from the zoom bar.
