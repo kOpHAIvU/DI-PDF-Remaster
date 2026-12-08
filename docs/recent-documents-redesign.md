@@ -223,4 +223,4 @@ Remove `documentOwner` and `lastUpdated` once nothing uses them.
 | P2 thumbnail on upload | Multer drops a preview whose MIME type isn't WebP/JPEG; the service checks size and magic bytes. The preview is stored after the PDF, file, Recent entry and annotation, and a failure there only skips it |
 | P3 backfill | `PUT /pdf-files/:id/thumbnail` (multipart field `thumbnail`, `FileRole.EDIT`). A file that already has a preview keeps it and the call answers `{ thumbnail: false }`. The viewer only sends it when `GET /pdf-files/:id` has no `thumbnailPath` |
 | Avatars | The sharing stack uses dsys `Avatar` with the first letter as the fallback; up to 3 (`SHARING_AVATARS`) |
-| Sort control | Shown in the toolbar for both views (as in the wireframe); the list also keeps its sortable "Last opened" header |
+| Sort control | Only in the toolbar, for both views. The list's "Last opened" header is plain text (it still reports the order with `aria-sort`), so there is one sort control, not two |

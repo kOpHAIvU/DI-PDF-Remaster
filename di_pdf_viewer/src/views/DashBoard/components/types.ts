@@ -21,8 +21,8 @@ export interface DocumentGridProps extends DocumentRowActions {
 }
 
 export interface DocumentTableProps extends DocumentGridProps {
+  /** Current order, reported on the "Last opened" header (`aria-sort`). */
   isDesc: boolean;
-  onToggleSort: () => void;
 }
 
 export interface DocumentCardProps extends DocumentRowActions {

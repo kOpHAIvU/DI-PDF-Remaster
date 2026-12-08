@@ -167,7 +167,6 @@ function DashBoard() {
               rows={documents.rows}
               isLoading={documents.isLoading}
               isDesc={documents.isDesc}
-              onToggleSort={documents.toggleSort}
               onOpen={goToFile}
               onRename={actions.startRename}
               onDelete={actions.startDelete}

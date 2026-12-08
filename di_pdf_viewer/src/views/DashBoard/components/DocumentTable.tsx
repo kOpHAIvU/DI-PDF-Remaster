@@ -1,17 +1,4 @@
-import { faArrowDown, faArrowUp } from '@fortawesome/free-solid-svg-icons';
-import {
-  Button,
-  Card,
-  Icon,
-  Skeleton,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  Text,
-} from '@vulh/dsys';
+import { Card, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text } from '@vulh/dsys';
 
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
@@ -63,14 +50,13 @@ function SkeletonRows({ isWide }: { isWide: boolean }) {
 }
 
 /**
- * List view. From `md`: thumbnail + name, access, sharing, last opened (sortable), size, ⋮.
+ * List view. From `md`: thumbnail + name, access, sharing, last opened, size, ⋮. Sorting is in `RecentToolbar`.
  * Below `md`: name with "size · access" under it, last opened, ⋮.
  */
 export function DocumentTable({
   rows,
   isLoading,
   isDesc,
-  onToggleSort,
   onOpen,
   onRename,
   onDelete,
@@ -78,7 +64,6 @@ export function DocumentTable({
 }: DocumentTableProps) {
   const { t, i18n } = useTranslation();
   const { md: isWide } = useBreakpoint();
-  const lastOpened = t('dashboard.lastOpened');
 
   return (
     <Card className="overflow-hidden py-0">
@@ -88,17 +73,9 @@ export function DocumentTable({
             <TableHead className="pl-4">{t('dashboard.fileName')}</TableHead>
             {isWide && <TableHead className="w-36">{t('dashboard.yourAccess')}</TableHead>}
             {isWide && <TableHead className="w-56">{t('dashboard.sharing')}</TableHead>}
+            {/* Sorted from the toolbar's "Last opened" button; the header only reports the order. */}
             <TableHead className="w-32 md:w-40" aria-sort={isDesc ? 'descending' : 'ascending'}>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="-ml-3"
-                onClick={onToggleSort}
-                aria-label={t('dashboard.sortBy', { field: lastOpened })}
-              >
-                {lastOpened}
-                <Icon icon={isDesc ? faArrowDown : faArrowUp} size="xs" />
-              </Button>
+              {t('dashboard.lastOpened')}
             </TableHead>
             {isWide && <TableHead className="w-24 text-right">{t('dashboard.fileSize')}</TableHead>}
             <TableHead className="w-12">
