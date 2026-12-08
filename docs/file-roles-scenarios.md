@@ -64,7 +64,7 @@ There is **no Owner option** in the dropdown and no way to hand over ownership. 
 
 ### When the role options appear
 
-A redesign of this dialog (a Sharing switch, draft marks, confirm before turning sharing off) is in [design/viewer-redesign-spec.md](./design/viewer-redesign-spec.md) section 6.6. The rows below describe the dialog as built.
+A redesign of this dialog (invite row, one plain people list, General access with a confirm before restricting, Copy link with a toast) is in [design/viewer-redesign-spec.md](./design/viewer-redesign-spec.md) section 6.6. The rows below describe the dialog as built.
 
 | # | Case | What the dialog shows |
 |---|---|---|
