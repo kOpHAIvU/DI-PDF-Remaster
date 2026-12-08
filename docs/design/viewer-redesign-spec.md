@@ -6,7 +6,7 @@ change the viewer, follow this file, and update it in the same PR if the design 
 
 | | |
 |---|---|
-| **Status** | Proposed, not implemented. Section 5 describes the viewer as built today; sections 6–11 are the changes. New tools ship in two phases (section 11.1) |
+| **Status** | In progress. **Done** (on WebViewer): 6.1–6.5 (full page, header, account menu, shortcuts dialog, fit modes) and 9.1, 9.2, 9.3, 9.5 (save status, leave warning, download toast, View only badge). Presence (6.2) stays phase 2. The shortcuts dialog lists only keys that work today. **Next:** share dialog (6.6), the engine change, then sections 7, 8, 9.4, 10 and 11. Section 5 describes the viewer before these changes. New tools ship in two phases (section 11.1) |
 | **Wireframe** | "PDF Viewer & Annotations wireframe" design canvas (claude.ai artifact `3a8cv6ErSu6j342CLxsAXk`, owner's account): page **As built** and page **Proposed** |
 | **Behaviour and edge cases** | [viewer-and-annotations.md](../viewer-and-annotations.md), [file-roles-scenarios.md](../file-roles-scenarios.md), [collaboration-and-caching.md](../collaboration-and-caching.md) |
 | **PDF engine** | [pdf-engine-decision.md](./pdf-engine-decision.md): EmbedPDF behind our facade `@/lib/pdf-engine` replaces Apryse WebViewer. Sections 6–16 use the facade's names; section 5 (as built) keeps WebViewer's |

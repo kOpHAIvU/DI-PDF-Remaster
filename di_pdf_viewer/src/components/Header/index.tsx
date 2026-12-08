@@ -1,26 +1,19 @@
-import { faGlobe, faKey, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
+import { faGlobe } from '@fortawesome/free-solid-svg-icons';
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   Button,
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
   Heading,
   Icon,
   Text,
 } from '@vulh/dsys';
 import Image from 'next/image';
-import { useState } from 'react';
 
 import logo from '~/assets/svg/di-pdf-logo-v2.svg';
-import { ChangePasswordDialog } from '~/components/ChangePasswordDialog';
+import { AccountMenu } from '~/components/AccountMenu';
 import { LANGUAGE_OPTIONS, LANGUAGES } from '~/constants/language';
 import { THEME_OPTIONS, THEMES } from '~/constants/theme';
 import { useAuth } from '~/contexts/AuthContext';
@@ -29,7 +22,6 @@ import { useAppNavigate } from '~/hooks/useAppNavigate';
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
 import { changeLanguage } from '~/localization';
-import { getAvatarUrl } from '~/utils/user';
 
 function LanguageMenu() {
   const { t, i18n } = useTranslation();
@@ -85,16 +77,8 @@ function ThemeMenu() {
 
 function Header() {
   const { t } = useTranslation();
-  const { isAuthenticated, profile, logout } = useAuth();
+  const { isAuthenticated, profile } = useAuth();
   const { goHome, goSignIn, goSignUp } = useAppNavigate();
-  const [isChangingPassword, setIsChangingPassword] = useState(false);
-  // Google accounts have no password to change.
-  const canChangePassword = !!profile && profile.accountType !== 'GMAIL';
-
-  const handleLogout = () => {
-    logout();
-    goHome();
-  };
 
   return (
     <header className="fixed top-0 z-10 flex h-[60px] w-full items-center gap-2 border-b bg-card px-2 sm:px-4">
@@ -106,8 +90,13 @@ function Header() {
       </Button>
 
       <div className="ml-auto flex items-center gap-1 sm:gap-2">
-        <ThemeMenu />
-        <LanguageMenu />
+        {/* Signed-in users find theme and language in the account menu. */}
+        {!isAuthenticated && (
+          <>
+            <ThemeMenu />
+            <LanguageMenu />
+          </>
+        )}
 
         {isAuthenticated ? (
           <div className="flex items-center gap-2">
@@ -115,37 +104,7 @@ function Header() {
               {t('header.greeting', { name: profile?.fullName ?? '' })}
             </Text>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="rounded-full" aria-label={profile?.fullName}>
-                  <Avatar className="size-9">
-                    <AvatarImage src={getAvatarUrl(profile?.avatar)} alt="" />
-                    <AvatarFallback />
-                  </Avatar>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="min-w-[180px]">
-                <DropdownMenuLabel className="flex flex-col">
-                  <span className="truncate">{profile?.fullName}</span>
-                  {profile?.gmail && (
-                    <Text variant="muted" size="xs" className="max-w-[200px] truncate">
-                      {profile.gmail}
-                    </Text>
-                  )}
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {canChangePassword && (
-                  <DropdownMenuItem onSelect={() => setIsChangingPassword(true)}>
-                    <Icon icon={faKey} />
-                    {t('changePassword.menu')}
-                  </DropdownMenuItem>
-                )}
-                <DropdownMenuItem variant="destructive" onClick={handleLogout}>
-                  <Icon icon={faRightFromBracket} />
-                  {t('common.logout')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <AccountMenu />
           </div>
         ) : (
           <div className="flex items-center gap-2">
@@ -158,8 +117,6 @@ function Header() {
           </div>
         )}
       </div>
-
-      <ChangePasswordDialog open={isChangingPassword} onClose={() => setIsChangingPassword(false)} />
     </header>
   );
 }

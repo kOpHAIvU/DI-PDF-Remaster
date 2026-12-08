@@ -51,7 +51,7 @@ Production: `npm run build && npm start`. Checks: `npm run lint`, `npm run typec
 | URL              | Route file                              | View              |
 | :--------------- | :-------------------------------------- | :---------------- |
 | `/`              | `src/app/(main)/page.tsx`               | `views/DashBoard` |
-| `/file/[id]`     | `src/app/(main)/file/[id]/page.tsx`     | `views/PdfViewer` |
+| `/file/[id]`     | `src/app/(viewer)/file/[id]/page.tsx`   | `views/PdfViewer` |
 | `/auth/signin`   | `src/app/auth/(form)/signin/page.tsx`   | `views/SignIn`    |
 | `/auth/signup`   | `src/app/auth/(form)/signup/page.tsx`   | `views/SignUp`    |
 | `/auth/activate` | `src/app/auth/activate/page.tsx`        | `views/Active`    |

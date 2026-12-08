@@ -36,7 +36,7 @@ export const getErrorMessage = (error: unknown): string | undefined =>
   error instanceof Error ? error.message : undefined;
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
-  const { method = 'GET', body, query, auth = true, signal } = options;
+  const { method = 'GET', body, query, auth = true, signal, keepalive } = options;
   const headers: Record<string, string> = {};
   const token = getToken();
 
@@ -54,6 +54,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     headers,
     body: requestBody,
     signal,
+    keepalive,
   });
   const payload = await parseJson(res);
 

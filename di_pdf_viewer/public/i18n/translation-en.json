@@ -50,7 +50,8 @@
     "label": "Theme",
     "light": "Light",
     "dark": "Dark",
-    "system": "System"
+    "system": "System",
+    "auto": "Auto"
   },
   "guestDashboard": {
     "please": "Please",
@@ -161,7 +162,23 @@
     "currentPage": "Current page number",
     "downloadFailed": "Unable to download the document. Please reload the page and try again.",
     "noPermissionTitle": "Oops,",
-    "noPermission": "You don't have permission to access this file."
+    "noPermission": "You don't have permission to access this file.",
+    "backToDashboard": "Back to dashboard",
+    "ownedBy": "Owned by {{name}}",
+    "saveNow": "Save now",
+    "fitWidth": "Fit width",
+    "fitPage": "Fit page",
+    "viewOnly": "View only",
+    "downloadFailedTitle": "Couldn't download the file",
+    "saveStatus": {
+      "saved": "All changes saved",
+      "unsaved": "Unsaved changes",
+      "saving": "Saving…",
+      "failed": "Couldn't save",
+      "retry": "Retry",
+      "noAccess": "You no longer have edit access",
+      "tooLarge": "This document has too many large annotations"
+    }
   },
   "sharing": {
     "title": "Share '{{fileName}}'",
@@ -201,7 +218,6 @@
     }
   },
   "popup": {
-    "saving": "On saving",
     "uploading": "On uploading",
     "uploaded": "Uploaded successfully",
     "cannotUpload": "Cannot upload this file",
@@ -300,5 +316,33 @@
     "wrongCurrent": "Current password is incorrect",
     "samePassword": "Choose a password different from the current one",
     "failed": "Could not change the password. Please try again."
+  },
+  "account": {
+    "menu": "Account menu",
+    "dashboard": "Dashboard",
+    "shortcuts": "Keyboard shortcuts",
+    "theme": "Theme",
+    "language": "Language"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "description": "Tool keys work when the document has focus. On a Mac, use ⌘ instead of Ctrl.",
+    "tools": "Tools",
+    "document": "Document",
+    "items": {
+      "select": "Select",
+      "rectangle": "Rectangle",
+      "ellipse": "Ellipse",
+      "line": "Line",
+      "arrow": "Arrow",
+      "text": "Text",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "save": "Save now",
+      "undo": "Undo",
+      "redo": "Redo",
+      "cancel": "Cancel or deselect",
+      "showShortcuts": "Show shortcuts"
+    }
   }
 }

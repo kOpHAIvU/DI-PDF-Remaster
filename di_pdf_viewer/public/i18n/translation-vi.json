@@ -50,7 +50,8 @@
     "label": "Giao diện",
     "light": "Sáng",
     "dark": "Tối",
-    "system": "Theo hệ thống"
+    "system": "Theo hệ thống",
+    "auto": "Tự động"
   },
   "guestDashboard": {
     "please": "Hãy",
@@ -161,7 +162,23 @@
     "currentPage": "Số trang hiện tại",
     "downloadFailed": "Không thể tải tài liệu. Xin hãy tải lại trang.",
     "noPermissionTitle": "Rất tiếc,",
-    "noPermission": "Bạn không có quyền truy cập vào tập tin này."
+    "noPermission": "Bạn không có quyền truy cập vào tập tin này.",
+    "backToDashboard": "Quay lại bảng điều khiển",
+    "ownedBy": "Chủ sở hữu: {{name}}",
+    "saveNow": "Lưu ngay",
+    "fitWidth": "Vừa chiều rộng",
+    "fitPage": "Vừa trang",
+    "viewOnly": "Chỉ xem",
+    "downloadFailedTitle": "Không tải xuống được tập tin",
+    "saveStatus": {
+      "saved": "Đã lưu mọi thay đổi",
+      "unsaved": "Có thay đổi chưa lưu",
+      "saving": "Đang lưu…",
+      "failed": "Không lưu được",
+      "retry": "Thử lại",
+      "noAccess": "Bạn không còn quyền chỉnh sửa",
+      "tooLarge": "Tài liệu có quá nhiều chú thích dung lượng lớn"
+    }
   },
   "sharing": {
     "title": "Chia sẻ '{{fileName}}'",
@@ -201,7 +218,6 @@
     }
   },
   "popup": {
-    "saving": "Đang lưu",
     "uploading": "Đang tải lên",
     "uploaded": "Tải lên thành công",
     "cannotUpload": "Không thể tải lên tập tin này",
@@ -300,5 +316,33 @@
     "wrongCurrent": "Mật khẩu hiện tại không đúng",
     "samePassword": "Hãy chọn mật khẩu khác mật khẩu hiện tại",
     "failed": "Không thể đổi mật khẩu. Vui lòng thử lại."
+  },
+  "account": {
+    "menu": "Menu tài khoản",
+    "dashboard": "Bảng điều khiển",
+    "shortcuts": "Phím tắt",
+    "theme": "Giao diện",
+    "language": "Ngôn ngữ"
+  },
+  "shortcuts": {
+    "title": "Phím tắt",
+    "description": "Phím công cụ hoạt động khi tài liệu đang được chọn. Trên Mac, dùng ⌘ thay cho Ctrl.",
+    "tools": "Công cụ",
+    "document": "Tài liệu",
+    "items": {
+      "select": "Chọn",
+      "rectangle": "Hình chữ nhật",
+      "ellipse": "Hình elip",
+      "line": "Đường thẳng",
+      "arrow": "Mũi tên",
+      "text": "Chữ",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ",
+      "save": "Lưu ngay",
+      "undo": "Hoàn tác",
+      "redo": "Làm lại",
+      "cancel": "Hủy hoặc bỏ chọn",
+      "showShortcuts": "Hiện phím tắt"
+    }
   }
 }

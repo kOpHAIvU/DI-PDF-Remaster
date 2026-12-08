@@ -1,6 +1,8 @@
 import { WebViewerInstance } from '@pdftron/webviewer';
 import { RefObject, useCallback, useEffect, useState } from 'react';
 
+import { FitMode } from '../types';
+
 export const ZOOM_LEVELS = [50, 75, 90, 100, 125, 150, 200];
 export const MIN_ZOOM = ZOOM_LEVELS[0];
 export const MAX_ZOOM = ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
@@ -9,20 +11,34 @@ const DEFAULT_ZOOM = 100;
 const nextLevel = (current: number) => ZOOM_LEVELS.find((level) => level > current) ?? MAX_ZOOM;
 const previousLevel = (current: number) => [...ZOOM_LEVELS].reverse().find((level) => level < current) ?? MIN_ZOOM;
 
-/** Zoom state synced with WebViewer, plus Ctrl+wheel and Ctrl +/- shortcuts. */
+/** Zoom state synced with WebViewer, fit width / fit page (spec 6.3), plus Ctrl+wheel and Ctrl +/- shortcuts. */
 export function usePdfZoom(
   instance: WebViewerInstance | null,
   isDocumentLoaded: boolean,
   viewerRef: RefObject<HTMLElement | null>,
 ) {
   const [zoomLevel, setZoomLevel] = useState(DEFAULT_ZOOM);
+  const [fitMode, setFitModeState] = useState<FitMode | null>(null);
 
+  // A fixed level leaves the fit mode.
   const setZoom = useCallback(
     (level: number) => {
       if (!instance || !isDocumentLoaded) return;
       const bounded = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, level));
+      setFitModeState(null);
       setZoomLevel(bounded);
       instance.UI.setZoomLevel(`${bounded}%`);
+    },
+    [instance, isDocumentLoaded],
+  );
+
+  // The resulting percentage arrives through `zoomUpdated` below.
+  const setFitMode = useCallback(
+    (mode: FitMode) => {
+      if (!instance || !isDocumentLoaded) return;
+      setFitModeState(mode);
+      const { FitMode: modes } = instance.UI;
+      instance.UI.setFitMode(mode === 'fitWidth' ? modes.FitWidth : modes.FitPage);
     },
     [instance, isDocumentLoaded],
   );
@@ -78,5 +94,5 @@ export function usePdfZoom(
     };
   }, [viewerRef, zoomIn, zoomOut]);
 
-  return { zoomLevel, setZoom, zoomIn, zoomOut };
+  return { zoomLevel, fitMode, setZoom, setFitMode, zoomIn, zoomOut };
 }

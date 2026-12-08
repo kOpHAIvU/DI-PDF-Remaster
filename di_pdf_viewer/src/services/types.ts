@@ -120,6 +120,8 @@ export interface RequestOptions {
   /** Send the `Authorization: Bearer` header (default true). */
   auth?: boolean;
   signal?: AbortSignal;
+  /** Let the request outlive the page (used to flush unsaved work on `pagehide`). Body must stay under 64 KB. */
+  keepalive?: boolean;
 }
 
 export interface TokenPayload {

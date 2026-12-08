@@ -1,8 +1,14 @@
+import { ReactNode } from 'react';
+
+import { FitMode, SaveStatusValue } from '../types';
+
 export type ToolPanel = 'shape' | 'text';
 
 export interface ViewerControlsProps {
   zoomLevel: number;
+  fitMode: FitMode | null;
   onZoomChange: (level: number) => void;
+  onFitModeChange: (mode: FitMode) => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   currentPage: number;
@@ -14,9 +20,20 @@ export interface ViewerHeaderProps {
   fileName: string;
   canEdit: boolean;
   canShare: boolean;
-  isSaving: boolean;
+  /** Owner / Edit: the save status line (spec 9.1). */
+  saveStatus: SaveStatusValue;
+  /** View / Guest: "Owned by {{name}}" under the file name; empty while loading. */
+  ownerName: string;
   onBack: () => void;
   onSave: () => void;
   onDownload: () => void;
   onShare: () => void;
+  /** Right end of the header: the account menu, or Sign in for signed-out guests. */
+  account: ReactNode;
+}
+
+export interface SaveStatusProps {
+  status: SaveStatusValue;
+  onRetry: () => void;
+  className?: string;
 }

@@ -1,23 +1,26 @@
 'use client';
 
 import { Core } from '@pdftron/webviewer';
+import { Button, toast } from '@vulh/dsys';
 import { useParams, useSearchParams } from 'next/navigation';
 import { MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
 
+import { AccountMenu } from '~/components/AccountMenu';
 import { Loading } from '~/components/Loading';
 import { NoPermission } from '~/components/NoPermission';
 import { PermissionBox } from '~/components/PermissionBox';
-import { OnSave } from '~/components/Popup/OnSave';
 import { ShapePop } from '~/components/Popup/ShapePop';
 import { ShapeAnnotation } from '~/components/Popup/ShapePop/types';
 import { TextPop } from '~/components/Popup/TextPop';
-import { UploadWarning } from '~/components/Popup/UploadWarning';
+import { ShortcutsDialog } from '~/components/ShortcutsDialog';
+import { useAuth } from '~/contexts/AuthContext';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
 import { useBreakpoint } from '~/hooks/useBreakpoint';
-import { useTimedFlag } from '~/hooks/useTimedFlag';
 import { useTranslation } from '~/hooks/useTranslation';
+import { useUserInfo } from '~/hooks/useUserInfo';
 import NotFoundLayout from '~/layout/NotFoundLayout';
 import { canEditDocument, isOwner } from '~/utils/access';
+import { hasInAppHistory } from '~/utils/navigationHistory';
 
 import { AnnotationToolbar } from './components/AnnotationToolbar';
 import { ViewerControls } from './components/ViewerControls';
@@ -28,6 +31,7 @@ import { replaceAnnotations, useAnnotationCollab } from './hooks/useAnnotationCo
 import { usePageNavigation } from './hooks/usePageNavigation';
 import { usePdfDocument } from './hooks/usePdfDocument';
 import { usePdfZoom } from './hooks/usePdfZoom';
+import { useViewerShortcuts } from './hooks/useViewerShortcuts';
 import { useWebViewer } from './hooks/useWebViewer';
 
 /** Re-exported for existing imports; the types now live in `~/services/types`. */
@@ -41,7 +45,8 @@ const clampPopupPosition = (x: number, y: number) => ({
 
 function PdfViewer() {
   const { t } = useTranslation();
-  const { goBack } = useAppNavigate();
+  const { goBack, goHome, goSignIn } = useAppNavigate();
+  const { isAuthenticated } = useAuth();
   const { id } = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const shared = searchParams.get('shared');
@@ -50,12 +55,14 @@ function PdfViewer() {
   const isImportingRef = useRef(false);
   const [permissionPopup, setPermissionPopup] = useState(false);
   const [popupPosition, setPopupPosition] = useState<{ x: number; y: number } | null>(null);
-  const downloadWarning = useTimedFlag(DOWNLOAD_WARNING_MS);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   // On phones the annotation editor docks to the bottom edge instead of floating next to the click.
   const { isMobile } = useBreakpoint();
 
   const { status, pdfData, file, initialXfdf, refreshMetadata } = usePdfDocument(id, shared);
   const canEdit = canEditDocument(pdfData?.access);
+  // View / Guest see "Owned by …" under the file name instead of the save status.
+  const owner = useUserInfo(pdfData && !canEdit ? pdfData.ownerId : undefined);
 
   // Local edits: broadcast to collaborators and mark for autosave. Wired up after the viewer exists.
   const onLocalChange = useRef<(xfdf: string) => void>(() => undefined);
@@ -75,6 +82,10 @@ function PdfViewer() {
   const zoom = usePdfZoom(instance, isDocumentLoaded, viewerRef);
   const pages = usePageNavigation(instance, isDocumentLoaded);
 
+  const { save: saveAnnotations } = autosave;
+  const saveNow = useCallback(() => void saveAnnotations(), [saveAnnotations]);
+  useViewerShortcuts({ onSave: canEdit ? saveNow : undefined, onShowShortcuts: () => setShortcutsOpen(true) });
+
   onLocalChange.current = (xfdf) => {
     broadcast(xfdf);
     autosave.markDirty();
@@ -91,51 +102,80 @@ function PdfViewer() {
 
   const handleDownload = () => {
     if (!pdfData || !instance) return;
-    instance.UI.downloadPdf({ filename: pdfData.fileName }).catch(() => downloadWarning.show());
+    instance.UI.downloadPdf({ filename: pdfData.fileName }).catch(() =>
+      toast.error(t('viewer.downloadFailedTitle'), {
+        description: t('viewer.downloadFailed'),
+        duration: DOWNLOAD_WARNING_MS,
+        closeButton: true,
+      }),
+    );
   };
+
+  // Back in history when the previous page is in this app; a file opened from a link goes to the dashboard.
+  const handleBack = () => (hasInAppHistory() ? goBack() : goHome());
 
   const handleViewerClick = (event: MouseEvent) => setPopupPosition(clampPopupPosition(event.clientX, event.clientY));
 
   if (status === 'not-found') return <NotFoundLayout />;
-  if (status === 'no-permission') return <NoPermission />;
+  if (status === 'no-permission') {
+    return (
+      <div className="h-dvh bg-background p-4">
+        <NoPermission />
+      </div>
+    );
+  }
   if (status === 'loading' || !pdfData) {
     return (
-      <div className="box-border flex h-[calc(100vh-60px)] w-screen items-center justify-center overflow-hidden bg-background">
+      <div className="flex h-dvh w-full items-center justify-center overflow-hidden bg-background">
         <Loading />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto h-full rounded-xl bg-card shadow-xs">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
       <ViewerHeader
         fileName={pdfData.fileName}
         canEdit={canEdit}
         canShare={isOwner(pdfData.access)}
-        isSaving={autosave.isSaving}
-        onBack={() => goBack()}
-        onSave={() => void autosave.save()}
+        saveStatus={autosave.status}
+        ownerName={owner?.fullName ?? ''}
+        onBack={handleBack}
+        onSave={saveNow}
         onDownload={handleDownload}
         onShare={() => setPermissionPopup(true)}
+        account={
+          isAuthenticated ? (
+            <AccountMenu
+              onShowShortcuts={() => setShortcutsOpen(true)}
+              // Logging out saves unsaved annotations first (spec 6.4).
+              onBeforeLogout={canEdit && autosave.hasPendingWork ? () => autosave.save() : undefined}
+            />
+          ) : (
+            <Button variant="outline" size="sm" onClick={() => goSignIn()}>
+              {t('common.signIn')}
+            </Button>
+          )
+        }
       />
 
-      <div className="my-2 box-border flex h-[calc(100vh-136px)] w-full items-center justify-center sm:my-4 sm:h-[calc(100vh-160px)]">
-        <div className="relative flex h-full w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl border bg-card shadow-sm sm:w-[calc(100vw-60px)]">
-          <div ref={viewerRef} className="flex-1 overflow-y-hidden" onClick={handleViewerClick} />
+      <main className="relative min-h-0 flex-1 bg-muted">
+        <div ref={viewerRef} className="absolute inset-0" onClick={handleViewerClick} />
 
-          <ViewerControls
-            zoomLevel={zoom.zoomLevel}
-            onZoomChange={zoom.setZoom}
-            onZoomIn={zoom.zoomIn}
-            onZoomOut={zoom.zoomOut}
-            currentPage={pages.currentPage}
-            totalPages={pages.totalPages}
-            onGoToPage={pages.goToPage}
-          />
+        <ViewerControls
+          zoomLevel={zoom.zoomLevel}
+          fitMode={zoom.fitMode}
+          onZoomChange={zoom.setZoom}
+          onFitModeChange={zoom.setFitMode}
+          onZoomIn={zoom.zoomIn}
+          onZoomOut={zoom.zoomOut}
+          currentPage={pages.currentPage}
+          totalPages={pages.totalPages}
+          onGoToPage={pages.goToPage}
+        />
 
-          {canEdit && <AnnotationToolbar instance={instance} />}
-        </div>
-      </div>
+        {canEdit && <AnnotationToolbar instance={instance} />}
+      </main>
 
       {permissionPopup && (
         <PermissionBox
@@ -162,8 +202,7 @@ function PdfViewer() {
         </div>
       )}
 
-      {autosave.isSaving && <OnSave />}
-      {downloadWarning.visible && <UploadWarning text={t('viewer.downloadFailed')} />}
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} canEdit={canEdit} />
     </div>
   );
 }

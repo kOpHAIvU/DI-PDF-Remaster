@@ -14,7 +14,7 @@ All paths are under `di_pdf_viewer/`.
   `WebViewer({ path: '/lib/webviewer', licenseKey: ENV.LICENSE_KEY })` loads it.
 - `pdfjs-dist` is only used by `utils/file.ts` (password-protected check on upload) and is imported lazily there,
   because pdf.js needs browser globals. The viewer page does not render with it.
-- Route: `src/app/(main)/file/[id]/page.tsx` renders the view inside `<Suspense>` (it reads `useSearchParams`).
+- Route: `src/app/(viewer)/file/[id]/page.tsx` renders the view inside `<Suspense>` (it reads `useSearchParams`). The `(viewer)` group has no layout, so the page is full screen without the app `Header`.
   Read the id with `useParams<{ id: string }>()` from `next/navigation`.
 - No COOP/COEP headers are set (the old CRA `setupProxy.ts` was never loaded by CRA). If WebViewer ever needs
   them, add them with `headers()` in `next.config.ts`.

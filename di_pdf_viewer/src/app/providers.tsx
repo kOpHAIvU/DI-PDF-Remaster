@@ -5,6 +5,7 @@ import { ReactNode, useEffect, useState } from 'react';
 
 import { AuthProvider } from '~/contexts/AuthContext';
 import { ThemeProvider, useTheme } from '~/contexts/ThemeContext';
+import { useNavigationTracker } from '~/hooks/useNavigationTracker';
 import { initI18n } from '~/localization';
 
 /**
@@ -29,6 +30,7 @@ export function Providers({ children }: { children: ReactNode }) {
           </div>
         )}
         <ThemedToaster />
+        <NavigationTracker />
       </AuthProvider>
     </ThemeProvider>
   );
@@ -37,4 +39,10 @@ export function Providers({ children }: { children: ReactNode }) {
 function ThemedToaster() {
   const { resolvedTheme } = useTheme();
   return <Toaster position="bottom-right" theme={resolvedTheme} />;
+}
+
+/** Lets "Back" in the viewer know whether the previous page is part of the app. */
+function NavigationTracker() {
+  useNavigationTracker();
+  return null;
 }
