@@ -1,4 +1,4 @@
-# PDF viewer design spec (right-click menus, style editor, save status)
+# PDF viewer design spec (annotation tools, right-click menus, style editor, save status)
 
 Design spec for the PDF viewer page (`/file/<id>`) in `di_pdf_viewer`: what each part looks like, which components and
 tokens it uses, every state, and every string. It is written to be read by people **and by coding agents**: when you
@@ -6,14 +6,14 @@ change the viewer, follow this file, and update it in the same PR if the design 
 
 | | |
 |---|---|
-| **Status** | Proposed, not implemented. Section 5 describes the viewer as built today; sections 6–9 are the changes |
+| **Status** | Proposed, not implemented. Section 5 describes the viewer as built today; sections 6–10 are the changes. New tools ship in two phases (section 10.1) |
 | **Wireframe** | "PDF Viewer & Annotations wireframe" design canvas (claude.ai artifact `3a8cv6ErSu6j342CLxsAXk`, owner's account): page **As built** and page **Proposed** |
 | **Behaviour and edge cases** | [viewer-and-annotations.md](../viewer-and-annotations.md), [file-roles-scenarios.md](../file-roles-scenarios.md), [collaboration-and-caching.md](../collaboration-and-caching.md) |
 | **Design rules** | `.claude/skills/ui-ux-design`, `unslop` (polish mode), `web-design-guidelines` |
 
 **Which source wins.** Code is what ships, this spec is the agreed design, the canvas is the sketch it came from.
 If code and spec disagree, treat it as a bug in one of them and fix it in the same PR. If the canvas disagrees with
-this spec, this spec wins (section 13 lists the known differences).
+this spec, this spec wins (section 14 lists the known differences).
 
 ---
 
@@ -24,7 +24,10 @@ this spec, this spec wins (section 13 lists the known differences).
 | Page shell | `src/views/PdfViewer/index.tsx` | As built: Owner · default |
 | Viewer header (Back, name, Save, Download, Share) | `components/ViewerHeader.tsx` | All boards; save status on Proposed boards 1–3 |
 | Zoom and page bar | `components/ViewerControls.tsx` | All boards |
-| Shape / Type toolbar and panels | `components/AnnotationToolbar.tsx`, `components/DropDown/{Shape,Text}` | As built: Shape panel, Type panel |
+| Shape / Type toolbar and panels (today) | `components/AnnotationToolbar.tsx`, `components/DropDown/{Shape,Text}` | As built: Shape panel, Type panel |
+| **New:** tool rail (replaces the Shape / Type toolbar) | `components/ToolRail` (new), `constants/annotationTools.ts` | Proposed: More tools row |
+| **New:** Highlight, Draw, Note, Sign, Stamp panels | `components/DropDown/{Markup,Draw,Note,Sign,Stamp}` (new) | Proposed: Highlight, Draw, Note, Sign ×2, Stamp, Phone tool strip |
+| **New:** note popover, signature dialog | `components/Popup/NotePop`, `components/SignatureDialog` (new) | Proposed: Note, Sign: create a signature |
 | Selected-annotation style editor | `components/Popup/{ShapePop,TextPop}` | As built: Shape panel, Type panel, Phone; Proposed: Edit style |
 | **New:** annotation menu | `components/ViewerContextMenu` (new) | Proposed: Right-click an annotation |
 | **New:** page menu | same | Proposed: Right-click empty page, Right-click as View / Guest |
@@ -42,6 +45,8 @@ Constants (today, `src/views/PdfViewer/constants.ts` and hooks):
 | `POPUP_OFFSET` | 50 | Popup offset from the click | **Remove** |
 | `ZOOM_LEVELS` | 50, 75, 90, 100, 125, 150, 200 | Zoom select and steps | Keep |
 | `LONG_PRESS_MS` | — | **New**, 500: long-press opens the phone sheet | Add |
+| `MAX_STAMP_IMAGE_BYTES` | — | **New**, 1 MB: largest image for an image stamp or an uploaded signature | Add (frontend and backend) |
+| `MAX_SAVED_SIGNATURES` | — | **New**, 3: signatures kept per browser | Add |
 
 ## 2. Design principles
 
@@ -134,7 +139,8 @@ at all.
 
 | Item | Icon | Shortcut | Action |
 |---|---|---|---|
-| Edit style… | `faPalette` | — | Opens the anchored style editor (section 7) for this annotation |
+| Edit style… | `faPalette` | — | Opens the anchored style editor (section 7) for this annotation. For a note: **Open note** (`faNoteSticky` (regular)) opens the note popover (10.6) instead |
+| Copy text | `faCopy` | — | Text markups only (10.4): copies the text under the markup |
 | Duplicate | `faClone` | Ctrl D | Copy offset by 10 pt down-right, selected after creation |
 | Copy | `faCopy` | Ctrl C | Copies the annotation (XFDF) to an app clipboard |
 | — separator — | | | |
@@ -149,8 +155,10 @@ All changes go through the normal `annotationChanged` path, so they broadcast an
 
 | Item | Icon | Shortcut | Action |
 |---|---|---|---|
+| Add note here | `faNoteSticky` (regular) | N | Places a note at the click point and opens its popover (10.6) |
 | Add text here | `faTextHeight` | — | Creates a free-text annotation at the click point with the Type panel's current style, then starts editing its text |
 | Add shape ▸ | `faShapes` | — | `DropdownMenuSub`: Rectangle, Ellipse, Polygon, Line, Arrow (icons as `SHAPE_TOOLS`). Switches to that tool with the Shape panel's current style; the next drag draws it |
+| Add signature here | `faSignature` | — | Places the most recent saved signature at the click point; with none saved, opens the signature dialog (10.7) first |
 | Paste | `faPaste` | Ctrl V | Disabled while the app clipboard is empty; pastes at the click point |
 | — separator — | | | |
 | Zoom in | `faMagnifyingGlassPlus` | Ctrl + | Same as the zoom bar |
@@ -220,7 +228,7 @@ button's icon carries the state).
 | Failed | Save rejected or network error | `faTriangleExclamation` + "Couldn't save" + link button "Retry", destructive | `alert` |
 
 - Autosave keeps retrying every 10 s while Failed; Retry saves at once.
-- A 403 (access revoked) shows "You no longer have edit access" and stops retrying (copy in section 10).
+- A 403 (access revoked) shows "You no longer have edit access" and stops retrying (copy in section 11).
 - The bottom-right `OnSave` toast is removed.
 
 ### 8.2 Leaving with unsaved work
@@ -249,11 +257,134 @@ Save and toolbar are explained.
 |---|---|---|
 | 9.1 | Delete / Backspace delete the selected annotation (add to `ALLOWED_HOTKEYS` handling) | Today the key does nothing |
 | 9.2 | New free-text default opacity 100 % (frame fill keeps its own colour) | At 50 % the text itself is faded |
-| 9.3 | Highlight the active tool in the toolbar and add a "Select" (`faArrowPointer`) item that returns to Pan | Closing a panel leaves the tool on with no sign |
+| 9.3 | The active tool is always visible and Select returns to Pan: done by the tool rail (section 10.2) | Closing a panel leaves the tool on with no sign |
 | 9.4 | Font size: presets 8–72 pt plus a number input (1–512) instead of 513 entries including `0pt` | Hard to use, `0pt` is invalid |
 | 9.5 | Swatch `aria-label`s are colour names ("No colour", "Black", "Red", "Blue", "Teal", "Yellow", "Light blue", "White") | Screen readers read `rgba(...)` today |
 
-## 10. Copy
+## 10. Annotation tools
+
+Adds highlight, freehand drawing, notes, signatures and stamps (known issue 5 in
+[viewer-and-annotations.md](../viewer-and-annotations.md)), and replaces the bottom-right Shape / Type toolbar with a
+tool rail that has room for them.
+
+### 10.1 Scope and phases
+
+| Tool | WebViewer tool(s) | Phase |
+|---|---|---|
+| Select | `Pan` (as today), `AnnotationEdit` when an annotation is clicked | 1 |
+| Highlight (text markup) | `AnnotationCreateTextHighlight`, `…TextUnderline`, `…TextStrikeout`, `…TextSquiggly` | 1 |
+| Draw | `AnnotationCreateFreeHand`, `AnnotationCreateFreeHandHighlight`, `AnnotationEraserTool` | 1 |
+| Shape | as today (Rectangle, Ellipse, Polygon, Line, Arrow) | — |
+| Text | as today (`AnnotationCreateFreeText`) | — |
+| Note | `AnnotationCreateSticky` | 1 |
+| Sign | `AnnotationCreateSignature` (ink or image, from the app's own dialog) | 1 |
+| Stamp | `AnnotationCreateRubberStamp`, `AnnotationCreateStamp` (image) | 2 |
+
+Not planned: redaction, measurement and form fields (separately licensed WebViewer features), comment threads
+(section 15).
+
+### 10.2 Tool rail
+
+- **Desktop and tablet (`sm` and up):** a vertical `Card` inside the viewer frame, `absolute left-3 top-3`,
+  `p-1 gap-0.5 shadow-lg`, holding a vertical single `ToggleGroup` (`orientation="vertical"`, items 36 × 36,
+  icon-only). Groups split by a `Separator`: **Select** | **Highlight, Draw, Shape, Text** | **Note, Sign, Stamp**.
+  The value is never empty: Select is the resting state.
+- Every item has `aria-label` and a dsys `Tooltip` (`side="right"`) with the name and its shortcut in a `Kbd`
+  ("Highlight H").
+- **Panel:** clicking the active tool again toggles its options panel; choosing a tool opens it. Panels are 280 px
+  `Card`s (`gap-2 p-3 shadow-xl`) to the right of the rail (`left` = rail + 8 px), top-aligned with the tool's button,
+  shifted up when they would pass the frame's bottom. Panels reuse the `AnnotationControls` building blocks.
+- **Active tool stays on** until Esc, Select or another tool. While a tool waits for input, a status pill shows at the
+  top centre of the document area (`Card` `rounded-full px-3 py-1.5 text-xs text-muted-foreground shadow-md`,
+  `role="status"`): the next step and "· Esc to cancel".
+- **Phones (below `sm`):** the rail becomes a horizontal strip (`absolute inset-x-2 bottom-16`, items 40 × 40,
+  scrolls sideways), and the panel docks above it full width (`inset-x-2`), showing only its first two sections.
+- **Read-only:** no rail (as today's toolbar).
+- Shortcuts are WebViewer's defaults, added to `ALLOWED_HOTKEYS`: P select (Pan), Esc back to Select, H highlight,
+  U underline, K strikeout, G squiggly, F draw, E eraser, R / O / L / A shapes (as today), T text, N note, S sign,
+  I stamp. Check each against the installed WebViewer version's `UI.hotkeys.Keys`.
+- One floating surface at a time (principle 1): opening a panel closes menus and the style editor, and the other way
+  round.
+
+### 10.3 Common rules for new annotations
+
+- New annotations get `Author` = the signed-in user's full name (guests cannot edit, so there is always one).
+- Styles chosen in a panel apply to the next annotation (`setStyles`) and are remembered for the session.
+- Every create, change and delete goes through `annotationChanged`, so it broadcasts and autosaves as today.
+- After creating, the tool stays on (draw several highlights in a row); the new annotation is not opened in the style
+  editor (section 7.1).
+
+### 10.4 Highlight (text markup)
+
+- **Panel:** "Markup" `SegmentedToggle` of icons: Highlight (`faHighlighter`), Underline (`faUnderline`),
+  Strikeout (`faStrikethrough`), Squiggly (`faWaveSquare`); "Colour" swatches (7 opaque `COLORS`); "Opacity"
+  slider; a muted `xs` hint "Drag over text to mark it. Scanned pages have no text to select."
+- **Defaults:** Highlight yellow 100 % (WebViewer draws highlights with multiply blending, so text stays readable),
+  Underline blue, Strikeout red, Squiggly red.
+- **Use:** drag across text. Pages with no text layer: the pill reads "This page has no text to select" and nothing
+  is created.
+- **Style editor:** colour, opacity, Delete. Annotation menu adds "Copy text".
+
+### 10.5 Draw
+
+- **Panel:** "Draw" `SegmentedToggle` of icons: Pen (`faPen`), Highlighter pen (`faHighlighter`), Eraser
+  (`faEraser`); "Thickness" slider 1–20 px; "Colour" swatches (7 opaque); "Opacity" slider. Eraser hides colour and
+  opacity and shows only thickness.
+- **Defaults:** Pen black 3 px 100 %; Highlighter pen yellow 12 px 50 %.
+- **Use:** each stroke is one annotation; strokes drawn without lifting the tool for 1 s join one ink annotation
+  (WebViewer default). The eraser removes whole strokes it crosses, only on annotations the user may edit.
+- **Style editor:** colour, thickness, opacity, Delete.
+
+### 10.6 Note
+
+- **Use:** click places a 24 px note icon (`AnnotationCreateSticky`) and opens the **note popover** anchored to the
+  icon (`side="right"`, flips left): author avatar 24 px, name, "Just now · page {{page}}", a "More note actions"
+  ghost button (`faEllipsis`: Delete); a `Textarea` labelled "Note" with placeholder "Write a note…" and autofocus;
+  "Colour" swatches; footer outline "Cancel" and primary "Save note".
+- Cancel on a brand-new empty note deletes it. Save with empty text is disabled.
+- Clicking a note icon opens the popover read-only for viewers (no editing, no footer) and editable for editors.
+- **Collaboration:** the note's text is the annotation's `Contents`, so it syncs like any annotation. Replies are
+  section 15.
+
+### 10.7 Sign
+
+Signatures here are pictures of a signature, **not** certified digital signatures; the dialog says so.
+
+- **Panel:** "Saved signatures": up to `MAX_SAVED_SIGNATURES` buttons with a white preview (56 px tall) and a delete
+  ghost button each; outline "Add signature" (`faPlus`); muted hint "Saved in this browser only." Clicking a saved
+  one arms placement: a dashed ghost follows the pointer, the pill says "Click where the signature goes", a click
+  places it at 200 × 75 pt (resizable afterwards, aspect ratio kept).
+- **Signature dialog** (dsys `Dialog`, `max-w-[480px]`): title "Add signature", description "Draw, type or upload
+  your signature. It is placed on the page as an image, not a certified digital signature." `Tabs`:
+  - **Draw:** white pad 160 px tall with a baseline and "Sign above the line", ink colour black or blue, "Clear".
+  - **Type:** `Input` "Your name", then 3 handwriting-style font previews to choose from (`RadioGroup`).
+  - **Upload:** `FilePicker` for PNG or JPG up to `MAX_STAMP_IMAGE_BYTES`; the background is kept as is.
+  - `Checkbox` "Save for next time" (on by default); footer outline "Cancel", primary "Place signature" (disabled
+    while empty).
+- **Storage:** saved signatures live in `localStorage` per user id (data URLs), never sent to the server except as the
+  placed annotation. Clearing site data removes them.
+- **Style editor:** no colour controls; Delete only.
+
+### 10.8 Stamp (phase 2)
+
+- **Panel:** "Stamps" grid, 2 columns of 40 px buttons: Approved, Reviewed, Draft, Rejected, Confidential (stamp text
+  is document content, in English, uppercase), and one button with check and cross marks; "Image": outline
+  "Upload image" (`faUpload`), hint "PNG or JPG, up to 1 MB." Choosing one arms placement like a signature.
+- **Style editor:** opacity, Delete.
+
+### 10.9 Backend contract
+
+- **Request size.** The whole document's XFDF is sent on every save (`POST /annotations`) and broadcast over
+  Socket.io. Ink strokes, signatures and image stamps make it much larger: raise the JSON body limit for that route
+  (Nest's default is 100 KB) to 5 MB and the gateway's `maxHttpBufferSize` (Socket.io default 1 MB) to match, and
+  answer 413 above it. The save status (8.1) shows "Couldn't save" for a 413 with "This document has too many large
+  annotations".
+- **Images** (signatures, stamps) are embedded in the XFDF as base64. The frontend rejects files over
+  `MAX_STAMP_IMAGE_BYTES` and downsizes images to at most 600 px on the long side before embedding.
+- **Author:** the backend does not check annotation authorship; any editor can change or delete any annotation,
+  signatures included (as today for shapes). Section 15 covers locking.
+
+## 11. Copy
 
 New keys in `public/i18n/translation-{en,vi}.json` (namespace `viewer`, `annotation`, `popup`):
 
@@ -283,7 +414,52 @@ New keys in `public/i18n/translation-{en,vi}.json` (namespace `viewer`, `annotat
 | `viewer.annotationDeleted` | Annotation deleted | Đã xóa chú thích |
 | `viewer.undo` | Undo | Hoàn tác |
 | `annotation.text` | Text | Chữ |
-| `annotation.select` | Select | Chọn |
+| `viewer.tools.select` | Select | Chọn |
+| `viewer.tools.highlight` | Highlight | Đánh dấu |
+| `viewer.tools.draw` | Draw | Vẽ |
+| `viewer.tools.shape` | Shape | Hình dạng |
+| `viewer.tools.text` | Text | Chữ |
+| `viewer.tools.note` | Note | Ghi chú |
+| `viewer.tools.sign` | Sign | Ký tên |
+| `viewer.tools.stamp` | Stamp | Con dấu |
+| `viewer.tools.cancelHint` | Esc to cancel | Esc để hủy |
+| `viewer.tools.hintHighlight` | Drag over text to highlight | Kéo qua văn bản để đánh dấu |
+| `viewer.tools.hintNoText` | This page has no text to select | Trang này không có văn bản để chọn |
+| `viewer.tools.hintPlace` | Click where the signature goes | Nhấp vào vị trí đặt chữ ký |
+| `viewer.tools.hintStamp` | Click where the stamp goes | Nhấp vào vị trí đặt con dấu |
+| `viewer.menu.addNoteHere` | Add note here | Thêm ghi chú tại đây |
+| `viewer.menu.addSignatureHere` | Add signature here | Thêm chữ ký tại đây |
+| `viewer.menu.openNote` | Open note | Mở ghi chú |
+| `annotation.markup` | Markup | Đánh dấu |
+| `annotation.markups.highlight` / `underline` / `strikeout` / `squiggly` | Highlight, Underline, Strikeout, Squiggly | Tô sáng, Gạch chân, Gạch ngang, Gạch lượn sóng |
+| `annotation.colour` | Colour | Màu |
+| `annotation.markupHint` | Drag over text to mark it. Scanned pages have no text to select. | Kéo qua văn bản để đánh dấu. Trang scan không có văn bản để chọn. |
+| `annotation.draw` | Draw | Vẽ |
+| `annotation.pens.pen` / `highlighter` / `eraser` | Pen, Highlighter pen, Eraser | Bút, Bút dạ quang, Tẩy |
+| `annotation.thickness` | Thickness | Độ dày |
+| `annotation.note.label` | Note | Ghi chú |
+| `annotation.note.placeholder` | Write a note… | Viết ghi chú… |
+| `annotation.note.meta` | Just now · page {{page}} | Vừa xong · trang {{page}} |
+| `annotation.note.more` | More note actions | Thao tác khác |
+| `annotation.note.save` | Save note | Lưu ghi chú |
+| `annotation.sign.saved` | Saved signatures | Chữ ký đã lưu |
+| `annotation.sign.add` | Add signature | Thêm chữ ký |
+| `annotation.sign.savedHint` | Saved in this browser only. | Chỉ lưu trên trình duyệt này. |
+| `annotation.sign.use` / `delete` | Use signature {{n}}, Delete signature {{n}} | Dùng chữ ký {{n}}, Xóa chữ ký {{n}} |
+| `signature.title` | Add signature | Thêm chữ ký |
+| `signature.description` | Draw, type or upload your signature. It is placed on the page as an image, not a certified digital signature. | Vẽ, gõ hoặc tải lên chữ ký của bạn. Chữ ký được đặt lên trang dưới dạng hình ảnh, không phải chữ ký số được chứng thực. |
+| `signature.tabs.draw` / `type` / `upload` | Draw, Type, Upload | Vẽ, Gõ, Tải lên |
+| `signature.baseline` | Sign above the line | Ký phía trên đường kẻ |
+| `signature.clear` | Clear | Xóa |
+| `signature.name` | Your name | Tên của bạn |
+| `signature.saveForNext` | Save for next time | Lưu cho lần sau |
+| `signature.place` | Place signature | Đặt chữ ký |
+| `signature.uploadHint` | PNG or JPG, up to 1 MB. | PNG hoặc JPG, tối đa 1 MB. |
+| `annotation.stamp.title` | Stamps | Con dấu |
+| `annotation.stamp.image` | Image | Hình ảnh |
+| `annotation.stamp.upload` | Upload image | Tải ảnh lên |
+| `annotation.stamp.checkCross` | Check mark and cross | Dấu tích và dấu chéo |
+| `viewer.saveStatus.tooLarge` | This document has too many large annotations | Tài liệu có quá nhiều chú thích dung lượng lớn |
 | `annotation.colors.*` | No colour, Black, Red, Blue, Teal, Yellow, Light blue, White | Không màu, Đen, Đỏ, Xanh dương, Xanh mòng két, Vàng, Xanh nhạt, Trắng |
 
 Existing keys reused: `common.delete`, `common.download`, `common.close`, `common.cancel`, `viewer.zoomIn`,
@@ -293,7 +469,7 @@ other screen uses it).
 Shortcut labels (`Ctrl D`, `Ctrl C`, `Ctrl V`, `Del`, `Ctrl +`, `Ctrl −`) are not translated; show `⌘` instead of
 `Ctrl` on macOS.
 
-## 11. Accessibility
+## 12. Accessibility
 
 - Menus are dsys `DropdownMenu` (`role="menu"`, `menuitem`, arrow keys, type-ahead, Esc). Open them from the
   keyboard with Shift+F10 or the Menu key while an annotation is selected; the menu then anchors to the annotation's
@@ -301,11 +477,17 @@ Shortcut labels (`Ctrl D`, `Ctrl C`, `Ctrl V`, `Del`, `Ctrl +`, `Ctrl −`) are 
 - The style editor is a `Popover` (`role="dialog"`, `aria-label` = its title). Focus moves to its first control on
   open and back to the viewer on close.
 - Save status uses `role="status"`; the Failed state `role="alert"` so it is announced once.
-- Phone rows and sheet buttons are 44 px tall.
+- Phone rows and sheet buttons are 44 px tall; the phone tool strip's items are 40 px with 2 px gaps (the strip
+  scrolls, so no item shrinks).
+- The tool rail is a `toolbar` (`aria-orientation="vertical"`): arrow keys move between tools, Enter/Space picks one,
+  Tab leaves the rail. Each item's tooltip also shows on keyboard focus.
+- Drawing tools need a pointer; every annotation they make can still be selected, edited and deleted from the
+  keyboard (Tab through annotations is WebViewer's default).
+- The signature dialog's Type tab is the keyboard path for signing.
 - Disabled menu items stay in the list (and are announced as disabled), so the menu shape does not change.
 - Colours are never the only signal: Failed has an icon and text, the destructive item has its own label.
 
-## 12. Acceptance criteria
+## 13. Acceptance criteria
 
 - [ ] Right-click an annotation (Owner / Edit): it gets selected and the annotation menu opens at the pointer, fully on
       screen near every edge.
@@ -319,10 +501,19 @@ Shortcut labels (`Ctrl D`, `Ctrl C`, `Ctrl V`, `Del`, `Ctrl +`, `Ctrl −`) are 
 - [ ] Save status walks Saved → Unsaved → Saving → Saved; going offline shows Failed with Retry; closing the tab with
       unsaved work warns.
 - [ ] Delete, Del key and undo toast work; Ctrl+Z restores.
+- [ ] Tool rail: every tool reachable by click, shortcut and keyboard; the active tool is highlighted; Esc returns to
+      Select; the pill shows while a tool waits for input.
+- [ ] Highlight, underline, strikeout and squiggly on selectable text; the no-text pill on a scanned page.
+- [ ] Pen, highlighter pen and eraser; eraser leaves annotations the user may not edit alone.
+- [ ] Notes: place, write, save, cancel (an empty new note disappears), reopen; read-only for viewers.
+- [ ] Signatures: draw, type and upload; save up to 3; place, resize, delete; the "not a certified digital
+      signature" sentence is in the dialog.
+- [ ] A document with several signatures and long ink strokes still saves (no 413 under 5 MB); a 413 shows the
+      "too many large annotations" status.
 - [ ] Light and dark, English and Vietnamese, at 1440, 768 and 390 px.
 - [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass.
 
-## 13. Canvas
+## 14. Canvas
 
 Hand-built with dsys 0.3.2 tokens, Montserrat and Font Awesome 6.7.2 paths, matching the component classes. It is
 not built from the dsys components themselves. Every board has a dark-theme tweak, and the As built boards a role
@@ -341,6 +532,13 @@ tweak (Owner / Edit / View / Guest).
 | Proposed · Edit style: anchored popover + save failed | Section 7.2, 8.1 (Failed) |
 | Proposed · Right-click as View / Guest | Section 6.4, 8.5 |
 | Proposed · Phone long-press sheet | Section 6.5 |
+| Proposed · Tool rail + Highlight | Section 10.2, 10.4 |
+| Proposed · Draw | Section 10.5 (Saving status) |
+| Proposed · Note | Section 10.6 |
+| Proposed · Sign: create a signature (dialog) | Section 10.7 |
+| Proposed · Sign: saved signatures + placing | Section 10.7 |
+| Proposed · Stamp (phase 2) | Section 10.8 |
+| Proposed · Phone tool strip + Highlight | Section 10.2 (phones), 10.4 |
 
 Known differences, where this spec and the code win:
 
@@ -349,11 +547,16 @@ Known differences, where this spec and the code win:
 - The "Unsaved changes" state, the undo toast, the download toast's new title, the active-tool highlight and the
   font-size control (sections 8.3, 8.4, 9) are not drawn.
 - The document area's grey is an approximation of WebViewer's theme.
+- Tool boards show one tool each; tooltips, the Type and Upload signature tabs, the eraser and the read-only note
+  popover are not drawn.
+- The five right-click and style-editor boards still show the old bottom-right Shape / Type toolbar; the tool rail
+  (10.2) replaces it everywhere.
 - File name, page count, user name and page content are placeholders.
 
-## 14. Future consideration (not planned)
+## 15. Future consideration (not planned)
 
-- Comments and replies on annotations (WebViewer's comment button stays hidden today).
-- Highlight, ink, sticky note and signature tools ([viewer-and-annotations.md](../viewer-and-annotations.md) known
-  issue 5); they would join "Add shape ▸" as their own menu items.
+- Comment threads: replies under a note, resolve, mentions.
+- Locking an annotation to its author (signatures above all), which needs the backend to check authorship.
+- Callout, cloud and polyline shapes; measurement and redaction (licensed WebViewer features).
+- Keeping saved signatures on the server so they follow the user between browsers.
 - Saving only changed annotations instead of the whole XFDF, to fix last-write-wins (known issue 4).
