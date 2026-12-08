@@ -15,7 +15,7 @@ Act as a senior product designer who also ships the code. Every UI change goes t
 | Design tokens (light + `.dark`) | `di_pdf_viewer/dsys/styles/tokens.css` |
 | Components (60, shadcn/Radix style) | `di_pdf_viewer/dsys/src/components/ui/*.tsx`, exported from `@vulh/dsys` |
 | dsys rules | `di_pdf_viewer/dsys/AGENTS.md` |
-| App font / global CSS | `di_pdf_viewer/src/index.css` (Montserrat via `next/font`) |
+| App font / global CSS | `di_pdf_viewer/src/index.css` (font comes from dsys: Tailwind's default `font-sans`; don't override it) |
 | Breakpoints | `di_pdf_viewer/src/utils/breakpoints.ts` (Tailwind defaults: sm 640, md 768, lg 1024, xl 1280) |
 | Theme (light / dark / system) | `di_pdf_viewer/src/constants/theme.ts` |
 | Copy | `di_pdf_viewer/public/i18n/translation-{en,vi}.json` (see the `i18n` skill) |
@@ -87,7 +87,7 @@ Before coding a non-trivial change, present:
 4. Trade-offs and anything that needs a backend change (new error code, rate limit, endpoint).
 
 Keep rationale in the reply, not in the UI. For copy, hierarchy and restraint, apply the `frontend-design`
-skill (dsys tokens and Montserrat stay fixed for in-app screens). When a screen looks generic or
+skill (dsys tokens and font stay fixed for in-app screens). When a screen looks generic or
 AI-generated, run the `unslop` skill's audit (`references/signs.md`) in polish mode.
 
 ## 4. Build — dsys rules (non-negotiable)
