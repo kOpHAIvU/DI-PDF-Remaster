@@ -3,7 +3,7 @@ import { Badge, Button, cn, Icon, Separator, Slider, Text, ToggleGroup, ToggleGr
 import { ReactNode } from 'react';
 
 import { useTranslation } from '~/hooks/useTranslation';
-import { isSameColor, toCssRgba } from '~/utils/annotationColor';
+import { isSameColor } from '~/utils/annotationColor';
 
 import { ColorSwatchesProps, SegmentedToggleProps, SliderRowProps } from './types';
 
@@ -39,25 +39,27 @@ export function SegmentedToggle<T extends string>({ value, options, onChange, la
   );
 }
 
-export function ColorSwatches({ colors, selected, onSelect }: ColorSwatchesProps) {
+export function ColorSwatches({ colors, selected, onSelect, label }: ColorSwatchesProps) {
+  const { t } = useTranslation();
+
   return (
-    <div className="flex flex-wrap items-center gap-1">
+    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-1">
       {colors.map((color) => {
-        const isSelected = isSameColor(selected, color);
+        const isSelected = isSameColor(selected, color.value);
         return (
           <Button
-            key={toCssRgba(color)}
+            key={color.labelKey}
             variant="ghost"
             size="icon-sm"
-            aria-label={toCssRgba(color)}
+            aria-label={t(color.labelKey)}
             aria-pressed={isSelected}
             className={cn('rounded-full', isSelected && 'ring-2 ring-primary')}
-            onClick={() => onSelect(color)}
+            onClick={() => onSelect(color.value)}
           >
-            {color.A === 0 ? (
+            {color.value === null ? (
               <Icon icon={faBan} size="lg" className="text-muted-foreground" />
             ) : (
-              <span style={{ backgroundColor: toCssRgba(color) }} className="size-5 rounded-full border" />
+              <span style={{ backgroundColor: color.value }} className="size-5 rounded-full border" />
             )}
           </Button>
         );

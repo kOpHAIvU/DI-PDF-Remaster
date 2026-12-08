@@ -40,3 +40,14 @@ export async function isPasswordProtectedPdf(file: File): Promise<boolean> {
 }
 
 export const buildShareLink = (fileId: string, token?: string) => `${ENV.FE_URI}/file/${fileId}?shared=${token ?? ''}`;
+
+/** Saves a blob as a file through a temporary link. */
+export function downloadBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  // Let the click start the download before the URL goes away.
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}

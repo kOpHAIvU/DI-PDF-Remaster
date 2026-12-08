@@ -85,9 +85,12 @@ message or a status, update the frontend in the same change.
 
 ## Real-time gateway
 
-`src/common/gateway/gateway.module.ts` (`GateWayModule`, Socket.io): `joinPdfRoom(pdfId)` joins a room;
-`msgToServer({ pdfId, message })` re-emits `msgToClient({ sender, message })` to the rest of the room. The message
-is an XFDF string. Event names and payloads must match `di_pdf_viewer/src/pages/PdfViewer/hooks/useAnnotationCollab.ts`.
+`src/common/gateway/gateway.module.ts` (`GateWayModule`, Socket.io): `joinPdfRoom({ pdfId, shared })` joins a room
+after the same role check as the HTTP routes. Clients only listen. After `PUT /annotations/:pdfId/batch` saves at least
+one op, `AnnotationsService` calls `PdfCollabGateway.emitAnnotationsChanged`, which sends `annotations:changed
+{ pdfId, ops, by }` to the room except socket `by` (the `X-Socket-Id` header). Annotations are one row each, with a
+version; a stale `baseVersion` answers that op with `status: 409` and the current row. Event names and payloads must
+match `di_pdf_viewer/src/views/PdfViewer/hooks/useAnnotationCollab.ts` and `src/services/types.ts`.
 
 ## Infrastructure
 

@@ -1,5 +1,7 @@
 import { ReactNode } from 'react';
 
+import type { AnnotationInfo, PdfEngine } from '~/lib/pdf-engine';
+
 import { FitMode, SaveStatusValue } from '../types';
 
 export type ToolPanel = 'shape' | 'text';
@@ -36,4 +38,13 @@ export interface SaveStatusProps {
   status: SaveStatusValue;
   onRetry: () => void;
   className?: string;
+}
+
+export interface AnnotationToolbarProps {
+  engine: PdfEngine;
+}
+
+export interface SelectionEditorProps {
+  engine: PdfEngine;
+  annotation: AnnotationInfo;
 }

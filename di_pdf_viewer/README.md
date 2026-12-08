@@ -29,8 +29,8 @@ yarn install
     `src/index.css` imports `../dsys/dist/theme.css`.
   - `scripts/build-dsys.js` runs before `npm install`, `npm run dev` and `npm run build` and installs/builds the
     submodule when `dist/` is missing. After pulling new dsys commits, run `npm run dsys:build`.
-- **Apryse WebViewer** runtime (`public/lib/webviewer`, ~160 MB) is **not committed**. `scripts/copy-webviewer.js`
-  copies it from `node_modules/@pdftron/webviewer/public` on `npm install`, `npm run dev` and `npm run build`.
+- **PDF engine**: [EmbedPDF](https://www.embedpdf.com) (PDFium compiled to WebAssembly), behind `src/lib/pdf-engine`.
+  The bundler copies its `.wasm` into the build; nothing to download or license.
 
 ### 2️⃣ Start Development Server
 
@@ -75,4 +75,3 @@ Then update the values accordingly.
 | `NEXT_PUBLIC_BE_URI`                                     | Based on the port number you define with /api after (Default is usually http://localhost:8081/api)                                     |
 | `NEXT_PUBLIC_SOCKET_URI`                                 | Same as above but without `/api`                                                                                                         |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `NEXT_PUBLIC_GOOGLE_API_KEY` | Visit [Google Console](https://developers.google.com/identity/sign-in/web/sign-in) for instructions on getting the internal variables. |
-| `NEXT_PUBLIC_LICENSE_KEY`                                | Visit [Apryse](https://docs.apryse.com/web/guides/get-started/react) and initialize LICENSE_KEY demo and insert it                     |

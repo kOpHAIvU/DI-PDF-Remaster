@@ -4,8 +4,8 @@ import { ShortcutItem } from './types';
 export const MOD_KEY = 'MOD';
 
 /**
- * Tool keys that work today (WebViewer's own bindings kept by `useWebViewer`). Spec 6.5 lists more (H, U, K, G, F, E,
- * N, S, Q, I); add each one here when its tool ships.
+ * Tool keys that work today (`TOOL_KEYS` in `src/lib/pdf-engine/keymap.ts`). Spec 6.5 lists more (H, U, K, G, F, E,
+ * N, S, Q, I); add each one to both when its tool ships.
  */
 export const TOOL_SHORTCUTS: readonly ShortcutItem[] = [
   { labelKey: 'shortcuts.items.select', keys: ['P'] },

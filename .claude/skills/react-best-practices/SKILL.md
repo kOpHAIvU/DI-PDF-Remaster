@@ -24,7 +24,7 @@ renders pages after translations load. Auth is a browser cookie, so data fetchin
 - `bundle-dynamic-imports` → `next/dynamic` or a lazy `import()` inside the function that needs it (see `utils/file.ts`)
 - `async-suspense-boundaries` → wrap views that call `useSearchParams` in `<Suspense>` in their route file
 - `client-swr-dedup` → there is no SWR or React Query here. Requests go through `src/services/*` (`apiRequest` in `apiClient.ts`); dedupe with `src/utils/requestCache.ts` and cache PDF bytes in IndexedDB (`src/utils/indexedDB.ts`). Do not add a data-fetching library unless asked.
-- The PDF canvas is PDFTron WebViewer (`@pdftron/webviewer`). Its own rendering is outside React; keep WebViewer calls in the `src/views/PdfViewer/hooks/*` hooks.
+- The PDF canvas is EmbedPDF behind `~/lib/pdf-engine`. Talk to it only through the `PdfEngine` facade (its events, not polling), and never import `@embedpdf/*` outside `src/lib/pdf-engine/embedpdf`.
 
 Never touch `window`, `document` or `localStorage` at module load: client modules are also evaluated during server rendering.
 

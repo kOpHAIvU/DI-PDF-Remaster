@@ -180,4 +180,22 @@ export default tseslint.config(
     files: ['src/app/layout.tsx'],
     rules: { 'no-restricted-syntax': 'off' },
   },
+  {
+    // docs/design/pdf-engine-decision.md: only the adapter may use EmbedPDF; the app goes through `~/lib/pdf-engine`.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/lib/pdf-engine/embedpdf/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@embedpdf/*'],
+              message: 'Use ~/lib/pdf-engine; only src/lib/pdf-engine/embedpdf may import EmbedPDF.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

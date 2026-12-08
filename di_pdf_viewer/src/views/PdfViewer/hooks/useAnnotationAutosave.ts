@@ -1,12 +1,9 @@
-import { Core } from '@pdftron/webviewer';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { ApiError } from '~/services/apiClient';
-import { pdfService } from '~/services/pdfService';
-import { updateXFDF } from '~/utils/indexedDB';
 
 import { AUTOSAVE_INTERVAL_MS, SAVE_ERROR_STATUS } from '../constants';
-import { SaveFailure, SaveStatusValue } from '../types';
+import { SaveChanges, SaveFailure, SaveStatusValue } from '../types';
 
 const SAVED: SaveStatusValue = { state: 'saved', failure: null };
 
@@ -17,17 +14,13 @@ const failureOf = (error: unknown): SaveFailure => {
 };
 
 /**
- * Saves annotations to the API (and the IndexedDB cache) and reports the save status (spec 9.1, 9.2):
+ * Saves annotation changes with `saveChanges` (per-annotation batches, see `annotationSync.ts`) and reports the save status (spec 9.1, 9.2):
  * Saved → Unsaved after a local change → Saving → Saved, or Failed.
  * - Autosave runs every 10 s, only when something changed, and keeps retrying while Failed.
  *   A 403 (edit access revoked) stops it.
  * - Closing the tab warns while there is unsaved work, and hiding the page sends the pending save with `keepalive`.
  */
-export function useAnnotationAutosave(
-  pdfId: string | undefined,
-  annotationManager: Core.AnnotationManager | null,
-  enabled: boolean,
-) {
+export function useAnnotationAutosave(saveChanges: SaveChanges | null, enabled: boolean) {
   const [status, setStatus] = useState<SaveStatusValue>(SAVED);
   const dirty = useRef(false);
   const saving = useRef(false);
@@ -41,13 +34,12 @@ export function useAnnotationAutosave(
 
   const save = useCallback(
     async (options?: { keepalive?: boolean }) => {
-      if (!pdfId || !annotationManager || !enabled || noAccess.current || saving.current) return;
+      if (!saveChanges || !enabled || noAccess.current || saving.current) return;
       saving.current = true;
       setStatus({ state: 'saving', failure: null });
       try {
-        const xfdf = await annotationManager.exportAnnotations();
         dirty.current = false;
-        await Promise.all([updateXFDF(pdfId, xfdf), pdfService.saveAnnotations(pdfId, xfdf, options)]);
+        await saveChanges(options);
         // A change made while the request was in flight is still waiting for the next tick.
         setStatus(dirty.current ? { state: 'unsaved', failure: null } : SAVED);
       } catch (error) {
@@ -60,7 +52,7 @@ export function useAnnotationAutosave(
         saving.current = false;
       }
     },
-    [pdfId, annotationManager, enabled],
+    [saveChanges, enabled],
   );
 
   useEffect(() => {

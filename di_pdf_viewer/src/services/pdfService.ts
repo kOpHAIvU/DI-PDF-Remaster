@@ -12,7 +12,7 @@ export const pdfService = {
   getPdf: async (pdfId: string, shared?: string | null): Promise<PdfDetail> => {
     const { data } = await apiRequest<PdfResponse>(`/pdf-files/${pdfId}`, { query: { shared } });
     return {
-      xfdf: data.annotation?.xfdf ?? '',
+      annotations: data.annotations ?? [],
       pdf: {
         _id: data.file._id,
         url: data.url,
@@ -73,9 +73,6 @@ export const pdfService = {
   },
 
   /** `keepalive` lets the save finish after the tab closes (`pagehide`). */
-  saveAnnotations: (pdfId: string, xfdf: string, options?: { keepalive?: boolean }) =>
-    apiRequest<unknown>('/annotations', { method: 'POST', body: { pdfId, xfdf }, keepalive: options?.keepalive }),
-
   /** Owner or Edit. Sends the first-page preview of a file that has none; the server keeps an existing one. */
   uploadThumbnail: async (fileId: string, thumbnail: Blob) => {
     const body = new FormData();

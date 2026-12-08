@@ -1,64 +1,36 @@
-import { WebViewerInstance } from '@pdftron/webviewer';
 import { RefObject, useCallback, useEffect, useState } from 'react';
 
-import { FitMode } from '../types';
+import type { FitMode, PdfEngine } from '~/lib/pdf-engine';
 
-export const ZOOM_LEVELS = [50, 75, 90, 100, 125, 150, 200];
-export const MIN_ZOOM = ZOOM_LEVELS[0];
-export const MAX_ZOOM = ZOOM_LEVELS[ZOOM_LEVELS.length - 1];
-const DEFAULT_ZOOM = 100;
+import { MAX_ZOOM, MIN_ZOOM, ZOOM_LEVELS } from '../constants';
 
 const nextLevel = (current: number) => ZOOM_LEVELS.find((level) => level > current) ?? MAX_ZOOM;
 const previousLevel = (current: number) => [...ZOOM_LEVELS].reverse().find((level) => level < current) ?? MIN_ZOOM;
 
-/** Zoom state synced with WebViewer, fit width / fit page (spec 6.3), plus Ctrl+wheel and Ctrl +/- shortcuts. */
-export function usePdfZoom(
-  instance: WebViewerInstance | null,
-  isDocumentLoaded: boolean,
-  viewerRef: RefObject<HTMLElement | null>,
-) {
-  const [zoomLevel, setZoomLevel] = useState(DEFAULT_ZOOM);
+/** Zoom state synced with the engine, fit width / fit page (spec 6.3), plus Ctrl+wheel and Ctrl +/- shortcuts. */
+export function usePdfZoom(engine: PdfEngine | null, viewerRef: RefObject<HTMLElement | null>) {
+  const [zoomLevel, setZoomLevel] = useState(100);
   const [fitMode, setFitModeState] = useState<FitMode | null>(null);
+
+  // Keep state in step when the engine zooms on its own (pinch, fit on resize, …).
+  useEffect(() => {
+    if (!engine) return undefined;
+    const sync = () => {
+      setZoomLevel(engine.zoom.get());
+      setFitModeState(engine.zoom.fitMode());
+    };
+    sync();
+    return engine.on('zoom', sync);
+  }, [engine]);
 
   // A fixed level leaves the fit mode.
   const setZoom = useCallback(
-    (level: number) => {
-      if (!instance || !isDocumentLoaded) return;
-      const bounded = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, level));
-      setFitModeState(null);
-      setZoomLevel(bounded);
-      instance.UI.setZoomLevel(`${bounded}%`);
-    },
-    [instance, isDocumentLoaded],
+    (level: number) => engine?.zoom.set(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, level))),
+    [engine],
   );
-
-  // The resulting percentage arrives through `zoomUpdated` below.
-  const setFitMode = useCallback(
-    (mode: FitMode) => {
-      if (!instance || !isDocumentLoaded) return;
-      setFitModeState(mode);
-      const { FitMode: modes } = instance.UI;
-      instance.UI.setFitMode(mode === 'fitWidth' ? modes.FitWidth : modes.FitPage);
-    },
-    [instance, isDocumentLoaded],
-  );
-
+  const setFitMode = useCallback((mode: FitMode) => engine?.zoom.set(mode), [engine]);
   const zoomIn = useCallback(() => setZoom(nextLevel(zoomLevel)), [setZoom, zoomLevel]);
   const zoomOut = useCallback(() => setZoom(previousLevel(zoomLevel)), [setZoom, zoomLevel]);
-
-  // Apply the default zoom once the document is ready.
-  useEffect(() => {
-    if (instance && isDocumentLoaded) instance.UI.setZoomLevel(`${DEFAULT_ZOOM}%`);
-  }, [instance, isDocumentLoaded]);
-
-  // Keep state in sync when WebViewer zooms on its own (pinch, fit, …).
-  useEffect(() => {
-    if (!instance) return undefined;
-    const { documentViewer } = instance.Core;
-    const onZoomUpdated = () => setZoomLevel(Math.round(documentViewer.getZoomLevel() * 100));
-    documentViewer.addEventListener('zoomUpdated', onZoomUpdated);
-    return () => documentViewer.removeEventListener('zoomUpdated', onZoomUpdated);
-  }, [instance]);
 
   useEffect(() => {
     const viewerEl = viewerRef.current;
@@ -74,7 +46,7 @@ export function usePdfZoom(
       else zoomIn();
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!e.ctrlKey) return;
+      if (!e.ctrlKey && !e.metaKey) return;
       if (e.key === '-' || e.key === '_') {
         e.preventDefault();
         zoomOut();
@@ -85,11 +57,11 @@ export function usePdfZoom(
     };
 
     window.addEventListener('wheel', blockBrowserZoom, { passive: false });
-    viewerEl?.addEventListener('wheel', handleWheel, { passive: false });
+    viewerEl?.addEventListener('wheel', handleWheel, { passive: false, capture: true });
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('wheel', blockBrowserZoom);
-      viewerEl?.removeEventListener('wheel', handleWheel);
+      viewerEl?.removeEventListener('wheel', handleWheel, { capture: true });
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [viewerRef, zoomIn, zoomOut]);

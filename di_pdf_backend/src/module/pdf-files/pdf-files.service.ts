@@ -26,7 +26,7 @@ import {
 } from './pdf-files.constants';
 import { isPdfBuffer, thumbnailExtension } from './pdf-upload';
 import { AccessLevel, FileType, PdfFile } from './schemas/pdf-file.schema';
-import { EMPTY_XFDF } from '../annotations/annotations.constants';
+import { toStored } from '../annotations/annotations.mapper';
 import { Annotation } from '../annotations/schemas/annotation.schema';
 import { openedNow } from '../recent-document/recent-document.dates';
 import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
@@ -96,8 +96,6 @@ export class PdfFilesService {
         ...openedNow(),
       });
 
-      const newAnnotation = await this.annotationModel.create({ pdfId: newPdfFile._id, xfdf: EMPTY_XFDF });
-
       // The preview is optional: a missing or refused one never fails the upload.
       thumbnailPath = await this.storeThumbnail(newPdfFile._id, thumbnail);
       if (thumbnailPath) {
@@ -105,7 +103,7 @@ export class PdfFilesService {
         newPdfFile.thumbnailPath = thumbnailPath;
       }
 
-      return { newRecent, newPdfFile, newAnnotation };
+      return { newRecent, newPdfFile };
     } catch (error) {
       await this.rollbackUpload(userId, size, storagePath, pdfId, thumbnailPath);
       throw error;
@@ -259,8 +257,12 @@ export class PdfFilesService {
       await file.save();
     }
 
-    const annotation = await this.annotationModel.findOne({ pdfId: file._id });
-    if (!annotation) throw new BadRequestException('Annotation not found');
+    // Rows only: documents from before per-annotation storage have no `annotationId` and are skipped.
+    const annotations = (
+      await this.annotationModel
+        .find({ pdfId: file._id.toString(), annotationId: { $exists: true }, deletedAt: null })
+        .lean<Annotation[]>()
+    ).map(toStored);
 
     const cacheKey = file._id.toString();
     let presignedUrl: string | null = await this.redisClient.get(cacheKey);
@@ -282,7 +284,7 @@ export class PdfFilesService {
         fullName: ownerInformation?.fullName,
         avatar: ownerInformation?.avatar,
       },
-      annotation,
+      annotations,
       access,
       url: presignedUrl,
     };

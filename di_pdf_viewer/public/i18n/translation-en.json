@@ -260,6 +260,17 @@
       "polygon": "Polygon",
       "line": "Line",
       "arrow": "Arrow"
+    },
+    "textColor": "Text color",
+    "colors": {
+      "none": "No color",
+      "black": "Black",
+      "red": "Red",
+      "blue": "Blue",
+      "teal": "Teal",
+      "yellow": "Yellow",
+      "lightBlue": "Light blue",
+      "white": "White"
     }
   },
   "popup": {

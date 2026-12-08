@@ -1,12 +1,13 @@
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
-import { RgbaColor } from '~/utils/annotationColor';
+import { Swatch } from '~/utils/annotationColor';
 
 export interface FontSelectsProps {
   fontFamily: string;
-  fontSize: string;
+  /** Points. */
+  fontSize: number;
   onFontFamilyChange: (fontFamily: string) => void;
-  onFontSizeChange: (fontSize: string) => void;
+  onFontSizeChange: (fontSize: number) => void;
 }
 
 export interface SegmentedToggleOption<T extends string> {
@@ -27,9 +28,11 @@ export interface SegmentedToggleProps<T extends string> {
 }
 
 export interface ColorSwatchesProps {
-  colors: RgbaColor[];
-  selected: RgbaColor;
-  onSelect: (color: RgbaColor) => void;
+  colors: Swatch[];
+  selected: string | null;
+  onSelect: (color: string | null) => void;
+  /** Accessible name of the swatch group, e.g. "Fill". */
+  label: string;
 }
 
 export interface SliderRowProps {

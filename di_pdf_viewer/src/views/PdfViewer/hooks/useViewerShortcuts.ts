@@ -1,17 +1,13 @@
 import { useEffect, useRef } from 'react';
 
+import { TOOL_KEYS, ToolId } from '~/lib/pdf-engine';
 import { hasModifierKey, isTypingTarget } from '~/utils/keyboard';
 
-interface ViewerShortcutHandlers {
-  /** Ctrl / ⌘ S; omitted for View / Guest, who then get the browser's own "save page". */
-  onSave?: () => void;
-  /** "?" (Shift + /) outside text fields. */
-  onShowShortcuts: () => void;
-}
+import { ViewerShortcutHandlers } from '../types';
 
 /**
- * App-level viewer keys (spec 6.2, 6.5): Ctrl+S saves now instead of saving the web page, "?" opens the shortcuts
- * dialog. Tool keys stay with the engine for now. Keys pressed inside WebViewer's own frame do not reach this page.
+ * Viewer keys (spec 6.2, 6.5): Ctrl/⌘ S saves now, "?" opens the shortcuts dialog, and for editors the tool letters,
+ * undo / redo, Delete and Esc. Keys typed into a text field (a text box being edited included) are left alone.
  */
 export function useViewerShortcuts(handlers: ViewerShortcutHandlers) {
   const handlersRef = useRef(handlers);
@@ -19,15 +15,33 @@ export function useViewerShortcuts(handlers: ViewerShortcutHandlers) {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      const { onSave, onShowShortcuts } = handlersRef.current;
-      if (onSave && hasModifierKey(event) && !event.altKey && event.key.toLowerCase() === 's') {
+      const { onSave, onShowShortcuts, onTool, onUndo, onRedo, onDelete, onEscape } = handlersRef.current;
+      const key = event.key.toLowerCase();
+      const mod = hasModifierKey(event) && !event.altKey;
+
+      if (onSave && mod && key === 's') {
         event.preventDefault();
         if (!event.repeat) onSave();
         return;
       }
-      if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey && !isTypingTarget(event.target)) {
+      if (isTypingTarget(event.target)) return;
+
+      if (mod && onUndo && key === 'z' && !event.shiftKey) {
+        event.preventDefault();
+        onUndo();
+      } else if (mod && onRedo && (key === 'y' || (key === 'z' && event.shiftKey))) {
+        event.preventDefault();
+        onRedo();
+      } else if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
         event.preventDefault();
         onShowShortcuts();
+      } else if (onDelete && (event.key === 'Delete' || event.key === 'Backspace')) {
+        event.preventDefault();
+        onDelete();
+      } else if (onEscape && event.key === 'Escape') {
+        onEscape();
+      } else if (onTool && !event.ctrlKey && !event.metaKey && !event.altKey && key in TOOL_KEYS) {
+        onTool(TOOL_KEYS[key] as ToolId);
       }
     };
     window.addEventListener('keydown', handleKeyDown);

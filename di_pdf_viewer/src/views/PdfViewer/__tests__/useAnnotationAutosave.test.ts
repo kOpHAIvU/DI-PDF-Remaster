@@ -1,25 +1,19 @@
-import { Core } from '@pdftron/webviewer';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '~/services/apiClient';
-import { pdfService } from '~/services/pdfService';
 
 import { useAnnotationAutosave } from '../hooks/useAnnotationAutosave';
 
-vi.mock('~/services/pdfService', () => ({ pdfService: { saveAnnotations: vi.fn() } }));
-vi.mock('~/utils/indexedDB', () => ({ updateXFDF: vi.fn().mockResolvedValue(undefined) }));
+const saveAnnotations = vi.fn<(options?: { keepalive?: boolean }) => Promise<void>>();
 
-const saveAnnotations = vi.mocked(pdfService.saveAnnotations);
-const manager = { exportAnnotations: vi.fn().mockResolvedValue('<xfdf />') } as unknown as Core.AnnotationManager;
-
-const setup = () => renderHook(() => useAnnotationAutosave('pdf-1', manager, true));
+const setup = () => renderHook(() => useAnnotationAutosave(saveAnnotations, true));
 
 describe('useAnnotationAutosave', () => {
   beforeEach(() => saveAnnotations.mockReset());
 
   it('walks Saved → Unsaved → Saved', async () => {
-    saveAnnotations.mockResolvedValue({} as never);
+    saveAnnotations.mockResolvedValue(undefined);
     const { result } = setup();
     expect(result.current.status.state).toBe('saved');
 
@@ -44,7 +38,7 @@ describe('useAnnotationAutosave', () => {
     act(() => result.current.markDirty());
     expect(result.current.status.state).toBe('failed');
 
-    saveAnnotations.mockResolvedValueOnce({} as never);
+    saveAnnotations.mockResolvedValueOnce(undefined);
     await act(() => result.current.save());
     expect(result.current.status.state).toBe('saved');
   });

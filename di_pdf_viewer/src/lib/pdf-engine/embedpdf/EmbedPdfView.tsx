@@ -1,0 +1,124 @@
+'use client';
+
+import { localEngine } from '@embedpdf/engine';
+import { AnnotationLayer, annotationPlugin, useAnnotation } from '@embedpdf/react/annotation';
+import { historyPlugin, useHistory } from '@embedpdf/react/history';
+import { interactionPlugin, PagePointerSource, useInteraction } from '@embedpdf/react/interaction';
+import { RenderLayer, renderPlugin } from '@embedpdf/react/render';
+import { DocumentGate, useDocuments, Viewer } from '@embedpdf/react/runtime';
+import { SelectionLayer, selectionPlugin } from '@embedpdf/react/selection';
+import { Stage, stagePlugin, useStage } from '@embedpdf/react/stage';
+import { useEffect, useMemo, useRef } from 'react';
+
+import { ARROW_LINE_ENDINGS } from '../constants';
+import { PdfEngineViewProps } from '../types';
+import { createEngine } from './createEngine';
+
+// One engine for the app: it boots PDFium in a worker on first use and is reused across files.
+const engine = localEngine();
+
+/** Lives inside the document gate: builds the facade once the document's capabilities resolve. */
+function EngineBridge({
+  readOnly,
+  onReady,
+  container,
+}: Pick<PdfEngineViewProps, 'readOnly' | 'onReady'> & { container: React.RefObject<HTMLDivElement | null> }) {
+  const annotation = useAnnotation();
+  const stage = useStage();
+  const history = useHistory();
+  const interaction = useInteraction();
+  const documents = useDocuments();
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
+  const readOnlyRef = useRef(readOnly);
+  readOnlyRef.current = readOnly;
+
+  const facade = useMemo(
+    () =>
+      container.current
+        ? createEngine({ annotation, stage, history, interaction, documents, container: container.current })
+        : null,
+    [annotation, stage, history, interaction, documents, container],
+  );
+
+  useEffect(() => {
+    if (!facade) return undefined;
+    facade.setReadOnly(readOnlyRef.current);
+    onReadyRef.current(facade);
+    return () => facade.destroy();
+  }, [facade]);
+
+  useEffect(() => {
+    facade?.setReadOnly(readOnly);
+  }, [facade, readOnly]);
+
+  return null;
+}
+
+/**
+ * The PDF view: EmbedPDF's viewer with pages, text selection and annotations, and no UI of its own. The app draws
+ * every control and talks to it through the `PdfEngine` handed to `onReady`.
+ */
+export default function EmbedPdfView({
+  file,
+  readOnly,
+  author,
+  dark,
+  onReady,
+  onError,
+  className,
+}: PdfEngineViewProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Init-only for the viewer: built once per mounted file.
+  const plugins = useMemo(
+    () => [
+      stagePlugin(),
+      renderPlugin(),
+      interactionPlugin(),
+      selectionPlugin(),
+      historyPlugin(),
+      annotationPlugin({
+        tools: [{ id: 'arrow', extends: 'line', defaults: { lineEndings: ARROW_LINE_ENDINGS } }],
+        // A new annotation is selected without opening the style editor (spec 8.1); the tool stays on (11.3).
+        afterCreate: { select: true, tool: 'stay', editText: true },
+      } as never),
+    ],
+    [],
+  );
+  const initialDocuments = useMemo(
+    () => [
+      { source: async () => ({ kind: 'bytes' as const, id: 'file', bytes: new Uint8Array(await file.arrayBuffer()) }) },
+    ],
+    [file],
+  );
+
+  return (
+    <div ref={containerRef} className={className} data-theme={dark ? 'dark' : 'light'}>
+      <Viewer
+        engine={engine}
+        plugins={plugins}
+        initialDocuments={initialDocuments as never}
+        identity={author ? { displayName: author } : null}
+        renderError={(error) => {
+          onError?.(error);
+          return null;
+        }}
+      >
+        <DocumentGate error={(failed) => (onError?.(failed), null)}>
+          <Stage style={{ height: '100%', width: '100%' }}>
+            {() => (
+              <>
+                <RenderLayer />
+                <SelectionLayer />
+                <AnnotationLayer />
+                <PagePointerSource />
+              </>
+            )}
+          </Stage>
+          <EngineBridge readOnly={readOnly} onReady={onReady} container={containerRef} />
+        </DocumentGate>
+      </Viewer>
+    </div>
+  );
+}

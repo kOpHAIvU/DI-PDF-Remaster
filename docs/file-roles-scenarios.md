@@ -35,9 +35,10 @@ One function decides the caller's role, so the rules can't drift apart:
 | `DELETE /pdf-files/delete-link-permission` | `owner` | body `fileId` |
 | `PATCH /pdf-files/:id` (rename) | `owner` | `:id` |
 | `DELETE /pdf-files/:id` (delete) | `owner` | `:id` |
-| `POST /annotations` | `edit` | body `pdfId` |
-| `GET /annotations/:id` | `read` | `:id` |
-| `DELETE /annotations/:id` | `owner` | `:id` |
+| `GET /annotations/:id` | `read`, share links allowed | `:id` |
+| `PUT /annotations/:id/batch` | `edit`, share links allowed | `:id` |
+| `POST /annotations/:id/resources` | `edit`, share links allowed | `:id` |
+| `GET /annotations/:id/resources/:hash` | `read`, share links allowed | `:id` |
 | `POST /user/search-user` | `owner` | body `fileId` |
 | `POST /recent-document` | `read` | body `fileId` |
 
@@ -109,7 +110,7 @@ There is **no Owner option** and no way to hand over ownership. `Owner` only com
 
 ```
 /file/:id?shared=… ─▶ usePdfDocument ─▶ GET /pdf-files/:id ─▶ PdfFilesService.getPdf ─▶ resolveFileAccess
-      ─▶ { file, owner, annotation, access, url } ─▶ fetch S3 presigned URL ─▶ IndexedDB cache ─▶ WebViewer (readOnly = !canEdit)
+      ─▶ { file, owner, annotations, access, url } ─▶ fetch S3 presigned URL ─▶ IndexedDB cache ─▶ PDF engine (readOnly = !canEdit)
 ```
 
 The route is `@Public`, so `JwtAuthGuard` lets the request through **even if the JWT is missing, expired or invalid**. In those cases `req.user` is `undefined` and the caller is treated as signed out, with no error.
@@ -143,7 +144,7 @@ On the frontend, the error message `File id not found` shows the **NotFound** pa
 | # | Case | Result |
 |---|---|---|
 | A13 | Signed in, in `sharedWith` as `Edit` | Opens editable. Recent list updated |
-| A14 | Signed in, in `sharedWith` as `View` | Opens read-only (`readOnly` WebViewer, no autosave). Recent list updated |
+| A14 | Signed in, in `sharedWith` as `View` | Opens read-only (read-only engine, no autosave). Recent list updated |
 | A15 | Owner | Opens as `Owner`, public or private. Recent list updated |
 
 ---
@@ -207,14 +208,14 @@ Owner only. The frontend removes people through C6, but both endpoints work.
 
 ## F. Annotations (`/annotations`)
 
-These endpoints need a valid JWT, and `FileAccessGuard` checks the caller's role on the file.
+These endpoints are public routes: `FileAccessGuard` checks the caller's role from the JWT (if any) and the `?shared=` link token. The rows themselves are described in [viewer-and-annotations.md](./viewer-and-annotations.md), section E.
 
 | # | Case | Result |
 |---|---|---|
-| F1 | Signed out (or Guest from A9) | 401. A guest can't save, which matches their read-only access |
-| F2 | `GET /annotations/:id` | Any role on the file. Otherwise 403 `You have no permission` |
-| F3 | `POST /annotations` | `Owner` or `Edit` only. `View` users and users without access get 403 `You have no permission` |
-| F4 | `DELETE /annotations/:id` | Owner only. Deletes the file's annotation document |
+| F1 | Signed out | Follows the share link like `GET /pdf-files/:id`: a link with Edit may save, a Guest (View link) gets 403 |
+| F2 | `GET /annotations/:id` and resources | Any role on the file. Otherwise 403 `You have no permission`. A resource is served only if one of the file's rows names its hash |
+| F3 | `PUT /annotations/:id/batch`, `POST …/resources` | `Owner` or `Edit` only. `View` users, Guests and users without access get 403 `You have no permission` |
+| F4 | Deleting a file | Deletes its annotation rows (the stored images are shared by hash and kept) |
 | F5 | Malformed or unknown file id | 404 `File id not found` |
 
 ---
@@ -225,9 +226,9 @@ These endpoints need a valid JWT, and `FileAccessGuard` checks the caller's role
 |---|---|---|
 | G1 | `POST /recent-document` | Guarded with `read` (no token), so it follows section A |
 | G2 | `POST /user/search-user` | Owner of the file only. Otherwise 403 `You have no permission` |
-| G3 | Live collaboration (socket.io, `common/gateway/gateway.module.ts`) | The client sends its JWT in the handshake (`auth.token`) and `{ pdfId, shared }` on `joinPdfRoom`. The server checks the role with the same rules as section A and refuses the join if there's none. `msgToServer` is only relayed for `Owner`/`Edit`, and the role is **re-checked against the database** when it's older than 5 s (`ROLE_RECHECK_MS`), so a revoked or downgraded user is cut off within seconds and removed from the room. Refusals arrive as a socket `exception` event, which the viewer logs. The socket reconnects when the user signs in or out, so the role always matches the current login |
+| G3 | Live collaboration (socket.io, `common/gateway/gateway.module.ts`) | The client sends its JWT in the handshake (`auth.token`) and `{ pdfId, shared }` on `joinPdfRoom`. The server checks the role with the same rules as section A and refuses the join if there's none. Clients only listen: changes are saved over HTTP (`PUT /annotations/:id/batch`, Owner/Edit, `allowShareLink`) and the server then sends `annotations:changed` to the room, so the socket needs no write checks |
 | G4 | Presigned download URL | Valid for **10 min** (`PRESIGNED_URL_TTL_SECONDS`) and cached in Redis under the `fileId` for 9 min, so a cached URL is never about to expire. Revoking access (B4, C6, E3) drops the cache, so later requests get a new URL. A URL someone already copied keeps working until it expires, at most 10 min |
-| G5 | Revoking access while someone has the file open | Their socket loses the right to push edits within 5 s (G3), and saving returns 403. The page itself isn't closed, and the PDF bytes stay cached in their IndexedDB until their next load fails |
+| G5 | Revoking access while someone has the file open | Their next save returns 403 and autosave stops ("You no longer have edit access"). The page itself isn't closed, they keep receiving saved changes until they reload, and the PDF bytes stay cached in their IndexedDB until their next load fails |
 
 ---
 

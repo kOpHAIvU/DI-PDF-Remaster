@@ -6,7 +6,7 @@ this project. It is written for people and coding agents. The viewer's design
 
 | | |
 |---|---|
-| **Status** | Decided, not implemented. Today's code still uses WebViewer 11.4.0 ([viewer-and-annotations.md](../viewer-and-annotations.md) describes it) |
+| **Status** | Implemented with EmbedPDF 3.6.0 (exact pin): facade in `src/lib/pdf-engine`, per-annotation storage and server-sent `annotations:changed` ([viewer-and-annotations.md](../viewer-and-annotations.md) describes it). Old XFDF annotations are dropped (`di_pdf_backend/scripts/drop-xfdf-annotations.ts`) instead of migrated; a 409 is answered per op in a 200 batch response (`status: 409` with the current row) |
 | **Decision** | [EmbedPDF](https://github.com/embedpdf/embed-pdf-viewer) 3.x (Apache-2.0, PDFium compiled to WebAssembly), used **only** through our own facade `src/lib/pdf-engine`. No app code imports `@embedpdf/*` directly |
 | **Fallback** | If EmbedPDF stalls, re-implement the same facade on `pdfjs-dist` (rendering and text) with our own SVG annotation layer (section 6) |
 | **Removed** | `@pdftron/webviewer`, `scripts/copy-webviewer.js`, the copied `public/lib/webviewer` files, `NEXT_PUBLIC_LICENSE_KEY` |

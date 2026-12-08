@@ -1,3 +1,5 @@
+import type { StoredAnnotation } from '~/lib/pdf-engine/types';
+
 export enum ACCESS {
   OWNER = 'Owner',
   EDIT = 'Edit',
@@ -65,7 +67,35 @@ export interface SharingResponse {
 
 export interface PdfDetail {
   pdf: PdfData;
-  xfdf: string;
+  annotations: StoredAnnotation[];
+}
+
+/** One change in `PUT /annotations/:pdfId/batch`. `baseVersion` is the version last seen, 0 for a new one. */
+export type AnnotationOp =
+  | { type: 'upsert'; annotation: Omit<StoredAnnotation, 'version'>; baseVersion: number }
+  | { type: 'delete'; annotationId: string; baseVersion: number };
+
+/** One op's outcome: saved at `version`, or 409 (stale) with the row as the server has it. */
+export type AnnotationOpResult =
+  | { annotationId: string; status: 200; version: number }
+  | { annotationId: string; status: 409; version: number; current: StoredAnnotation | null };
+
+/** A saved op as collaborators receive it. */
+export type SavedAnnotationOp =
+  { type: 'upsert'; annotation: StoredAnnotation } | { type: 'delete'; id: string; version: number };
+
+/** Socket `annotations:changed`, sent by the server after a saved batch. */
+export interface AnnotationsChangedEvent {
+  pdfId: string;
+  ops: SavedAnnotationOp[];
+  by: string | null;
+}
+
+export interface AnnotationRequestOptions {
+  shared?: string | null;
+  /** Our socket id, so the server doesn't send our own save back to us. */
+  socketId?: string | null;
+  keepalive?: boolean;
 }
 
 /** Caller's role on a Recent file (`GET /recent-document`). */
@@ -122,6 +152,8 @@ export interface RequestOptions {
   signal?: AbortSignal;
   /** Let the request outlive the page (used to flush unsaved work on `pagehide`). Body must stay under 64 KB. */
   keepalive?: boolean;
+  /** Extra request headers. */
+  headers?: Record<string, string>;
 }
 
 export interface TokenPayload {
@@ -157,7 +189,7 @@ export interface RecentDocumentQuery {
 export interface PdfResponse {
   url: string;
   access: string;
-  annotation: { xfdf: string };
+  annotations: StoredAnnotation[];
   file: {
     _id: string;
     ownerId: string;

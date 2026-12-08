@@ -77,7 +77,7 @@ describe('PdfFilesController', () => {
       const mockPdfFile = {
         file: { _id: fileId, fileName: '123.pdf' },
         owner: { _id: ownerId, gmail: 'test@gmail.com' },
-        annotation: { _id: annotationId, xfdf: '123testtest' },
+        annotations: [],
         access,
       };
       mockPdfFilesService.getPdf.mockRejectedValue(mockPdfFile);

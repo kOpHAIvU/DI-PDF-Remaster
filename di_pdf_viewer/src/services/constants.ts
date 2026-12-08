@@ -27,3 +27,9 @@ export const USER_CACHE_KEY = {
   INFO: 'user:info:',
   SEARCH: 'user:search:',
 } as const;
+
+/** Multipart field of `POST /annotations/:pdfId/resources`. */
+export const ANNOTATION_RESOURCE_FIELD = 'file';
+
+/** Header that carries our socket id on saves, so the server leaves us out of the broadcast. */
+export const SOCKET_ID_HEADER = 'X-Socket-Id';

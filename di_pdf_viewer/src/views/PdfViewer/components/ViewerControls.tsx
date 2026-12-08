@@ -30,7 +30,7 @@ import { useTranslation } from '~/hooks/useTranslation';
 
 import { FIT_MODE_OPTIONS } from './constants';
 import { ViewerControlsProps } from './types';
-import { MAX_ZOOM, MIN_ZOOM, ZOOM_LEVELS } from '../hooks/usePdfZoom';
+import { MAX_ZOOM, MIN_ZOOM, ZOOM_LEVELS } from '../constants';
 
 function IconButton({
   icon,

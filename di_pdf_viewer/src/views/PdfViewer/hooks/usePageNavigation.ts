@@ -1,32 +1,27 @@
-import { WebViewerInstance } from '@pdftron/webviewer';
 import { useCallback, useEffect, useState } from 'react';
 
-/** Current page / page count synced with WebViewer. */
-export function usePageNavigation(instance: WebViewerInstance | null, isDocumentLoaded: boolean) {
+import type { PdfEngine } from '~/lib/pdf-engine';
+
+/** Current page / page count synced with the engine. */
+export function usePageNavigation(engine: PdfEngine | null) {
   const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
 
   useEffect(() => {
-    if (!instance || !isDocumentLoaded) return undefined;
-    const { documentViewer } = instance.Core;
-
-    const sync = () => {
-      setCurrentPage(documentViewer.getCurrentPage());
-      setTotalPages(documentViewer.getPageCount());
-    };
-    sync();
-    documentViewer.addEventListener('pageNumberUpdated', sync);
-    return () => documentViewer.removeEventListener('pageNumberUpdated', sync);
-  }, [instance, isDocumentLoaded]);
+    if (!engine) return undefined;
+    setCurrentPage(engine.pages.current());
+    setTotalPages(engine.pages.count());
+    return engine.on('page', setCurrentPage);
+  }, [engine]);
 
   const goToPage = useCallback(
     (page: number) => {
-      if (!instance || !isDocumentLoaded) return;
-      const bounded = Math.max(1, Math.min(totalPages, page));
+      if (!engine) return;
+      const bounded = Math.max(1, Math.min(engine.pages.count(), page));
       setCurrentPage(bounded);
-      instance.Core.documentViewer.setCurrentPage(bounded, true);
+      engine.pages.goTo(bounded);
     },
-    [instance, isDocumentLoaded, totalPages],
+    [engine],
   );
 
   return { currentPage, totalPages, goToPage };

@@ -260,6 +260,17 @@
       "polygon": "Đa giác",
       "line": "Đường thẳng",
       "arrow": "Mũi tên"
+    },
+    "textColor": "Màu chữ",
+    "colors": {
+      "none": "Không màu",
+      "black": "Đen",
+      "red": "Đỏ",
+      "blue": "Xanh dương",
+      "teal": "Xanh mòng két",
+      "yellow": "Vàng",
+      "lightBlue": "Xanh nhạt",
+      "white": "Trắng"
     }
   },
   "popup": {
