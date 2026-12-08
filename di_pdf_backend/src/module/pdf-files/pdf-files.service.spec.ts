@@ -204,6 +204,29 @@ describe('PdfFilesService', () => {
     });
   });
 
+  describe('getSharing', () => {
+    it("returns only the share dialog's fields", () => {
+      const friend = new Types.ObjectId();
+      const file = {
+        _id: pdfId,
+        fileName: 'a.pdf',
+        ownerId: new Types.ObjectId(userId),
+        isPublic: true,
+        storagePath: 'pdfs/secret.pdf',
+        sharedWith: [{ userId: friend, access: 'View' }],
+        sharedLink: [{ access: 'Edit', token: 't1', _id: new Types.ObjectId() }],
+      };
+      expect(service.getSharing(file as never)).toEqual({
+        _id: pdfId.toString(),
+        fileName: 'a.pdf',
+        ownerId: userId,
+        isPublic: true,
+        sharedWith: [{ userId: friend.toString(), access: 'View' }],
+        sharedLink: [{ access: 'Edit', token: 't1' }],
+      });
+    });
+  });
+
   describe('renameFile', () => {
     it('saves the new name', async () => {
       const file = { fileName: 'old.pdf', save: jest.fn().mockResolvedValue(undefined) };

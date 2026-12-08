@@ -288,6 +288,21 @@ export class PdfFilesService {
     };
   }
 
+  /**
+   * Owner only (checked by `FileAccessGuard`). What the share dialog needs, for opening it outside the viewer
+   * (the Dashboard). Unlike `getPdf`, it doesn't bump the Recent entry or sign a download URL.
+   */
+  getSharing(file: PdfFileDocument) {
+    return {
+      _id: file._id.toString(),
+      fileName: file.fileName,
+      ownerId: file.ownerId?.toString(),
+      isPublic: file.isPublic,
+      sharedWith: file.sharedWith.map(({ userId, access }) => ({ userId: userId.toString(), access })),
+      sharedLink: file.sharedLink.map(({ access, token }) => ({ access, token })),
+    };
+  }
+
   /** Owner only (checked by `FileAccessGuard`). */
   async setIsPublic(file: PdfFileDocument, isPublic: boolean) {
     file.isPublic = isPublic;

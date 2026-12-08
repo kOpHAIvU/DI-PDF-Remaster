@@ -80,6 +80,13 @@ export class PdfFilesController {
   }
 
   // `:id` routes stay last so they never catch `public`, `delete-user-permission`, … above.
+  /** The share dialog's data, for the Dashboard. Doesn't count as opening the file. */
+  @Get(':id/sharing')
+  @RequireFileRole(FileRole.OWNER)
+  getSharing(@CurrentFile() { file }: FileContext) {
+    return this.pdfFilesService.getSharing(file);
+  }
+
   @Patch(':id')
   @RequireFileRole(FileRole.OWNER)
   async renameFile(@CurrentFile() { file }: FileContext, @Body() body: RenamePdfFileDto) {
