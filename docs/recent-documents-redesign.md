@@ -100,7 +100,7 @@ Put the interfaces in `recent-document.types.ts` and the mapper in its own file 
 ### Query
 
 - Store `openedAt: Date` on `RecentDocument` (new, indexed `{ userId: 1, openedAt: -1 }`). `create()` sets it to
-  `new Date()`. Keep writing `date` until the frontend has shipped, then remove it.
+  `new Date()`. It replaces the `date` string.
 - `findAll` sorts and paginates in MongoDB: `find({ userId }).sort({ openedAt: isDesc ? -1 : 1 }).skip().limit()`, then
   loads the page's files with one `$in` query and the owners and the first 3 shared users with one more. This removes
   Known issue 3 and the two queries per row.
@@ -110,11 +110,11 @@ Put the interfaces in `recent-document.types.ts` and the mapper in its own file 
 - `access` for a user who joined through a link comes from `sharedWith` (they were added there, file-roles A10), so no
   token is needed.
 
-### Migration
+### No migration
 
-One-off script `scripts/migrate-recent-opened-at.ts`: for every entry without `openedAt`, parse `date` with the
-existing `parseCustomDate` (a `vi-VN` string in `Asia/Ho_Chi_Minh`, so add the `+07:00` offset) and save it. Until it
-has run, `findAll` treats a missing `openedAt` as the oldest.
+The app hasn't been released, so there is no data to convert: `RecentDocument` stores only `openedAt` (the legacy
+`vi-VN` `date` string is gone). Entries left in a development database from before this change may have string ids
+or no `openedAt`; clear those collections (or re-upload) instead of migrating.
 
 ---
 
@@ -206,7 +206,7 @@ Remove `documentOwner` and `lastUpdated` once nothing uses them.
 ## 7. Order of work
 
 1. Response mapper + security fix (section 2, without new fields if needed).
-2. `openedAt` + migration + Mongo sort/pagination.
+2. `openedAt` + Mongo sort/pagination.
 3. New fields in the response, frontend grid/list and i18n (fallback icon everywhere).
 4. Thumbnails on upload, then the viewer backfill.
 
@@ -217,9 +217,9 @@ Remove `documentOwner` and `lastUpdated` once nothing uses them.
 | Topic | What was built |
 |---|---|
 | Relative time | Relative up to 3 days ("Opened 3 days ago", as in the wireframe), then a short date ("Nov 28", with the year when it isn't this year). `utils/date.ts` → `formatRelative` |
-| `openedAt` | Sent as `null` for an entry the migration hasn't reached yet; the row then shows no time. Run the migration with `npm run migrate:recent-opened-at` in `di_pdf_backend`: it also fixes the id types (next row) |
-| Id types | `RecentDocument.fileId/userId` and `PdfFile.ownerId` are real ObjectId paths now. They were Mixed, so uploads stored string ids and opening a file stored ObjectIds, and the list only matched one kind. The migration converts old string ids and merges the duplicates this left (keeping the most recently opened) |
-| `POST /recent-document` | Now one atomic upsert, like `updateRecent`, and both write `openedAt` and the legacy `date` |
+| `openedAt` | The only date on a Recent entry. Sent as `null` for an entry written before it existed (development data only); the row then shows no time and sorts as the oldest |
+| Id types | `RecentDocument.fileId/userId` and `PdfFile.ownerId` are real ObjectId paths now. They were Mixed, so uploads stored string ids and opening a file stored ObjectIds, and the list only matched one kind. Not migrated (unreleased app): clear old development data instead |
+| `POST /recent-document` | Now one atomic upsert, like `updateRecent`; both write `openedAt` |
 | Access filter | `resolveFileAccess(file, userId)` with no token: a user who joined through a link is in `sharedWith`, so they keep their row |
 | `totalRecords` | Counts the caller's entries, including rows hidden because the file is gone or no longer shared (as before) |
 | P2 thumbnail on upload | Multer drops a preview whose MIME type isn't WebP/JPEG; the service checks size and magic bytes. The preview is stored after the PDF, file, Recent entry and annotation, and a failure there only skips it |

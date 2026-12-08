@@ -91,7 +91,7 @@ export interface RecentDocument {
   fileName: string;
   /** Bytes. */
   fileSize: number;
-  /** ISO 8601; `null` for an entry the server hasn't migrated yet. */
+  /** ISO 8601; `null` for an entry written before `openedAt` existed (the row then shows no time). */
   openedAt: string | null;
   access: RecentAccess;
   owner: { id: string } & RecentPerson;

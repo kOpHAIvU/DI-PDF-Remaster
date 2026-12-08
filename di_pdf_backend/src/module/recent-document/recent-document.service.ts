@@ -45,7 +45,7 @@ export class RecentDocumentService {
    * The caller's Recent list, last opened first (or oldest first). Sorted and paginated in MongoDB, then the page's
    * files and the people shown on it are loaded with one query each. Entries whose file is gone, or that the caller
    * can no longer open (e.g. the owner made it private), are left out but kept, so the file comes back if it is
-   * shared again. An entry without `openedAt` (not migrated yet) sorts as the oldest.
+   * shared again. An entry without `openedAt` (written before it existed) sorts as the oldest.
    */
   async findAll(paginationDto: PaginationDto2, userId: Types.ObjectId | string): Promise<RecentDocumentList> {
     const { page = 1, limit = 10 } = paginationDto;

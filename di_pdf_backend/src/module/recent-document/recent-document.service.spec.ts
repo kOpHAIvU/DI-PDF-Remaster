@@ -4,7 +4,6 @@ import { Types } from 'mongoose';
 
 import { AwsService } from '@/aws/aws.service';
 
-import { parseLegacyDate } from './recent-document.dates';
 import { toSharing } from './recent-document.mapper';
 import { RecentDocumentService } from './recent-document.service';
 import { RecentDocument } from './schemas/recent-document.schema';
@@ -247,17 +246,5 @@ describe('toSharing', () => {
   it('is "private" otherwise', () => {
     expect(toSharing({ isPublic: false, sharedLink: [], sharedWith: [] }, []).kind).toBe('private');
     expect(toSharing({ isPublic: true, sharedLink: [], sharedWith: [] }, []).kind).toBe('private');
-  });
-});
-
-describe('parseLegacyDate', () => {
-  it('reads the vi-VN string in Asia/Ho_Chi_Minh', () => {
-    expect(parseLegacyDate('09:14:05 4/12/2026')?.toISOString()).toBe('2026-12-04T02:14:05.000Z');
-    expect(parseLegacyDate('00:30:00 1/1/2026')?.toISOString()).toBe('2025-12-31T17:30:00.000Z');
-  });
-
-  it('returns null for anything else', () => {
-    expect(parseLegacyDate('yesterday')).toBeNull();
-    expect(parseLegacyDate(undefined)).toBeNull();
   });
 });
