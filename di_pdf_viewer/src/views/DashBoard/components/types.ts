@@ -17,7 +17,14 @@ export interface DocumentRowActions {
   onRemoveFromRecent: (row: RecentDocument) => void;
 }
 
-export interface DocumentGridProps extends DocumentRowActions {
+/** Multi-select. While anything is selected, clicking a card or row toggles it instead of opening it. */
+export interface DocumentSelection {
+  isSelecting: boolean;
+  isSelected: (fileId: string) => boolean;
+  onToggleSelect: (fileId: string) => void;
+}
+
+export interface DocumentGridProps extends DocumentRowActions, DocumentSelection {
   rows: RecentDocument[];
   isLoading: boolean;
 }
@@ -25,10 +32,28 @@ export interface DocumentGridProps extends DocumentRowActions {
 export interface DocumentTableProps extends DocumentGridProps {
   /** Current order, reported on the "Last opened" header (`aria-sort`). */
   isDesc: boolean;
+  /** Header checkbox: every loaded row, some, or none selected. */
+  allState: boolean | 'indeterminate';
+  onToggleAll: () => void;
 }
 
 export interface DocumentCardProps extends DocumentRowActions {
   row: RecentDocument;
+  isSelecting: boolean;
+  isSelected: boolean;
+  onToggleSelect: (fileId: string) => void;
+}
+
+export interface SelectionBarProps {
+  count: number;
+  /** Selected files you own: they can be deleted. */
+  ownedCount: number;
+  /** Selected files shared with you: they can be removed from your list. */
+  sharedCount: number;
+  isBusy: boolean;
+  onDelete: () => void;
+  onRemoveFromRecent: () => void;
+  onClear: () => void;
 }
 
 export interface DocumentPreviewProps {
@@ -83,8 +108,8 @@ export interface RenameFileDialogProps {
 }
 
 export interface DeleteFileDialogProps {
-  /** The row being deleted; the dialog is open while this is set. */
-  row: RecentDocument | null;
+  /** The files being deleted; the dialog is open while this isn't empty. */
+  rows: RecentDocument[];
   isBusy: boolean;
   onCancel: () => void;
   onConfirm: () => void;

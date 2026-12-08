@@ -193,6 +193,8 @@ Remove `documentOwner` and `lastUpdated` once nothing uses them.
 | R10 | No preview yet | Fallback icon (P3) |
 | R11 | Load fails | As A9 |
 | R12 | Phone (< 640 px) | 2-column grid with 128 px previews; list view puts size, last opened and access under the name |
+| R13 | Select files | A checkbox on each card (on hover or focus, always on touch screens and while selecting) and in each list row; the list header selects every loaded file. While anything is selected, clicking a card or row toggles it instead of opening it, and Escape clears the selection |
+| R14 | Bulk actions | The toolbar becomes "N selected" with **Delete N files** (your own files) and **Remove N from list** (files shared with you). Delete asks once, listing the files. Requests run in parallel; one toast reports all, some ("Deleted 2 of 3 files") or none. The selection ends and the list reloads after any change; sorting also clears it |
 
 ## 6. Tests
 

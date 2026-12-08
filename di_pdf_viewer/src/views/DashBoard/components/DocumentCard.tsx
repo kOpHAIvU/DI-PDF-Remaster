@@ -1,4 +1,4 @@
-import { Card, Text } from '@vulh/dsys';
+import { Card, Checkbox, cn, Text } from '@vulh/dsys';
 import Link from 'next/link';
 
 import { ROUTES } from '~/constants/routes';
@@ -17,12 +17,36 @@ import { DocumentCardProps } from './types';
  * One file in the grid. The file name is a link stretched over the whole card, so the card opens the file on click
  * and Enter; the ⋮ menu and the access badge sit above it.
  */
-export function DocumentCard({ row, onOpen, onShare, onRename, onDelete, onRemoveFromRecent }: DocumentCardProps) {
-  const { i18n } = useTranslation();
+export function DocumentCard({
+  row,
+  isSelecting,
+  isSelected,
+  onToggleSelect,
+  onOpen,
+  onShare,
+  onRename,
+  onDelete,
+  onRemoveFromRecent,
+}: DocumentCardProps) {
+  const { t, i18n } = useTranslation();
 
   return (
-    <Card className="group relative gap-0 overflow-hidden py-0 transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-md">
+    <Card
+      data-state={isSelected ? 'selected' : undefined}
+      className="group relative gap-0 overflow-hidden py-0 transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-md data-[state=selected]:ring-2 data-[state=selected]:ring-primary"
+    >
       <DocumentPreview src={row.thumbnailUrl} variant="card" className="border-b" />
+      {/* Shown on hover and focus, always while selecting, and always on touch screens (no hover there). */}
+      <Checkbox
+        checked={isSelected}
+        onCheckedChange={() => onToggleSelect(row.fileId)}
+        aria-label={t('dashboard.selection.select', { name: row.fileName })}
+        className={cn(
+          'absolute top-2.5 left-2.5 z-10 size-5 bg-card shadow-sm transition-opacity',
+          !isSelecting &&
+            'opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100',
+        )}
+      />
       <DocumentActionsMenu
         row={row}
         isOwner={row.access === ACCESS.OWNER}
@@ -38,6 +62,12 @@ export function DocumentCard({ row, onOpen, onShare, onRename, onDelete, onRemov
           href={ROUTES.FILE.detail(row.fileId)}
           title={row.fileName}
           className="truncate text-sm font-medium outline-none after:absolute after:inset-0 after:content-['']"
+          // While selecting, the card toggles its selection instead of opening the file.
+          onClick={(event) => {
+            if (!isSelecting) return;
+            event.preventDefault();
+            onToggleSelect(row.fileId);
+          }}
         >
           {row.fileName}
         </Link>

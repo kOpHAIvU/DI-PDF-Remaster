@@ -1,4 +1,15 @@
-import { Card, Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Text } from '@vulh/dsys';
+import {
+  Card,
+  Checkbox,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  Text,
+} from '@vulh/dsys';
 
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
@@ -18,6 +29,7 @@ function SkeletonRows({ isWide }: { isWide: boolean }) {
     <>
       {Array.from({ length: SKELETON_ROWS }, (_, index) => (
         <TableRow key={index} aria-hidden="true">
+          <TableCell />
           <TableCell>
             <div className="flex items-center gap-3">
               <Skeleton className="h-11 w-8 rounded-sm" />
@@ -57,6 +69,11 @@ export function DocumentTable({
   rows,
   isLoading,
   isDesc,
+  allState,
+  onToggleAll,
+  isSelecting,
+  isSelected,
+  onToggleSelect,
   onOpen,
   onShare,
   onRename,
@@ -71,7 +88,15 @@ export function DocumentTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="pl-4">{t('dashboard.fileName')}</TableHead>
+            <TableHead className="w-10 pr-0 pl-4">
+              <Checkbox
+                checked={allState}
+                onCheckedChange={onToggleAll}
+                aria-label={t('dashboard.selection.selectAll')}
+                className="translate-y-0.5"
+              />
+            </TableHead>
+            <TableHead>{t('dashboard.fileName')}</TableHead>
             {isWide && <TableHead className="w-36">{t('dashboard.yourAccess')}</TableHead>}
             {isWide && <TableHead className="w-56">{t('dashboard.sharing')}</TableHead>}
             {/* Sorted from the toolbar's "Last opened" button; the header only reports the order. */}
@@ -86,8 +111,23 @@ export function DocumentTable({
         </TableHeader>
         <TableBody>
           {rows.map((row) => (
-            <TableRow key={row.fileId} className="h-16 cursor-pointer" onClick={() => onOpen(row.fileId)}>
-              <TableCell className="max-w-0 pl-4">
+            <TableRow
+              key={row.fileId}
+              data-state={isSelected(row.fileId) ? 'selected' : undefined}
+              className="h-16 cursor-pointer"
+              // While selecting, a row click toggles its selection instead of opening the file.
+              onClick={() => (isSelecting ? onToggleSelect(row.fileId) : onOpen(row.fileId))}
+            >
+              {/* The checkbox handles its own click; don't also open or toggle through the row. */}
+              <TableCell className="pr-0 pl-4" onClick={(event) => event.stopPropagation()}>
+                <Checkbox
+                  checked={isSelected(row.fileId)}
+                  onCheckedChange={() => onToggleSelect(row.fileId)}
+                  aria-label={t('dashboard.selection.select', { name: row.fileName })}
+                  className="translate-y-0.5"
+                />
+              </TableCell>
+              <TableCell className="max-w-0">
                 <div className="flex min-w-0 items-center gap-3">
                   <DocumentPreview src={row.thumbnailUrl} variant="thumb" />
                   <div className="grid min-w-0 gap-0.5">

@@ -29,7 +29,7 @@ function SkeletonCards() {
 }
 
 /** Cards with a first-page preview: 2 columns on phones, then as many 220 px+ columns as fit. */
-export function DocumentGrid({ rows, isLoading, ...actions }: DocumentGridProps) {
+export function DocumentGrid({ rows, isLoading, isSelecting, isSelected, ...actions }: DocumentGridProps) {
   return (
     <ul
       className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-4"
@@ -37,7 +37,7 @@ export function DocumentGrid({ rows, isLoading, ...actions }: DocumentGridProps)
     >
       {rows.map((row) => (
         <li key={row.fileId} className="min-w-0">
-          <DocumentCard row={row} {...actions} />
+          <DocumentCard row={row} isSelecting={isSelecting} isSelected={isSelected(row.fileId)} {...actions} />
         </li>
       ))}
       {isLoading && rows.length === 0 && <SkeletonCards />}

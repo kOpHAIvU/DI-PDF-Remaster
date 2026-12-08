@@ -1,11 +1,13 @@
-import { act, render, renderHook, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ACCESS, RecentDocument, RecentSharing } from '~/services/types';
 
 import { AccessBadge } from '../components/AccessBadge';
 import { VIEW_STORAGE_KEY } from '../components/constants';
+import { SelectionBar } from '../components/SelectionBar';
 import { SharingSummary } from '../components/SharingSummary';
+import { useDocumentSelection } from '../hooks/useDocumentSelection';
 import { useDocumentView } from '../hooks/useDocumentView';
 
 vi.mock('~/hooks/useTranslation', () => ({
@@ -100,5 +102,65 @@ describe('useDocumentView', () => {
     act(() => result.current.setView('list'));
     expect(result.current.view).toBe('list');
     setItem.mockRestore();
+  });
+});
+
+describe('useDocumentSelection', () => {
+  const rows = [row({ fileId: 'a' }), row({ fileId: 'b', access: ACCESS.VIEW }), row({ fileId: 'c' })];
+
+  it('toggles single files and reports a partial header state', () => {
+    const { result } = renderHook(() => useDocumentSelection(rows));
+    expect(result.current.isSelecting).toBe(false);
+
+    act(() => result.current.toggle('a'));
+    expect(result.current.isSelecting).toBe(true);
+    expect(result.current.isSelected('a')).toBe(true);
+    expect(result.current.allState).toBe('indeterminate');
+
+    act(() => result.current.toggle('a'));
+    expect(result.current.isSelecting).toBe(false);
+  });
+
+  it('selects every loaded file, then clears them all', () => {
+    const { result } = renderHook(() => useDocumentSelection(rows));
+    act(() => result.current.toggleAll());
+    expect(result.current.selectedRows).toHaveLength(3);
+    expect(result.current.allState).toBe(true);
+
+    act(() => result.current.toggleAll());
+    expect(result.current.selectedRows).toHaveLength(0);
+  });
+
+  it('forgets files that left the list', () => {
+    const { result, rerender } = renderHook(({ list }) => useDocumentSelection(list), { initialProps: { list: rows } });
+    act(() => result.current.toggleAll());
+    rerender({ list: rows.slice(0, 1) });
+    expect(result.current.selectedRows.map((r) => r.fileId)).toEqual(['a']);
+  });
+
+  it('clears on Escape', () => {
+    const { result } = renderHook(() => useDocumentSelection(rows));
+    act(() => result.current.toggle('a'));
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    });
+    expect(result.current.isSelecting).toBe(false);
+  });
+});
+
+describe('SelectionBar', () => {
+  const props = { count: 3, isBusy: false, onDelete: vi.fn(), onRemoveFromRecent: vi.fn(), onClear: vi.fn() };
+
+  it('offers Delete for your files and Remove for shared ones, with counts', () => {
+    render(<SelectionBar {...props} ownedCount={2} sharedCount={1} />);
+    fireEvent.click(screen.getByText('dashboard.selection.delete {"count":2}'));
+    fireEvent.click(screen.getByText('dashboard.selection.remove {"count":1}'));
+    expect(props.onDelete).toHaveBeenCalled();
+    expect(props.onRemoveFromRecent).toHaveBeenCalled();
+  });
+
+  it('hides an action nothing selected can take', () => {
+    render(<SelectionBar {...props} ownedCount={0} sharedCount={3} />);
+    expect(screen.queryByText(/dashboard\.selection\.delete/)).not.toBeInTheDocument();
   });
 });

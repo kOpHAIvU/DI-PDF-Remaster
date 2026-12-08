@@ -6,14 +6,16 @@ import { documentService } from '~/services/documentService';
 import { pdfService } from '~/services/pdfService';
 import { PdfData, RecentDocument } from '~/services/types';
 
+import { BulkToastKeys } from './types';
+
 /**
- * Share / rename / delete / remove-from-list for a Recent row, with the dialog state they need.
+ * Share / rename / delete / remove-from-list for one Recent row or several, with the dialog state they need.
  * `onChanged` runs after any change succeeds (the Dashboard reloads its list and storage there).
  */
 export function useDocumentActions(onChanged: () => void) {
   const { t } = useTranslation();
   const [renaming, setRenaming] = useState<RecentDocument | null>(null);
-  const [deleting, setDeleting] = useState<RecentDocument | null>(null);
+  const [deleting, setDeleting] = useState<RecentDocument[]>([]);
   const [sharing, setSharing] = useState<PdfData | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
@@ -54,24 +56,55 @@ export function useDocumentActions(onChanged: () => void) {
     [renaming, run],
   );
 
-  const confirmDelete = useCallback(async () => {
-    if (!deleting) return;
-    const ok = await run(
-      () => pdfService.deleteFile(deleting.fileId),
-      'dashboard.delete.success',
-      'dashboard.delete.failed',
-    );
-    if (ok) setDeleting(null);
-  }, [deleting, run]);
+  /**
+   * Runs `action` for every row in parallel (each request is still checked by the server) and reports one toast:
+   * all done, some done, or none. The list reloads whenever anything changed.
+   */
+  const runMany = useCallback(
+    async (rows: RecentDocument[], action: (fileId: string) => Promise<void>, keys: BulkToastKeys) => {
+      if (rows.length === 1) return run(() => action(rows[0].fileId), keys.one, keys.failed);
 
-  const removeFromRecent = useCallback(
-    (row: RecentDocument) =>
-      void run(
-        () => documentService.removeFromRecent(row.fileId),
-        'dashboard.removeFromRecent.success',
-        'dashboard.removeFromRecent.failed',
-      ),
-    [run],
+      setIsBusy(true);
+      try {
+        const results = await Promise.allSettled(rows.map((row) => action(row.fileId)));
+        const done = results.filter((result) => result.status === 'fulfilled').length;
+        results
+          .filter((result): result is PromiseRejectedResult => result.status === 'rejected')
+          .forEach((result) => console.error(`${keys.failed}:`, result.reason));
+
+        if (done === rows.length) toast.success(t(keys.many, { count: done }));
+        else if (done > 0) toast.error(t(keys.partial, { done, count: rows.length }));
+        else toast.error(t(keys.failed));
+
+        if (done > 0) onChanged();
+        return done === rows.length;
+      } finally {
+        setIsBusy(false);
+      }
+    },
+    [run, t, onChanged],
+  );
+
+  const confirmDelete = useCallback(async () => {
+    if (deleting.length === 0) return;
+    const ok = await runMany(deleting, pdfService.deleteFile, {
+      one: 'dashboard.delete.success',
+      many: 'dashboard.delete.successMany',
+      partial: 'dashboard.delete.partial',
+      failed: 'dashboard.delete.failed',
+    });
+    if (ok) setDeleting([]);
+  }, [deleting, runMany]);
+
+  const removeManyFromRecent = useCallback(
+    (rows: RecentDocument[]) =>
+      void runMany(rows, documentService.removeFromRecent, {
+        one: 'dashboard.removeFromRecent.success',
+        many: 'dashboard.removeFromRecent.successMany',
+        partial: 'dashboard.removeFromRecent.partial',
+        failed: 'dashboard.removeFromRecent.failed',
+      }),
+    [runMany],
   );
 
   /** Owner only. Loads the sharing settings, then the Dashboard opens the share dialog. */
@@ -103,9 +136,12 @@ export function useDocumentActions(onChanged: () => void) {
     cancelRename: () => setRenaming(null),
     rename,
     deleting,
-    startDelete: setDeleting,
-    cancelDelete: () => setDeleting(null),
+    startDelete: (row: RecentDocument) => setDeleting([row]),
+    /** Owner's files only; the Dashboard filters the selection. */
+    startDeleteMany: setDeleting,
+    cancelDelete: () => setDeleting([]),
     confirmDelete,
-    removeFromRecent,
+    removeFromRecent: (row: RecentDocument) => removeManyFromRecent([row]),
+    removeManyFromRecent,
   };
 }

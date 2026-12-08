@@ -109,6 +109,18 @@
       "column": "Actions",
       "shareFailed": "Could not load the sharing settings. Please try again."
     },
+    "selection": {
+      "toolbar": "Selected files",
+      "select": "Select {{name}}",
+      "selectAll": "Select all loaded files",
+      "count_one": "{{count}} selected",
+      "count_other": "{{count}} selected",
+      "clear": "Clear selection",
+      "delete_one": "Delete {{count}} file",
+      "delete_other": "Delete {{count}} files",
+      "remove_one": "Remove {{count}} from list",
+      "remove_other": "Remove {{count}} from list"
+    },
     "rename": {
       "title": "Rename file",
       "label": "File name",
@@ -119,11 +131,20 @@
       "title": "Delete this file?",
       "description": "\"{{name}}\" and its annotations will be deleted for you and everyone it is shared with. This can't be undone.",
       "success": "File deleted",
-      "failed": "Could not delete the file. Please try again."
+      "failed": "Could not delete the file. Please try again.",
+      "titleMany_one": "Delete {{count}} file?",
+      "titleMany_other": "Delete {{count}} files?",
+      "descriptionMany": "These files and their annotations will be deleted for you and everyone they are shared with. This can't be undone.",
+      "successMany_one": "{{count}} file deleted",
+      "successMany_other": "{{count}} files deleted",
+      "partial": "Deleted {{done}} of {{count}} files. The rest could not be deleted, please try again."
     },
     "removeFromRecent": {
       "success": "Removed from your list. Opening the file again brings it back.",
-      "failed": "Could not remove the file from your list. Please try again."
+      "failed": "Could not remove the file from your list. Please try again.",
+      "successMany_one": "Removed {{count}} file from your list.",
+      "successMany_other": "Removed {{count}} files from your list.",
+      "partial": "Removed {{done}} of {{count}} files from your list. Please try again for the rest."
     }
   },
   "viewer": {

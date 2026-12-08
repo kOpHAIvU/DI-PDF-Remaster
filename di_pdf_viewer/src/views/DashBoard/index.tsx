@@ -27,13 +27,16 @@ import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useInfiniteScroll } from '~/hooks/useInfiniteScroll';
 import { useTranslation } from '~/hooks/useTranslation';
 import { documentService } from '~/services/documentService';
+import { ACCESS } from '~/services/types';
 
 import { DeleteFileDialog } from './components/DeleteFileDialog';
 import { DocumentGrid } from './components/DocumentGrid';
 import { DocumentTable } from './components/DocumentTable';
 import { RecentToolbar } from './components/RecentToolbar';
 import { RenameFileDialog } from './components/RenameFileDialog';
+import { SelectionBar } from './components/SelectionBar';
 import { useDocumentActions } from './hooks/useDocumentActions';
+import { useDocumentSelection } from './hooks/useDocumentSelection';
 import { useDocumentView } from './hooks/useDocumentView';
 import { useGoogleDrivePicker } from './hooks/useGoogleDrivePicker';
 import { usePdfUpload } from './hooks/usePdfUpload';
@@ -52,6 +55,8 @@ function DashBoard() {
 
   const documents = useRecentDocuments(isAuthenticated);
   const { view, setView } = useDocumentView();
+  const selection = useDocumentSelection(documents.rows);
+  const { clear: clearSelection } = selection;
   const storage = useStorageUsage(isAuthenticated);
   const { reload: reloadDocuments } = documents;
   const { reload: reloadStorage } = storage;
@@ -60,8 +65,18 @@ function DashBoard() {
     reloadStorage();
   }, [reloadDocuments, reloadStorage]);
   const { upload, showWarning, isUploading, warning, warningText, success } = usePdfUpload(handleUploaded);
-  // A rename, delete or removal changes the list; a delete also frees storage.
-  const actions = useDocumentActions(handleUploaded);
+  // A rename, delete or removal changes the list; a delete also frees storage. Any change ends the selection.
+  const handleChanged = useCallback(() => {
+    clearSelection();
+    handleUploaded();
+  }, [clearSelection, handleUploaded]);
+  const actions = useDocumentActions(handleChanged);
+  const ownedSelected = selection.selectedRows.filter((row) => row.access === ACCESS.OWNER);
+  const sharedSelected = selection.selectedRows.filter((row) => row.access !== ACCESS.OWNER);
+  const toggleSort = () => {
+    clearSelection();
+    documents.toggleSort();
+  };
   const openDrivePicker = useGoogleDrivePicker({ onPicked: (file) => void upload(file), onError: showWarning });
 
   useInfiniteScroll(loadMoreRef, documents.loadMore, documents.hasMore);
@@ -148,17 +163,27 @@ function DashBoard() {
         <DocsEmpty handleLocalClick={openLocalPicker} handleDriveClick={openDrivePicker} />
       ) : (
         <>
-          <RecentToolbar
-            isDesc={documents.isDesc}
-            onToggleSort={documents.toggleSort}
-            view={view}
-            onViewChange={setView}
-          />
+          {selection.isSelecting ? (
+            <SelectionBar
+              count={selection.selectedRows.length}
+              ownedCount={ownedSelected.length}
+              sharedCount={sharedSelected.length}
+              isBusy={actions.isBusy}
+              onDelete={() => actions.startDeleteMany(ownedSelected)}
+              onRemoveFromRecent={() => actions.removeManyFromRecent(sharedSelected)}
+              onClear={clearSelection}
+            />
+          ) : (
+            <RecentToolbar isDesc={documents.isDesc} onToggleSort={toggleSort} view={view} onViewChange={setView} />
+          )}
           {/* Switching view re-renders the same rows: no refetch, the scroll position stays. */}
           {view === 'grid' ? (
             <DocumentGrid
               rows={documents.rows}
               isLoading={documents.isLoading}
+              isSelecting={selection.isSelecting}
+              isSelected={selection.isSelected}
+              onToggleSelect={selection.toggle}
               onOpen={goToFile}
               onShare={actions.startShare}
               onRename={actions.startRename}
@@ -169,7 +194,12 @@ function DashBoard() {
             <DocumentTable
               rows={documents.rows}
               isLoading={documents.isLoading}
+              isSelecting={selection.isSelecting}
+              isSelected={selection.isSelected}
+              onToggleSelect={selection.toggle}
               isDesc={documents.isDesc}
+              allState={selection.allState}
+              onToggleAll={selection.toggleAll}
               onOpen={goToFile}
               onShare={actions.startShare}
               onRename={actions.startRename}
@@ -200,7 +230,7 @@ function DashBoard() {
         onSubmit={(fileName) => void actions.rename(fileName)}
       />
       <DeleteFileDialog
-        row={actions.deleting}
+        rows={actions.deleting}
         isBusy={actions.isBusy}
         onCancel={actions.cancelDelete}
         onConfirm={() => void actions.confirmDelete()}
