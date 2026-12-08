@@ -12,11 +12,32 @@ export const PRESIGNED_URL_TTL_SECONDS = 600;
 /** How long the shared URL is cached in Redis; shorter than its validity so a cached URL is never stale. */
 export const PRESIGNED_URL_CACHE_SECONDS = 540;
 
-/** Largest PDF the API accepts. Mirrors `MAX_UPLOAD_SIZE` in `di_pdf_viewer/src/utils/file.ts`. */
-export const MAX_UPLOAD_SIZE_BYTES = 20 * 1024 * 1024;
+/**
+ * Largest PDF the API accepts: 1 MB in decimal units, like the storage bar. Mirrors `MAX_UPLOAD_SIZE` in
+ * `di_pdf_viewer/src/utils/file.ts`.
+ */
+export const MAX_UPLOAD_SIZE_BYTES = 1_000_000;
 
-/** Storage each user may fill with uploads (1 GB). */
-export const STORAGE_LIMIT_BYTES = 1_000_000_000;
+/** Storage each user may fill with uploads (5 MB, decimal), so five 1 MB files fit exactly. */
+export const STORAGE_LIMIT_BYTES = 5_000_000;
+
+/** Multipart field names of `POST /pdf-files/upload`. */
+export const PDF_FIELD = 'file';
+export const THUMBNAIL_FIELD = 'thumbnail';
+
+/** Largest first-page preview the API stores. Previews are not counted in `usedStorage`. */
+export const MAX_THUMBNAIL_SIZE_BYTES = 100_000;
+
+/** Accepted preview types and the file extension each is stored with. */
+export const THUMBNAIL_EXTENSIONS: Record<string, string> = {
+  'image/webp': 'webp',
+  'image/jpeg': 'jpg',
+};
+
+/** S3 folder of the previews: `thumbnails/<fileId>.<ext>`. */
+export const THUMBNAIL_PREFIX = 'thumbnails/';
+
+export const INVALID_THUMBNAIL = 'The preview must be a WebP or JPEG image of at most 100 KB';
 
 export const PDF_MIME_TYPE = 'application/pdf';
 

@@ -29,7 +29,7 @@ export function RenameFileDialog({ row, isBusy, onCancel, onSubmit }: RenameFile
         {row && (
           <RenameForm
             key={row.fileId}
-            initialName={row.filename}
+            initialName={row.fileName}
             isBusy={isBusy}
             onCancel={onCancel}
             onSubmit={onSubmit}

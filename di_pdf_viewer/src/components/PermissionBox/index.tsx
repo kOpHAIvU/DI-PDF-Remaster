@@ -149,9 +149,9 @@ export function PermissionBox({ pdfData, onClose, onSaved }: PermissionBoxProps)
         </DialogContent>
       </Dialog>
 
-      {sharing.saveSuccess.visible && <PermissionSuccess onClose={sharing.saveSuccess.hide} />}
-      {sharing.saveError.visible && <PermissionError onClose={sharing.saveError.hide} />}
-      {sharing.isSaving && <PermissionOnProcess saveProgress={sharing.saveProgress} />}
+      {sharing.saveSuccess.visible && <PermissionSuccess />}
+      {sharing.saveError.visible && <PermissionError />}
+      {sharing.isSaving && <PermissionOnProcess />}
     </>
   );
 }

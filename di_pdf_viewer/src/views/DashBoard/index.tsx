@@ -16,6 +16,7 @@ import { ChangeEvent, DragEvent, useCallback, useRef, useState } from 'react';
 
 import { DocsEmpty } from '~/components/DocsEmpty';
 import { GuestDashboard } from '~/components/GuestDashboard';
+import { PermissionBox } from '~/components/PermissionBox';
 import { UploadProcess } from '~/components/Popup/UploadProcess';
 import { UploadSucess } from '~/components/Popup/UploadSucess';
 import { UploadWarning } from '~/components/Popup/UploadWarning';
@@ -25,11 +26,18 @@ import { useAppNavigate } from '~/hooks/useAppNavigate';
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useInfiniteScroll } from '~/hooks/useInfiniteScroll';
 import { useTranslation } from '~/hooks/useTranslation';
+import { documentService } from '~/services/documentService';
+import { ACCESS } from '~/services/types';
 
 import { DeleteFileDialog } from './components/DeleteFileDialog';
+import { DocumentGrid } from './components/DocumentGrid';
 import { DocumentTable } from './components/DocumentTable';
+import { RecentToolbar } from './components/RecentToolbar';
 import { RenameFileDialog } from './components/RenameFileDialog';
+import { SelectionBar } from './components/SelectionBar';
 import { useDocumentActions } from './hooks/useDocumentActions';
+import { useDocumentSelection } from './hooks/useDocumentSelection';
+import { useDocumentView } from './hooks/useDocumentView';
 import { useGoogleDrivePicker } from './hooks/useGoogleDrivePicker';
 import { usePdfUpload } from './hooks/usePdfUpload';
 import { useRecentDocuments } from './hooks/useRecentDocuments';
@@ -46,6 +54,9 @@ function DashBoard() {
   const [isDragging, setIsDragging] = useState(false);
 
   const documents = useRecentDocuments(isAuthenticated);
+  const { view, setView } = useDocumentView();
+  const selection = useDocumentSelection(documents.rows);
+  const { clear: clearSelection } = selection;
   const storage = useStorageUsage(isAuthenticated);
   const { reload: reloadDocuments } = documents;
   const { reload: reloadStorage } = storage;
@@ -54,8 +65,18 @@ function DashBoard() {
     reloadStorage();
   }, [reloadDocuments, reloadStorage]);
   const { upload, showWarning, isUploading, warning, warningText, success } = usePdfUpload(handleUploaded);
-  // A rename, delete or removal changes the list; a delete also frees storage.
-  const actions = useDocumentActions(handleUploaded);
+  // A rename, delete or removal changes the list; a delete also frees storage. Any change ends the selection.
+  const handleChanged = useCallback(() => {
+    clearSelection();
+    handleUploaded();
+  }, [clearSelection, handleUploaded]);
+  const actions = useDocumentActions(handleChanged);
+  const ownedSelected = selection.selectedRows.filter((row) => row.access === ACCESS.OWNER);
+  const sharedSelected = selection.selectedRows.filter((row) => row.access !== ACCESS.OWNER);
+  const toggleSort = () => {
+    clearSelection();
+    documents.toggleSort();
+  };
   const openDrivePicker = useGoogleDrivePicker({ onPicked: (file) => void upload(file), onError: showWarning });
 
   useInfiniteScroll(loadMoreRef, documents.loadMore, documents.hasMore);
@@ -141,23 +162,67 @@ function DashBoard() {
       {documents.isEmpty ? (
         <DocsEmpty handleLocalClick={openLocalPicker} handleDriveClick={openDrivePicker} />
       ) : (
-        <DocumentTable
-          rows={documents.rows}
-          isLoading={documents.isLoading}
-          isDesc={documents.isDesc}
-          onToggleSort={documents.toggleSort}
-          onOpen={goToFile}
-          onRename={actions.startRename}
-          onDelete={actions.startDelete}
-          onRemoveFromRecent={actions.removeFromRecent}
-        />
+        <>
+          {selection.isSelecting ? (
+            <SelectionBar
+              count={selection.selectedRows.length}
+              ownedCount={ownedSelected.length}
+              sharedCount={sharedSelected.length}
+              isBusy={actions.isBusy}
+              onDelete={() => actions.startDeleteMany(ownedSelected)}
+              onRemoveFromRecent={() => actions.removeManyFromRecent(sharedSelected)}
+              onClear={clearSelection}
+            />
+          ) : (
+            <RecentToolbar isDesc={documents.isDesc} onToggleSort={toggleSort} view={view} onViewChange={setView} />
+          )}
+          {/* Switching view re-renders the same rows: no refetch, the scroll position stays. */}
+          {view === 'grid' ? (
+            <DocumentGrid
+              rows={documents.rows}
+              isLoading={documents.isLoading}
+              isSelecting={selection.isSelecting}
+              isSelected={selection.isSelected}
+              onToggleSelect={selection.toggle}
+              onOpen={goToFile}
+              onShare={actions.startShare}
+              onRename={actions.startRename}
+              onDelete={actions.startDelete}
+              onRemoveFromRecent={actions.removeFromRecent}
+            />
+          ) : (
+            <DocumentTable
+              rows={documents.rows}
+              isLoading={documents.isLoading}
+              isSelecting={selection.isSelecting}
+              isSelected={selection.isSelected}
+              onToggleSelect={selection.toggle}
+              isDesc={documents.isDesc}
+              allState={selection.allState}
+              onToggleAll={selection.toggleAll}
+              onOpen={goToFile}
+              onShare={actions.startShare}
+              onRename={actions.startRename}
+              onDelete={actions.startDelete}
+              onRemoveFromRecent={actions.removeFromRecent}
+            />
+          )}
+        </>
       )}
       <div ref={loadMoreRef} className="mt-4 h-8" />
 
-      {warning.visible && <UploadWarning onClose={warning.hide} text={warningText} />}
-      {success.visible && <UploadSucess onClose={success.hide} />}
+      {warning.visible && <UploadWarning text={warningText} />}
+      {success.visible && <UploadSucess />}
       {isUploading && <UploadProcess />}
 
+      {actions.sharing && (
+        // Closing reloads the list (closeShare), so saving only has to drop the cached pages.
+        <PermissionBox
+          pdfData={actions.sharing}
+          onClose={actions.closeShare}
+          onSaved={documentService.invalidateRecentDocuments}
+        />
+      )}
       <RenameFileDialog
         row={actions.renaming}
         isBusy={actions.isBusy}
@@ -165,7 +230,7 @@ function DashBoard() {
         onSubmit={(fileName) => void actions.rename(fileName)}
       />
       <DeleteFileDialog
-        row={actions.deleting}
+        rows={actions.deleting}
         isBusy={actions.isBusy}
         onCancel={actions.cancelDelete}
         onConfirm={() => void actions.confirmDelete()}

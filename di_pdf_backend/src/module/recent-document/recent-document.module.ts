@@ -4,6 +4,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { AuthService } from '@/auth/auth.service';
 import { JwtStrategy } from '@/auth/passport/jwt.strategy';
 import { LocalStrategy } from '@/auth/passport/local.strategy';
+import { AwsModule } from '@/aws/aws.module';
 import { EmailModule } from '@/mail/email.module';
 
 import { RecentDocumentController } from './recent-document.controller';
@@ -18,6 +19,7 @@ import { RecentDocument, RecentDocumentSchema } from './schemas/recent-document.
     forwardRef(() => UserModule),
     forwardRef(() => PdfFilesModule),
     EmailModule,
+    AwsModule,
   ],
   controllers: [RecentDocumentController],
   providers: [RecentDocumentService, AuthService, JwtStrategy, LocalStrategy],

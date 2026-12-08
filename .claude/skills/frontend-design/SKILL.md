@@ -74,7 +74,7 @@ Keep the tone conversational: plain verbs, sentence case, no filler, with tone m
 
 Source: https://github.com/anthropics/skills/tree/main/skills/frontend-design (Apache-2.0, see LICENSE.txt).
 
-- In-app screens (di_pdf_viewer) are already branded: the @vulh/dsys tokens, components and Montserrat are the
+- In-app screens (di_pdf_viewer) are already branded: the @vulh/dsys tokens, components and font (dsys default system stack) are the
   brief and always win. Use this skill's thinking for copy, hierarchy, restraint and self-critique there, not for
   new palettes or typefaces.
 - Use its full "distinctive aesthetic" process for net-new surfaces with free visual direction (landing page,

@@ -49,6 +49,18 @@ export interface PdfData {
   sharedWith: SharedUser[];
   isPublic: boolean;
   updatedAt: string;
+  /** The file has a first-page preview for the Dashboard. */
+  hasThumbnail: boolean;
+}
+
+/** `GET /pdf-files/:id/sharing` (owner only): what the share dialog needs. */
+export interface SharingResponse {
+  _id: string;
+  fileName: string;
+  ownerId: string;
+  isPublic: boolean;
+  sharedWith: SharedUser[];
+  sharedLink: SharedLink[];
 }
 
 export interface PdfDetail {
@@ -56,14 +68,35 @@ export interface PdfDetail {
   xfdf: string;
 }
 
+/** Caller's role on a Recent file (`GET /recent-document`). */
+export type RecentAccess = ACCESS.OWNER | ACCESS.EDIT | ACCESS.VIEW;
+
+export type SharingKind = 'private' | 'people' | 'link';
+
+export interface RecentPerson {
+  fullName: string;
+  avatar: string | null;
+}
+
+export interface RecentSharing {
+  kind: SharingKind;
+  /** People the file is shared with, the owner not counted. */
+  peopleCount: number;
+  /** The first few of them, for the avatar stack. */
+  people: RecentPerson[];
+}
+
 export interface RecentDocument {
   fileId: string;
-  filename: string;
-  ownerId: string;
-  ownerName: string;
-  avatar: string;
-  date: string;
-  time: string;
+  fileName: string;
+  /** Bytes. */
+  fileSize: number;
+  /** ISO 8601; `null` for an entry written before `openedAt` existed (the row then shows no time). */
+  openedAt: string | null;
+  access: RecentAccess;
+  owner: { id: string } & RecentPerson;
+  sharing: RecentSharing;
+  thumbnailUrl: string | null;
 }
 
 export interface RecentDocumentPage {
@@ -110,11 +143,7 @@ export interface RegisterPayload {
 export interface RecentDocumentResponse {
   totalRecords: number;
   totalPages: number;
-  returnData: {
-    recent: { date: string };
-    pdf: { _id: string; fileName: string };
-    user: { _id: string; fullName: string; avatar: string };
-  }[];
+  items: RecentDocument[];
 }
 
 export interface RecentDocumentQuery {
@@ -135,5 +164,6 @@ export interface PdfResponse {
     sharedWith: { userId: string; access: string }[];
     isPublic: boolean;
     updatedAt: string;
+    thumbnailPath?: string | null;
   };
 }

@@ -13,22 +13,41 @@ import { useTranslation } from '~/hooks/useTranslation';
 
 import { DeleteFileDialogProps } from './types';
 
-/** Confirms an owner's delete. Stays open (busy) until the request finishes, and closes only when it succeeded. */
-export function DeleteFileDialog({ row, isBusy, onCancel, onConfirm }: DeleteFileDialogProps) {
+/**
+ * Confirms an owner's delete of one file or several. Stays open (busy) until the requests finish, and closes only
+ * when all of them succeeded.
+ */
+export function DeleteFileDialog({ rows, isBusy, onCancel, onConfirm }: DeleteFileDialogProps) {
   const { t } = useTranslation();
+  const isMany = rows.length > 1;
 
   return (
-    <AlertDialog open={!!row} onOpenChange={(open) => !open && !isBusy && onCancel()}>
+    <AlertDialog open={rows.length > 0} onOpenChange={(open) => !open && !isBusy && onCancel()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t('dashboard.delete.title')}</AlertDialogTitle>
-          <AlertDialogDescription>{t('dashboard.delete.description', { name: row?.filename })}</AlertDialogDescription>
+          <AlertDialogTitle>
+            {isMany ? t('dashboard.delete.titleMany', { count: rows.length }) : t('dashboard.delete.title')}
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            {isMany
+              ? t('dashboard.delete.descriptionMany')
+              : t('dashboard.delete.description', { name: rows[0]?.fileName })}
+          </AlertDialogDescription>
         </AlertDialogHeader>
+        {isMany && (
+          <ul className="max-h-40 list-disc overflow-y-auto pl-5 text-sm text-muted-foreground">
+            {rows.map((row) => (
+              <li key={row.fileId} className="truncate">
+                {row.fileName}
+              </li>
+            ))}
+          </ul>
+        )}
         <AlertDialogFooter>
           <AlertDialogCancel disabled={isBusy}>{t('common.cancel')}</AlertDialogCancel>
-          {/* A plain button, not AlertDialogAction, so the dialog doesn't close before the request ends. */}
+          {/* A plain button, not AlertDialogAction, so the dialog doesn't close before the requests end. */}
           <Button variant="destructive" loading={isBusy} onClick={onConfirm}>
-            {t('dashboard.actions.delete')}
+            {isMany ? t('dashboard.selection.delete', { count: rows.length }) : t('dashboard.actions.delete')}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -241,7 +241,7 @@ Source: https://github.com/heydamir/unslop at commit 620163e (`skills/unslop`), 
 Damir Sokolovsky ([@heydamir](https://x.com/heydamir)).
 
 - di_pdf_viewer already has a real design system, so treat runs here as **polish mode** (step 3, "Light slop"):
-  the @vulh/dsys tokens, components and Montserrat are the brand. Fix how they are used, don't invent a new palette.
+  the @vulh/dsys tokens, components and font (the dsys default system stack) are the brand. Fix how they are used, don't invent a new palette.
 - Where unslop's defaults differ from dsys, dsys wins: icons are Font Awesome via `<Icon />` (not lucide), colors
   only through semantic tokens, radius from `--radius`. A token change goes into dsys `tokens.css`, light and dark.
 - Copy rules apply to the translation values in `public/i18n/translation-{en,vi}.json` (see the `i18n` skill).

@@ -10,14 +10,24 @@
 @source not '../dsys/public';
 @source not '../dsys/scripts';
 
-/* Colors come from the dsys tokens (dsys/styles/tokens.css); only the app font is customised here. */
-@theme {
-  /* Montserrat is self-hosted by next/font (src/app/layout.tsx), exposed as --font-montserrat. */
-  --font-sans: var(--font-montserrat), Montserrat, sans-serif;
+/*
+ * Colors and type come from dsys. The font is dsys's: Tailwind's default `font-sans` system stack
+ * (ui-sans-serif, system-ui, …), so don't override `--font-sans` here.
+ */
+
+/*
+ * Apryse WebViewer 11 mounts as a Web Component and injects its UI styles into this document's <head>, including
+ * `:root { --border: … }`, which clobbers the dsys token. They stay after leaving /file/:id, so every border
+ * (tables, cards, inputs) turned darker until a reload. `html:root` outranks any plain `:root`, so the dsys values
+ * (dsys/styles/tokens.css) always win. `--border` is the only variable the two define in common; keep these in
+ * sync with dsys.
+ */
+html:root {
+  --border: oklch(0.922 0 0);
 }
 
-@utility animate-slide-in-right {
-  animation: slideInFromRight 0.5s ease-out forwards;
+html.dark:root {
+  --border: oklch(1 0 0 / 10%);
 }
 
 @layer base {
@@ -60,16 +70,5 @@
   [aria-disabled='true'],
   [data-disabled] {
     cursor: default;
-  }
-}
-
-@keyframes slideInFromRight {
-  from {
-    transform: translateX(100%);
-    opacity: 0.4;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
   }
 }

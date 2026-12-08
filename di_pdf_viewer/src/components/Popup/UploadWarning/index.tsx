@@ -1,8 +1,17 @@
+import { Alert, AlertDescription, AlertTitle } from '@vulh/dsys';
+
 import { useTranslation } from '~/hooks/useTranslation';
 
 import { StatusToast } from '../StatusToast';
 
-export function UploadWarning({ onClose, text }: { onClose: () => void; text: string }) {
+export function UploadWarning({ text }: { text: string }) {
   const { t } = useTranslation();
-  return <StatusToast variant="error" title={t('popup.cannotUpload')} description={text} onClose={onClose} />;
+  return (
+    <StatusToast>
+      <Alert variant="destructive">
+        <AlertTitle>{t('popup.cannotUpload')}</AlertTitle>
+        <AlertDescription>{text}</AlertDescription>
+      </Alert>
+    </StatusToast>
+  );
 }

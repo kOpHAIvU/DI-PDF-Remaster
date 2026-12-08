@@ -1,11 +1,12 @@
 import { ENV } from '~/config/env';
 import { getToken } from '~/utils/authToken';
 import { deletePDF } from '~/utils/indexedDB';
+import { thumbnailFileName } from '~/utils/thumbnail';
 
 import { ApiError, apiRequest } from './apiClient';
-import { UPLOAD_TYPE } from './constants';
+import { THUMBNAIL_FIELD, UPLOAD_TYPE } from './constants';
 import { documentService } from './documentService';
-import { PdfDetail, SharedLink, PdfResponse } from './types';
+import { ACCESS, PdfData, PdfDetail, SharedLink, PdfResponse, SharingResponse } from './types';
 
 export const pdfService = {
   getPdf: async (pdfId: string, shared?: string | null): Promise<PdfDetail> => {
@@ -22,7 +23,28 @@ export const pdfService = {
         sharedWith: data.file.sharedWith,
         isPublic: data.file.isPublic,
         updatedAt: data.file.updatedAt,
+        hasThumbnail: !!data.file.thumbnailPath,
       },
+    };
+  },
+
+  /**
+   * Owner only. The share dialog's data without opening the file: no "Last opened" bump, no download URL.
+   * The fields the dialog doesn't use are left empty.
+   */
+  getSharing: async (fileId: string): Promise<PdfData> => {
+    const { data } = await apiRequest<SharingResponse>(`/pdf-files/${fileId}/sharing`);
+    return {
+      _id: data._id,
+      fileName: data.fileName,
+      ownerId: data.ownerId,
+      isPublic: data.isPublic,
+      sharedWith: data.sharedWith ?? [],
+      sharedLink: data.sharedLink ?? [],
+      access: ACCESS.OWNER,
+      url: '',
+      updatedAt: '',
+      hasThumbnail: false,
     };
   },
 
@@ -53,13 +75,25 @@ export const pdfService = {
   saveAnnotations: (pdfId: string, xfdf: string) =>
     apiRequest<unknown>('/annotations', { method: 'POST', body: { pdfId, xfdf } }),
 
-  /** XHR instead of fetch so upload progress can be reported. Resolves on 2xx, rejects with ApiError. */
-  upload: (file: File, onProgress?: (percent: number) => void) =>
+  /** Owner or Edit. Sends the first-page preview of a file that has none; the server keeps an existing one. */
+  uploadThumbnail: async (fileId: string, thumbnail: Blob) => {
+    const body = new FormData();
+    body.append(THUMBNAIL_FIELD, thumbnail, thumbnailFileName(thumbnail));
+    await apiRequest<unknown>(`/pdf-files/${fileId}/thumbnail`, { method: 'PUT', body });
+    documentService.invalidateRecentDocuments();
+  },
+
+  /**
+   * XHR instead of fetch so upload progress can be reported. Resolves on 2xx, rejects with ApiError.
+   * `thumbnail` is the optional first-page preview; the server ignores it if it isn't valid.
+   */
+  upload: (file: File, thumbnail?: Blob | null, onProgress?: (percent: number) => void) =>
     new Promise<void>((resolve, reject) => {
       const body = new FormData();
       body.append('file', file);
       body.append('fileName', file.name);
       body.append('type', UPLOAD_TYPE);
+      if (thumbnail) body.append(THUMBNAIL_FIELD, thumbnail, thumbnailFileName(thumbnail));
 
       const xhr = new XMLHttpRequest();
       xhr.upload.addEventListener('progress', (event) => {

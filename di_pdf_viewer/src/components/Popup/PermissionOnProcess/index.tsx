@@ -1,8 +1,16 @@
+import { Alert, AlertTitle } from '@vulh/dsys';
+
 import { useTranslation } from '~/hooks/useTranslation';
 
 import { StatusToast } from '../StatusToast';
 
-export function PermissionOnProcess({ saveProgress }: { saveProgress: number }) {
+export function PermissionOnProcess() {
   const { t } = useTranslation();
-  return <StatusToast variant="progress" title={`${t('popup.uploading')}...`} progress={saveProgress} />;
+  return (
+    <StatusToast>
+      <Alert variant="info" role="status">
+        <AlertTitle>{t('popup.uploading')}…</AlertTitle>
+      </Alert>
+    </StatusToast>
+  );
 }

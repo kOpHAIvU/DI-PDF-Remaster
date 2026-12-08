@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { documentService } from '~/services/documentService';
 import { RecentDocument } from '~/services/types';
 
-const PAGE_SIZE = 10;
+/** 12 fills the 2, 3 and 4 column grids. */
+const PAGE_SIZE = 12;
 
 /** Paginated "recent documents" list with sort toggle and append-on-scroll. */
 export function useRecentDocuments(enabled: boolean) {

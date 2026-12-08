@@ -65,13 +65,34 @@
     "fromLocalFile": "Từ tập tin trên máy",
     "fromGoogleDrive": "Từ Google Drive",
     "fileName": "Tên tập tin",
-    "documentOwner": "Chủ sở hữu tập tin",
-    "lastUpdated": "Cập nhật lần cuối",
+    "yourAccess": "Quyền của bạn",
+    "sharing": "Chia sẻ",
+    "lastOpened": "Mở gần đây",
+    "openedAt": "Đã mở {{time}}",
+    "fileSize": "Dung lượng",
+    "sortBy": "Sắp xếp theo {{field}}",
+    "ownedBy": "Chủ sở hữu: {{name}}",
+    "access": {
+      "owner": "Chủ sở hữu",
+      "edit": "Có thể chỉnh sửa",
+      "view": "Chỉ xem"
+    },
+    "share": {
+      "private": "Riêng tư",
+      "link": "Bất kỳ ai có đường liên kết",
+      "people_one": "{{count}} người",
+      "people_other": "{{count}} người"
+    },
+    "view": {
+      "label": "Chế độ xem",
+      "grid": "Lưới",
+      "list": "Danh sách"
+    },
     "noDocsFound": "Không tìm thấy tài liệu nào",
     "errors": {
-      "invalidFile": "Hãy đảm bảo file không quá 20MB và ở định dạng pdf.",
+      "invalidFile": "Hãy đảm bảo file không quá 1 MB và ở định dạng pdf.",
       "passwordProtected": "Hãy đảm bảo tài liệu tải lên không yêu cầu mật khẩu.",
-      "outOfStorage": "Bạn đã sử dụng hết 1GB dữ liệu.",
+      "outOfStorage": "Bạn đã sử dụng hết 5 MB dữ liệu.",
       "driveTokenMissing": "Không tìm thấy mã truy cập Google Drive.",
       "driveLoadFailed": "Không thể tải tập tin từ Google Drive.",
       "uploadFailed": "Không thể tải tập tin lên. Vui lòng thử lại."
@@ -81,10 +102,24 @@
     "actions": {
       "menu": "Thao tác với {{name}}",
       "open": "Mở",
+      "share": "Chia sẻ",
       "rename": "Đổi tên",
       "removeFromRecent": "Xóa khỏi danh sách",
       "delete": "Xóa",
-      "column": "Thao tác"
+      "column": "Thao tác",
+      "shareFailed": "Không thể tải cài đặt chia sẻ. Vui lòng thử lại."
+    },
+    "selection": {
+      "toolbar": "Tập tin đã chọn",
+      "select": "Chọn {{name}}",
+      "selectAll": "Chọn tất cả tập tin đã tải",
+      "count_one": "Đã chọn {{count}}",
+      "count_other": "Đã chọn {{count}}",
+      "clear": "Bỏ chọn",
+      "delete_one": "Xóa {{count}} tập tin",
+      "delete_other": "Xóa {{count}} tập tin",
+      "remove_one": "Gỡ {{count}} khỏi danh sách",
+      "remove_other": "Gỡ {{count}} khỏi danh sách"
     },
     "rename": {
       "title": "Đổi tên tập tin",
@@ -96,11 +131,20 @@
       "title": "Xóa tập tin này?",
       "description": "\"{{name}}\" và các chú thích của nó sẽ bị xóa đối với bạn và mọi người được chia sẻ. Không thể hoàn tác.",
       "success": "Đã xóa tập tin",
-      "failed": "Không thể xóa tập tin. Vui lòng thử lại."
+      "failed": "Không thể xóa tập tin. Vui lòng thử lại.",
+      "titleMany_one": "Xóa {{count}} tập tin?",
+      "titleMany_other": "Xóa {{count}} tập tin?",
+      "descriptionMany": "Các tập tin này và chú thích của chúng sẽ bị xóa với bạn và mọi người được chia sẻ. Không thể hoàn tác.",
+      "successMany_one": "Đã xóa {{count}} tập tin",
+      "successMany_other": "Đã xóa {{count}} tập tin",
+      "partial": "Đã xóa {{done}}/{{count}} tập tin. Không xóa được các tập tin còn lại, vui lòng thử lại."
     },
     "removeFromRecent": {
       "success": "Đã xóa khỏi danh sách của bạn. Mở lại tập tin sẽ đưa nó trở lại.",
-      "failed": "Không thể xóa tập tin khỏi danh sách. Vui lòng thử lại."
+      "failed": "Không thể xóa tập tin khỏi danh sách. Vui lòng thử lại.",
+      "successMany_one": "Đã gỡ {{count}} tập tin khỏi danh sách của bạn.",
+      "successMany_other": "Đã gỡ {{count}} tập tin khỏi danh sách của bạn.",
+      "partial": "Đã gỡ {{done}}/{{count}} tập tin khỏi danh sách. Vui lòng thử lại với các tập tin còn lại."
     }
   },
   "viewer": {

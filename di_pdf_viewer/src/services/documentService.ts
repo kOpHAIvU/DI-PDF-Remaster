@@ -4,21 +4,10 @@ import { apiRequest } from './apiClient';
 import { RECENT_DOCUMENTS_CACHE_KEY } from './constants';
 import { RecentDocumentPage, RecentDocumentQuery, RecentDocumentResponse } from './types';
 
-const toPage = ({ totalRecords, totalPages, returnData }: RecentDocumentResponse): RecentDocumentPage => ({
+const toPage = ({ totalRecords, totalPages, items }: RecentDocumentResponse): RecentDocumentPage => ({
   totalRecords,
   totalPages,
-  rows: returnData.map(({ recent, pdf, user }) => {
-    const [time, date] = recent.date.split(' ');
-    return {
-      fileId: pdf._id,
-      filename: pdf.fileName,
-      ownerId: user._id,
-      ownerName: user.fullName,
-      avatar: user.avatar,
-      date,
-      time,
-    };
-  }),
+  rows: items ?? [],
 });
 
 export const documentService = {

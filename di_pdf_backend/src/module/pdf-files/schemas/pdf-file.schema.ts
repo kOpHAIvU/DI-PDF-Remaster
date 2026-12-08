@@ -38,11 +38,16 @@ export class PdfFile {
   @Prop()
   fileSize: number;
 
-  @Prop({ type: Types.ObjectId, ref: 'User' })
+  // A real ObjectId path (`Types.ObjectId` made it Mixed, and uploads stored the owner id as a string).
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User' })
   ownerId: Types.ObjectId;
 
   @Prop()
   storagePath: string;
+
+  /** S3 key of the first-page preview (`thumbnails/<fileId>.<ext>`), if one was sent. Not counted in `usedStorage`. */
+  @Prop({ type: String, default: null })
+  thumbnailPath: string | null;
 
   @Prop()
   type: FileType;

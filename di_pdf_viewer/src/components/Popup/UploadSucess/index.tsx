@@ -1,8 +1,16 @@
+import { Alert, AlertTitle } from '@vulh/dsys';
+
 import { useTranslation } from '~/hooks/useTranslation';
 
 import { StatusToast } from '../StatusToast';
 
-export function UploadSucess({ onClose }: { onClose: () => void }) {
+export function UploadSucess() {
   const { t } = useTranslation();
-  return <StatusToast variant="success" title={t('popup.uploaded')} onClose={onClose} />;
+  return (
+    <StatusToast>
+      <Alert variant="success" role="status">
+        <AlertTitle>{t('popup.uploaded')}</AlertTitle>
+      </Alert>
+    </StatusToast>
+  );
 }

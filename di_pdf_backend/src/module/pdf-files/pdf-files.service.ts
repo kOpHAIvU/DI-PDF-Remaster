@@ -12,6 +12,7 @@ import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
 import { GRANTABLE_ACCESS, GrantableAccess, isFileOwner, isGrantable, OWNER_ACCESS, sameId } from './file-access';
 import { FileContext, PdfFileDocument } from './file-access.types';
 import {
+  INVALID_THUMBNAIL,
   MAKE_PUBLIC_FIRST,
   NO_FILE_UPLOADED,
   ONLY_PDF_ALLOWED,
@@ -20,12 +21,14 @@ import {
   PRESIGNED_URL_CACHE_SECONDS,
   PRESIGNED_URL_TTL_SECONDS,
   STORAGE_LIMIT_BYTES,
+  THUMBNAIL_PREFIX,
   USER_NOT_FOUND,
 } from './pdf-files.constants';
-import { isPdfBuffer } from './pdf-upload';
+import { isPdfBuffer, thumbnailExtension } from './pdf-upload';
 import { AccessLevel, FileType, PdfFile } from './schemas/pdf-file.schema';
 import { EMPTY_XFDF } from '../annotations/annotations.constants';
 import { Annotation } from '../annotations/schemas/annotation.schema';
+import { openedNow } from '../recent-document/recent-document.dates';
 import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
 import { User } from '../user/schemas/user.schema';
 
@@ -52,7 +55,12 @@ export class PdfFilesService {
    * reserved in one atomic update so parallel uploads can't overshoot it. If anything after the reservation
    * fails, the quota is given back and whatever was already created is removed.
    */
-  async uploadPdf(file: Express.Multer.File | undefined, userId: Types.ObjectId | string, dto: CreatePdfFileDto) {
+  async uploadPdf(
+    file: Express.Multer.File | undefined,
+    userId: Types.ObjectId | string,
+    dto: CreatePdfFileDto,
+    thumbnail?: Express.Multer.File,
+  ) {
     if (!file) throw new BadRequestException(NO_FILE_UPLOADED);
     if (!isPdfBuffer(file.buffer)) throw new BadRequestException(ONLY_PDF_ALLOWED);
 
@@ -69,6 +77,7 @@ export class PdfFilesService {
 
     const storagePath = `pdfs/${uuidv4()}-${file.originalname}`;
     let pdfId: Types.ObjectId | undefined;
+    let thumbnailPath: string | null = null;
     try {
       await this.awsService.uploadFile(storagePath, file.buffer, PDF_MIME_TYPE);
 
@@ -84,16 +93,63 @@ export class PdfFilesService {
       const newRecent = await this.recentDocumentModel.create({
         fileId: newPdfFile._id.toString(),
         userId: userId,
-        date: new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
+        ...openedNow(),
       });
 
       const newAnnotation = await this.annotationModel.create({ pdfId: newPdfFile._id, xfdf: EMPTY_XFDF });
 
+      // The preview is optional: a missing or refused one never fails the upload.
+      thumbnailPath = await this.storeThumbnail(newPdfFile._id, thumbnail);
+      if (thumbnailPath) {
+        await this.pdfFileModel.updateOne({ _id: newPdfFile._id }, { $set: { thumbnailPath } });
+        newPdfFile.thumbnailPath = thumbnailPath;
+      }
+
       return { newRecent, newPdfFile, newAnnotation };
     } catch (error) {
-      await this.rollbackUpload(userId, size, storagePath, pdfId);
+      await this.rollbackUpload(userId, size, storagePath, pdfId, thumbnailPath);
       throw error;
     }
+  }
+
+  /**
+   * Stores a first-page preview at `thumbnails/<fileId>.<ext>` and returns its key, or `null` when there is none, it
+   * is refused (`thumbnailExtension`) or S3 fails. Previews don't count towards `usedStorage`.
+   */
+  private async storeThumbnail(fileId: Types.ObjectId, thumbnail: Express.Multer.File | undefined) {
+    if (!thumbnail) return null;
+    const extension = thumbnailExtension(thumbnail);
+    if (!extension) {
+      this.logger.warn(`Ignored an invalid preview for ${fileId.toString()}`);
+      return null;
+    }
+    const key = `${THUMBNAIL_PREFIX}${fileId.toString()}.${extension}`;
+    try {
+      await this.awsService.uploadFile(key, thumbnail.buffer, thumbnail.mimetype);
+      return key;
+    } catch (error) {
+      this.logger.error(`Could not store the preview of ${fileId.toString()}: ${String(error)}`);
+      return null;
+    }
+  }
+
+  /**
+   * Owner or Edit (checked by `FileAccessGuard`). Backfills the preview of a file that has none, rendered by the
+   * viewer. A file that already has one keeps it, so the first preview sent wins.
+   */
+  async setThumbnail(file: PdfFileDocument, thumbnail: Express.Multer.File | undefined) {
+    if (file.thumbnailPath) return { thumbnail: false };
+    if (!thumbnailExtension(thumbnail)) throw new BadRequestException(INVALID_THUMBNAIL);
+
+    const key = await this.storeThumbnail(file._id, thumbnail);
+    if (!key) throw new BadRequestException(INVALID_THUMBNAIL);
+
+    // Only set it if nobody else did in the meantime.
+    const { modifiedCount } = await this.pdfFileModel.updateOne(
+      { _id: file._id, $or: [{ thumbnailPath: null }, { thumbnailPath: { $exists: false } }] },
+      { $set: { thumbnailPath: key } },
+    );
+    return { thumbnail: modifiedCount > 0 };
   }
 
   /** Undoes a failed upload. Each step is best effort, so one failure doesn't stop the others. */
@@ -102,11 +158,13 @@ export class PdfFilesService {
     size: number,
     storagePath: string,
     pdfId: Types.ObjectId | undefined,
+    thumbnailPath: string | null = null,
   ) {
     const steps: Promise<unknown>[] = [
       this.userModel.updateOne({ _id: userId }, { $inc: { usedStorage: -size } }),
       this.awsService.deleteFile(storagePath),
     ];
+    if (thumbnailPath) steps.push(this.awsService.deleteFile(thumbnailPath));
     if (pdfId) {
       steps.push(
         this.pdfFileModel.deleteOne({ _id: pdfId }),
@@ -129,8 +187,8 @@ export class PdfFilesService {
 
   /**
    * Owner only (checked by `FileAccessGuard`). Deletes the file for everyone: the document first, so nobody can open
-   * it any more, then its annotations, every Recent entry, the cached download URL and the S3 object, and gives the
-   * owner's storage back. The clean-up steps are best effort and logged, so one failure doesn't leave the rest.
+   * it any more, then its annotations, every Recent entry, the cached download URL, the S3 object and its preview,
+   * and gives the owner's storage back. The clean-up steps are best effort and logged, so one failure doesn't leave the rest.
    */
   async deleteFile(file: PdfFileDocument) {
     await this.pdfFileModel.deleteOne({ _id: file._id });
@@ -141,6 +199,7 @@ export class PdfFilesService {
       this.recentDocumentModel.deleteMany({ fileId: file._id }),
       this.forgetDownloadUrl(file),
       this.awsService.deleteFile(file.storagePath),
+      ...(file.thumbnailPath ? [this.awsService.deleteFile(file.thumbnailPath)] : []),
       this.releaseStorage(file.ownerId, size),
     ]);
     results
@@ -165,7 +224,7 @@ export class PdfFilesService {
   async updateRecent(fileId: Types.ObjectId | string, userId: Types.ObjectId | string) {
     await this.recentDocumentModel.updateOne(
       { fileId: new Types.ObjectId(fileId.toString()), userId: new Types.ObjectId(userId.toString()) },
-      { $set: { date: new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) } },
+      { $set: openedNow() },
       { upsert: true },
     );
   }
@@ -226,6 +285,21 @@ export class PdfFilesService {
       annotation,
       access,
       url: presignedUrl,
+    };
+  }
+
+  /**
+   * Owner only (checked by `FileAccessGuard`). What the share dialog needs, for opening it outside the viewer
+   * (the Dashboard). Unlike `getPdf`, it doesn't bump the Recent entry or sign a download URL.
+   */
+  getSharing(file: PdfFileDocument) {
+    return {
+      _id: file._id.toString(),
+      fileName: file.fileName,
+      ownerId: file.ownerId?.toString(),
+      isPublic: file.isPublic,
+      sharedWith: file.sharedWith.map(({ userId, access }) => ({ userId: userId.toString(), access })),
+      sharedLink: file.sharedLink.map(({ access, token }) => ({ access, token })),
     };
   }
 

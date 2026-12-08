@@ -65,13 +65,34 @@
     "fromLocalFile": "From local file",
     "fromGoogleDrive": "From Google Drive",
     "fileName": "File name",
-    "documentOwner": "Document Owner",
-    "lastUpdated": "Last Updated",
+    "yourAccess": "Your access",
+    "sharing": "Sharing",
+    "lastOpened": "Last opened",
+    "openedAt": "Opened {{time}}",
+    "fileSize": "Size",
+    "sortBy": "Sort by {{field}}",
+    "ownedBy": "Owned by {{name}}",
+    "access": {
+      "owner": "Owner",
+      "edit": "Can edit",
+      "view": "Can view"
+    },
+    "share": {
+      "private": "Private",
+      "link": "Anyone with the link",
+      "people_one": "{{count}} person",
+      "people_other": "{{count}} people"
+    },
+    "view": {
+      "label": "View",
+      "grid": "Grid",
+      "list": "List"
+    },
     "noDocsFound": "There is no document found",
     "errors": {
-      "invalidFile": "Please ensure the upload file is not more than 20MB and in .pdf format.",
+      "invalidFile": "Please ensure the upload file is not more than 1 MB and in .pdf format.",
       "passwordProtected": "Please ensure the upload file does not require any password.",
-      "outOfStorage": "You have used up all 1GB of space.",
+      "outOfStorage": "You have used up all 5 MB of space.",
       "driveTokenMissing": "Google Drive access token not found.",
       "driveLoadFailed": "Failed to load file from Google Drive.",
       "uploadFailed": "The file could not be uploaded. Please try again."
@@ -81,10 +102,24 @@
     "actions": {
       "menu": "Actions for {{name}}",
       "open": "Open",
+      "share": "Share",
       "rename": "Rename",
       "removeFromRecent": "Remove from list",
       "delete": "Delete",
-      "column": "Actions"
+      "column": "Actions",
+      "shareFailed": "Could not load the sharing settings. Please try again."
+    },
+    "selection": {
+      "toolbar": "Selected files",
+      "select": "Select {{name}}",
+      "selectAll": "Select all loaded files",
+      "count_one": "{{count}} selected",
+      "count_other": "{{count}} selected",
+      "clear": "Clear selection",
+      "delete_one": "Delete {{count}} file",
+      "delete_other": "Delete {{count}} files",
+      "remove_one": "Remove {{count}} from list",
+      "remove_other": "Remove {{count}} from list"
     },
     "rename": {
       "title": "Rename file",
@@ -96,11 +131,20 @@
       "title": "Delete this file?",
       "description": "\"{{name}}\" and its annotations will be deleted for you and everyone it is shared with. This can't be undone.",
       "success": "File deleted",
-      "failed": "Could not delete the file. Please try again."
+      "failed": "Could not delete the file. Please try again.",
+      "titleMany_one": "Delete {{count}} file?",
+      "titleMany_other": "Delete {{count}} files?",
+      "descriptionMany": "These files and their annotations will be deleted for you and everyone they are shared with. This can't be undone.",
+      "successMany_one": "{{count}} file deleted",
+      "successMany_other": "{{count}} files deleted",
+      "partial": "Deleted {{done}} of {{count}} files. The rest could not be deleted, please try again."
     },
     "removeFromRecent": {
       "success": "Removed from your list. Opening the file again brings it back.",
-      "failed": "Could not remove the file from your list. Please try again."
+      "failed": "Could not remove the file from your list. Please try again.",
+      "successMany_one": "Removed {{count}} file from your list.",
+      "successMany_other": "Removed {{count}} files from your list.",
+      "partial": "Removed {{done}} of {{count}} files from your list. Please try again for the rest."
     }
   },
   "viewer": {

@@ -163,7 +163,7 @@ function PdfViewer() {
       )}
 
       {autosave.isSaving && <OnSave />}
-      {downloadWarning.visible && <UploadWarning onClose={downloadWarning.hide} text={t('viewer.downloadFailed')} />}
+      {downloadWarning.visible && <UploadWarning text={t('viewer.downloadFailed')} />}
     </div>
   );
 }
