@@ -1,6 +1,6 @@
 ---
 name: pdf-viewer
-description: PDF viewer page of di_pdf_viewer — Apryse/PDFTron WebViewer, annotations (XFDF), autosave, real-time collaboration over Socket.io, zoom, paging, download, IndexedDB caching and share permissions. Use when changing anything under src/views/PdfViewer, PermissionBox, NoPermission, the annotation toolbar/popups, or the WebViewer setup.
+description: PDF viewer page of di_pdf_viewer — Apryse/PDFTron WebViewer, annotations (XFDF), autosave, real-time collaboration over Socket.io, zoom, paging, download, IndexedDB caching and share permissions. Use when changing anything under src/views/PdfViewer, ShareDialog, NoPermission, the annotation toolbar/popups, or the WebViewer setup.
 ---
 
 # PDF viewer
@@ -34,7 +34,7 @@ All paths are under `di_pdf_viewer/`.
 | `components/ViewerHeader.tsx`, `ViewerControls.tsx`, `AnnotationToolbar.tsx` | Chrome around the canvas |
 | `src/constants/annotationTools.ts` | WebViewer tool names (`FREE_TEXT_TOOL`, `PAN_TOOL`, `SHAPE_TOOLS`) |
 | `src/components/Popup/ShapePop`, `TextPop` | Annotation style editors |
-| `src/components/PermissionBox/` | Share dialog: public toggle, share links, per-user access (`usePermissionSharing.ts`) |
+| `src/components/ShareDialog/` | Share dialog (spec 6.6): file card, invite panel, people list with role pills, General access cards, link card; every change saves at once (`useShareDialog.ts`) |
 | `src/components/NoPermission/` | Access-denied screen |
 | `src/utils/access.ts` | `canEditDocument(access)`, `isOwner(access)` |
 | `src/utils/indexedDB.ts` | PDF bytes + XFDF cache |
@@ -58,7 +58,7 @@ Access values come from `ACCESS` in `src/services/types.ts`: `Owner`, `Edit`, `V
 share action). Always go through `utils/access.ts`:
 
 - `canEditDocument`: Owner or Edit. View and Guest get a read-only viewer, no autosave and no annotation tools.
-- `isOwner`: only owners see the share button / `PermissionBox`.
+- `isOwner`: only owners see the share button / `ShareDialog`.
 
 The frontend check is only UX; the backend must enforce the same rule on every write.
 

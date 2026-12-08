@@ -9,7 +9,7 @@ There are two ways to share: **inviting a user** (`sharedWith`) and **share link
 | Area | Files |
 |---|---|
 | Backend | `di_pdf_backend/src/module/pdf-files/file-access.ts` (**all role rules**), `file-access.guard.ts` + `file-access.decorator.ts` (**route guard**), `pdf-files.controller.ts`, `pdf-files.service.ts`, `schemas/pdf-file.schema.ts`, `dto/*`, `module/annotations/*`, `module/recent-document/recent-document.service.ts`, `module/user/user.service.ts` (`searchUser`), `common/gateway/gateway.module.ts`, `auth/passport/jwt-auth.guard.ts` |
-| Frontend | `di_pdf_viewer/src/views/PdfViewer` (`index.tsx`, `hooks/usePdfDocument.ts`, `hooks/useAnnotationCollab.ts`), `components/PermissionBox`, `components/UserItem`, `services/pdfService.ts`, `utils/access.ts`, `utils/file.ts` (`buildShareLink`) |
+| Frontend | `di_pdf_viewer/src/views/PdfViewer` (`index.tsx`, `hooks/usePdfDocument.ts`, `hooks/useAnnotationCollab.ts`), `components/ShareDialog`, `services/pdfService.ts`, `utils/access.ts`, `utils/file.ts` (`buildShareLink`) |
 
 **Access levels:** `Owner` (only ever computed, never stored), `Edit`, `View`, `Guest` (a signed-out visitor who opened a link), and `Remove` (a command, not a level). Only `Edit` and `View` can be stored on a user or a link. In the browser, `canEditDocument` allows editing for `Owner` and `Edit` only. The share button only appears for `Owner`.
 
@@ -53,26 +53,25 @@ The decision itself:
 
 ## Share roles
 
-### Where you pick a role (`components/PermissionBox`, `components/UserItem`)
+### Where you pick a role (`components/ShareDialog`)
 
-The share dialog gives a role in two places:
+The share dialog (spec 6.6 in [design/viewer-redesign-spec.md](./design/viewer-redesign-spec.md)) gives a role in three places, and every change is saved at once (there is no Save button):
 
-1. **Per user:** each invited user has a dropdown with **Edit**, **View** and **Remove**. A user picked from the search starts as **View** and can be changed before pressing **Save**. *Remove* is a command, not a role: on Save the user is taken off the file (C6).
-2. **Per link:** under *Public access* there is an **Editor link** (role `Edit`) and a **Viewer link** (role `View`). Whoever opens one gets that role (A10–A12). A signed-out visitor always gets `Guest` (A9).
+1. **When inviting:** people picked in the search become chips; the role select next to them (**Can view** by default, or **Can edit**) applies to all of them, and **Invite** sends one `add-user-permission` per person (C10). People the server refuses (C8, C9) stay as chips and the server's message shows in a toast.
+2. **Per invited person:** a role pill opens a menu with **Can edit**, **Can view** and **Remove access**. A role change is sent straight away (C5) and reverts with a toast if it fails. *Remove access* takes the row away and shows an Undo toast for 5 s; the `Remove` request (C6) is sent only when the toast closes without Undo.
+3. **Per link:** the link card's **Viewer** / **Editor** toggle picks which link is shown and copied. Whoever opens one gets that role (A10–A12). A signed-out visitor always gets `Guest` (A9).
 
-There is **no Owner option** in the dropdown and no way to hand over ownership. `Owner` only comes from `ownerId`, and only the owner can share.
+There is **no Owner option** and no way to hand over ownership. `Owner` only comes from `ownerId`, and only the owner can share.
 
 ### When the role options appear
-
-A redesign of this dialog (file card, invite panel with chips, one plain people list with role menus, General access cards with a confirm before restricting, a link card with Copy and a toast) is in [design/viewer-redesign-spec.md](./design/viewer-redesign-spec.md) section 6.6. The rows below describe the dialog as built.
 
 | # | Case | What the dialog shows |
 |---|---|---|
 | R1 | Caller isn't `Owner` | The share button is hidden, so there are no role options at all |
-| R2 | File is private | Only the owner row and the visibility menu. Switching to private also empties the dialog's user list and links, matching what the server did (B4). User search, the role dropdowns and the links are hidden |
-| R3 | File is public but has no links | User search **and** the invited-user list with role dropdowns. Only the link rows are hidden |
-| R4 | File is public and has links | Everything: search, a dropdown for each user, Editor and Viewer links |
-| R5 | Save with nothing changed | Nothing is sent, and the dialog closes. A user who was picked but never saved and is then set to *Remove* just leaves the list, with no request |
+| R2 | General access is **Restricted** (private) | The file card, the owner row with a dashed hint ("Choose “Anyone with the link” below to invite people.") and the two access cards. Choosing **Restricted** first asks "Restrict access?" and says how many people lose access (B4) |
+| R3 | **Anyone with the link**, no links yet | Invite panel and the people list with role pills. The link card is hidden |
+| R4 | **Anyone with the link**, links exist | Everything: invite panel, role pills, the link card |
+| R5 | Search | Up to 8 results, debounced 300 ms, with a spinner; people who already have access are disabled with "Has access"; the owner is never listed (C4) |
 | R6 | Save with changes | One `add-user-permission` request **per changed user only** (new users and changed roles), in parallel. If one fails, you see the error toast, while the rest stay saved |
 
 ### What each role can do
@@ -151,7 +150,7 @@ On the frontend, the error message `File id not found` shows the **NotFound** pa
 
 ## B. Making a file public or private (`PATCH /pdf-files/public`)
 
-Triggered by the visibility toggle in `PermissionBox`.
+Triggered by the General access cards in `ShareDialog` (turning it off asks first).
 
 | # | Case | Result |
 |---|---|---|
@@ -165,7 +164,7 @@ Triggered by the visibility toggle in `PermissionBox`.
 
 ## C. Inviting a user (`POST /pdf-files/add-user-permission`)
 
-`PermissionBox` first finds users with `POST /user/search-user`, then **Save** sends one request per changed user.
+`ShareDialog` finds users with `POST /user/search-user`; **Invite**, each role change and each removal send their request at once (a removal when its Undo toast closes).
 
 | # | Case | Result |
 |---|---|---|

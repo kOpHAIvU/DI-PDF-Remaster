@@ -1,6 +1,7 @@
 import { toast } from '@vulh/dsys';
 import { useCallback, useState } from 'react';
 
+import { ShareFilePreview } from '~/components/ShareDialog/types';
 import { useTranslation } from '~/hooks/useTranslation';
 import { documentService } from '~/services/documentService';
 import { pdfService } from '~/services/pdfService';
@@ -16,7 +17,7 @@ export function useDocumentActions(onChanged: () => void) {
   const { t } = useTranslation();
   const [renaming, setRenaming] = useState<RecentDocument | null>(null);
   const [deleting, setDeleting] = useState<RecentDocument[]>([]);
-  const [sharing, setSharing] = useState<PdfData | null>(null);
+  const [sharing, setSharing] = useState<{ file: PdfData; preview: ShareFilePreview } | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
   const run = useCallback(
@@ -111,7 +112,7 @@ export function useDocumentActions(onChanged: () => void) {
   const startShare = useCallback(
     async (row: RecentDocument) => {
       try {
-        setSharing(await pdfService.getSharing(row.fileId));
+        setSharing({ file: await pdfService.getSharing(row.fileId), preview: { thumbnailUrl: row.thumbnailUrl } });
       } catch (error) {
         console.error('dashboard.actions.shareFailed:', error);
         toast.error(t('dashboard.actions.shareFailed'));

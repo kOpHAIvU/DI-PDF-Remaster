@@ -8,10 +8,10 @@ import { MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { AccountMenu } from '~/components/AccountMenu';
 import { Loading } from '~/components/Loading';
 import { NoPermission } from '~/components/NoPermission';
-import { PermissionBox } from '~/components/PermissionBox';
 import { ShapePop } from '~/components/Popup/ShapePop';
 import { ShapeAnnotation } from '~/components/Popup/ShapePop/types';
 import { TextPop } from '~/components/Popup/TextPop';
+import { ShareDialog } from '~/components/ShareDialog';
 import { ShortcutsDialog } from '~/components/ShortcutsDialog';
 import { useAuth } from '~/contexts/AuthContext';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
@@ -28,6 +28,7 @@ import { ViewerHeader } from './components/ViewerHeader';
 import { DOWNLOAD_WARNING_MS, FREE_TEXT_SUBJECT, POPUP_MARGIN, POPUP_OFFSET, POPUP_SIZE } from './constants';
 import { useAnnotationAutosave } from './hooks/useAnnotationAutosave';
 import { replaceAnnotations, useAnnotationCollab } from './hooks/useAnnotationCollab';
+import { useFirstPagePreview } from './hooks/useFirstPagePreview';
 import { usePageNavigation } from './hooks/usePageNavigation';
 import { usePdfDocument } from './hooks/usePdfDocument';
 import { usePdfZoom } from './hooks/usePdfZoom';
@@ -81,6 +82,7 @@ function PdfViewer() {
   const autosave = useAnnotationAutosave(id, annotationManager, canEdit);
   const zoom = usePdfZoom(instance, isDocumentLoaded, viewerRef);
   const pages = usePageNavigation(instance, isDocumentLoaded);
+  const firstPage = useFirstPagePreview(file?.blob, permissionPopup);
 
   const { save: saveAnnotations } = autosave;
   const saveNow = useCallback(() => void saveAnnotations(), [saveAnnotations]);
@@ -178,10 +180,11 @@ function PdfViewer() {
       </main>
 
       {permissionPopup && (
-        <PermissionBox
-          pdfData={pdfData}
+        <ShareDialog
+          file={pdfData}
+          preview={{ thumbnailUrl: firstPage, pageCount: pages.totalPages || undefined }}
           onClose={() => setPermissionPopup(false)}
-          onSaved={() => void refreshMetadata()}
+          onChanged={() => void refreshMetadata()}
         />
       )}
 

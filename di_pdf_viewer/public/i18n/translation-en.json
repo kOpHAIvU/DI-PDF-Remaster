@@ -26,14 +26,15 @@
     "hidePassword": "Hide password",
     "home": "Home",
     "back": "Back",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "done": "Done",
+    "undo": "Undo"
   },
   "placeholder": {
     "email": "name@example.com",
     "password": "Enter your password",
     "fullName": "Input full name",
-    "confirmPassword": "Re-confirm password",
-    "searchUser": "Insert gmail or name"
+    "confirmPassword": "Re-confirm password"
   },
   "validation": {
     "required": "Mandatory field",
@@ -181,20 +182,64 @@
     }
   },
   "sharing": {
-    "title": "Share '{{fileName}}'",
-    "linkCopied": "Link copied!",
-    "publicAccess": "Public Access",
-    "editorLink": "Editor shared link",
-    "editorLinkDescription": "Anyone with an Internet connection and this link can edit it.",
-    "viewerLink": "Viewer shared link",
-    "viewerLinkDescription": "Anyone with an Internet connection and this link can view it.",
-    "public": "Public",
-    "private": "Private",
-    "owner": "Docs Owner",
-    "access": {
-      "edit": "Edit",
-      "view": "View",
-      "remove": "Remove"
+    "title": "Share “{{name}}”",
+    "description": "Invite people, change their access and copy the file’s links.",
+    "fileMeta_one": "{{count}} page · Only you can change who has access",
+    "fileMeta_other": "{{count}} pages · Only you can change who has access",
+    "fileMetaNoPages": "Only you can change who has access",
+    "inviteHint": "People you invite get an email with a link to this file.",
+    "searchHelp": "↑ ↓ to move · Enter to add · Esc to close",
+    "peopleCount_one": "{{count}} person",
+    "peopleCount_other": "{{count}} people",
+    "addPeople": "Add people by name or email",
+    "roleLabel": "Role for the people you invite",
+    "accessFor": "Access for {{name}}",
+    "role": {
+      "edit": "Can edit",
+      "view": "Can view",
+      "remove": "Remove access",
+      "editDescription": "Add and change annotations",
+      "viewDescription": "Read and download"
+    },
+    "invite": "Invite",
+    "noResults": "No one found for “{{query}}”",
+    "hasAccess": "Has access",
+    "removePerson": "Remove {{name}}",
+    "people": "People with access",
+    "you": "(you)",
+    "owner": "Owner",
+    "restrictedHint": "Choose “Anyone with the link” below to invite people.",
+    "general": "General access",
+    "restricted": "Restricted",
+    "restrictedDescription": "Only you can open it",
+    "anyone": "Anyone with the link",
+    "anyoneDescription": "Plus the people you invite",
+    "whichLink": "Which link",
+    "viewerLink": "Viewer",
+    "editorLink": "Editor",
+    "viewerLinkHelp": "Anyone who opens it can view and download.",
+    "editorLinkHelp": "Signed-in people who open it can edit. Signed-out visitors can only view.",
+    "copy": "Copy",
+    "autosaved": "Changes save automatically",
+    "toast": {
+      "copied": "Link copied",
+      "copiedViewer": "Viewer link: anyone who opens it can view.",
+      "copiedEditor": "Editor link: signed-in people can edit, signed-out visitors can only view.",
+      "copyFailed": "Couldn't copy the link. Select it and copy it by hand.",
+      "invited": "Invited {{name}}",
+      "invitedMany": "Invited {{count}} people",
+      "invitedDescription": "They'll get an email.",
+      "removed": "Removed {{name}}",
+      "changeFailed": "Couldn't change access for {{name}}",
+      "restricted": "Sharing turned off",
+      "restrictedDescription": "Only you can open this file now."
+    },
+    "restrict": {
+      "title": "Restrict access?",
+      "confirm": "Restrict access",
+      "description_one": "{{count}} person will lose access and both links will stop working. If you turn sharing on again, you get new links and need to add people again.",
+      "description_other": "{{count}} people will lose access and both links will stop working. If you turn sharing on again, you get new links and need to add people again.",
+      "descriptionNoPeople": "Both links will stop working."
     }
   },
   "annotation": {
@@ -221,7 +266,6 @@
     "uploading": "On uploading",
     "uploaded": "Uploaded successfully",
     "cannotUpload": "Cannot upload this file",
-    "permissionUpdated": "Permission updated successfully",
     "permissionUpdateFailed": "Unable to update permissions"
   },
   "signIn": {

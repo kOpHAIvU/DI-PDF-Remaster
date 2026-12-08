@@ -47,7 +47,7 @@ floating at the bottom (spec 6.1, 6.2).
 | Meta line | Everyone | Owner / Edit: the save status (section E). View / Guest: "View only" badge next to the name and "Owned by {{name}}" here |
 | Save now | Owner, Edit, from `sm` up | Ghost icon button with a "Save now Ctrl S" tooltip; spins while saving. **Ctrl+S** (⌘S on a Mac) does the same everywhere on the page and blocks the browser's "save page" |
 | Download | Everyone | `instance.UI.downloadPdf({ filename })`. The PDF is downloaded with its current annotations included. On failure a sonner toast "Couldn't download the file" with the `viewer.downloadFailed` text and a close button stays 5 s (`DOWNLOAD_WARNING_MS`) |
-| Share | Owner | Opens `PermissionBox` (file-roles, "Share roles"). After a save, metadata is re-read without reloading the document |
+| Share | Owner | Opens `ShareDialog` (file-roles, "Share roles"), with the first page and page count in its file card. After each saved change, metadata is re-read without reloading the document |
 | Account menu | Signed in | Avatar button opening `~/components/AccountMenu` (the same menu as the app header): Dashboard, Keyboard shortcuts (`?`), theme Light / Dark / Auto and language (both keep the menu open), Change password (not for Google accounts), Log out (saves unsaved annotations first). Signed-out guests see "Sign in" instead |
 
 **`?`** (outside text fields) or the menu item opens the keyboard shortcuts dialog (`~/components/ShortcutsDialog`).
