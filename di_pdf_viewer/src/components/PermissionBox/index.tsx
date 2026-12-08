@@ -1,4 +1,4 @@
-import { faChevronDown, faCopy, faGlobe, faLock } from '@fortawesome/free-solid-svg-icons';
+import { faChevronDown, faCopy, faGlobe, faLock, faShareNodes } from '@fortawesome/free-solid-svg-icons';
 import {
   Button,
   Dialog,
@@ -23,6 +23,7 @@ import {
 } from '@vulh/dsys';
 
 import { AdminItem } from '~/components/AdminItem';
+import { DialogIcon } from '~/components/DialogIcon';
 import { PermissionError } from '~/components/Popup/PermissionError';
 import { PermissionOnProcess } from '~/components/Popup/PermissionOnProcess';
 import { PermissionSuccess } from '~/components/Popup/PermissionSuccess';
@@ -100,6 +101,7 @@ export function PermissionBox({ pdfData, onClose, onSaved }: PermissionBoxProps)
       <Dialog open onOpenChange={(open) => !open && onClose()}>
         <DialogContent closeLabel={t('common.close')} className="max-h-[90vh] overflow-y-auto sm:max-w-[550px]">
           <DialogHeader>
+            <DialogIcon icon={faShareNodes} tone="primary" />
             <DialogTitle className="truncate pr-6">{t('sharing.title', { fileName: pdfData.fileName })}</DialogTitle>
           </DialogHeader>
 
