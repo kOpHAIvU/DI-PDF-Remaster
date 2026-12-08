@@ -1,4 +1,4 @@
-# PDF viewer design spec (full-page layout, annotation tools, right-click menus, style editor, save status)
+# PDF viewer design spec (full-page layout, share dialog, annotation tools, right-click menus, style editor, save status)
 
 Design spec for the PDF viewer page (`/file/<id>`) in `di_pdf_viewer`: what each part looks like, which components and
 tokens it uses, every state, and every string. It is written to be read by people **and by coding agents**: when you
@@ -29,6 +29,7 @@ this spec, this spec wins (section 15 lists the known differences).
 | **New:** viewer header with status, presence and avatar | `components/ViewerHeader.tsx` | Proposed: every board |
 | **New:** account menu (shared with the app header) | `~/components/AccountMenu` (new, extracted from `Header`) | Proposed: Account menu, Phone full page |
 | **New:** keyboard shortcuts dialog | `~/components/ShortcutsDialog` (new) | Proposed: Keyboard shortcuts |
+| **New:** share dialog (switch, people combobox, drafts, links) | `~/components/ShareDialog` (replaces `PermissionBox`, `SearchUser`, `UserItem`, `Popup/Permission*`) | Proposed: Share ×4; As built: Share dialog |
 | Viewer header (Back, name, Save, Download, Share) today | `components/ViewerHeader.tsx` | As built boards |
 | Zoom and page bar | `components/ViewerControls.tsx` | All boards |
 | Shape / Type toolbar and panels (today) | `components/AnnotationToolbar.tsx`, `components/DropDown/{Shape,Text}` | As built: Shape panel, Type panel |
@@ -48,6 +49,8 @@ Constants (today, `src/views/PdfViewer/constants.ts` and hooks):
 |---|---|---|---|
 | `AUTOSAVE_INTERVAL_MS` | 10 000 | Autosave tick | Keep |
 | `DOWNLOAD_WARNING_MS` | 1 000 | Download-failure toast | **5 000** (section 9.3) |
+| `SEARCH_DEBOUNCE_MS` | 500 | Share dialog people search | **300** (section 6.6) |
+| `COPIED_MS` | — | **New**, 2 000: "Copied" on a link button | Add (section 6.6) |
 | `POPUP_SIZE` | 300 × 200 | Clamping the style popup | **Remove**: the popover measures itself (section 8) |
 | `POPUP_OFFSET` | 50 | Popup offset from the click | **Remove** |
 | `ZOOM_LEVELS` | 50, 75, 90, 100, 125, 150, 200 | Zoom select and steps | Keep |
@@ -193,6 +196,93 @@ of Ctrl." Two sections, each a 2-column grid of rows (label left, `Kbd` right, 2
 
 Viewers see only the Document section, without Save, Undo, Redo and Delete. The keys and where each comes from are
 listed in 11.2.
+
+### 6.6 Share dialog
+
+Opened by Share in the viewer header (Owner only, as today). Replaces
+`components/PermissionBox` (as built: board "As built · Share dialog"). Server behaviour is unchanged
+([file-roles-scenarios.md](../file-roles-scenarios.md) B–E); only the dialog changes.
+
+**Problems with the dialog today**
+
+| # | Today | Change |
+|---|---|---|
+| S1 | "Public / Private" is a menu in the footer, next to Save, but it saves at once while roles wait for Save | A **Sharing** switch at the top, labelled as saving at once (it is the only control that does) |
+| S2 | "Public" reads as "anyone can open it", but a public file still needs a link or an invite (A4) | The switch describes what it does: on = "People you add, and anyone with a link, can open this file"; off = "Only you can open this file" |
+| S3 | Going private wipes every invited user and both links (B4) with no warning | A confirm (`AlertDialog`) that says how many people lose access |
+| S4 | While private, search and the list are hidden with no hint why | The People section stays, with "Turn sharing on to add people or copy a link." |
+| S5 | Remove sits in the role dropdown; unsaved picks and changes look saved; closing drops them | Drafts are marked (New, a dot, Undo); the footer counts them; closing with drafts asks to discard |
+| S6 | Saving shows "On uploading..." with a progress bar; a partial failure doesn't say who failed | The Save button loads; success shows a toast; each failed row stays a draft with its own error and Retry |
+| S7 | Links are copy icons with long descriptions; the editor link's Guest limit (A9) is not said | "Copy link" buttons that turn into "Copied"; the editor link says signed-out visitors can only view |
+| S8 | Search has no loading or empty state, no arrow keys; placeholder "Insert gmail or name" | A combobox (dsys `InputGroup` + `Popover` + `Command`): spinner, "No one found", "Has access" for people already in, arrow keys and Enter |
+
+**Layout.** dsys `Dialog`, `sm:max-w-[520px]`, `max-h-[calc(100dvh-32px)] overflow-y-auto`, `gap-4`. Below `sm` it is a
+`Drawer` (bottom sheet, `max-h-[88dvh]`) with the same content and a sticky footer.
+
+1. **Header:** `DialogTitle` "Share “{{fileName}}”" (truncated, `pr-6`), `DialogDescription` "Only you can change
+   who has access."
+2. **Sharing row:** bordered row (`rounded-xl border bg-card p-3`): 36 px muted circle with `faUserGroup`
+   (`text-primary`, on) or `faLock` (`text-muted-foreground`, off); title "Sharing is on" / "Sharing is off" (14 px,
+   600); description (12 px, muted) as in S2; a dsys `Switch` labelled by the title. Turning it **on** saves at once
+   (`PATCH /pdf-files/public`), creates the links (B5) and shows the sections below. Turning it **off** opens the
+   confirm first.
+3. **People with access** (label 14 px 600, right: "{{count}} people", 12 px muted):
+   - **Add people:** an `InputGroup` with `faMagnifyingGlass` that anchors a `Popover` holding a `Command` list
+     (`shouldFilter={false}`, results come from the server; dsys `Combobox` is a select-style trigger, so it is not
+     used here), placeholder "Add people by name or email",
+     `SEARCH_DEBOUNCE_MS` **300** (today 500), a `Spinner` at the end while searching. Results list (up to 8): 28 px
+     avatar, name, email; people who already have access are shown disabled with "Has access"; the owner is never
+     listed (C4). Empty: "No one found for “{{query}}”". Enter adds the highlighted person as **Can view**, clears the
+     input and keeps focus in it, so several people can be added in a row.
+   - **List** (`max-h-[264px]` scroll on desktop; the whole sheet scrolls on phones), 48 px rows: 32 px avatar, name
+     (600, truncated), email (12 px, muted).
+     - **Owner** first: "{{name}} (you)" when it is the viewer, trailing muted "Owner".
+     - **Saved people:** role `Select` (`w-[120px]`, `size="sm"`): "Can edit", "Can view", separator, **Remove
+       access** (destructive). A changed role shows a 6 px `bg-primary` dot before the select (`aria-label`
+       "Unsaved change").
+     - **New people:** outline `Badge` "New" after the name and a third line "Gets an email invite when you save"
+       (`faEnvelope`, 12 px muted), because the server emails new people (C10).
+     - **Removed people:** stay in the list until Save: avatar at 50 %, name struck through, second line "Will lose
+       access when you save", trailing ghost "Undo" (`faRotateLeft`). Removing someone who was only added (never
+       saved) just takes the row away, as today (R5).
+   - Sharing off: only the owner row and the muted note from S4.
+4. **Links** (only while sharing is on), separated by a `Separator`: two rows, 32 px muted circle icon, title,
+   description, trailing outline `Button` `size="sm"` "Copy link" (`faLink`, `w-[108px]`):
+   - **Viewer link** (`faEye`): "Anyone who opens it can view."
+   - **Editor link** (`faPen`): "Signed-in people who open it can edit. Signed-out visitors can only view."
+   - After copying, the button reads "Copied" with `faCheck` in `text-primary` for 2 s (`role="status"`), instead of
+     a toast.
+5. **Footer:** with drafts: left "{{count}} unsaved changes" (12 px muted, `role="status"`, with the 6 px dot),
+   right outline "Cancel" and primary "Save changes" (`loading` while saving). Without drafts: primary "Done" only.
+
+**Confirm turning sharing off.** dsys `AlertDialog`, `max-w-[440px]`: title "Turn off sharing?", description
+"{{count}} people will lose access and both links will stop working. If you turn sharing on again, you get new links
+and need to add people again." Buttons: outline "Cancel" (default focus) and destructive "Turn off sharing". With no
+invited people the description is "Both links will stop working." Drafts are dropped when it is confirmed.
+
+**Discard drafts.** Closing (X, Esc, outside click, Cancel) with drafts opens an `AlertDialog`: "Discard changes?",
+"The people and roles you changed are not saved.", outline "Keep editing", destructive "Discard".
+
+**Saving.** One `add-user-permission` request per draft, in parallel (as today, R6): new people and role changes
+with their role, removals with `Remove`. Then:
+
+- All succeed: the dialog closes and a sonner toast "Sharing updated" shows (2 s). The viewer refreshes the file
+  metadata (as today's `onSaved`).
+- Some fail: the dialog stays open. Saved rows lose their draft marks; each failed row keeps its draft mark and
+  shows "Couldn't update" (12 px, `text-destructive`, `faCircleExclamation`) with a link-style "Retry". The footer
+  reads "{{count}} changes not saved". Known server messages replace "Couldn't update" where they apply (C8, C9).
+- 403 (no longer the owner): close the dialog and show the toast "You can no longer change sharing for this file".
+- Toggling the switch fails: the switch flips back and a toast says "Couldn't change sharing. Try again."
+
+**States drawn:** Proposed · Share (drafts), Share: adding people, Share: confirm turning sharing off, Share on a
+phone. The sharing-off state, the discard confirm, failed rows and the empty search are described here, not drawn
+(the switch and the confirm work in Play).
+
+**Accessibility.** The switch is labelled by its title and described by its description. The combobox follows the
+ARIA combobox pattern (the input has `role="combobox"` and drives the `Command` list): `aria-expanded`, `aria-activedescendant`, results as
+`option`s, disabled options announced. Role selects are labelled "Access for {{name}}". Draft marks have text
+alternatives ("New", "Unsaved change", "Will lose access when you save"). After Save or Undo, focus stays on the
+row's control; after a row is removed, it moves to the next row's select.
 
 ## 7. Right-click menus
 
@@ -510,6 +600,35 @@ New keys in `public/i18n/translation-{en,vi}.json` (namespace `viewer`, `annotat
 | `account.menu` | Account menu | Menu tài khoản |
 | `account.dashboard` | Dashboard | Bảng điều khiển |
 | `account.shortcuts` | Keyboard shortcuts | Phím tắt |
+| `sharing.title` | Share “{{fileName}}” | Chia sẻ “{{fileName}}” |
+| `sharing.description` | Only you can change who has access. | Chỉ bạn có thể thay đổi ai được truy cập. |
+| `sharing.switch.on` / `.off` | Sharing is on / Sharing is off | Đang chia sẻ / Đã tắt chia sẻ |
+| `sharing.switch.onDescription` | People you add, and anyone with a link, can open this file. | Những người bạn thêm và bất kỳ ai có liên kết đều có thể mở tệp này. |
+| `sharing.switch.offDescription` | Only you can open this file. | Chỉ bạn có thể mở tệp này. |
+| `sharing.people` / `sharing.peopleCount` | People with access / {{count}} people | Người có quyền truy cập / {{count}} người |
+| `sharing.addPeople` | Add people by name or email | Thêm người bằng tên hoặc email |
+| `sharing.noResults` / `sharing.hasAccess` | No one found for “{{query}}” / Has access | Không tìm thấy ai cho “{{query}}” / Đã có quyền |
+| `sharing.offHint` | Turn sharing on to add people or copy a link. | Bật chia sẻ để thêm người hoặc sao chép liên kết. |
+| `sharing.you` / `sharing.owner` | (you) / Owner | (bạn) / Chủ sở hữu |
+| `sharing.role.edit` / `.view` / `.remove` | Can edit / Can view / Remove access | Có thể chỉnh sửa / Có thể xem / Xóa quyền truy cập |
+| `sharing.new` / `sharing.inviteHint` | New / Gets an email invite when you save | Mới / Sẽ nhận email mời khi bạn lưu |
+| `sharing.willRemove` / `common.undo` | Will lose access when you save / Undo | Sẽ mất quyền khi bạn lưu / Hoàn tác |
+| `sharing.links` | Links | Liên kết |
+| `sharing.viewerLink` / `.viewerLinkDescription` | Viewer link / Anyone who opens it can view. | Liên kết xem / Ai mở liên kết đều có thể xem. |
+| `sharing.editorLink` / `.editorLinkDescription` | Editor link / Signed-in people who open it can edit. Signed-out visitors can only view. | Liên kết chỉnh sửa / Người đã đăng nhập mở liên kết có thể chỉnh sửa. Khách chưa đăng nhập chỉ xem được. |
+| `sharing.copyLink` / `sharing.copied` | Copy link / Copied | Sao chép liên kết / Đã sao chép |
+| `sharing.pending` | {{count}} unsaved changes | {{count}} thay đổi chưa lưu |
+| `sharing.saveChanges` / `common.done` | Save changes / Done | Lưu thay đổi / Xong |
+| `sharing.turnOff.title` | Turn off sharing? | Tắt chia sẻ? |
+| `sharing.turnOff.description` | {{count}} people will lose access and both links will stop working. If you turn sharing on again, you get new links and need to add people again. | {{count}} người sẽ mất quyền truy cập và cả hai liên kết sẽ ngừng hoạt động. Nếu bật lại, bạn sẽ có liên kết mới và cần thêm lại mọi người. |
+| `sharing.turnOff.descriptionNoPeople` | Both links will stop working. | Cả hai liên kết sẽ ngừng hoạt động. |
+| `sharing.turnOff.confirm` | Turn off sharing | Tắt chia sẻ |
+| `sharing.discard.title` / `.description` | Discard changes? / The people and roles you changed are not saved. | Bỏ thay đổi? / Những người và quyền bạn đã đổi chưa được lưu. |
+| `sharing.discard.keep` / `.confirm` | Keep editing / Discard | Tiếp tục chỉnh sửa / Bỏ |
+| `sharing.saved` | Sharing updated | Đã cập nhật chia sẻ |
+| `sharing.rowFailed` / `sharing.notSaved` | Couldn't update / {{count}} changes not saved | Không thể cập nhật / {{count}} thay đổi chưa được lưu |
+| `sharing.noLongerOwner` | You can no longer change sharing for this file | Bạn không còn quyền thay đổi chia sẻ của tệp này |
+| `sharing.switchFailed` | Couldn't change sharing. Try again. | Không thể thay đổi chia sẻ. Hãy thử lại. |
 | `account.theme` | Theme | Giao diện |
 | `theme.auto` | Auto | Tự động |
 | `account.language` | Language | Ngôn ngữ |
@@ -651,6 +770,12 @@ Shortcut labels (`Ctrl D`, `Ctrl C`, `Ctrl V`, `Del`, `Ctrl +`, `Ctrl −`) are 
 - [ ] No file outside `src/lib/pdf-engine/embedpdf` imports `@embedpdf/*`; `@pdftron/webviewer` is gone from
       `package.json`.
 - [ ] Two editors changing different annotations at the same time both keep their changes after reload.
+- [ ] Share: the switch saves at once; turning it off asks first and names how many people lose access; while off,
+      the People section shows the hint.
+- [ ] Share: added people, role changes and removals are drafts (New, dot, Undo) counted in the footer; closing with
+      drafts asks to discard; Save sends only drafts; a partial failure keeps the failed rows with Retry.
+- [ ] Share: the combobox works with arrow keys and Enter, shows a spinner, "No one found" and "Has access", and never
+      lists the owner; Copy link shows "Copied" for 2 s; phones get a bottom sheet with a sticky footer.
 - [ ] Light and dark, English and Vietnamese, at 1440, 768 and 390 px.
 - [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass.
 
@@ -668,6 +793,7 @@ tweak (Owner / Edit / View / Guest).
 | As built · View / Guest | Section 5 |
 | As built · A1 · Loading | [viewer-and-annotations.md](../viewer-and-annotations.md) A1 |
 | As built · Phone · docked ShapePop | Section 5, 8.3 |
+| As built · Share dialog (PermissionBox) | Section 6.6 (problems S1–S8) |
 | Proposed · Right-click an annotation | Section 7.2, 9.1 (Saved) |
 | Proposed · Right-click empty page | Section 7.3, 9.1 (Saving) |
 | Proposed · Edit style: anchored popover + save failed | Section 8.2, 9.1 (Failed) |
@@ -684,6 +810,10 @@ tweak (Owner / Edit / View / Guest).
 | Proposed · Account menu | Section 6.4 |
 | Proposed · Keyboard shortcuts dialog | Section 6.5 |
 | Proposed · Phone: full page + account menu | Section 6.1, 6.4 |
+| Proposed · Share: sharing switch, people, links, pending changes | Section 6.6 |
+| Proposed · Share: adding people (combobox) | Section 6.6 |
+| Proposed · Share: confirm turning sharing off | Section 6.6 |
+| Proposed · Share on a phone (bottom sheet) | Section 6.6 |
 
 Known differences, where this spec and the code win:
 

@@ -64,6 +64,8 @@ There is **no Owner option** in the dropdown and no way to hand over ownership. 
 
 ### When the role options appear
 
+A redesign of this dialog (a Sharing switch, draft marks, confirm before turning sharing off) is in [design/viewer-redesign-spec.md](./design/viewer-redesign-spec.md) section 6.6. The rows below describe the dialog as built.
+
 | # | Case | What the dialog shows |
 |---|---|---|
 | R1 | Caller isn't `Owner` | The share button is hidden, so there are no role options at all |
