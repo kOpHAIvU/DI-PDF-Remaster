@@ -1,21 +1,16 @@
-import { useEffect, useState } from 'react';
+import { Alert, AlertTitle } from '@vulh/dsys';
 
 import { useTranslation } from '~/hooks/useTranslation';
 
 import { StatusToast } from '../StatusToast';
-import { DOT_INTERVAL_MS, MAX_DOTS } from './constants';
 
 export function OnSave() {
   const { t } = useTranslation();
-  const [dots, setDots] = useState('');
-
-  useEffect(() => {
-    const interval = setInterval(
-      () => setDots((prev) => (prev.length >= MAX_DOTS ? '.' : `${prev}.`)),
-      DOT_INTERVAL_MS,
-    );
-    return () => clearInterval(interval);
-  }, []);
-
-  return <StatusToast variant="saving" title={`${t('popup.saving')}${dots}`} />;
+  return (
+    <StatusToast>
+      <Alert variant="info" role="status">
+        <AlertTitle>{t('popup.saving')}…</AlertTitle>
+      </Alert>
+    </StatusToast>
+  );
 }

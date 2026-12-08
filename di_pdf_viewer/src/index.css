@@ -15,10 +15,6 @@
  * (ui-sans-serif, system-ui, …), so don't override `--font-sans` here.
  */
 
-@utility animate-slide-in-right {
-  animation: slideInFromRight 0.5s ease-out forwards;
-}
-
 @layer base {
   html,
   body {
@@ -62,13 +58,3 @@
   }
 }
 
-@keyframes slideInFromRight {
-  from {
-    transform: translateX(100%);
-    opacity: 0.4;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}

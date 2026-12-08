@@ -16,7 +16,6 @@ export function usePermissionSharing(pdfData: PdfData, onSaved: () => void) {
     () => new Map((pdfData.sharedWith ?? []).map(({ userId, access }) => [userId, access])),
   );
   const [isSaving, setIsSaving] = useState(false);
-  const [saveProgress, setSaveProgress] = useState(0);
   const saveSuccess = useTimedFlag(TOAST_MS);
   const saveError = useTimedFlag(TOAST_MS);
 
@@ -68,16 +67,8 @@ export function usePermissionSharing(pdfData: PdfData, onSaved: () => void) {
     }
 
     setIsSaving(true);
-    setSaveProgress(0);
-    let done = 0;
     try {
-      await Promise.all(
-        changed.map(async ({ userId, access }) => {
-          await pdfService.addUserPermission(pdfData._id, userId, access);
-          done += 1;
-          setSaveProgress((done / changed.length) * 100);
-        }),
-      );
+      await Promise.all(changed.map(({ userId, access }) => pdfService.addUserPermission(pdfData._id, userId, access)));
       saveSuccess.show(onSaved);
     } catch (error) {
       console.error('Save permission error:', error);
@@ -96,7 +87,6 @@ export function usePermissionSharing(pdfData: PdfData, onSaved: () => void) {
     changeAccess,
     save,
     isSaving,
-    saveProgress,
     saveSuccess,
     saveError,
   };

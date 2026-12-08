@@ -181,8 +181,8 @@ function DashBoard() {
       )}
       <div ref={loadMoreRef} className="mt-4 h-8" />
 
-      {warning.visible && <UploadWarning onClose={warning.hide} text={warningText} />}
-      {success.visible && <UploadSucess onClose={success.hide} />}
+      {warning.visible && <UploadWarning text={warningText} />}
+      {success.visible && <UploadSucess />}
       {isUploading && <UploadProcess />}
 
       {actions.sharing && (
