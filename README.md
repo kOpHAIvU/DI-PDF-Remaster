@@ -215,6 +215,7 @@ Each document lists every scenario and its result as the code behaves today, fol
 | [login-scenarios.md](./docs/login-scenarios.md) | Email/password login, Google OAuth, activation link, sessions, forgot / reset / change password |
 | [upload-and-dashboard.md](./docs/upload-and-dashboard.md) | Recent documents, local / drag-and-drop / Google Drive upload, limits and quota |
 | [recent-documents-redesign.md](./docs/recent-documents-redesign.md) | Grid/list Recent documents with previews, access, sharing, last opened, size |
+| [find-and-organize-documents.md](./docs/find-and-organize-documents.md) | Proposed: folders, Starred, Trash and Elasticsearch search (spec + wireframe) |
 | [viewer-and-annotations.md](./docs/viewer-and-annotations.md) | Opening a file, navigation, zoom, download, annotation tools, autosave |
 | [file-roles-scenarios.md](./docs/file-roles-scenarios.md) | Roles, sharing, share links, permission endpoints |
 | [collaboration-and-caching.md](./docs/collaboration-and-caching.md) | Socket.io protocol, caches, Redis and RabbitMQ |
