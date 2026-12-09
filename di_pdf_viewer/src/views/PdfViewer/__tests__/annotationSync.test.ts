@@ -62,11 +62,25 @@ describe('createAnnotationSync', () => {
     const engine = makeEngine();
     engine.serialize.mockResolvedValue([]);
     const sync = createAnnotationSync('pdf-1', null, engine);
-    saveBatch.mockResolvedValue([{ annotationId: 'gone', status: 200, version: 0 }]);
+    await sync.load([row('gone', 2)]);
+    saveBatch.mockResolvedValue([{ annotationId: 'gone', status: 200, version: 3 }]);
 
     sync.track({ type: 'upsert', id: 'gone' });
     await sync.save();
-    expect(saveBatch.mock.calls[0][1]).toEqual([{ type: 'delete', annotationId: 'gone', baseVersion: 0 }]);
+    expect(saveBatch.mock.calls[0][1]).toEqual([{ type: 'delete', annotationId: 'gone', baseVersion: 2 }]);
+  });
+
+  it('sends nothing for an annotation removed before it was ever saved', async () => {
+    const engine = makeEngine();
+    const sync = createAnnotationSync('pdf-1', null, engine);
+    await sync.load([]);
+
+    sync.track({ type: 'upsert', id: 'stroke', created: true });
+    sync.track({ type: 'delete', id: 'stroke' });
+    await sync.save();
+
+    expect(saveBatch).not.toHaveBeenCalled();
+    expect(sync.hasChanges()).toBe(false);
   });
 
   it('applies the server row on a 409 (quiet merge)', async () => {

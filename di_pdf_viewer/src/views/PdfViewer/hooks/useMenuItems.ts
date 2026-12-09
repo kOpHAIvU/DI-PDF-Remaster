@@ -9,13 +9,15 @@ import {
   faDownload,
   faMagnifyingGlassMinus,
   faMagnifyingGlassPlus,
+  faNoteSticky,
   faShapes,
+  faSignature,
   faTextHeight,
 } from '@fortawesome/free-solid-svg-icons';
 import { useMemo } from 'react';
 
 import { useTranslation } from '~/hooks/useTranslation';
-import type { ToolId } from '~/lib/pdf-engine';
+import type { Point, ToolId } from '~/lib/pdf-engine';
 import { modifierKeyLabel } from '~/utils/keyboard';
 
 import { SHAPE_TOOLS } from '../components/constants';
@@ -29,6 +31,8 @@ export function useMenuItems(
     canEdit,
     actions,
     onEditStyle,
+    onAddNote,
+    onAddSignature,
     onTool,
     onZoomIn,
     onZoomOut,
@@ -38,6 +42,8 @@ export function useMenuItems(
     canEdit: boolean;
     actions: AnnotationActions;
     onEditStyle: (id: string) => void;
+    onAddNote: (page: number, point: Point) => void;
+    onAddSignature: (page: number, point: Point) => void;
     onTool: (tool: ToolId) => void;
     onZoomIn: () => void;
     onZoomOut: () => void;
@@ -53,9 +59,13 @@ export function useMenuItems(
     const { target } = menu;
 
     if (target.kind === 'annotation') {
-      const { id } = target.annotation;
+      const { id, kind } = target.annotation;
+      const first: MenuItem =
+        kind === 'note'
+          ? { key: 'openNote', label: t('viewer.menu.openNote'), icon: faNoteSticky, onSelect: () => onEditStyle(id) }
+          : { key: 'editStyle', label: t('viewer.menu.editStyle'), icon: faPalette, onSelect: () => onEditStyle(id) };
       return [
-        { key: 'editStyle', label: t('viewer.menu.editStyle'), icon: faPalette, onSelect: () => onEditStyle(id) },
+        first,
         {
           key: 'duplicate',
           label: t('viewer.menu.duplicate'),
@@ -131,6 +141,18 @@ export function useMenuItems(
         onSelect: () => actions.addTextAt(page, point),
       },
       {
+        key: 'addNote',
+        label: t('viewer.menu.addNoteHere'),
+        icon: faNoteSticky,
+        onSelect: () => onAddNote(page, point),
+      },
+      {
+        key: 'addSignature',
+        label: t('viewer.menu.addSignatureHere'),
+        icon: faSignature,
+        onSelect: () => onAddSignature(page, point),
+      },
+      {
         key: 'addShape',
         label: t('viewer.menu.addShape'),
         icon: faShapes,
@@ -151,5 +173,18 @@ export function useMenuItems(
       },
       ...view,
     ];
-  }, [menu, canEdit, actions, onEditStyle, onTool, onZoomIn, onZoomOut, onDownload, hasTextSelection, t]);
+  }, [
+    menu,
+    canEdit,
+    actions,
+    onEditStyle,
+    onAddNote,
+    onAddSignature,
+    onTool,
+    onZoomIn,
+    onZoomOut,
+    onDownload,
+    hasTextSelection,
+    t,
+  ]);
 }

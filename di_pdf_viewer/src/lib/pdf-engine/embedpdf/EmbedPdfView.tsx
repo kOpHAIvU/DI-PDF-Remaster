@@ -10,7 +10,7 @@ import { SelectionLayer, selectionPlugin, useSelection } from '@embedpdf/react/s
 import { Stage, stagePlugin, useStage } from '@embedpdf/react/stage';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { ARROW_LINE_ENDINGS } from '../constants';
+import { ARROW_LINE_ENDINGS, TOOL_DEFAULTS } from '../constants';
 import { PdfEngineViewProps } from '../types';
 import { createEngine } from './createEngine';
 
@@ -86,7 +86,7 @@ export default function EmbedPdfView({
       selectionPlugin(),
       historyPlugin(),
       annotationPlugin({
-        tools: [{ id: 'arrow', extends: 'line', defaults: { lineEndings: ARROW_LINE_ENDINGS } }],
+        tools: [{ id: 'arrow', extends: 'line', defaults: { lineEndings: ARROW_LINE_ENDINGS } }, ...TOOL_DEFAULTS],
         // A new annotation is selected without opening the style editor (spec 8.1); the tool stays on (11.3).
         afterCreate: { select: true, tool: 'stay', editText: true },
       } as never),

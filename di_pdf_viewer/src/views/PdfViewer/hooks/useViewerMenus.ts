@@ -1,6 +1,6 @@
 import { RefObject } from 'react';
 
-import type { AnnotationInfo, PdfEngine } from '~/lib/pdf-engine';
+import type { AnnotationInfo, PdfEngine, Point } from '~/lib/pdf-engine';
 
 import { useAnnotationActions } from './useAnnotationActions';
 import { useMenuItems } from './useMenuItems';
@@ -16,6 +16,7 @@ export function useViewerMenus({
   onZoomIn,
   onZoomOut,
   onDownload,
+  onAddSignature,
 }: {
   engine: PdfEngine | null;
   viewerRef: RefObject<HTMLElement | null>;
@@ -24,6 +25,7 @@ export function useViewerMenus({
   onZoomIn: () => void;
   onZoomOut: () => void;
   onDownload: () => void;
+  onAddSignature: (page: number, point: Point) => void;
 }) {
   const actions = useAnnotationActions(engine);
   const editor = useStyleEditor(engine, selection);
@@ -38,13 +40,18 @@ export function useViewerMenus({
     canEdit,
     actions,
     onEditStyle: editor.open,
+    onAddNote: (page, point) => void engine?.createNote(page, point),
+    onAddSignature,
     onTool: (tool) => engine?.setTool(tool),
     onZoomIn,
     onZoomOut,
     onDownload,
     hasTextSelection: !!menu && !!engine?.hasTextSelection(),
   });
-  const editing = (editor.editorId && selection.find((item) => item.id === editor.editorId)) || null;
+  // A just-placed note is selected before the engine names it, so the selection list can trail the editor's id.
+  const editing =
+    (editor.editorId && (selection.find((item) => item.id === editor.editorId) ?? engine?.get(editor.editorId))) ||
+    null;
 
   return { actions, editor, editing, menu, items, closeMenu: close };
 }

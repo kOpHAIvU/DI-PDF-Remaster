@@ -13,13 +13,17 @@ import {
   KIND_BY_SUBTYPE,
   MAX_ZOOM,
   MIN_ZOOM,
+  NOTE_SIZE,
   TEXT_BOX_SIZE,
+  ARMED_IMAGE_TOOL,
 } from '../constants';
 import {
   AnnotationInfo,
   EngineEvents,
   FitMode,
+  ImageToolId,
   PdfEngine,
+  PlacedImage,
   Point,
   RemoteChange,
   ResourceLoader,
@@ -76,6 +80,15 @@ interface Bundle {
   items: BundleItem[];
   resources: Record<string, Uint8Array>;
 }
+
+const IMAGE_TOOLS = new Set<ToolId>(['signature', 'stamp', 'imageStamp']);
+
+const toStampInput = (image: PlacedImage) => ({
+  source: image.bytes,
+  targetWidth: image.width,
+  name: image.name,
+  intrinsicSize: { width: image.pixelWidth, height: image.pixelHeight },
+});
 
 export interface EngineDeps {
   annotation: AnnotationApi;
@@ -236,9 +249,11 @@ export function createEngine({
     }),
     annotation.onSelectionChanged(() => emit('selection', getSelection())),
     interaction.onToolChanged(() => {
-      // The engine goes back to the pointer by itself (Esc); keep our id in step.
+      // The engine goes back to the pointer by itself (Esc, or after placing an image); keep our id in step.
       const engineTool = interaction.getActiveToolId();
-      if (ENGINE_TOOL_IDS[tool] !== engineTool) {
+      const placing = IMAGE_TOOLS.has(tool);
+      if (placing && engineTool === ARMED_IMAGE_TOOL) return;
+      if (placing || ENGINE_TOOL_IDS[tool] !== engineTool) {
         tool = (Object.keys(ENGINE_TOOL_IDS) as ToolId[]).find((id) => ENGINE_TOOL_IDS[id] === engineTool) ?? 'select';
         emit('tool', tool);
       }
@@ -292,6 +307,7 @@ export function createEngine({
       if (readOnly) engine.setTool('select');
     },
     setTool: (next: ToolId) => {
+      if (annotation.stamps.isArmed()) annotation.stamps.disarm();
       tool = next;
       const engineTool = ENGINE_TOOL_IDS[next];
       if (interaction.getActiveToolId() !== engineTool) interaction.activateTool(engineTool);
@@ -303,7 +319,23 @@ export function createEngine({
       const engineTool = ENGINE_TOOL_IDS[target];
       if (engineTool !== 'pointer') annotation.tools.updateDefaults(engineTool, toEnginePatch(style));
     },
-    getToolStyle: (target: ToolId) => toolStyles.get(target) ?? {},
+    getToolStyle: (target: ToolId) => {
+      const engineTool = ENGINE_TOOL_IDS[target];
+      const defaults = (
+        engineTool === 'pointer' ? {} : annotation.tools.getDefaults(engineTool)
+      ) as Partial<EngineAnnotation>;
+      const known: Partial<ToolStyle> = {
+        color: defaults.color,
+        fill: defaults.interiorColor,
+        strokeWidth: defaults.strokeWidth,
+        opacity: defaults.opacity,
+        fontFamily: defaults.fontFamily ?? undefined,
+        fontSize: defaults.fontSize ?? undefined,
+        fontColor: defaults.fontColor ?? undefined,
+      };
+      const set = Object.fromEntries(Object.entries(known).filter(([, value]) => value !== undefined));
+      return { ...set, ...toolStyles.get(target) };
+    },
     hitTest: (clientX: number, clientY: number) => {
       const box = container.getBoundingClientRect();
       const hit = stage.getPageAt({ x: clientX - box.left, y: clientY - box.top });
@@ -387,6 +419,38 @@ export function createEngine({
       // Start typing in it, as a click with the Text tool does (spec 7.3).
       annotation.text.begin(created.ref);
       return (created as unknown as EngineAnnotation).nm;
+    },
+    armImage: async (target: ImageToolId, image: PlacedImage) => {
+      tool = target;
+      await annotation.stamps.arm(toStampInput(image));
+      emit('tool', target);
+    },
+    isPlacing: () => annotation.stamps.isArmed(),
+    placeImage: async (page: number, point: Point, image: PlacedImage) => {
+      const { annotation: placed } = await annotation.stamps.place(toStampInput(image), {
+        page: page - 1,
+        center: point,
+        targetWidth: image.width,
+        select: true,
+      });
+      return (placed as unknown as EngineAnnotation).nm;
+    },
+    createNote: async (page: number, point: Point) => {
+      const draft = { subtype: 'text', rect: { ...point, ...NOTE_SIZE } };
+      const { annotation: created } = await annotation.create(page - 1, draft as never, undefined, {
+        tool: 'note',
+        select: true,
+      });
+      return (created as unknown as EngineAnnotation).nm;
+    },
+    eraseAt: async (clientX: number, clientY: number) => {
+      const box = container.getBoundingClientRect();
+      const hit = stage.getPageAt({ x: clientX - box.left, y: clientY - box.top });
+      if (!hit) return false;
+      const found = annotation.getAt(hit.ref, hit.point) as unknown as EngineAnnotation | null;
+      if (!found || found.subtype !== 'ink') return false;
+      await annotation.delete(found.ref as never);
+      return true;
     },
     hasTextSelection: () => textSelection.hasSelection(),
     getSelectedText: () => textSelection.readText(),

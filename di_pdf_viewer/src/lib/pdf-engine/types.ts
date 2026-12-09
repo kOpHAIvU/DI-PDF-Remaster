@@ -52,6 +52,19 @@ export interface ToolStyle {
   fontColor: string;
 }
 
+/** Tools that place a picture: a saved signature, a preset stamp or an uploaded image (spec 11.7, 11.8). */
+export type ImageToolId = 'signature' | 'stamp' | 'imageStamp';
+
+/** A picture to place: PNG or JPEG bytes, its width on the page in points, and its pixel size (for the aspect). */
+export interface PlacedImage {
+  bytes: Uint8Array;
+  width: number;
+  pixelWidth: number;
+  pixelHeight: number;
+  /** Stored as the annotation's name, e.g. "Signature" or "APPROVED". */
+  name: string;
+}
+
 export interface Point {
   x: number;
   y: number;
@@ -156,6 +169,16 @@ export interface PdfEngine {
   duplicate(ids: string[], at?: { page: number; point: Point }): Promise<string[]>;
   /** A text box at a page point with the Text tool's style, selected. Answers its id. */
   createText(page: number, point: Point): Promise<string | null>;
+  /** Arms `tool`: a ghost of the image follows the pointer and a click places it. Placing goes back to Select. */
+  armImage(tool: ImageToolId, image: PlacedImage): Promise<void>;
+  /** True while an armed image follows the pointer. */
+  isPlacing(): boolean;
+  /** Places an image centred on a page point, selected. Answers its id. */
+  placeImage(page: number, point: Point, image: PlacedImage): Promise<string | null>;
+  /** A sticky note at a page point. Answers its id. */
+  createNote(page: number, point: Point): Promise<string | null>;
+  /** The eraser: deletes the ink stroke under a window point, if any. Answers whether it deleted one. */
+  eraseAt(clientX: number, clientY: number): Promise<boolean>;
   /** Text selected in the document (not annotations). */
   hasTextSelection(): boolean;
   getSelectedText(): Promise<string>;

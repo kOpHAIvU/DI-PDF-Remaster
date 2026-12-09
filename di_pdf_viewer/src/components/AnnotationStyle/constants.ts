@@ -21,6 +21,11 @@ export const STYLE_VARIANT_BY_KIND: Partial<Record<AnnotationKind, StyleVariant>
   arrow: 'line',
   ink: 'line',
   text: 'text',
+  highlight: 'markup',
+  underline: 'markup',
+  strikeout: 'markup',
+  squiggly: 'markup',
+  image: 'image',
 };
 
 export const STYLE_VARIANT_BY_TOOL: Partial<Record<ToolId, StyleVariant>> = {
@@ -30,7 +35,12 @@ export const STYLE_VARIANT_BY_TOOL: Partial<Record<ToolId, StyleVariant>> = {
   line: 'line',
   arrow: 'line',
   pen: 'line',
+  highlighterPen: 'line',
   text: 'text',
+  highlight: 'markup',
+  underline: 'markup',
+  strikeout: 'markup',
+  squiggly: 'markup',
 };
 
 export const MAX_STROKE_WIDTH = 20;

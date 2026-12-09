@@ -25,8 +25,9 @@ export function StyleForm({ variant, style, onChange, onDelete }: StyleFormProps
   const { t } = useTranslation();
   const [tab, setTab] = useState<ShapeTab>('fill');
   const value = { ...STYLE_FALLBACK, ...style };
-  const showStrokeWidth = variant === 'line' || tab === 'stroke';
   const isText = variant === 'text';
+  const hasFill = variant === 'shape' || isText;
+  const showStrokeWidth = variant === 'line' || (hasFill && tab === 'stroke');
   const strokeLabel = isText ? t('annotation.borderLine') : t('annotation.stroke');
   const styleLabel = isText ? t('annotation.frameStyle') : t('annotation.style');
 
@@ -62,17 +63,18 @@ export function StyleForm({ variant, style, onChange, onDelete }: StyleFormProps
         </>
       )}
 
-      {variant === 'line' ? (
+      {(variant === 'line' || variant === 'markup') && (
         <>
-          <SectionLabel>{t('annotation.style')}</SectionLabel>
+          <SectionLabel>{variant === 'markup' ? t('annotation.colour') : t('annotation.style')}</SectionLabel>
           <ColorSwatches
-            label={strokeLabel}
+            label={variant === 'markup' ? t('annotation.colour') : strokeLabel}
             colors={OPAQUE_COLORS}
             selected={value.color}
-            onSelect={(color) => onChange({ color })}
+            onSelect={(color) => color && onChange({ color })}
           />
         </>
-      ) : (
+      )}
+      {hasFill && (
         <>
           <SectionLabel>{styleLabel}</SectionLabel>
           <SegmentedToggle

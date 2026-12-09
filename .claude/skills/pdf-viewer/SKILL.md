@@ -34,7 +34,7 @@ Behaviour is documented in `docs/viewer-and-annotations.md` and `docs/collaborat
 | `hooks/usePdfDocument.ts` | Metadata + rows from the API, PDF bytes from IndexedDB (downloaded on first visit) |
 | `hooks/usePdfZoom.ts`, `usePageNavigation.ts` | Zoom (levels, fit modes, Ctrl+wheel) and paging on the engine's events |
 | `hooks/useViewerShortcuts.ts`, `useEditorShortcuts.ts` | All viewer keys |
-| `components/AnnotationToolbar.tsx`, `SelectionEditor.tsx` | Tool panels and the anchored editor; both use `~/components/AnnotationStyle` |
+| `components/ToolRail.tsx`, `ToolPanels.tsx`, `ToolStatusPill.tsx`, `SelectionEditor.tsx`, `NotePopover.tsx`, `SignatureDialog.tsx` | Tool rail with its panels and status pill, the anchored style editor, the note popover and the signature dialog; panels and editor use `~/components/AnnotationStyle` |
 | `src/services/annotationService.ts` | `saveBatch`, `uploadResource`, `getResource` |
 | `src/utils/indexedDB.ts` | PDF bytes cache only (annotations are never cached) |
 

@@ -6,18 +6,25 @@ import { CREATED_SELECT_WINDOW_MS } from '../constants';
 
 /**
  * Which annotation the style editor is open for (spec 8.1): it opens when the user selects one annotation, or from
- * "Edit style…"; not when the engine selects a new annotation right after it is drawn, and not when a right-click
+ * "Edit style…" (a note: its popover, also right after it is placed); not when the engine selects a new annotation right after it is drawn, and not when a right-click
  * selects one for its menu (`selectQuietly`).
  */
 export function useStyleEditor(engine: PdfEngine | null, selection: AnnotationInfo[]) {
   const [editorId, setEditorId] = useState<string | null>(null);
   const createdAt = useRef(new Map<string, number>());
   const quiet = useRef(false);
+  const openOnSelect = useRef<string | null>(null);
 
   useEffect(() => {
     if (!engine) return undefined;
     return engine.on('change', (change) => {
-      if (change.type === 'upsert' && change.created) createdAt.current.set(change.id, Date.now());
+      if (change.type !== 'upsert' || !change.created) return;
+      createdAt.current.set(change.id, Date.now());
+      // A new note opens straight away, to be written (spec 11.6).
+      if (engine.get(change.id)?.kind !== 'note') return;
+      openOnSelect.current = change.id;
+      if (engine.getSelection().some((item) => item.id === change.id)) setEditorId(change.id);
+      else engine.select([change.id]);
     });
   }, [engine]);
 
@@ -25,6 +32,12 @@ export function useStyleEditor(engine: PdfEngine | null, selection: AnnotationIn
     const only = selection.length === 1 ? selection[0] : null;
     if (!only) {
       setEditorId(null);
+      return;
+    }
+    if (openOnSelect.current === only.id) {
+      openOnSelect.current = null;
+      quiet.current = false;
+      setEditorId(only.id);
       return;
     }
     const created = createdAt.current.get(only.id);

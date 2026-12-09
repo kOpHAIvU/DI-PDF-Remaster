@@ -64,8 +64,9 @@ export function createAnnotationSync(pdfId: string, shared: string | null, engin
           }
           ops.push({ type: 'upsert', annotation: row, baseVersion: versions.get(row.id) ?? 0 });
         }
-        // An annotation removed after it changed is saved as deleted.
+        // An annotation removed after it changed is saved as deleted; one the server never had is just dropped.
         for (const [id, type] of batch) {
+          if (!versions.has(id)) continue;
           if (type === 'delete' || !found.has(id))
             ops.push({ type: 'delete', annotationId: id, baseVersion: versions.get(id) ?? 0 });
         }

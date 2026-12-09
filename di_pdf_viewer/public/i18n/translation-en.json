@@ -191,7 +191,10 @@
       "addShape": "Add shape",
       "copyText": "Copy text",
       "label": "Annotation actions",
-      "pageLabel": "Page actions"
+      "pageLabel": "Page actions",
+      "addNoteHere": "Add note here",
+      "addSignatureHere": "Add signature here",
+      "openNote": "Open note"
     },
     "sheet": {
       "description": "{{type}} · page {{page}}"
@@ -206,7 +209,19 @@
       "text": "Text",
       "note": "Note",
       "sign": "Sign",
-      "stamp": "Stamp"
+      "stamp": "Stamp",
+      "label": "Annotation tools",
+      "cancelHint": "Esc to cancel",
+      "hintHighlight": "Drag over text to highlight",
+      "hintNoText": "This page has no text to select",
+      "hintPlace": "Click where the signature goes",
+      "hintStamp": "Click where the stamp goes",
+      "hintDraw": "Draw on the page",
+      "hintErase": "Drag over strokes to erase them",
+      "hintShape": "Drag to draw a shape",
+      "hintText": "Click or drag to add a text box",
+      "hintNote": "Click where the note goes",
+      "hintPick": "Pick one in the panel"
     }
   },
   "sharing": {
@@ -306,7 +321,50 @@
       "underline": "Underline",
       "strikeout": "Strikeout",
       "squiggly": "Squiggly"
-    }
+    },
+    "markup": "Markup",
+    "colour": "Colour",
+    "markupHint": "Drag over text to mark it. Scanned pages have no text to select.",
+    "draw": "Draw",
+    "pens": {
+      "pen": "Pen",
+      "highlighter": "Highlighter pen",
+      "eraser": "Eraser"
+    },
+    "thickness": "Thickness",
+    "note": {
+      "label": "Note",
+      "placeholder": "Write a note…",
+      "meta": "Just now · page {{page}}",
+      "pageMeta": "Page {{page}}",
+      "more": "More note actions",
+      "save": "Save note"
+    },
+    "sign": {
+      "saved": "Saved signatures",
+      "add": "Add signature",
+      "savedHint": "Saved in this browser only.",
+      "use": "Use signature {{n}}",
+      "delete": "Delete signature {{n}}",
+      "none": "No saved signatures yet."
+    },
+    "stamp": {
+      "title": "Stamps",
+      "image": "Image",
+      "upload": "Upload image",
+      "checkCross": "Check mark and cross",
+      "check": "Check mark",
+      "cross": "Cross",
+      "imageHint": "PNG or JPG, up to 1 MB.",
+      "presets": {
+        "approved": "Approved",
+        "reviewed": "Reviewed",
+        "draft": "Draft",
+        "rejected": "Rejected",
+        "confidential": "Confidential"
+      }
+    },
+    "imageTooLarge": "The image must be a PNG or JPG of at most 1 MB"
   },
   "popup": {
     "uploading": "On uploading",
@@ -432,7 +490,39 @@
       "undo": "Undo",
       "redo": "Redo",
       "cancel": "Cancel or deselect",
-      "showShortcuts": "Show shortcuts"
+      "showShortcuts": "Show shortcuts",
+      "highlight": "Highlight",
+      "underline": "Underline",
+      "strikeout": "Strikeout",
+      "squiggly": "Squiggly",
+      "pen": "Pen",
+      "eraser": "Eraser",
+      "note": "Note",
+      "signature": "Sign",
+      "stamp": "Stamp",
+      "imageStamp": "Image stamp",
+      "delete": "Delete",
+      "duplicate": "Duplicate",
+      "copy": "Copy",
+      "paste": "Paste"
     }
+  },
+  "signature": {
+    "title": "Add signature",
+    "description": "Draw, type or upload your signature. It is placed on the page as an image, not a certified digital signature.",
+    "tabs": {
+      "draw": "Draw",
+      "type": "Type",
+      "upload": "Upload"
+    },
+    "baseline": "Sign above the line",
+    "clear": "Clear",
+    "name": "Your name",
+    "saveForNext": "Save for next time",
+    "place": "Place signature",
+    "uploadHint": "PNG or JPG, up to 1 MB.",
+    "ink": "Ink colour",
+    "font": "Style",
+    "choose": "Choose image"
   }
 }

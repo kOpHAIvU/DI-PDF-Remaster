@@ -1,7 +1,10 @@
 import type { ToolStyle } from '~/lib/pdf-engine';
 
-/** Which fields the form shows: closed shapes, lines (and arrows, ink), or text boxes. */
-export type StyleVariant = 'shape' | 'line' | 'text';
+/**
+ * Which fields the form shows: closed shapes, lines (and arrows, ink), text boxes, text markups (colour and opacity),
+ * or placed pictures (opacity only).
+ */
+export type StyleVariant = 'shape' | 'line' | 'text' | 'markup' | 'image';
 
 export type ShapeTab = 'fill' | 'stroke';
 

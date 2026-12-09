@@ -191,7 +191,10 @@
       "addShape": "Thêm hình",
       "copyText": "Sao chép văn bản",
       "label": "Thao tác chú thích",
-      "pageLabel": "Thao tác trang"
+      "pageLabel": "Thao tác trang",
+      "addNoteHere": "Thêm ghi chú tại đây",
+      "addSignatureHere": "Thêm chữ ký tại đây",
+      "openNote": "Mở ghi chú"
     },
     "sheet": {
       "description": "{{type}} · trang {{page}}"
@@ -206,7 +209,19 @@
       "text": "Chữ",
       "note": "Ghi chú",
       "sign": "Ký tên",
-      "stamp": "Con dấu"
+      "stamp": "Con dấu",
+      "label": "Công cụ chú thích",
+      "cancelHint": "Esc để hủy",
+      "hintHighlight": "Kéo qua văn bản để đánh dấu",
+      "hintNoText": "Trang này không có văn bản để chọn",
+      "hintPlace": "Nhấp vào vị trí đặt chữ ký",
+      "hintStamp": "Nhấp vào vị trí đặt con dấu",
+      "hintDraw": "Vẽ lên trang",
+      "hintErase": "Kéo qua nét vẽ để xóa",
+      "hintShape": "Kéo để vẽ hình",
+      "hintText": "Nhấp hoặc kéo để thêm ô chữ",
+      "hintNote": "Nhấp vào vị trí đặt ghi chú",
+      "hintPick": "Chọn một mục trong bảng"
     }
   },
   "sharing": {
@@ -306,7 +321,50 @@
       "underline": "Gạch chân",
       "strikeout": "Gạch ngang",
       "squiggly": "Gạch lượn sóng"
-    }
+    },
+    "markup": "Đánh dấu",
+    "colour": "Màu",
+    "markupHint": "Kéo qua văn bản để đánh dấu. Trang scan không có văn bản để chọn.",
+    "draw": "Vẽ",
+    "pens": {
+      "pen": "Bút",
+      "highlighter": "Bút dạ quang",
+      "eraser": "Tẩy"
+    },
+    "thickness": "Độ dày",
+    "note": {
+      "label": "Ghi chú",
+      "placeholder": "Viết ghi chú…",
+      "meta": "Vừa xong · trang {{page}}",
+      "pageMeta": "Trang {{page}}",
+      "more": "Thao tác khác",
+      "save": "Lưu ghi chú"
+    },
+    "sign": {
+      "saved": "Chữ ký đã lưu",
+      "add": "Thêm chữ ký",
+      "savedHint": "Chỉ lưu trên trình duyệt này.",
+      "use": "Dùng chữ ký {{n}}",
+      "delete": "Xóa chữ ký {{n}}",
+      "none": "Chưa có chữ ký nào được lưu."
+    },
+    "stamp": {
+      "title": "Con dấu",
+      "image": "Hình ảnh",
+      "upload": "Tải ảnh lên",
+      "checkCross": "Dấu tích và dấu chéo",
+      "check": "Dấu tích",
+      "cross": "Dấu chéo",
+      "imageHint": "PNG hoặc JPG, tối đa 1 MB.",
+      "presets": {
+        "approved": "Đã duyệt",
+        "reviewed": "Đã xem xét",
+        "draft": "Bản nháp",
+        "rejected": "Từ chối",
+        "confidential": "Mật"
+      }
+    },
+    "imageTooLarge": "Ảnh phải là PNG hoặc JPG, tối đa 1 MB"
   },
   "popup": {
     "uploading": "Đang tải lên",
@@ -432,7 +490,39 @@
       "undo": "Hoàn tác",
       "redo": "Làm lại",
       "cancel": "Hủy hoặc bỏ chọn",
-      "showShortcuts": "Hiện phím tắt"
+      "showShortcuts": "Hiện phím tắt",
+      "highlight": "Tô sáng",
+      "underline": "Gạch chân",
+      "strikeout": "Gạch ngang",
+      "squiggly": "Gạch lượn sóng",
+      "pen": "Bút",
+      "eraser": "Tẩy",
+      "note": "Ghi chú",
+      "signature": "Ký tên",
+      "stamp": "Con dấu",
+      "imageStamp": "Con dấu hình ảnh",
+      "delete": "Xóa",
+      "duplicate": "Nhân bản",
+      "copy": "Sao chép",
+      "paste": "Dán"
     }
+  },
+  "signature": {
+    "title": "Thêm chữ ký",
+    "description": "Vẽ, gõ hoặc tải lên chữ ký của bạn. Chữ ký được đặt lên trang dưới dạng hình ảnh, không phải chữ ký số được chứng thực.",
+    "tabs": {
+      "draw": "Vẽ",
+      "type": "Gõ",
+      "upload": "Tải lên"
+    },
+    "baseline": "Ký phía trên đường kẻ",
+    "clear": "Xóa",
+    "name": "Tên của bạn",
+    "saveForNext": "Lưu cho lần sau",
+    "place": "Đặt chữ ký",
+    "uploadHint": "PNG hoặc JPG, tối đa 1 MB.",
+    "ink": "Màu mực",
+    "font": "Kiểu chữ",
+    "choose": "Chọn ảnh"
   }
 }

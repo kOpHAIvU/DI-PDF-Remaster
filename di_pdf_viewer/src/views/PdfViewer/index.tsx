@@ -22,20 +22,27 @@ import { downloadBlob } from '~/utils/file';
 import { hasInAppHistory } from '~/utils/navigationHistory';
 
 import { ActionSheet } from './components/ActionSheet';
-import { AnnotationToolbar } from './components/AnnotationToolbar';
+import { NotePopover } from './components/NotePopover';
 import { SelectionEditor } from './components/SelectionEditor';
+import { SignatureDialog } from './components/SignatureDialog';
+import { ToolRail } from './components/ToolRail';
+import { ToolStatusPill } from './components/ToolStatusPill';
 import { ViewerContextMenu } from './components/ViewerContextMenu';
 import { ViewerControls } from './components/ViewerControls';
 import { ViewerHeader } from './components/ViewerHeader';
 import { DOWNLOAD_WARNING_MS } from './constants';
+import { useActiveTool } from './hooks/useActiveTool';
 import { useAnnotationAutosave } from './hooks/useAnnotationAutosave';
 import { useAnnotationCollab } from './hooks/useAnnotationCollab';
 import { useEditorShortcuts } from './hooks/useEditorShortcuts';
 import { useEngineSession } from './hooks/useEngineSession';
+import { useEraser } from './hooks/useEraser';
 import { useFirstPagePreview } from './hooks/useFirstPagePreview';
+import { useNoteViewer } from './hooks/useNoteViewer';
 import { usePageNavigation } from './hooks/usePageNavigation';
 import { usePdfDocument } from './hooks/usePdfDocument';
 import { usePdfZoom } from './hooks/usePdfZoom';
+import { useSignaturePlacement } from './hooks/useSignaturePlacement';
 import { useViewerMenus } from './hooks/useViewerMenus';
 
 /** Re-exported for existing imports; the types now live in `~/services/types`. */
@@ -91,6 +98,11 @@ function PdfViewer() {
       );
   };
 
+  const activeTool = useActiveTool(engine);
+  useEraser(engine, viewerRef, canEdit && activeTool.tool === 'eraser');
+  const signing = useSignaturePlacement(engine, profile?._id);
+  const viewedNote = useNoteViewer(engine, viewerRef, canEdit);
+
   const menus = useViewerMenus({
     engine,
     viewerRef,
@@ -99,7 +111,10 @@ function PdfViewer() {
     onZoomIn: zoom.zoomIn,
     onZoomOut: zoom.zoomOut,
     onDownload: handleDownload,
+    onAddSignature: (page, point) => signing.addAt({ page, point }),
   });
+  const editingNote = menus.editing?.kind === 'note' ? menus.editing : null;
+  const floatingOpen = !!menus.menu || !!menus.editing || !!viewedNote.note || permissionPopup;
 
   useEditorShortcuts({
     engine,
@@ -186,7 +201,22 @@ function PdfViewer() {
           onGoToPage={pages.goToPage}
         />
 
-        {canEdit && engine && <AnnotationToolbar engine={engine} />}
+        {canEdit && engine && (
+          <>
+            <ToolRail
+              engine={engine}
+              signatures={signing.signatures}
+              suppressed={floatingOpen}
+              onPanelOpen={() => {
+                menus.closeMenu();
+                engine.clearSelection();
+              }}
+              onAddSignature={signing.openDialog}
+              onRemoveSignature={signing.remove}
+            />
+            <ToolStatusPill tool={activeTool.tool} placing={activeTool.placing} />
+          </>
+        )}
       </main>
 
       {permissionPopup && (
@@ -198,7 +228,22 @@ function PdfViewer() {
         />
       )}
 
-      {canEdit && engine && menus.editing && !permissionPopup && !menus.menu && (
+      {engine && !permissionPopup && !menus.menu && (editingNote || viewedNote.note) && (
+        <NotePopover
+          key={(editingNote ?? viewedNote.note)?.id}
+          engine={engine}
+          note={(editingNote ?? viewedNote.note)!}
+          readOnly={!canEdit}
+          authorName={profile?.fullName ?? ''}
+          onClose={editingNote ? menus.editor.close : viewedNote.close}
+        />
+      )}
+
+      {canEdit && engine && signing.dialogOpen && (
+        <SignatureDialog open onOpenChange={(open) => !open && signing.closeDialog()} onPlace={signing.handlePlace} />
+      )}
+
+      {canEdit && engine && menus.editing && !editingNote && !permissionPopup && !menus.menu && (
         <SelectionEditor
           key={menus.editing.id}
           engine={engine}
