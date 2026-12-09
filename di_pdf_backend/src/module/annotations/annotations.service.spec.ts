@@ -1,22 +1,111 @@
+import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 
-import { mockModel, mockProvider } from '@/common/testing/mock-providers';
+import { AwsService } from '@/aws/aws.service';
+import { PdfCollabGateway } from '@/common/gateway/gateway.module';
 
 import { AnnotationsService } from './annotations.service';
 import { Annotation } from './schemas/annotation.schema';
+import { PdfFileDocument } from '../pdf-files/file-access.types';
+
+const file = { _id: { toString: () => 'pdf1' } } as unknown as PdfFileDocument;
+const lean = (value: unknown) => ({ lean: jest.fn().mockResolvedValue(value) });
+const row = (overrides: Partial<Annotation> = {}): Annotation => ({
+  pdfId: 'pdf1',
+  annotationId: 'a1',
+  page: 1,
+  data: { subtype: 'square' },
+  resources: {},
+  resourceHashes: [],
+  version: 1,
+  updatedBy: 'u1',
+  deletedAt: null,
+  ...overrides,
+});
 
 describe('AnnotationsService', () => {
   let service: AnnotationsService;
+  let model: Record<string, jest.Mock>;
+  let gateway: { emitAnnotationsChanged: jest.Mock };
 
   beforeEach(async () => {
+    model = { find: jest.fn(), findOneAndUpdate: jest.fn(), findOne: jest.fn(), exists: jest.fn() };
+    gateway = { emitAnnotationsChanged: jest.fn() };
     const module: TestingModule = await Test.createTestingModule({
-      providers: [AnnotationsService, mockModel(Annotation.name), mockProvider('REDIS_CLIENT')],
+      providers: [
+        AnnotationsService,
+        { provide: getModelToken(Annotation.name), useValue: model },
+        { provide: AwsService, useValue: { uploadFile: jest.fn(), getFile: jest.fn() } },
+        { provide: PdfCollabGateway, useValue: gateway },
+      ],
     }).compile();
-
-    service = module.get<AnnotationsService>(AnnotationsService);
+    service = module.get(AnnotationsService);
   });
 
-  it('should be defined', () => {
-    expect(service).toBeDefined();
+  it('lists live rows only, skipping old XFDF documents', async () => {
+    model.find.mockReturnValue(lean([row()]));
+    await expect(service.list(file)).resolves.toEqual([
+      { id: 'a1', page: 1, data: { subtype: 'square' }, resources: {}, version: 1 },
+    ]);
+    expect(model.find).toHaveBeenCalledWith({ pdfId: 'pdf1', annotationId: { $exists: true }, deletedAt: null });
+  });
+
+  it('saves an upsert at its base version and tells collaborators, leaving the editor out', async () => {
+    model.findOneAndUpdate.mockReturnValue(lean(row({ version: 2 })));
+    const annotation = { id: 'a1', page: 1, data: {}, resources: {} };
+    const result = await service.batch(file, { ops: [{ type: 'upsert', annotation, baseVersion: 1 }] }, 'u1', 's1');
+
+    expect(result.results).toEqual([{ annotationId: 'a1', status: 200, version: 2 }]);
+    expect(model.findOneAndUpdate.mock.calls[0][0]).toEqual({ pdfId: 'pdf1', annotationId: 'a1', version: 1 });
+    expect(gateway.emitAnnotationsChanged).toHaveBeenCalledWith(
+      expect.objectContaining({ pdfId: 'pdf1', by: 's1', ops: [expect.objectContaining({ type: 'upsert' })] }),
+    );
+  });
+
+  it('answers 409 with the current row for a stale op, and emits nothing', async () => {
+    model.findOneAndUpdate.mockReturnValue(lean(null));
+    model.findOne.mockReturnValue(lean(row({ version: 5 })));
+    const result = await service.batch(
+      file,
+      { ops: [{ type: 'delete', annotationId: 'a1', baseVersion: 3 }] },
+      null,
+      null,
+    );
+
+    expect(result.results[0]).toEqual(
+      expect.objectContaining({
+        annotationId: 'a1',
+        status: 409,
+        version: 5,
+        current: expect.objectContaining({ id: 'a1' }),
+      }),
+    );
+    expect(gateway.emitAnnotationsChanged).not.toHaveBeenCalled();
+  });
+
+  it('treats an insert that collides with an existing row as a conflict', async () => {
+    model.findOneAndUpdate.mockReturnValue({ lean: jest.fn().mockRejectedValue({ code: 11000 }) });
+    model.findOne.mockReturnValue(lean(row({ version: 1, deletedAt: new Date() })));
+    const annotation = { id: 'a1', page: 1, data: {}, resources: {} };
+    const result = await service.batch(file, { ops: [{ type: 'upsert', annotation, baseVersion: 0 }] }, 'u1', null);
+
+    expect(result.results[0]).toEqual({ annotationId: 'a1', status: 409, version: 1, current: null });
+  });
+
+  it('treats deleting a never-saved annotation as done', async () => {
+    model.findOneAndUpdate.mockReturnValue(lean(null));
+    model.exists.mockResolvedValue(null);
+    const result = await service.batch(
+      file,
+      { ops: [{ type: 'delete', annotationId: 'a9', baseVersion: 0 }] },
+      null,
+      null,
+    );
+    expect(result.results).toEqual([{ annotationId: 'a9', status: 200, version: 0 }]);
+  });
+
+  it('refuses a resource no row of the file names', async () => {
+    model.exists.mockResolvedValue(null);
+    await expect(service.readResource(file, 'a'.repeat(64))).rejects.toThrow('Resource not found');
   });
 });

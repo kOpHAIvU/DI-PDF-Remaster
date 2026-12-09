@@ -9,7 +9,7 @@ There are two ways to share: **inviting a user** (`sharedWith`) and **share link
 | Area | Files |
 |---|---|
 | Backend | `di_pdf_backend/src/module/pdf-files/file-access.ts` (**all role rules**), `file-access.guard.ts` + `file-access.decorator.ts` (**route guard**), `pdf-files.controller.ts`, `pdf-files.service.ts`, `schemas/pdf-file.schema.ts`, `dto/*`, `module/annotations/*`, `module/recent-document/recent-document.service.ts`, `module/user/user.service.ts` (`searchUser`), `common/gateway/gateway.module.ts`, `auth/passport/jwt-auth.guard.ts` |
-| Frontend | `di_pdf_viewer/src/views/PdfViewer` (`index.tsx`, `hooks/usePdfDocument.ts`, `hooks/useAnnotationCollab.ts`), `components/PermissionBox`, `components/UserItem`, `services/pdfService.ts`, `utils/access.ts`, `utils/file.ts` (`buildShareLink`) |
+| Frontend | `di_pdf_viewer/src/views/PdfViewer` (`index.tsx`, `hooks/usePdfDocument.ts`, `hooks/useAnnotationCollab.ts`), `components/ShareDialog`, `services/pdfService.ts`, `utils/access.ts`, `utils/file.ts` (`buildShareLink`) |
 
 **Access levels:** `Owner` (only ever computed, never stored), `Edit`, `View`, `Guest` (a signed-out visitor who opened a link), and `Remove` (a command, not a level). Only `Edit` and `View` can be stored on a user or a link. In the browser, `canEditDocument` allows editing for `Owner` and `Edit` only. The share button only appears for `Owner`.
 
@@ -35,9 +35,10 @@ One function decides the caller's role, so the rules can't drift apart:
 | `DELETE /pdf-files/delete-link-permission` | `owner` | body `fileId` |
 | `PATCH /pdf-files/:id` (rename) | `owner` | `:id` |
 | `DELETE /pdf-files/:id` (delete) | `owner` | `:id` |
-| `POST /annotations` | `edit` | body `pdfId` |
-| `GET /annotations/:id` | `read` | `:id` |
-| `DELETE /annotations/:id` | `owner` | `:id` |
+| `GET /annotations/:id` | `read`, share links allowed | `:id` |
+| `PUT /annotations/:id/batch` | `edit`, share links allowed | `:id` |
+| `POST /annotations/:id/resources` | `edit`, share links allowed | `:id` |
+| `GET /annotations/:id/resources/:hash` | `read`, share links allowed | `:id` |
 | `POST /user/search-user` | `owner` | body `fileId` |
 | `POST /recent-document` | `read` | body `fileId` |
 
@@ -53,24 +54,25 @@ The decision itself:
 
 ## Share roles
 
-### Where you pick a role (`components/PermissionBox`, `components/UserItem`)
+### Where you pick a role (`components/ShareDialog`)
 
-The share dialog gives a role in two places:
+The share dialog (spec 6.6 in [design/viewer-redesign-spec.md](./design/viewer-redesign-spec.md)) gives a role in three places, and every change is saved at once (there is no Save button):
 
-1. **Per user:** each invited user has a dropdown with **Edit**, **View** and **Remove**. A user picked from the search starts as **View** and can be changed before pressing **Save**. *Remove* is a command, not a role: on Save the user is taken off the file (C6).
-2. **Per link:** under *Public access* there is an **Editor link** (role `Edit`) and a **Viewer link** (role `View`). Whoever opens one gets that role (A10–A12). A signed-out visitor always gets `Guest` (A9).
+1. **When inviting:** people picked in the search become chips; the role select next to them (**Can view** by default, or **Can edit**) applies to all of them, and **Invite** sends one `add-user-permission` per person (C10). People the server refuses (C8, C9) stay as chips and the server's message shows in a toast.
+2. **Per invited person:** a role pill opens a menu with **Can edit**, **Can view** and **Remove access**. A role change is sent straight away (C5) and reverts with a toast if it fails. *Remove access* takes the row away and shows an Undo toast for 5 s; the `Remove` request (C6) is sent only when the toast closes without Undo.
+3. **Per link:** the link card's **Viewer** / **Editor** toggle picks which link is shown and copied. Whoever opens one gets that role (A10–A12). A signed-out visitor always gets `Guest` (A9).
 
-There is **no Owner option** in the dropdown and no way to hand over ownership. `Owner` only comes from `ownerId`, and only the owner can share.
+There is **no Owner option** and no way to hand over ownership. `Owner` only comes from `ownerId`, and only the owner can share.
 
 ### When the role options appear
 
 | # | Case | What the dialog shows |
 |---|---|---|
 | R1 | Caller isn't `Owner` | The share button is hidden, so there are no role options at all |
-| R2 | File is private | Only the owner row and the visibility menu. Switching to private also empties the dialog's user list and links, matching what the server did (B4). User search, the role dropdowns and the links are hidden |
-| R3 | File is public but has no links | User search **and** the invited-user list with role dropdowns. Only the link rows are hidden |
-| R4 | File is public and has links | Everything: search, a dropdown for each user, Editor and Viewer links |
-| R5 | Save with nothing changed | Nothing is sent, and the dialog closes. A user who was picked but never saved and is then set to *Remove* just leaves the list, with no request |
+| R2 | General access is **Restricted** (private) | The file card, the owner row with a dashed hint ("Choose “Anyone with the link” below to invite people.") and the two access cards. Choosing **Restricted** first asks "Restrict access?" and says how many people lose access (B4) |
+| R3 | **Anyone with the link**, no links yet | Invite panel and the people list with role pills. The link card is hidden |
+| R4 | **Anyone with the link**, links exist | Everything: invite panel, role pills, the link card |
+| R5 | Search | Up to 8 results, debounced 300 ms, with a spinner; people who already have access are disabled with "Has access"; the owner is never listed (C4) |
 | R6 | Save with changes | One `add-user-permission` request **per changed user only** (new users and changed roles), in parallel. If one fails, you see the error toast, while the rest stay saved |
 
 ### What each role can do
@@ -108,7 +110,7 @@ There is **no Owner option** in the dropdown and no way to hand over ownership. 
 
 ```
 /file/:id?shared=… ─▶ usePdfDocument ─▶ GET /pdf-files/:id ─▶ PdfFilesService.getPdf ─▶ resolveFileAccess
-      ─▶ { file, owner, annotation, access, url } ─▶ fetch S3 presigned URL ─▶ IndexedDB cache ─▶ WebViewer (readOnly = !canEdit)
+      ─▶ { file, owner, annotations, access, url } ─▶ fetch S3 presigned URL ─▶ IndexedDB cache ─▶ PDF engine (readOnly = !canEdit)
 ```
 
 The route is `@Public`, so `JwtAuthGuard` lets the request through **even if the JWT is missing, expired or invalid**. In those cases `req.user` is `undefined` and the caller is treated as signed out, with no error.
@@ -142,14 +144,14 @@ On the frontend, the error message `File id not found` shows the **NotFound** pa
 | # | Case | Result |
 |---|---|---|
 | A13 | Signed in, in `sharedWith` as `Edit` | Opens editable. Recent list updated |
-| A14 | Signed in, in `sharedWith` as `View` | Opens read-only (`readOnly` WebViewer, no autosave). Recent list updated |
+| A14 | Signed in, in `sharedWith` as `View` | Opens read-only (read-only engine, no autosave). Recent list updated |
 | A15 | Owner | Opens as `Owner`, public or private. Recent list updated |
 
 ---
 
 ## B. Making a file public or private (`PATCH /pdf-files/public`)
 
-Triggered by the visibility toggle in `PermissionBox`.
+Triggered by the General access cards in `ShareDialog` (turning it off asks first).
 
 | # | Case | Result |
 |---|---|---|
@@ -163,7 +165,7 @@ Triggered by the visibility toggle in `PermissionBox`.
 
 ## C. Inviting a user (`POST /pdf-files/add-user-permission`)
 
-`PermissionBox` first finds users with `POST /user/search-user`, then **Save** sends one request per changed user.
+`ShareDialog` finds users with `POST /user/search-user`; **Invite**, each role change and each removal send their request at once (a removal when its Undo toast closes).
 
 | # | Case | Result |
 |---|---|---|
@@ -206,14 +208,14 @@ Owner only. The frontend removes people through C6, but both endpoints work.
 
 ## F. Annotations (`/annotations`)
 
-These endpoints need a valid JWT, and `FileAccessGuard` checks the caller's role on the file.
+These endpoints are public routes: `FileAccessGuard` checks the caller's role from the JWT (if any) and the `?shared=` link token. The rows themselves are described in [viewer-and-annotations.md](./viewer-and-annotations.md), section E.
 
 | # | Case | Result |
 |---|---|---|
-| F1 | Signed out (or Guest from A9) | 401. A guest can't save, which matches their read-only access |
-| F2 | `GET /annotations/:id` | Any role on the file. Otherwise 403 `You have no permission` |
-| F3 | `POST /annotations` | `Owner` or `Edit` only. `View` users and users without access get 403 `You have no permission` |
-| F4 | `DELETE /annotations/:id` | Owner only. Deletes the file's annotation document |
+| F1 | Signed out | Follows the share link like `GET /pdf-files/:id`: a link with Edit may save, a Guest (View link) gets 403 |
+| F2 | `GET /annotations/:id` and resources | Any role on the file. Otherwise 403 `You have no permission`. A resource is served only if one of the file's rows names its hash |
+| F3 | `PUT /annotations/:id/batch`, `POST …/resources` | `Owner` or `Edit` only. `View` users, Guests and users without access get 403 `You have no permission` |
+| F4 | Deleting a file | Deletes its annotation rows (the stored images are shared by hash and kept) |
 | F5 | Malformed or unknown file id | 404 `File id not found` |
 
 ---
@@ -224,9 +226,9 @@ These endpoints need a valid JWT, and `FileAccessGuard` checks the caller's role
 |---|---|---|
 | G1 | `POST /recent-document` | Guarded with `read` (no token), so it follows section A |
 | G2 | `POST /user/search-user` | Owner of the file only. Otherwise 403 `You have no permission` |
-| G3 | Live collaboration (socket.io, `common/gateway/gateway.module.ts`) | The client sends its JWT in the handshake (`auth.token`) and `{ pdfId, shared }` on `joinPdfRoom`. The server checks the role with the same rules as section A and refuses the join if there's none. `msgToServer` is only relayed for `Owner`/`Edit`, and the role is **re-checked against the database** when it's older than 5 s (`ROLE_RECHECK_MS`), so a revoked or downgraded user is cut off within seconds and removed from the room. Refusals arrive as a socket `exception` event, which the viewer logs. The socket reconnects when the user signs in or out, so the role always matches the current login |
+| G3 | Live collaboration (socket.io, `common/gateway/gateway.module.ts`) | The client sends its JWT in the handshake (`auth.token`) and `{ pdfId, shared }` on `joinPdfRoom`. The server checks the role with the same rules as section A and refuses the join if there's none. Clients only listen: changes are saved over HTTP (`PUT /annotations/:id/batch`, Owner/Edit, `allowShareLink`) and the server then sends `annotations:changed` to the room, so the socket needs no write checks |
 | G4 | Presigned download URL | Valid for **10 min** (`PRESIGNED_URL_TTL_SECONDS`) and cached in Redis under the `fileId` for 9 min, so a cached URL is never about to expire. Revoking access (B4, C6, E3) drops the cache, so later requests get a new URL. A URL someone already copied keeps working until it expires, at most 10 min |
-| G5 | Revoking access while someone has the file open | Their socket loses the right to push edits within 5 s (G3), and saving returns 403. The page itself isn't closed, and the PDF bytes stay cached in their IndexedDB until their next load fails |
+| G5 | Revoking access while someone has the file open | Their next save returns 403 and autosave stops ("You no longer have edit access"). The page itself isn't closed, they keep receiving saved changes until they reload, and the PDF bytes stay cached in their IndexedDB until their next load fails |
 
 ---
 

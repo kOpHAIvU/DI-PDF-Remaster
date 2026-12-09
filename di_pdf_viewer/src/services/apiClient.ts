@@ -14,7 +14,7 @@ export class ApiError extends Error {
   }
 }
 
-const buildUrl = (path: string, query?: Record<string, QueryValue>) => {
+export const buildUrl = (path: string, query?: Record<string, QueryValue>) => {
   const url = new URL(`${ENV.BE_URI}${path}`, window.location.origin);
   Object.entries(query ?? {}).forEach(([key, value]) => {
     if (value !== undefined && value !== null) url.searchParams.set(key, String(value));
@@ -36,8 +36,8 @@ export const getErrorMessage = (error: unknown): string | undefined =>
   error instanceof Error ? error.message : undefined;
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<ApiResponse<T>> {
-  const { method = 'GET', body, query, auth = true, signal } = options;
-  const headers: Record<string, string> = {};
+  const { method = 'GET', body, query, auth = true, signal, keepalive } = options;
+  const headers: Record<string, string> = { ...options.headers };
   const token = getToken();
 
   if (auth && token) headers.Authorization = `Bearer ${token}`;
@@ -54,6 +54,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     headers,
     body: requestBody,
     signal,
+    keepalive,
   });
   const payload = await parseJson(res);
 
@@ -63,4 +64,19 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   }
 
   return payload as ApiResponse<T>;
+}
+
+/** GET raw bytes (no JSON wrapper), with the same auth and errors as `apiRequest`. */
+export async function apiRequestBytes(path: string, options: Pick<RequestOptions, 'query' | 'signal'> = {}) {
+  const token = getToken();
+  const res = await fetch(buildUrl(path, options.query), {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    signal: options.signal,
+  });
+  if (!res.ok) {
+    const payload = await parseJson(res);
+    const message = (payload as Partial<ApiResponse<unknown>> | null)?.message ?? `Request failed (${res.status})`;
+    throw new ApiError(message, res.status, payload);
+  }
+  return new Uint8Array(await res.arrayBuffer());
 }

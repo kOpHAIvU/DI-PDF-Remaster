@@ -16,10 +16,10 @@ import { ChangeEvent, DragEvent, useCallback, useRef, useState } from 'react';
 
 import { DocsEmpty } from '~/components/DocsEmpty';
 import { GuestDashboard } from '~/components/GuestDashboard';
-import { PermissionBox } from '~/components/PermissionBox';
 import { UploadProcess } from '~/components/Popup/UploadProcess';
 import { UploadSucess } from '~/components/Popup/UploadSucess';
 import { UploadWarning } from '~/components/Popup/UploadWarning';
+import { ShareDialog } from '~/components/ShareDialog';
 import { StorageUsage } from '~/components/StorageUsage';
 import { useAuth } from '~/contexts/AuthContext';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
@@ -216,11 +216,12 @@ function DashBoard() {
       {isUploading && <UploadProcess />}
 
       {actions.sharing && (
-        // Closing reloads the list (closeShare), so saving only has to drop the cached pages.
-        <PermissionBox
-          pdfData={actions.sharing}
+        // Closing reloads the list (closeShare), so each saved change only has to drop the cached pages.
+        <ShareDialog
+          file={actions.sharing.file}
+          preview={actions.sharing.preview}
           onClose={actions.closeShare}
-          onSaved={documentService.invalidateRecentDocuments}
+          onChanged={documentService.invalidateRecentDocuments}
         />
       )}
       <RenameFileDialog

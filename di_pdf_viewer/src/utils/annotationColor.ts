@@ -1,55 +1,40 @@
-import { WebViewerInstance } from '@pdftron/webviewer';
-
-export interface RgbaColor {
-  R: number;
-  G: number;
-  B: number;
-  A: number;
+/** A palette swatch: a CSS hex colour, or `null` for "no colour". */
+export interface Swatch {
+  value: string | null;
+  /** i18n key of its accessible name (spec 10). */
+  labelKey: string;
 }
 
-/** First entry (A: 0) renders as the "no color" swatch. */
-export const COLORS: RgbaColor[] = [
-  { R: 0, G: 0, B: 0, A: 0 },
-  { R: 0, G: 0, B: 0, A: 1 },
-  { R: 229, G: 57, B: 53, A: 1 },
-  { R: 66, G: 133, B: 244, A: 1 },
-  { R: 77, G: 182, B: 172, A: 1 },
-  { R: 255, G: 235, B: 59, A: 1 },
-  { R: 209, G: 236, B: 241, A: 1 },
-  { R: 255, G: 255, B: 255, A: 1 },
+/** First entry renders as the "no colour" swatch. */
+export const COLORS: Swatch[] = [
+  { value: null, labelKey: 'annotation.colors.none' },
+  { value: '#000000', labelKey: 'annotation.colors.black' },
+  { value: '#e53935', labelKey: 'annotation.colors.red' },
+  { value: '#4285f4', labelKey: 'annotation.colors.blue' },
+  { value: '#4db6ac', labelKey: 'annotation.colors.teal' },
+  { value: '#ffeb3b', labelKey: 'annotation.colors.yellow' },
+  { value: '#d1ecf1', labelKey: 'annotation.colors.lightBlue' },
+  { value: '#ffffff', labelKey: 'annotation.colors.white' },
 ];
 
-export const OPAQUE_COLORS = COLORS.filter((color) => color.A !== 0);
+export const OPAQUE_COLORS = COLORS.filter((color) => color.value !== null);
 
+/** The standard PDF fonts every reader has: the engine's names and what the menu shows. */
 export const FONT_FAMILIES = [
-  'Helvetica',
-  'Arimo',
-  'Caladea',
-  'Carlito',
-  'Cousine',
-  'Liberation Serif',
-  'Open Sans',
-  'Roboto',
-  'Roboto Mono',
-  'Tinos',
+  { value: 'helvetica', label: 'Helvetica' },
+  { value: 'times-roman', label: 'Times' },
+  { value: 'courier', label: 'Courier' },
 ] as const;
 
+/** Font size presets, in points (spec 10); any size from 1 to `MAX_FONT_SIZE` can be typed. */
+export const FONT_SIZE_PRESETS = [8, 10, 12, 14, 16, 18, 24, 32, 48, 72];
 export const MAX_FONT_SIZE = 512;
 
-export const toPDFColor = (instance: WebViewerInstance | null, color: RgbaColor) =>
-  instance ? new instance.Core.Annotations.Color(color.R, color.G, color.B, color.A) : undefined;
+export const isSameColor = (a: string | null | undefined, b: string | null | undefined) =>
+  (a ?? null)?.toLowerCase() === (b ?? null)?.toLowerCase();
 
-export const toPlainColorObject = (color?: Partial<RgbaColor> | null): RgbaColor => ({
-  R: color?.R ?? 0,
-  G: color?.G ?? 0,
-  B: color?.B ?? 0,
-  A: color?.A ?? 1,
-});
+/** Engine opacity (0–1) → percent (0–100). */
+export const toPercent = (opacity: number | undefined) => Math.round((opacity ?? 1) * 100);
 
-export const isSameColor = (a?: Partial<RgbaColor> | null, b?: Partial<RgbaColor> | null) =>
-  a?.R === b?.R && a?.G === b?.G && a?.B === b?.B && a?.A === b?.A;
-
-export const toCssRgba = ({ R, G, B, A }: RgbaColor) => `rgba(${R}, ${G}, ${B}, ${A})`;
-
-/** Percent (0–100) → WebViewer opacity (0–1, 2 decimals). */
+/** Percent (0–100) → engine opacity (0–1, 2 decimals). */
 export const toOpacity = (percent: number) => Number((percent / 100).toFixed(2));

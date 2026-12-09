@@ -19,7 +19,6 @@ import {
 import { PdfFilesService } from './pdf-files.service';
 import { isPdfBuffer, PDF_UPLOAD_OPTIONS, thumbnailExtension } from './pdf-upload';
 import { PdfFile } from './schemas/pdf-file.schema';
-import { EMPTY_XFDF } from '../annotations/annotations.constants';
 import { Annotation } from '../annotations/schemas/annotation.schema';
 import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
 import { User } from '../user/schemas/user.schema';
@@ -119,9 +118,9 @@ describe('PdfFilesService', () => {
       await expect(service.uploadPdf(pdfFile(), userId, dto)).rejects.toThrow(USER_NOT_FOUND);
     });
 
-    it('starts the file with an empty annotation document', async () => {
+    it('starts the file with no annotation rows', async () => {
       await service.uploadPdf(pdfFile(), userId, dto);
-      expect(annotationModel.create).toHaveBeenCalledWith({ pdfId, xfdf: EMPTY_XFDF });
+      expect(annotationModel.create).not.toHaveBeenCalled();
     });
 
     it('gives the quota back and deletes the S3 object when S3 fails', async () => {

@@ -3,11 +3,11 @@ import { openDB } from 'idb';
 const DB_NAME = 'pdfStorage';
 const STORE_NAME = 'pdfFiles';
 
+/** The cached PDF bytes. Annotations are not cached: the server's rows are loaded on every open. */
 type StoredPDFData = {
   id: string;
   file: Blob;
   fileName: string;
-  xfdf: string;
 };
 
 export const initDB = async () => {
@@ -20,29 +20,16 @@ export const initDB = async () => {
   });
 };
 
-export const savePDFWithAnnotations = async (id: string, file: Blob, fileName: string, xfdf: string) => {
+export const savePDF = async (id: string, file: Blob, fileName: string) => {
   const db = await initDB();
-  const data: StoredPDFData = { id, file, fileName, xfdf };
-  await db.put(STORE_NAME, data, id); // dùng `id` làm key
+  const data: StoredPDFData = { id, file, fileName };
+  await db.put(STORE_NAME, data, id);
 };
 
-export const getPDFWithAnnotations = async (id: string): Promise<StoredPDFData | undefined> => {
+export const getPDF = async (id: string): Promise<StoredPDFData | undefined> => {
   const db = await initDB();
   return db.get(STORE_NAME, id);
 };
-
-export const updateXFDF = async (id: string, xfdf: string): Promise<void> => {
-  const db = await initDB();
-  const existing = await db.get(STORE_NAME, id);
-
-  if (!existing) {
-    throw new Error(`PDF with id "${id}" not found`);
-  }
-
-  const updated = { ...existing, xfdf };
-  await db.put(STORE_NAME, updated, id);
-};
-
 export const deletePDF = async (id: string): Promise<void> => {
   try {
     const db = await initDB();

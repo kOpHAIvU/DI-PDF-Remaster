@@ -26,14 +26,15 @@
     "hidePassword": "Ẩn mật khẩu",
     "home": "Trang chủ",
     "back": "Quay lại",
-    "cancel": "Hủy"
+    "cancel": "Hủy",
+    "done": "Xong",
+    "undo": "Hoàn tác"
   },
   "placeholder": {
     "email": "name@example.com",
     "password": "Nhập mật khẩu",
     "fullName": "Nhập họ và tên",
-    "confirmPassword": "Xác nhận mật khẩu",
-    "searchUser": "Nhập gmail hoặc tên"
+    "confirmPassword": "Xác nhận mật khẩu"
   },
   "validation": {
     "required": "Trường bắt buộc",
@@ -50,7 +51,8 @@
     "label": "Giao diện",
     "light": "Sáng",
     "dark": "Tối",
-    "system": "Theo hệ thống"
+    "system": "Theo hệ thống",
+    "auto": "Tự động"
   },
   "guestDashboard": {
     "please": "Hãy",
@@ -161,23 +163,126 @@
     "currentPage": "Số trang hiện tại",
     "downloadFailed": "Không thể tải tài liệu. Xin hãy tải lại trang.",
     "noPermissionTitle": "Rất tiếc,",
-    "noPermission": "Bạn không có quyền truy cập vào tập tin này."
+    "noPermission": "Bạn không có quyền truy cập vào tập tin này.",
+    "backToDashboard": "Quay lại bảng điều khiển",
+    "ownedBy": "Chủ sở hữu: {{name}}",
+    "saveNow": "Lưu ngay",
+    "fitWidth": "Vừa chiều rộng",
+    "fitPage": "Vừa trang",
+    "viewOnly": "Chỉ xem",
+    "downloadFailedTitle": "Không tải xuống được tập tin",
+    "saveStatus": {
+      "saved": "Đã lưu mọi thay đổi",
+      "unsaved": "Có thay đổi chưa lưu",
+      "saving": "Đang lưu…",
+      "failed": "Không lưu được",
+      "retry": "Thử lại",
+      "noAccess": "Bạn không còn quyền chỉnh sửa",
+      "tooLarge": "Tài liệu có quá nhiều chú thích dung lượng lớn"
+    },
+    "menu": {
+      "editStyle": "Chỉnh kiểu…",
+      "duplicate": "Nhân bản",
+      "copy": "Sao chép",
+      "paste": "Dán",
+      "bringToFront": "Đưa lên trên cùng",
+      "sendToBack": "Đưa xuống dưới cùng",
+      "addTextHere": "Thêm chữ tại đây",
+      "addShape": "Thêm hình",
+      "copyText": "Sao chép văn bản",
+      "label": "Thao tác chú thích",
+      "pageLabel": "Thao tác trang",
+      "addNoteHere": "Thêm ghi chú tại đây",
+      "addSignatureHere": "Thêm chữ ký tại đây",
+      "openNote": "Mở ghi chú"
+    },
+    "sheet": {
+      "description": "{{type}} · trang {{page}}"
+    },
+    "annotationDeleted": "Đã xóa chú thích",
+    "undo": "Hoàn tác",
+    "tools": {
+      "select": "Chọn",
+      "highlight": "Đánh dấu",
+      "draw": "Vẽ",
+      "shape": "Hình dạng",
+      "text": "Chữ",
+      "note": "Ghi chú",
+      "sign": "Ký tên",
+      "stamp": "Con dấu",
+      "label": "Công cụ chú thích",
+      "cancelHint": "Esc để hủy",
+      "hintHighlight": "Kéo qua văn bản để đánh dấu",
+      "hintNoText": "Trang này không có văn bản để chọn",
+      "hintPlace": "Nhấp vào vị trí đặt chữ ký",
+      "hintStamp": "Nhấp vào vị trí đặt con dấu",
+      "hintDraw": "Vẽ lên trang",
+      "hintErase": "Kéo qua nét vẽ để xóa",
+      "hintShape": "Kéo để vẽ hình",
+      "hintText": "Nhấp hoặc kéo để thêm ô chữ",
+      "hintNote": "Nhấp vào vị trí đặt ghi chú",
+      "hintPick": "Chọn một mục trong bảng"
+    }
   },
   "sharing": {
-    "title": "Chia sẻ '{{fileName}}'",
-    "linkCopied": "Đường dẫn được sao chép!",
-    "publicAccess": "Chia sẻ công cộng",
-    "editorLink": "Đường dẫn chỉnh sửa",
-    "editorLinkDescription": "Bất kỳ ai có kết nối Internet và liên kết này đều có thể chỉnh sửa.",
-    "viewerLink": "Đường dẫn xem",
-    "viewerLinkDescription": "Bất kỳ ai có kết nối Internet và liên kết này đều có thể xem.",
-    "public": "Công khai",
-    "private": "Riêng tư",
+    "title": "Chia sẻ “{{name}}”",
+    "description": "Mời người khác, thay đổi quyền truy cập và sao chép liên kết của tệp.",
+    "fileMeta_one": "{{count}} trang · Chỉ bạn có thể thay đổi ai có quyền truy cập",
+    "fileMeta_other": "{{count}} trang · Chỉ bạn có thể thay đổi ai có quyền truy cập",
+    "fileMetaNoPages": "Chỉ bạn có thể thay đổi ai có quyền truy cập",
+    "inviteHint": "Người bạn mời sẽ nhận email có liên kết đến tệp này.",
+    "searchHelp": "↑ ↓ để di chuyển · Enter để thêm · Esc để đóng",
+    "peopleCount_one": "{{count}} người",
+    "peopleCount_other": "{{count}} người",
+    "addPeople": "Thêm người bằng tên hoặc email",
+    "roleLabel": "Quyền cho người được mời",
+    "accessFor": "Quyền của {{name}}",
+    "role": {
+      "edit": "Có thể chỉnh sửa",
+      "view": "Có thể xem",
+      "remove": "Xóa quyền truy cập",
+      "editDescription": "Thêm và sửa chú thích",
+      "viewDescription": "Đọc và tải xuống"
+    },
+    "invite": "Mời",
+    "noResults": "Không tìm thấy ai cho “{{query}}”",
+    "hasAccess": "Đã có quyền",
+    "removePerson": "Bỏ {{name}}",
+    "people": "Người có quyền truy cập",
+    "you": "(bạn)",
     "owner": "Chủ sở hữu",
-    "access": {
-      "edit": "Sửa",
-      "view": "Xem",
-      "remove": "Xóa"
+    "restrictedHint": "Chọn “Bất kỳ ai có liên kết” bên dưới để mời người khác.",
+    "general": "Quyền truy cập chung",
+    "restricted": "Hạn chế",
+    "restrictedDescription": "Chỉ bạn có thể mở",
+    "anyone": "Bất kỳ ai có liên kết",
+    "anyoneDescription": "Cùng những người bạn mời",
+    "whichLink": "Liên kết nào",
+    "viewerLink": "Người xem",
+    "editorLink": "Người chỉnh sửa",
+    "viewerLinkHelp": "Ai mở liên kết đều có thể xem và tải xuống.",
+    "editorLinkHelp": "Người đã đăng nhập có thể chỉnh sửa. Khách chưa đăng nhập chỉ xem được.",
+    "copy": "Sao chép",
+    "autosaved": "Thay đổi được lưu tự động",
+    "toast": {
+      "copied": "Đã sao chép liên kết",
+      "copiedViewer": "Liên kết xem: ai mở liên kết đều có thể xem.",
+      "copiedEditor": "Liên kết chỉnh sửa: người đã đăng nhập có thể chỉnh sửa, khách chưa đăng nhập chỉ xem được.",
+      "copyFailed": "Không thể sao chép liên kết. Hãy chọn và sao chép thủ công.",
+      "invited": "Đã mời {{name}}",
+      "invitedMany": "Đã mời {{count}} người",
+      "invitedDescription": "Họ sẽ nhận được email.",
+      "removed": "Đã xóa {{name}}",
+      "changeFailed": "Không thể thay đổi quyền của {{name}}",
+      "restricted": "Đã tắt chia sẻ",
+      "restrictedDescription": "Giờ chỉ bạn có thể mở tệp này."
+    },
+    "restrict": {
+      "title": "Hạn chế quyền truy cập?",
+      "confirm": "Hạn chế quyền truy cập",
+      "description_one": "{{count}} người sẽ mất quyền truy cập và cả hai liên kết sẽ ngừng hoạt động. Nếu bật chia sẻ lại, bạn sẽ có liên kết mới và cần thêm lại mọi người.",
+      "description_other": "{{count}} người sẽ mất quyền truy cập và cả hai liên kết sẽ ngừng hoạt động. Nếu bật chia sẻ lại, bạn sẽ có liên kết mới và cần thêm lại mọi người.",
+      "descriptionNoPeople": "Cả hai liên kết sẽ ngừng hoạt động."
     }
   },
   "annotation": {
@@ -198,14 +303,73 @@
       "polygon": "Đa giác",
       "line": "Đường thẳng",
       "arrow": "Mũi tên"
-    }
+    },
+    "textColor": "Màu chữ",
+    "colors": {
+      "none": "Không màu",
+      "black": "Đen",
+      "red": "Đỏ",
+      "blue": "Xanh dương",
+      "teal": "Xanh mòng két",
+      "yellow": "Vàng",
+      "lightBlue": "Xanh nhạt",
+      "white": "Trắng"
+    },
+    "text": "Chữ",
+    "markups": {
+      "highlight": "Tô sáng",
+      "underline": "Gạch chân",
+      "strikeout": "Gạch ngang",
+      "squiggly": "Gạch lượn sóng"
+    },
+    "markup": "Đánh dấu",
+    "colour": "Màu",
+    "markupHint": "Kéo qua văn bản để đánh dấu. Trang scan không có văn bản để chọn.",
+    "draw": "Vẽ",
+    "pens": {
+      "pen": "Bút",
+      "highlighter": "Bút dạ quang",
+      "eraser": "Tẩy"
+    },
+    "thickness": "Độ dày",
+    "note": {
+      "label": "Ghi chú",
+      "placeholder": "Viết ghi chú…",
+      "meta": "Vừa xong · trang {{page}}",
+      "pageMeta": "Trang {{page}}",
+      "more": "Thao tác khác",
+      "save": "Lưu ghi chú"
+    },
+    "sign": {
+      "saved": "Chữ ký đã lưu",
+      "add": "Thêm chữ ký",
+      "savedHint": "Chỉ lưu trên trình duyệt này.",
+      "use": "Dùng chữ ký {{n}}",
+      "delete": "Xóa chữ ký {{n}}",
+      "none": "Chưa có chữ ký nào được lưu."
+    },
+    "stamp": {
+      "title": "Con dấu",
+      "image": "Hình ảnh",
+      "upload": "Tải ảnh lên",
+      "checkCross": "Dấu tích và dấu chéo",
+      "check": "Dấu tích",
+      "cross": "Dấu chéo",
+      "imageHint": "PNG hoặc JPG, tối đa 1 MB.",
+      "presets": {
+        "approved": "Đã duyệt",
+        "reviewed": "Đã xem xét",
+        "draft": "Bản nháp",
+        "rejected": "Từ chối",
+        "confidential": "Mật"
+      }
+    },
+    "imageTooLarge": "Ảnh phải là PNG hoặc JPG, tối đa 1 MB"
   },
   "popup": {
-    "saving": "Đang lưu",
     "uploading": "Đang tải lên",
     "uploaded": "Tải lên thành công",
     "cannotUpload": "Không thể tải lên tập tin này",
-    "permissionUpdated": "Quyền đã được cập nhật thành công",
     "permissionUpdateFailed": "Không thể cập nhật quyền"
   },
   "signIn": {
@@ -300,5 +464,65 @@
     "wrongCurrent": "Mật khẩu hiện tại không đúng",
     "samePassword": "Hãy chọn mật khẩu khác mật khẩu hiện tại",
     "failed": "Không thể đổi mật khẩu. Vui lòng thử lại."
+  },
+  "account": {
+    "menu": "Menu tài khoản",
+    "dashboard": "Bảng điều khiển",
+    "shortcuts": "Phím tắt",
+    "theme": "Giao diện",
+    "language": "Ngôn ngữ"
+  },
+  "shortcuts": {
+    "title": "Phím tắt",
+    "description": "Phím công cụ hoạt động khi tài liệu đang được chọn. Trên Mac, dùng ⌘ thay cho Ctrl.",
+    "tools": "Công cụ",
+    "document": "Tài liệu",
+    "items": {
+      "select": "Chọn",
+      "rectangle": "Hình chữ nhật",
+      "ellipse": "Hình elip",
+      "line": "Đường thẳng",
+      "arrow": "Mũi tên",
+      "text": "Chữ",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ",
+      "save": "Lưu ngay",
+      "undo": "Hoàn tác",
+      "redo": "Làm lại",
+      "cancel": "Hủy hoặc bỏ chọn",
+      "showShortcuts": "Hiện phím tắt",
+      "highlight": "Tô sáng",
+      "underline": "Gạch chân",
+      "strikeout": "Gạch ngang",
+      "squiggly": "Gạch lượn sóng",
+      "pen": "Bút",
+      "eraser": "Tẩy",
+      "note": "Ghi chú",
+      "signature": "Ký tên",
+      "stamp": "Con dấu",
+      "imageStamp": "Con dấu hình ảnh",
+      "delete": "Xóa",
+      "duplicate": "Nhân bản",
+      "copy": "Sao chép",
+      "paste": "Dán"
+    }
+  },
+  "signature": {
+    "title": "Thêm chữ ký",
+    "description": "Vẽ, gõ hoặc tải lên chữ ký của bạn. Chữ ký được đặt lên trang dưới dạng hình ảnh, không phải chữ ký số được chứng thực.",
+    "tabs": {
+      "draw": "Vẽ",
+      "type": "Gõ",
+      "upload": "Tải lên"
+    },
+    "baseline": "Ký phía trên đường kẻ",
+    "clear": "Xóa",
+    "name": "Tên của bạn",
+    "saveForNext": "Lưu cho lần sau",
+    "place": "Đặt chữ ký",
+    "uploadHint": "PNG hoặc JPG, tối đa 1 MB.",
+    "ink": "Màu mực",
+    "font": "Kiểu chữ",
+    "choose": "Chọn ảnh"
   }
 }

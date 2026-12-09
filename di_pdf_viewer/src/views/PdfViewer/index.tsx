@@ -1,169 +1,266 @@
 'use client';
 
-import { Core } from '@pdftron/webviewer';
+import { Button, toast } from '@vulh/dsys';
 import { useParams, useSearchParams } from 'next/navigation';
-import { MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { AccountMenu } from '~/components/AccountMenu';
 import { Loading } from '~/components/Loading';
 import { NoPermission } from '~/components/NoPermission';
-import { PermissionBox } from '~/components/PermissionBox';
-import { OnSave } from '~/components/Popup/OnSave';
-import { ShapePop } from '~/components/Popup/ShapePop';
-import { ShapeAnnotation } from '~/components/Popup/ShapePop/types';
-import { TextPop } from '~/components/Popup/TextPop';
-import { UploadWarning } from '~/components/Popup/UploadWarning';
+import { ShareDialog } from '~/components/ShareDialog';
+import { ShortcutsDialog } from '~/components/ShortcutsDialog';
+import { THEMES } from '~/constants/theme';
+import { useAuth } from '~/contexts/AuthContext';
+import { useTheme } from '~/contexts/ThemeContext';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
-import { useBreakpoint } from '~/hooks/useBreakpoint';
-import { useTimedFlag } from '~/hooks/useTimedFlag';
 import { useTranslation } from '~/hooks/useTranslation';
+import { useUserInfo } from '~/hooks/useUserInfo';
 import NotFoundLayout from '~/layout/NotFoundLayout';
+import { PdfEngine, PdfEngineView } from '~/lib/pdf-engine';
 import { canEditDocument, isOwner } from '~/utils/access';
+import { downloadBlob } from '~/utils/file';
+import { hasInAppHistory } from '~/utils/navigationHistory';
 
-import { AnnotationToolbar } from './components/AnnotationToolbar';
+import { ActionSheet } from './components/ActionSheet';
+import { NotePopover } from './components/NotePopover';
+import { SelectionEditor } from './components/SelectionEditor';
+import { SignatureDialog } from './components/SignatureDialog';
+import { ToolRail } from './components/ToolRail';
+import { ToolStatusPill } from './components/ToolStatusPill';
+import { ViewerContextMenu } from './components/ViewerContextMenu';
 import { ViewerControls } from './components/ViewerControls';
 import { ViewerHeader } from './components/ViewerHeader';
-import { DOWNLOAD_WARNING_MS, FREE_TEXT_SUBJECT, POPUP_MARGIN, POPUP_OFFSET, POPUP_SIZE } from './constants';
+import { DOWNLOAD_WARNING_MS } from './constants';
+import { useActiveTool } from './hooks/useActiveTool';
 import { useAnnotationAutosave } from './hooks/useAnnotationAutosave';
-import { replaceAnnotations, useAnnotationCollab } from './hooks/useAnnotationCollab';
+import { useAnnotationCollab } from './hooks/useAnnotationCollab';
+import { useEditorShortcuts } from './hooks/useEditorShortcuts';
+import { useEngineSession } from './hooks/useEngineSession';
+import { useEraser } from './hooks/useEraser';
+import { useFirstPagePreview } from './hooks/useFirstPagePreview';
+import { useNoteViewer } from './hooks/useNoteViewer';
 import { usePageNavigation } from './hooks/usePageNavigation';
 import { usePdfDocument } from './hooks/usePdfDocument';
 import { usePdfZoom } from './hooks/usePdfZoom';
-import { useWebViewer } from './hooks/useWebViewer';
+import { useSignaturePlacement } from './hooks/useSignaturePlacement';
+import { useViewerMenus } from './hooks/useViewerMenus';
 
 /** Re-exported for existing imports; the types now live in `~/services/types`. */
 export type { PdfData, SharedLink, SharedUser } from '~/services/types';
 
-/** Keeps the annotation popup inside the window. */
-const clampPopupPosition = (x: number, y: number) => ({
-  x: Math.max(POPUP_MARGIN, Math.min(x, window.innerWidth - POPUP_SIZE.width - POPUP_MARGIN)),
-  y: Math.max(POPUP_MARGIN, Math.min(y, window.innerHeight - POPUP_SIZE.height - POPUP_MARGIN)),
-});
-
 function PdfViewer() {
   const { t } = useTranslation();
-  const { goBack } = useAppNavigate();
+  const { goBack, goHome, goSignIn } = useAppNavigate();
+  const { isAuthenticated, profile } = useAuth();
+  const { resolvedTheme } = useTheme();
   const { id } = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const shared = searchParams.get('shared');
 
   const viewerRef = useRef<HTMLDivElement>(null);
-  const isImportingRef = useRef(false);
+  const [engine, setEngine] = useState<PdfEngine | null>(null);
   const [permissionPopup, setPermissionPopup] = useState(false);
-  const [popupPosition, setPopupPosition] = useState<{ x: number; y: number } | null>(null);
-  const downloadWarning = useTimedFlag(DOWNLOAD_WARNING_MS);
-  // On phones the annotation editor docks to the bottom edge instead of floating next to the click.
-  const { isMobile } = useBreakpoint();
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
-  const { status, pdfData, file, initialXfdf, refreshMetadata } = usePdfDocument(id, shared);
+  const { status, pdfData, file, initialAnnotations, refreshMetadata } = usePdfDocument(id, shared);
   const canEdit = canEditDocument(pdfData?.access);
+  // View / Guest see "Owned by …" under the file name instead of the save status.
+  const owner = useUserInfo(pdfData && !canEdit ? pdfData.ownerId : undefined);
 
-  // Local edits: broadcast to collaborators and mark for autosave. Wired up after the viewer exists.
-  const onLocalChange = useRef<(xfdf: string) => void>(() => undefined);
-  const handleLocalChange = useCallback((xfdf: string) => onLocalChange.current(xfdf), []);
+  // The save status hears of changes through this; the session is wired to it below.
+  const markDirtyRef = useRef<() => void>(() => undefined);
+  const session = useEngineSession(engine, id, shared, initialAnnotations, () => markDirtyRef.current());
+  const autosave = useAnnotationAutosave(session.saveChanges, canEdit);
+  markDirtyRef.current = autosave.markDirty;
+  useAnnotationCollab(id, shared, session.sync);
 
-  const { instance, isDocumentLoaded, selectedAnnot, clearSelection } = useWebViewer({
-    viewerRef,
-    file,
-    readOnly: !canEdit,
-    isImportingRef,
-    onLocalChange: handleLocalChange,
-  });
-  const annotationManager = isDocumentLoaded && instance ? instance.Core.annotationManager : null;
+  const zoom = usePdfZoom(engine, viewerRef);
+  const pages = usePageNavigation(engine);
+  const firstPage = useFirstPagePreview(file?.blob, permissionPopup);
 
-  const broadcast = useAnnotationCollab(id, shared, annotationManager, isImportingRef);
-  const autosave = useAnnotationAutosave(id, annotationManager, canEdit);
-  const zoom = usePdfZoom(instance, isDocumentLoaded, viewerRef);
-  const pages = usePageNavigation(instance, isDocumentLoaded);
-
-  onLocalChange.current = (xfdf) => {
-    broadcast(xfdf);
-    autosave.markDirty();
-  };
-
-  // Import the saved annotations once the document has rendered.
+  const { save: saveAnnotations } = autosave;
+  const saveNow = useCallback(() => void saveAnnotations(), [saveAnnotations]);
   useEffect(() => {
-    if (annotationManager && initialXfdf) void replaceAnnotations(annotationManager, initialXfdf, isImportingRef);
-  }, [annotationManager, initialXfdf]);
-
-  useEffect(() => {
-    if (permissionPopup) clearSelection();
-  }, [permissionPopup, clearSelection]);
+    if (permissionPopup) engine?.clearSelection();
+  }, [permissionPopup, engine]);
 
   const handleDownload = () => {
-    if (!pdfData || !instance) return;
-    instance.UI.downloadPdf({ filename: pdfData.fileName }).catch(() => downloadWarning.show());
+    if (!pdfData || !engine) return;
+    engine
+      .download()
+      .then((blob) => downloadBlob(blob, pdfData.fileName))
+      .catch(() =>
+        toast.error(t('viewer.downloadFailedTitle'), {
+          description: t('viewer.downloadFailed'),
+          duration: DOWNLOAD_WARNING_MS,
+          closeButton: true,
+        }),
+      );
   };
 
-  const handleViewerClick = (event: MouseEvent) => setPopupPosition(clampPopupPosition(event.clientX, event.clientY));
+  const activeTool = useActiveTool(engine);
+  useEraser(engine, viewerRef, canEdit && activeTool.tool === 'eraser');
+  const signing = useSignaturePlacement(engine, profile?._id);
+  const viewedNote = useNoteViewer(engine, viewerRef, canEdit);
+
+  const menus = useViewerMenus({
+    engine,
+    viewerRef,
+    canEdit,
+    selection: session.selection,
+    onZoomIn: zoom.zoomIn,
+    onZoomOut: zoom.zoomOut,
+    onDownload: handleDownload,
+    onAddSignature: (page, point) => signing.addAt({ page, point }),
+  });
+  const editingNote = menus.editing?.kind === 'note' ? menus.editing : null;
+  const floatingOpen = !!menus.menu || !!menus.editing || !!viewedNote.note || permissionPopup;
+
+  useEditorShortcuts({
+    engine,
+    canEdit,
+    selection: session.selection,
+    actions: menus.actions,
+    onSave: saveNow,
+    onShowShortcuts: () => setShortcutsOpen(true),
+  });
+
+  // Back in history when the previous page is in this app; a file opened from a link goes to the dashboard.
+  const handleBack = () => (hasInAppHistory() ? goBack() : goHome());
 
   if (status === 'not-found') return <NotFoundLayout />;
-  if (status === 'no-permission') return <NoPermission />;
-  if (status === 'loading' || !pdfData) {
+  if (status === 'no-permission') {
     return (
-      <div className="box-border flex h-[calc(100vh-60px)] w-screen items-center justify-center overflow-hidden bg-background">
+      <div className="h-dvh bg-background p-4">
+        <NoPermission />
+      </div>
+    );
+  }
+  if (status === 'loading' || !pdfData || !file) {
+    return (
+      <div className="flex h-dvh w-full items-center justify-center overflow-hidden bg-background">
         <Loading />
       </div>
     );
   }
 
   return (
-    <div className="mx-auto h-full rounded-xl bg-card shadow-xs">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
       <ViewerHeader
         fileName={pdfData.fileName}
         canEdit={canEdit}
         canShare={isOwner(pdfData.access)}
-        isSaving={autosave.isSaving}
-        onBack={() => goBack()}
-        onSave={() => void autosave.save()}
+        saveStatus={autosave.status}
+        ownerName={owner?.fullName ?? ''}
+        onBack={handleBack}
+        onSave={saveNow}
         onDownload={handleDownload}
         onShare={() => setPermissionPopup(true)}
+        account={
+          isAuthenticated ? (
+            <AccountMenu
+              onShowShortcuts={() => setShortcutsOpen(true)}
+              // Logging out saves unsaved annotations first (spec 6.4).
+              onBeforeLogout={canEdit && autosave.hasPendingWork ? () => autosave.save() : undefined}
+            />
+          ) : (
+            <Button variant="outline" size="sm" onClick={() => goSignIn()}>
+              {t('common.signIn')}
+            </Button>
+          )
+        }
       />
 
-      <div className="my-2 box-border flex h-[calc(100vh-136px)] w-full items-center justify-center sm:my-4 sm:h-[calc(100vh-160px)]">
-        <div className="relative flex h-full w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl border bg-card shadow-sm sm:w-[calc(100vw-60px)]">
-          <div ref={viewerRef} className="flex-1 overflow-y-hidden" onClick={handleViewerClick} />
-
-          <ViewerControls
-            zoomLevel={zoom.zoomLevel}
-            onZoomChange={zoom.setZoom}
-            onZoomIn={zoom.zoomIn}
-            onZoomOut={zoom.zoomOut}
-            currentPage={pages.currentPage}
-            totalPages={pages.totalPages}
-            onGoToPage={pages.goToPage}
+      <main className="relative min-h-0 flex-1 bg-muted">
+        <div ref={viewerRef} className="absolute inset-0">
+          <PdfEngineView
+            className="size-full"
+            file={file.blob}
+            readOnly={!canEdit}
+            author={profile?.fullName ?? null}
+            dark={resolvedTheme === THEMES.DARK}
+            onReady={setEngine}
+            onError={(error) => console.error('Opening the PDF failed:', error)}
           />
-
-          {canEdit && <AnnotationToolbar instance={instance} />}
         </div>
-      </div>
+        {!session.loaded && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <Loading />
+          </div>
+        )}
+
+        <ViewerControls
+          zoomLevel={zoom.zoomLevel}
+          fitMode={zoom.fitMode}
+          onZoomChange={zoom.setZoom}
+          onFitModeChange={zoom.setFitMode}
+          onZoomIn={zoom.zoomIn}
+          onZoomOut={zoom.zoomOut}
+          currentPage={pages.currentPage}
+          totalPages={pages.totalPages}
+          onGoToPage={pages.goToPage}
+        />
+
+        {canEdit && engine && (
+          <>
+            <ToolRail
+              engine={engine}
+              signatures={signing.signatures}
+              suppressed={floatingOpen}
+              onPanelOpen={() => {
+                menus.closeMenu();
+                engine.clearSelection();
+              }}
+              onAddSignature={signing.openDialog}
+              onRemoveSignature={signing.remove}
+            />
+            <ToolStatusPill tool={activeTool.tool} placing={activeTool.placing} />
+          </>
+        )}
+      </main>
 
       {permissionPopup && (
-        <PermissionBox
-          pdfData={pdfData}
+        <ShareDialog
+          file={pdfData}
+          preview={{ thumbnailUrl: firstPage, pageCount: pages.totalPages || undefined }}
           onClose={() => setPermissionPopup(false)}
-          onSaved={() => void refreshMetadata()}
+          onChanged={() => void refreshMetadata()}
         />
       )}
 
-      {canEdit && selectedAnnot && popupPosition && (
-        <div
-          className={isMobile ? 'fixed inset-x-2 bottom-2 z-1001 max-h-[60vh] overflow-y-auto' : 'fixed z-1001'}
-          style={isMobile ? undefined : { top: popupPosition.y - POPUP_OFFSET, left: popupPosition.x - POPUP_OFFSET }}
-        >
-          {selectedAnnot.Subject === FREE_TEXT_SUBJECT ? (
-            <TextPop
-              key={selectedAnnot.Id}
-              instance={instance}
-              selectedAnnot={selectedAnnot as Core.Annotations.FreeTextAnnotation}
-            />
-          ) : (
-            <ShapePop key={selectedAnnot.Id} instance={instance} selectedAnnot={selectedAnnot as ShapeAnnotation} />
-          )}
-        </div>
+      {engine && !permissionPopup && !menus.menu && (editingNote || viewedNote.note) && (
+        <NotePopover
+          key={(editingNote ?? viewedNote.note)?.id}
+          engine={engine}
+          note={(editingNote ?? viewedNote.note)!}
+          readOnly={!canEdit}
+          authorName={profile?.fullName ?? ''}
+          onClose={editingNote ? menus.editor.close : viewedNote.close}
+        />
       )}
 
-      {autosave.isSaving && <OnSave />}
-      {downloadWarning.visible && <UploadWarning text={t('viewer.downloadFailed')} />}
+      {canEdit && engine && signing.dialogOpen && (
+        <SignatureDialog open onOpenChange={(open) => !open && signing.closeDialog()} onPlace={signing.handlePlace} />
+      )}
+
+      {canEdit && engine && menus.editing && !editingNote && !permissionPopup && !menus.menu && (
+        <SelectionEditor
+          key={menus.editing.id}
+          engine={engine}
+          annotation={menus.editing}
+          onClose={menus.editor.close}
+          onDelete={() => menus.editing && menus.actions.remove([menus.editing.id])}
+        />
+      )}
+
+      {menus.menu &&
+        (menus.menu.sheet ? (
+          <ActionSheet menu={menus.menu} items={menus.items} onClose={menus.closeMenu} />
+        ) : (
+          <ViewerContextMenu menu={menus.menu} items={menus.items} onClose={menus.closeMenu} />
+        ))}
+
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} canEdit={canEdit} />
     </div>
   );
 }

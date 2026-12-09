@@ -8,7 +8,7 @@ const cache = new Map<string, CacheEntry<unknown>>();
 /**
  * Memoizes an async request by key for `ttlMs`.
  * - Concurrent callers with the same key share one in-flight request (no duplicate calls when
- *   several components mount at once, e.g. every `UserItem` in a share dialog).
+ *   several components mount at once, e.g. every person row in the share dialog).
  * - Failed requests are evicted so the next call retries.
  */
 export function cachedRequest<T>(key: string, fetcher: () => Promise<T>, ttlMs: number): Promise<T> {

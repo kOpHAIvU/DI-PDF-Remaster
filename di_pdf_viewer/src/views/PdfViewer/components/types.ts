@@ -1,8 +1,85 @@
-export type ToolPanel = 'shape' | 'text';
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
+import { ReactNode, RefObject } from 'react';
+
+import type { AnnotationInfo, PdfEngine, Point, ToolId } from '~/lib/pdf-engine';
+
+import { FitMode, MenuItem, MenuState, SaveStatusValue } from '../types';
+
+/** One button of the tool rail. */
+export type RailItem = 'select' | 'highlight' | 'draw' | 'shape' | 'text' | 'note' | 'sign' | 'stamp';
+
+export interface RailGroup {
+  id: RailItem;
+  icon: IconDefinition;
+  labelKey: string;
+  key: string;
+  tool: ToolId;
+  tools: readonly ToolId[];
+}
+
+/** Where a signature or picture goes when placed from the page menu rather than with the pointer. */
+export interface PlaceTarget {
+  page: number;
+  point: Point;
+}
+
+export interface ToolRailProps {
+  engine: PdfEngine;
+  signatures: string[];
+  /** Another floating surface (menu, style editor, note) is open: the panel hides (spec 11.2, principle 2). */
+  suppressed: boolean;
+  /** A panel opened: the page closes menus and the style editor. */
+  onPanelOpen: () => void;
+  onAddSignature: () => void;
+  onRemoveSignature: (index: number) => void;
+}
+
+export interface ToolStatusPillProps {
+  tool: ToolId;
+  /** A picture is armed and follows the pointer. */
+  placing: boolean;
+}
+
+export interface ToolPanelProps {
+  engine: PdfEngine;
+  tool: ToolId;
+}
+
+export interface SignPanelProps {
+  engine: PdfEngine;
+  signatures: string[];
+  onAdd: () => void;
+  onRemove: (index: number) => void;
+}
+
+export interface NotePopoverProps {
+  engine: PdfEngine;
+  note: AnnotationInfo;
+  readOnly: boolean;
+  authorName: string;
+  onClose: () => void;
+}
+
+export type SignatureTab = 'draw' | 'type' | 'upload';
+
+export interface SignaturePadProps {
+  canvasRef: RefObject<HTMLCanvasElement | null>;
+  ink: string;
+  onDrawn: (drawn: boolean) => void;
+}
+
+export interface SignatureDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** The drawn, typed or uploaded signature as a PNG data URL, and whether to keep it. */
+  onPlace: (dataUrl: string, save: boolean) => void;
+}
 
 export interface ViewerControlsProps {
   zoomLevel: number;
+  fitMode: FitMode | null;
   onZoomChange: (level: number) => void;
+  onFitModeChange: (mode: FitMode) => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
   currentPage: number;
@@ -14,9 +91,35 @@ export interface ViewerHeaderProps {
   fileName: string;
   canEdit: boolean;
   canShare: boolean;
-  isSaving: boolean;
+  /** Owner / Edit: the save status line (spec 9.1). */
+  saveStatus: SaveStatusValue;
+  /** View / Guest: "Owned by {{name}}" under the file name; empty while loading. */
+  ownerName: string;
   onBack: () => void;
   onSave: () => void;
   onDownload: () => void;
   onShare: () => void;
+  /** Right end of the header: the account menu, or Sign in for signed-out guests. */
+  account: ReactNode;
+}
+
+export interface SaveStatusProps {
+  status: SaveStatusValue;
+  onRetry: () => void;
+  className?: string;
+}
+
+export interface SelectionEditorProps {
+  engine: PdfEngine;
+  annotation: AnnotationInfo;
+  /** Closes and deselects. */
+  onClose: () => void;
+  /** Deletes with the Undo toast. */
+  onDelete: () => void;
+}
+
+export interface ViewerMenuProps {
+  menu: MenuState;
+  items: MenuItem[];
+  onClose: () => void;
 }

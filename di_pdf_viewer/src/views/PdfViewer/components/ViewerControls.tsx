@@ -18,6 +18,7 @@ import {
   Select,
   SelectContent,
   SelectItem,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
   Separator,
@@ -27,8 +28,9 @@ import { useEffect, useState } from 'react';
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
 
+import { FIT_MODE_OPTIONS } from './constants';
 import { ViewerControlsProps } from './types';
-import { MAX_ZOOM, MIN_ZOOM, ZOOM_LEVELS } from '../hooks/usePdfZoom';
+import { MAX_ZOOM, MIN_ZOOM, ZOOM_LEVELS } from '../constants';
 
 function IconButton({
   icon,
@@ -48,10 +50,12 @@ function IconButton({
   );
 }
 
-/** Floating zoom + page navigation bar under the document. */
+/** Zoom and page bar floating over the bottom of the document (spec 6.1, 6.3). */
 export function ViewerControls({
   zoomLevel,
+  fitMode,
   onZoomChange,
+  onFitModeChange,
   onZoomIn,
   onZoomOut,
   currentPage,
@@ -72,18 +76,29 @@ export function ViewerControls({
   };
 
   return (
-    <div className="flex justify-center p-2">
-      <Card className="z-10 max-w-full flex-row items-center gap-1 overflow-x-auto px-1 py-1 shadow-md sm:gap-2 sm:px-2">
+    <div className="pointer-events-none absolute inset-x-2 bottom-2 z-10 flex justify-center">
+      <Card className="pointer-events-auto max-w-full flex-row items-center gap-1 overflow-x-auto px-1 py-1 shadow-md sm:gap-2 sm:px-2">
         <IconButton icon={faMinus} label={t('viewer.zoomOut')} disabled={zoomLevel <= MIN_ZOOM} onClick={onZoomOut} />
         <Select
-          // A zoom level outside the presets (e.g. after pinch/wheel) shows as the placeholder.
-          value={ZOOM_LEVELS.includes(zoomLevel) ? String(zoomLevel) : ''}
-          onValueChange={(value) => onZoomChange(Number(value))}
+          // A fit mode, or a level outside the presets (pinch, wheel), shows the percentage as the placeholder.
+          value={!fitMode && ZOOM_LEVELS.includes(zoomLevel) ? String(zoomLevel) : ''}
+          onValueChange={(value) => {
+            const fit = FIT_MODE_OPTIONS.find((option) => option.value === value);
+            if (fit) onFitModeChange(fit.value);
+            else onZoomChange(Number(value));
+          }}
         >
           <SelectTrigger size="sm" className="w-20 sm:w-24" aria-label={t('viewer.zoomLevel')}>
             <SelectValue placeholder={`${zoomLevel}%`} />
           </SelectTrigger>
           <SelectContent>
+            {FIT_MODE_OPTIONS.map(({ value, icon, labelKey }) => (
+              <SelectItem key={value} value={value}>
+                <Icon icon={icon} />
+                {t(labelKey)}
+              </SelectItem>
+            ))}
+            <SelectSeparator />
             {ZOOM_LEVELS.map((level) => (
               <SelectItem key={level} value={String(level)}>
                 {level}%

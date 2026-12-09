@@ -15,21 +15,6 @@
  * (ui-sans-serif, system-ui, …), so don't override `--font-sans` here.
  */
 
-/*
- * Apryse WebViewer 11 mounts as a Web Component and injects its UI styles into this document's <head>, including
- * `:root { --border: … }`, which clobbers the dsys token. They stay after leaving /file/:id, so every border
- * (tables, cards, inputs) turned darker until a reload. `html:root` outranks any plain `:root`, so the dsys values
- * (dsys/styles/tokens.css) always win. `--border` is the only variable the two define in common; keep these in
- * sync with dsys.
- */
-html:root {
-  --border: oklch(0.922 0 0);
-}
-
-html.dark:root {
-  --border: oklch(1 0 0 / 10%);
-}
-
 @layer base {
   html,
   body {

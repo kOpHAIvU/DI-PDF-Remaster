@@ -11,5 +11,4 @@ export const ENV = {
   SOCKET_URI: process.env.NEXT_PUBLIC_SOCKET_URI ?? '',
   GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '',
   GOOGLE_API_KEY: process.env.NEXT_PUBLIC_GOOGLE_API_KEY ?? '',
-  LICENSE_KEY: process.env.NEXT_PUBLIC_LICENSE_KEY,
 };

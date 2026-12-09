@@ -23,7 +23,7 @@ A web app to **view, annotate and share PDF files**, with real-time collaboratio
 
 | Part | Stack |
 |---|---|
-| Frontend — [`di_pdf_viewer`](./di_pdf_viewer/README.md) | Next.js 16 (App Router), React 19, TypeScript, Apryse WebViewer, i18next, [`@vulh/dsys`](https://github.com/kOpHAIvU/dsys) UI kit |
+| Frontend — [`di_pdf_viewer`](./di_pdf_viewer/README.md) | Next.js 16 (App Router), React 19, TypeScript, EmbedPDF (PDFium/WebAssembly), i18next, [`@vulh/dsys`](https://github.com/kOpHAIvU/dsys) UI kit |
 | Backend — [`di_pdf_backend`](./di_pdf_backend/README.md) | NestJS 11, MongoDB (Mongoose), Redis, RabbitMQ, AWS S3, Socket.io |
 
 The browser talks to the backend over REST (`/api/...`) and Socket.io. The backend stores files in S3, metadata in
@@ -59,7 +59,6 @@ DI-PDF-Remaster/
 | Gmail address + [app password](https://support.google.com/accounts/answer/185833) | Activation, invitation and reset emails | backend `.env` |
 | Google OAuth client ID + secret | "Sign in with Google" | backend `.env` |
 | Google client ID + API key | Google Drive import | frontend `.env` |
-| [Apryse](https://docs.apryse.com/web/guides/get-started/react) WebViewer license key (demo key works) | Rendering and annotating PDFs | frontend `.env` |
 
 ---
 
@@ -147,7 +146,7 @@ In another terminal:
 cd di_pdf_viewer && npm install && npm run dev
 ```
 
-`npm install` in the frontend also builds the `dsys` submodule and copies the WebViewer assets into `public/lib/webviewer`.
+`npm install` in the frontend also builds the `dsys` submodule. The PDF engine's WebAssembly ships with the build; there is no licence key.
 
 Open **http://localhost:3000** and sign up — the activation email is sent from the Gmail account you configured.
 
@@ -181,7 +180,7 @@ Open **http://localhost:3000** and sign up — the activation email is sent from
   - Rename and delete your files; remove files shared with you from your list
 
 - 👁 **Viewer**
-  - View PDFs online (Apryse WebViewer), page navigation, zoom (buttons, Ctrl + wheel, Ctrl +/-)
+  - View PDFs online (EmbedPDF), page navigation, zoom (buttons, Ctrl + wheel, Ctrl +/-)
   - Download with annotations
 
 - ✏️ **Annotations**
@@ -220,6 +219,14 @@ Each document lists every scenario and its result as the code behaves today, fol
 | [file-roles-scenarios.md](./docs/file-roles-scenarios.md) | Roles, sharing, share links, permission endpoints |
 | [collaboration-and-caching.md](./docs/collaboration-and-caching.md) | Socket.io protocol, caches, Redis and RabbitMQ |
 
+Design specs (the agreed look and states of a screen, for people and coding agents):
+
+| Spec | Covers |
+|---|---|
+| [design/signin-redesign-spec.md](./docs/design/signin-redesign-spec.md) | Sign in, sign up, password and activation screens |
+| [design/viewer-redesign-spec.md](./docs/design/viewer-redesign-spec.md) | PDF viewer: full-page layout and account menu, share dialog, annotation tools (highlight, draw, note, sign, stamp), right-click menus, anchored style editor, save status (proposed) |
+| [design/pdf-engine-decision.md](./docs/design/pdf-engine-decision.md) | Replacing Apryse WebViewer: options compared, EmbedPDF behind an in-house facade, per-annotation storage (decided) |
+
 ---
 
 ## 🧪 Checks
@@ -246,7 +253,7 @@ the class can be created, the e2e test is the Nest scaffold, and the frontend ha
 | Backend exits with `PORT configuration is not set` | `di_pdf_backend/.env` is missing or has no `PORT`. |
 | Backend hangs or fails at startup with Redis / AMQP connection errors | Redis or RabbitMQ is not running on `localhost` — see step 2. |
 | Browser shows CORS errors | `FE_URI` in the backend `.env` must match the frontend origin exactly (e.g. `http://localhost:3000`). |
-| PDF viewer stays blank | Check `NEXT_PUBLIC_LICENSE_KEY`, and run `npm install` again so the WebViewer assets are copied. |
+| PDF viewer stays blank | Check the browser console: the engine needs WebAssembly and Web Workers, and `.wasm` files must be served as `application/wasm`. |
 | No activation email arrives | `MAIL_USER` / `MAIL_PASSWORD` must be a Gmail address and an app password, not the account password. |
 
 ---

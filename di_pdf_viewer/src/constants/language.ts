@@ -3,9 +3,10 @@ export enum LANGUAGES {
   VI = 'vi',
 }
 
+/** `label` is the short code for compact switchers; `nativeLabel` is each language's own name, for menus. */
 export const LANGUAGE_OPTIONS = [
-  { code: LANGUAGES.EN, label: 'EN' },
-  { code: LANGUAGES.VI, label: 'VI' },
+  { code: LANGUAGES.EN, label: 'EN', nativeLabel: 'English' },
+  { code: LANGUAGES.VI, label: 'VI', nativeLabel: 'Tiếng Việt' },
 ] as const;
 
 export const DEFAULT_LANGUAGE = LANGUAGES.EN;

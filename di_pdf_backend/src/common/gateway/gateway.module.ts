@@ -14,15 +14,16 @@ import {
 import { Model, Types } from 'mongoose';
 import { Server, Socket } from 'socket.io';
 
-import { canEditFile, resolveFileAccess } from '@/module/pdf-files/file-access';
+import { ANNOTATIONS_CHANGED_EVENT } from '@/module/annotations/annotations.constants';
+import { AnnotationsChangedEvent } from '@/module/annotations/annotations.types';
+import { resolveFileAccess } from '@/module/pdf-files/file-access';
 import { PdfFile, PdfFileSchema } from '@/module/pdf-files/schemas/pdf-file.schema';
 
-import { ROLE_RECHECK_MS } from './gateway.constants';
 import { ClientData, JoinPayload } from './gateway.types';
 
 /**
- * Live annotation sync. Same rules as opening the file over HTTP: you can only join a file you could open,
- * and only Owner/Edit can broadcast changes. The JWT comes from the socket handshake (`auth.token`);
+ * Live annotation sync. Same rules as opening the file over HTTP: you can only join a file you could open. Clients
+ * only listen: saved changes are sent by the server (`emitAnnotationsChanged`), so permissions are the HTTP route's. The JWT comes from the socket handshake (`auth.token`);
  * without one the client is treated as signed out (a share-link `Guest` at most).
  */
 @WebSocketGateway({
@@ -72,41 +73,23 @@ export class PdfCollabGateway implements OnGatewayConnection, OnGatewayDisconnec
     const access = await this.resolveAccess(pdfId, data.userId, shared ?? null);
     if (!access) throw new WsException('You have no permission');
 
-    data.rooms[pdfId] = { access, shared: shared ?? null, checkedAt: Date.now() };
+    data.rooms[pdfId] = { access, shared: shared ?? null };
     await client.join(pdfId);
   }
 
-  @SubscribeMessage('msgToServer')
-  async handleMessage(
-    @MessageBody() data: { pdfId: string; message: string },
-    @ConnectedSocket() client: Socket,
-  ): Promise<void> {
-    const clientData = client.data as ClientData;
-    const room = clientData.rooms[data?.pdfId];
-    if (!room) throw new WsException('You have no permission');
-
-    // The role was checked on join; check it again if it's old, so revoked or downgraded users are cut off.
-    if (Date.now() - room.checkedAt > ROLE_RECHECK_MS) {
-      const access = await this.resolveAccess(data.pdfId, clientData.userId, room.shared);
-      if (!access) {
-        delete clientData.rooms[data.pdfId];
-        await client.leave(data.pdfId);
-        throw new WsException('You have no permission');
-      }
-      room.access = access;
-      room.checkedAt = Date.now();
-    }
-    if (!canEditFile(room.access)) throw new WsException('You have no permission');
-
-    client.to(data.pdfId).emit('msgToClient', {
-      sender: client.id,
-      message: data.message,
-    });
+  /**
+   * Tells a file's room that annotations were saved. Sent by the server after `PUT /annotations/:pdfId/batch`, so
+   * collaborators only ever see saved changes; the editor's own socket (`by`) is left out.
+   */
+  emitAnnotationsChanged(event: AnnotationsChangedEvent) {
+    const room = this.server.to(event.pdfId);
+    (event.by ? room.except(event.by) : room).emit(ANNOTATIONS_CHANGED_EVENT, event);
   }
 }
 
 @Module({
   imports: [MongooseModule.forFeature([{ name: PdfFile.name, schema: PdfFileSchema }])],
   providers: [PdfCollabGateway],
+  exports: [PdfCollabGateway],
 })
 export class GateWayModule {}
