@@ -7,6 +7,8 @@ Wireframe: the "Find and organize documents" design canvas
 (<https://claude.ai/artifact/AisHPzjfEkZx5HqM6ku4j6>), artboards 1–6: My files, search suggestions, search results,
 Trash, Move dialog, phone.
 
+Design spec (components, tokens, every state and string): [design/find-and-organize-design-spec.md](./design/find-and-organize-design-spec.md).
+
 ## Summary
 
 Today the only way to find a file is to scroll the Recent list. There are no folders, no search, no favourites, and
