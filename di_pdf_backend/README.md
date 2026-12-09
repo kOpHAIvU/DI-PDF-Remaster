@@ -40,6 +40,7 @@ Then update the values accordingly.
 | `MONGODB_URI`                                                               | MongoDB connection string. See [MongoDB Atlas Guide](https://www.mongodb.com/docs/atlas/tutorial/connect-to-your-cluster/)                                                                               |
 | `FE_URI`                                                                    | URI of the frontend app. Check your frontend’s `.env.example`                                                                                                                                            |
 | `PORT`                                                                      | Server port (default: `8081`)                                                                                                                                                                            |
+| `ELASTICSEARCH_NODE` | Elasticsearch URL, e.g. `http://localhost:9200`. Not used by the code yet |
 | `JWT_SECRET`                                                                | Secret key for signing JWT tokens                                                                                                                                                                        |
 | `JWT_ACCESS_TOKEN_EXPIRED`                                                  | JWT access token expiry time, e.g., `30m`                                                                                                                                                                |
 | `MAIL_USER`, `MAIL_PASSWORD`                                                | Gmail account and app password. See [Google Support](https://support.google.com/accounts/answer/185833?hl=vi) and [Google Security](https://myaccount.google.com/security)                               |
@@ -48,7 +49,7 @@ Then update the values accordingly.
 
 ### 🔌 Services
 
-These are not configured through `.env` yet. Both are hard-coded to `localhost` with the default ports (see the root README for the `docker run` commands).
+These are not configured through `.env` yet. Both are hard-coded to `localhost` with the default ports (start them with `npm run infra:up` from the repo root).
 
 | Service | Address | Used for |
 | --- | --- | --- |

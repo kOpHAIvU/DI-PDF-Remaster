@@ -38,7 +38,9 @@ DI-PDF-Remaster/
 ├── di_pdf_viewer/    # Next.js web app (see its README)
 │   └── dsys/         # @vulh/dsys UI kit — git submodule, not an npm package
 ├── di_pdf_backend/   # NestJS API server (see its README)
-└── docs/             # Behaviour and scenario documentation
+├── docs/             # Behaviour and scenario documentation
+├── docker-compose.yml  # Local MongoDB, Redis, RabbitMQ, Elasticsearch
+└── package.json      # Root scripts: setup, dev, infra:*
 ```
 
 ---
@@ -48,7 +50,7 @@ DI-PDF-Remaster/
 **Local tools**
 
 - Node.js (a current LTS release) and npm
-- Docker (for MongoDB, Redis and RabbitMQ)
+- Docker with Compose v2 (for MongoDB, Redis, RabbitMQ and Elasticsearch)
 - Git with access to the `dsys` submodule (it uses an SSH URL — see [Troubleshooting](#-troubleshooting))
 
 **External accounts / keys**
@@ -76,25 +78,24 @@ Already cloned without it? From the repo root:
 git submodule update --init
 ```
 
-### 2. Start MongoDB, Redis and RabbitMQ
+### 2. Install dependencies and start the infrastructure
 
-**MongoDB** (compose file in the backend folder; user `root`, password `123456`):
-
-```bash
-cd di_pdf_backend && docker compose -p di_pdf up -d
-```
-
-**Redis** (download-URL cache):
+From the repo root:
 
 ```bash
-docker run -d --name lumin-redis -p 6379:6379 redis
+npm run setup
 ```
 
-**RabbitMQ** (email queue):
+This installs the root tools, both apps' dependencies (`npm run install:all`) and starts MongoDB, Redis, RabbitMQ and
+Elasticsearch from [`docker-compose.yml`](./docker-compose.yml), waiting until every container is healthy
+(`npm run infra:up`). MongoDB uses user `root`, password `123456`. Elasticsearch is not used by the code yet.
 
-```bash
-docker run -d --hostname lumin-rabbitmq --name lumin-rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
-```
+| Script | Does |
+|---|---|
+| `npm run infra:up` | Start the containers and wait until they are healthy |
+| `npm run infra:down` | Stop and remove the containers (data is kept) |
+| `npm run infra:reset` | Remove the containers **and** their data volumes |
+| `npm run infra:ps` / `npm run infra:logs` | Status / follow the logs |
 
 > ⚠️ Redis and RabbitMQ must run on `localhost` with their default ports: the backend does not read their address from
 > `.env` yet.
@@ -111,6 +112,7 @@ For the local setup above, typical values are:
 
 ```dotenv
 MONGODB_URI=mongodb://root:123456@localhost:27017/di_pdf?authSource=admin
+ELASTICSEARCH_NODE=http://localhost:9200
 FE_URI=http://localhost:3000
 PORT=8081
 GOOGLE_CALLBACK_URL=http://localhost:8081/api/auth/google/callback
@@ -132,21 +134,17 @@ NEXT_PUBLIC_BE_URI=http://localhost:8081/api
 NEXT_PUBLIC_SOCKET_URI=http://localhost:8081
 ```
 
-### 5. Install and run
+### 5. Run
 
-In one terminal:
-
-```bash
-cd di_pdf_backend && npm install && npm run dev
-```
-
-In another terminal:
+From the repo root, start the backend and the frontend together (logs are prefixed `[backend]` / `[viewer]`):
 
 ```bash
-cd di_pdf_viewer && npm install && npm run dev
+npm run dev
 ```
 
-`npm install` in the frontend also builds the `dsys` submodule. The PDF engine's WebAssembly ships with the build; there is no licence key.
+To run one of them alone: `npm run dev:backend` or `npm run dev:viewer`.
+
+Installing the frontend also builds the `dsys` submodule. The PDF engine's WebAssembly ships with the build; there is no licence key.
 
 Open **http://localhost:3000** and sign up — the activation email is sent from the Gmail account you configured.
 
@@ -162,6 +160,7 @@ Open **http://localhost:3000** and sign up — the activation email is sent from
 | MongoDB | `localhost:27017` |
 | Redis | `localhost:6379` |
 | RabbitMQ | `localhost:5672` (management UI: http://localhost:15672, `guest` / `guest`) |
+| Elasticsearch | http://localhost:9200 (security off, local only) |
 
 ---
 
@@ -251,9 +250,10 @@ the class can be created, the e2e test is the Nest scaffold, and the frontend ha
 | `di_pdf_viewer/dsys` is empty, or `npm install` fails building dsys | Run `git submodule update --init` from the repo root. |
 | Submodule clone fails with `Permission denied (publickey)` | Add an SSH key to GitHub, or run `git config --global url."https://github.com/".insteadOf git@github.com:` and retry. |
 | Backend exits with `PORT configuration is not set` | `di_pdf_backend/.env` is missing or has no `PORT`. |
-| Backend hangs or fails at startup with Redis / AMQP connection errors | Redis or RabbitMQ is not running on `localhost` — see step 2. |
+| Backend hangs or fails at startup with Redis / AMQP connection errors | Redis or RabbitMQ is not running on `localhost` — run `npm run infra:up`. |
 | Browser shows CORS errors | `FE_URI` in the backend `.env` must match the frontend origin exactly (e.g. `http://localhost:3000`). |
 | PDF viewer stays blank | Check the browser console: the engine needs WebAssembly and Web Workers, and `.wasm` files must be served as `application/wasm`. |
+| `infra:up` fails with `port is already allocated` | Another container or local install uses the port (27017, 6379, 5672, 15672 or 9200). Stop it, e.g. `docker stop <name>`. |
 | No activation email arrives | `MAIL_USER` / `MAIL_PASSWORD` must be a Gmail address and an app password, not the account password. |
 
 ---
