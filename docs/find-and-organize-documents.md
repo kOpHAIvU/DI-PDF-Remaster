@@ -32,7 +32,7 @@ deleting a file is permanent. This spec adds:
 - Shared folders (sharing stays per file, as today).
 - OCR of scanned PDFs (text is only extracted from PDFs that have a text layer).
 - Searching other people's files that aren't shared with you, or public-link files you never opened.
-- Full-text search inside the open viewer (`Ctrl F` is the WebViewer's own feature).
+- Find-in-document (`Ctrl F`) inside the open viewer: a separate viewer feature.
 
 ---
 
@@ -184,7 +184,7 @@ current state from Mongo, so messages can arrive twice or out of order safely.
 |---|---|
 | `uploadPdf` | `file.content` (extract text + index) |
 | `renameFile`, move, trash, restore, `setIsPublic`, add/remove user permission, star/unstar, tags | `file.upsert` (metadata only; keeps stored page text) |
-| Annotations saved (`annotations.service.ts → create`) | `file.upsert` (notes are re-read from the XFDF), debounced: at most one per file per 30 s |
+| Annotations saved (`annotations.service.ts → batch`) | `file.upsert` (notes are re-read from the `annotations` collection), debounced: at most one per file per 30 s |
 | Folder rename / move | `file.upsert` for every file under it |
 | `deleteFile` (delete forever) | `file.delete` |
 
@@ -266,8 +266,10 @@ queries keep multi-syllable words together. The ICU plugin (`analysis-icu`) is a
 
 - `pdf-parse` is already a backend dependency. Use its `pagerender` hook to get text **per page**, normalize whitespace,
   and cap each page at 20 000 characters and the document at 300 pages.
-- Annotation text comes from the stored XFDF: `contents` of free-text annotations and of notes/replies, with page number
-  and author. Parse with `cheerio` (already a dependency) in XML mode.
+- Annotation text comes from the `annotations` collection (one row per annotation since the EmbedPDF switch): rows with
+  `deletedAt: null` and a non-empty `contents` in their engine record (`data`), with their `page` and `updatedBy` as
+  author. `data` stays opaque to the rest of the API; only the indexer reads `contents` from it, in one helper next to
+  the engine's record type, so a record format change breaks one place.
 - A PDF with no text layer gets `textStatus: "empty"`; the result shows "Only the name was searched: this PDF is a scan".
 - Extraction runs in the consumer with a 10 s timeout. A failure is logged, `textStatus: "failed"`, and the file is
   still searchable by name and notes.
@@ -370,8 +372,10 @@ interface SearchResponse {
 }
 ```
 
-Clicking a text or note match opens `/file/<id>?page=<n>&q=<query>`; the viewer jumps to that page and runs the
-WebViewer's own text search for `q`, so the word is highlighted in the PDF.
+Clicking a text or note match opens `/file/<id>?page=<n>&q=<query>`. The viewer reads `page` and calls the engine
+facade's `goTo(page)` (`src/lib/pdf-engine`) once the document is loaded. Highlighting `q` in the PDF needs a new
+`find(query)` method on the facade, backed by EmbedPDF's search plugin; it ships in phase 2 with the results page,
+and until then the viewer only jumps to the page.
 
 ### When Elasticsearch is down
 
@@ -530,7 +534,7 @@ aggregated, no user ids), number of users with at least one folder, Undo rate af
 | Phase | Scope | Notes |
 |---|---|---|
 | 1 | Sidebar, Folders, Move dialog, Starred, Trash (Mongo only) | Changes `DELETE /pdf-files/:id` to Trash. Release note needed |
-| 2 | Elasticsearch: module, queue, consumer, backfill script, `/search`, `/search/suggest`, header search, results page, viewer `?page&q` | Behind `SEARCH_ENABLED`; until it's on, the header box does the Mongo name search |
+| 2 | Elasticsearch: module, queue, consumer, backfill script, `/search`, `/search/suggest`, header search, results page, viewer `?page&q`, engine `find()` | Behind `SEARCH_ENABLED`; until it's on, the header box does the Mongo name search |
 | 3 | Tags, saved searches, search inside "Shared with me" filters, ICU analyzer if needed | |
 
 Each phase updates `docs/upload-and-dashboard.md` scenarios, the README feature list and `.env.example`.
