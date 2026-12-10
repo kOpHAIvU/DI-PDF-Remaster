@@ -257,6 +257,40 @@
       "noMatch": "No annotations match",
       "noMatchHint": "Try another word, or clear the filters.",
       "clearFilters": "Clear filters"
+    },
+    "history": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "you": "You",
+      "someone": "Someone with the link",
+      "current": "Current",
+      "summary_one": "{{count}} change",
+      "summary_other": "{{count}} changes",
+      "changesLabel": "Changes in this version",
+      "change": {
+        "created": "Added {{kind}} on page {{page}}",
+        "updated": "Changed {{kind}} on page {{page}}",
+        "deleted": "Deleted {{kind}} on page {{page}}",
+        "restored": "Restored {{kind}} on page {{page}}"
+      },
+      "restoreOne": "Restore",
+      "restoredOne": "Annotation restored",
+      "loadMore": "Load more",
+      "empty": "No changes yet",
+      "emptyHint": "Each save shows up here, so you can look back at an earlier version or bring back something deleted.",
+      "loadFailed": "Couldn't load the history.",
+      "retry": "Try again",
+      "viewing": "Viewing the version from {{date}}",
+      "viewingHint": "Saved by {{name}} · read-only · outlined marks show what changed",
+      "backToCurrent": "Back to current",
+      "restoreVersion": "Restore this version",
+      "confirmTitle": "Restore the version from {{date}}?",
+      "confirmBody": "Annotations go back to how they were then, for everyone with the file open. This is saved as a new step in History, so you can undo it.",
+      "keepCurrent": "Keep current",
+      "confirmRestore": "Restore version",
+      "restored": "Version from {{date}} restored",
+      "restoreFailed": "Couldn't restore. Check your connection and try again.",
+      "previewFailed": "Couldn't open that version. Try again."
     }
   },
   "sharing": {

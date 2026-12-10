@@ -257,6 +257,40 @@
       "noMatch": "Không có chú thích phù hợp",
       "noMatchHint": "Thử từ khác hoặc xóa bộ lọc.",
       "clearFilters": "Xóa bộ lọc"
+    },
+    "history": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "you": "Bạn",
+      "someone": "Người có đường liên kết",
+      "current": "Hiện tại",
+      "summary_one": "{{count}} thay đổi",
+      "summary_other": "{{count}} thay đổi",
+      "changesLabel": "Các thay đổi trong phiên bản này",
+      "change": {
+        "created": "Đã thêm {{kind}} ở trang {{page}}",
+        "updated": "Đã sửa {{kind}} ở trang {{page}}",
+        "deleted": "Đã xóa {{kind}} ở trang {{page}}",
+        "restored": "Đã khôi phục {{kind}} ở trang {{page}}"
+      },
+      "restoreOne": "Khôi phục",
+      "restoredOne": "Đã khôi phục chú thích",
+      "loadMore": "Tải thêm",
+      "empty": "Chưa có thay đổi",
+      "emptyHint": "Mỗi lần lưu sẽ hiện ở đây, để bạn xem lại phiên bản cũ hoặc lấy lại thứ đã xóa.",
+      "loadFailed": "Không tải được lịch sử.",
+      "retry": "Thử lại",
+      "viewing": "Đang xem phiên bản lúc {{date}}",
+      "viewingHint": "Lưu bởi {{name}} · chỉ xem · viền đánh dấu những gì đã thay đổi",
+      "backToCurrent": "Về bản hiện tại",
+      "restoreVersion": "Khôi phục phiên bản này",
+      "confirmTitle": "Khôi phục phiên bản lúc {{date}}?",
+      "confirmBody": "Chú thích sẽ trở về như lúc đó, với mọi người đang mở tệp. Việc này được lưu thành một bước mới trong Lịch sử, nên bạn có thể hoàn tác.",
+      "keepCurrent": "Giữ bản hiện tại",
+      "confirmRestore": "Khôi phục phiên bản",
+      "restored": "Đã khôi phục phiên bản lúc {{date}}",
+      "restoreFailed": "Không khôi phục được. Kiểm tra kết nối rồi thử lại.",
+      "previewFailed": "Không mở được phiên bản đó. Hãy thử lại."
     }
   },
   "sharing": {

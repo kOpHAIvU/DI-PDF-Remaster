@@ -24,8 +24,11 @@ import { hasInAppHistory } from '~/utils/navigationHistory';
 
 import { ActionSheet } from './components/ActionSheet';
 import { NotePopover } from './components/NotePopover';
+import { PreviewBar } from './components/PreviewBar';
+import { PreviewOutlines } from './components/PreviewOutlines';
 import { ReviewPanel } from './components/ReviewPanel';
 import { AnnotationsTab } from './components/ReviewPanel/AnnotationsTab';
+import { HistoryTab } from './components/ReviewPanel/HistoryTab';
 import { ReviewTab } from './components/ReviewPanel/types';
 import { SelectionEditor } from './components/SelectionEditor';
 import { SignatureDialog } from './components/SignatureDialog';
@@ -38,11 +41,13 @@ import { DOWNLOAD_WARNING_MS } from './constants';
 import { useActiveTool } from './hooks/useActiveTool';
 import { useAnnotationAutosave } from './hooks/useAnnotationAutosave';
 import { useAnnotationCollab } from './hooks/useAnnotationCollab';
+import { useAnnotationHistory } from './hooks/useAnnotationHistory';
 import { useAnnotationList } from './hooks/useAnnotationList';
 import { useEditorShortcuts } from './hooks/useEditorShortcuts';
 import { useEngineSession } from './hooks/useEngineSession';
 import { useEraser } from './hooks/useEraser';
 import { useFirstPagePreview } from './hooks/useFirstPagePreview';
+import { useHistoryPreview } from './hooks/useHistoryPreview';
 import { useInitialPage } from './hooks/useInitialPage';
 import { useNoteViewer } from './hooks/useNoteViewer';
 import { useNoTextHint } from './hooks/useNoTextHint';
@@ -83,12 +88,28 @@ function PdfViewer() {
   const session = useEngineSession(engine, id, shared, initialAnnotations, () => markDirtyRef.current());
   const autosave = useAnnotationAutosave(session.saveChanges, canEdit);
   markDirtyRef.current = autosave.markDirty;
-  useAnnotationCollab(id, shared, session.sync, () => {
-    // Someone else's file went to Trash while it was open: say so and leave (spec 6.4).
-    if (isOwner(pdfData?.access)) return;
-    toast.error(t('trash.trashedByOwner'));
-    goHome();
+  const history = useAnnotationHistory(id, shared, canEdit && reviewOpen && reviewTab === 'history');
+  useAnnotationCollab(
+    id,
+    shared,
+    session.sync,
+    () => {
+      // Someone else's file went to Trash while it was open: say so and leave (spec 6.4).
+      if (isOwner(pdfData?.access)) return;
+      toast.error(t('trash.trashedByOwner'));
+      goHome();
+    },
+    history.stale,
+  );
+  const preview = useHistoryPreview({
+    engine,
+    sync: session.sync,
+    pdfId: id,
+    shared,
+    flush: autosave.save,
+    entries: history.entries,
   });
+  const previewEntry = preview.entry;
 
   const zoom = usePdfZoom(engine, viewerRef);
   const pages = usePageNavigation(engine);
@@ -142,8 +163,8 @@ function PdfViewer() {
 
   // Selecting on the page shows its row (plan 5.4).
   useEffect(() => {
-    if (session.selection.length > 0) setReviewTab('annotations');
-  }, [session.selection]);
+    if (session.selection.length > 0 && !previewEntry) setReviewTab('annotations');
+  }, [session.selection, previewEntry]);
 
   const toggleReview = useCallback(() => {
     setReviewOpen((open) => {
@@ -215,6 +236,7 @@ function PdfViewer() {
         reviewOpen={reviewOpen}
         onToggleReview={toggleReview}
         reviewButtonRef={reviewButtonRef}
+        previewing={!!previewEntry}
         account={
           isAuthenticated ? (
             <AccountMenu
@@ -261,7 +283,29 @@ function PdfViewer() {
             onGoToPage={pages.goToPage}
           />
 
-          {canEdit && engine && (
+          {engine && previewEntry && (
+            <>
+              <PreviewBar
+                entry={previewEntry}
+                savedBy={
+                  previewEntry.userId === profile?._id
+                    ? t('viewer.history.you')
+                    : (previewEntry.userName ?? t('viewer.history.someone'))
+                }
+                busy={preview.busy}
+                onBack={() => void preview.end()}
+                onRestore={() => void preview.restoreVersion()}
+              />
+              <PreviewOutlines
+                engine={engine}
+                ids={previewEntry.changes
+                  .filter((change) => change.type !== 'delete')
+                  .map((change) => change.annotationId)}
+              />
+            </>
+          )}
+
+          {canEdit && engine && !previewEntry && (
             <>
               <ToolRail
                 engine={engine}
@@ -285,7 +329,7 @@ function PdfViewer() {
           onOpenChange={setReviewOpen}
           tab={reviewTab}
           onTabChange={setReviewTab}
-          showHistory={false}
+          showHistory={canEdit}
           annotationCount={annotationList.items.length}
           annotations={
             <AnnotationsTab
@@ -300,6 +344,17 @@ function PdfViewer() {
               }}
               onDuplicate={(annotationId) => menus.actions.duplicate([annotationId])}
               onDelete={(annotationId) => menus.actions.remove([annotationId])}
+            />
+          }
+          history={
+            <HistoryTab
+              history={history}
+              previewId={previewEntry?.id ?? null}
+              busy={preview.busy}
+              meId={profile?._id ?? null}
+              liveIds={previewEntry ? preview.liveIds : new Set(annotationList.items.map((item) => item.id))}
+              onSelect={(entry) => void preview.preview(entry)}
+              onRestoreOne={(change) => void preview.restoreOne(change)}
             />
           }
         />

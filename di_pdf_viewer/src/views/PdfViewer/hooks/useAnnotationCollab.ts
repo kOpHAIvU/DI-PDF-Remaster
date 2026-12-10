@@ -19,9 +19,12 @@ export function useAnnotationCollab(
   shared: string | null,
   sync: AnnotationSync | null,
   onTrashed: () => void,
+  onHistoryChanged?: () => void,
 ) {
   const onTrashedRef = useRef(onTrashed);
   onTrashedRef.current = onTrashed;
+  const onHistoryChangedRef = useRef(onHistoryChanged);
+  onHistoryChangedRef.current = onHistoryChanged;
   // Reconnect when the login changes, so the server re-checks the role with the current token.
   const token = useAuthToken();
 
@@ -38,6 +41,9 @@ export function useAnnotationCollab(
     };
     socket.on('connect', join);
     socket.on(SOCKET_EVENTS.CHANGED, handleChanged);
+    socket.on(SOCKET_EVENTS.HISTORY_CHANGED, (event: { pdfId?: string }) => {
+      if (event?.pdfId === pdfId) onHistoryChangedRef.current?.();
+    });
     socket.on(SOCKET_EVENTS.TRASHED, (event: { pdfId?: string }) => {
       if (event?.pdfId === pdfId) onTrashedRef.current();
     });

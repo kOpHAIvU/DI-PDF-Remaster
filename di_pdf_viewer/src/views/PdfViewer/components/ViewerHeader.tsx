@@ -71,7 +71,7 @@ export function ViewerHeader({
   reviewOpen,
   onToggleReview,
   reviewButtonRef,
-  previewAction,
+  previewing = false,
 }: ViewerHeaderProps) {
   const { t } = useTranslation();
   const { sm } = useBreakpoint();
@@ -164,10 +164,9 @@ export function ViewerHeader({
           onClick={onDownload}
         />
 
-        {previewAction}
         {canShare && (
           <HeaderAction
-            variant={previewAction ? 'outline' : 'default'}
+            variant={previewing ? 'outline' : 'default'}
             icon={faArrowUpFromBracket}
             label={t('common.share')}
             compact={compact}

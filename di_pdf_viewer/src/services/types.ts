@@ -366,3 +366,36 @@ export interface SuggestResponse {
   folders: SuggestFolder[];
   degraded: boolean;
 }
+
+/** One annotation's change in a history entry (`di_pdf_backend` `HistoryChange`). */
+export interface HistoryChange {
+  revisionId: string;
+  annotationId: string;
+  type: 'create' | 'update' | 'delete' | 'restore';
+  page: number;
+  /** Engine subtype: "highlight", "ink", "text" (a note)… */
+  subtype: string | null;
+}
+
+/** One line of the History timeline: consecutive saves by one person within 10 minutes. */
+export interface HistoryEntry {
+  id: string;
+  userId: string | null;
+  userName: string | null;
+  from: string;
+  to: string;
+  counts: { created: number; updated: number; deleted: number; restored: number };
+  kinds: string[];
+  pages: number[];
+  batchIds: string[];
+  changes: HistoryChange[];
+}
+
+/** `GET /annotations/:id/history`. */
+export interface HistoryPage {
+  entries: HistoryEntry[];
+  nextCursor: string | null;
+}
+
+/** `POST /annotations/:id/history/restore`: a whole version, or one annotation. */
+export type RestoreTarget = { entryId: string } | { revisionId: string };

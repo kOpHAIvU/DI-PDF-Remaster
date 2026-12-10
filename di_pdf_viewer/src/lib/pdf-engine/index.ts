@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
  */
 export * from './types';
 export { TOOL_KEYS } from './keymap';
+export { kindOfSubtype } from './kinds';
 
 /** Client-only: the engine needs Web Workers and WebAssembly, and its code loads with the viewer route alone. */
 export const PdfEngineView = dynamic(() => import('./embedpdf/EmbedPdfView'), { ssr: false });

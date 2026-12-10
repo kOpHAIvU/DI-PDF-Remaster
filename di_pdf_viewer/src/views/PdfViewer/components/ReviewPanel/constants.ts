@@ -64,3 +64,24 @@ export const ALL_FILTER = '__all__';
 export const TAB_LIST_CLASS = 'h-10 w-full justify-start gap-4 rounded-none border-b bg-transparent p-0 px-3';
 export const TAB_TRIGGER_CLASS =
   'h-full flex-none rounded-none border-0 border-b-2 border-transparent px-0 font-normal text-muted-foreground shadow-none data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:font-semibold data-[state=active]:text-foreground data-[state=active]:shadow-none dark:data-[state=active]:bg-transparent';
+
+/** Chip tone per change type (plan 7.5: "+ highlight" in success, "− note" in destructive tints). */
+export const CHANGE_TONE = { create: 'added', restore: 'added', update: 'changed', delete: 'removed' } as const;
+
+export const CHIP_SIGN = { added: '+', removed: '−', changed: '•' } as const;
+
+export const CHIP_CLASS = {
+  added: 'bg-success/10 text-success',
+  removed: 'bg-destructive/10 text-destructive',
+  changed: 'bg-muted text-muted-foreground',
+} as const;
+
+/** "Added highlight on page 2", by change type. */
+export const CHANGE_LABEL_KEYS = {
+  create: 'viewer.history.change.created',
+  update: 'viewer.history.change.updated',
+  delete: 'viewer.history.change.deleted',
+  restore: 'viewer.history.change.restored',
+} as const;
+
+export const MS_PER_DAY = 86_400_000;

@@ -2,6 +2,7 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { ReactNode, RefObject } from 'react';
 
 import type { AnnotationInfo, PdfEngine, Point, ToolId } from '~/lib/pdf-engine';
+import type { HistoryEntry } from '~/services/types';
 
 import { FitMode, MenuItem, MenuState, SaveStatusValue } from '../types';
 
@@ -115,8 +116,8 @@ export interface ViewerHeaderProps {
   onToggleReview: () => void;
   /** Focus returns here from the Review panel's list (Esc). */
   reviewButtonRef: RefObject<HTMLButtonElement | null>;
-  /** While a History version is previewed, Restore takes Share's filled style (plan 5.4) and sits in its place. */
-  previewAction?: ReactNode;
+  /** A History version is previewed: its bar holds the one filled button, so Share drops to outline (plan 5.4). */
+  previewing?: boolean;
 }
 
 export interface SaveStatusProps {
@@ -138,4 +139,19 @@ export interface ViewerMenuProps {
   menu: MenuState;
   items: MenuItem[];
   onClose: () => void;
+}
+
+export interface PreviewBarProps {
+  entry: HistoryEntry;
+  /** "You" or the person who saved it. */
+  savedBy: string;
+  busy: boolean;
+  onBack: () => void;
+  onRestore: () => void;
+}
+
+export interface PreviewOutlinesProps {
+  engine: PdfEngine;
+  /** Annotations the previewed entry added or changed. */
+  ids: string[];
 }

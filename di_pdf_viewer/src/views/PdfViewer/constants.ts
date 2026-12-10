@@ -13,6 +13,8 @@ export const SOCKET_EVENTS = {
   JOIN: 'joinPdfRoom',
   /** Sent by the server after a saved batch (`di_pdf_backend` `ANNOTATIONS_CHANGED_EVENT`). */
   CHANGED: 'annotations:changed',
+  /** A save or restore added to the file's history (`di_pdf_backend` `HISTORY_CHANGED_EVENT`). */
+  HISTORY_CHANGED: 'history:changed',
   /** The owner moved the file to Trash (`di_pdf_backend` `FILE_TRASHED_EVENT`). */
   TRASHED: 'fileTrashed',
   /** Emitted by NestJS when a handler throws `WsException`. */
@@ -71,3 +73,6 @@ export const MARKUP_KINDS: ReadonlySet<AnnotationKind> = new Set<AnnotationKind>
   'strikeout',
   'squiggly',
 ]);
+
+/** How long the "Version restored" toast offers Undo. */
+export const RESTORE_UNDO_MS = 8000;

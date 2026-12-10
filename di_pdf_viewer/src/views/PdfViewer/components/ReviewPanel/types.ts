@@ -2,6 +2,9 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { ReactNode, RefObject } from 'react';
 
 import type { AnnotationInfo, AnnotationKind } from '~/lib/pdf-engine';
+import type { HistoryChange, HistoryEntry } from '~/services/types';
+
+import type { AnnotationHistory } from '../../hooks/useAnnotationHistory';
 
 /** How the panel's Type filter groups annotation kinds (plan 5.3). */
 export type KindGroup = 'note' | 'markup' | 'drawing' | 'shape' | 'text' | 'stamp';
@@ -94,4 +97,41 @@ export interface AnnotationListState {
   /** Other people's names, A to Z. */
   authors: string[];
   me: string | null;
+}
+
+export interface HistoryTabProps {
+  history: AnnotationHistory;
+  /** The entry being previewed, if any. */
+  previewId: string | null;
+  busy: boolean;
+  meId: string | null;
+  /** Annotations on the document now: a deleted one not among them offers Restore. */
+  liveIds: ReadonlySet<string>;
+  onSelect: (entry: HistoryEntry) => void;
+  onRestoreOne: (change: HistoryChange) => void;
+}
+
+export interface HistoryEntryItemProps {
+  entry: HistoryEntry;
+  current: boolean;
+  expanded: boolean;
+  busy: boolean;
+  meId: string | null;
+  liveIds: ReadonlySet<string>;
+  onSelect: () => void;
+  onRestoreOne: (change: HistoryChange) => void;
+}
+
+/** A timeline day: "Today", "Yesterday" or a date, with its entries. */
+export interface HistoryDay {
+  label: string;
+  entries: HistoryEntry[];
+}
+
+/** One chip under an entry: "+ Highlight", "− Note". */
+export interface ChangeChip {
+  key: string;
+  label: string;
+  tone: 'added' | 'removed' | 'changed';
+  count: number;
 }
