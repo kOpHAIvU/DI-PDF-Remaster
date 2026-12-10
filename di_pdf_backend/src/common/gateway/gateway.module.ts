@@ -14,7 +14,7 @@ import {
 import { Model, Types } from 'mongoose';
 import { Server, Socket } from 'socket.io';
 
-import { ANNOTATIONS_CHANGED_EVENT } from '@/module/annotations/annotations.constants';
+import { ANNOTATIONS_CHANGED_EVENT, HISTORY_CHANGED_EVENT } from '@/module/annotations/annotations.constants';
 import { AnnotationsChangedEvent } from '@/module/annotations/annotations.types';
 import { resolveFileAccess } from '@/module/pdf-files/file-access';
 import { PdfFile, PdfFileSchema } from '@/module/pdf-files/schemas/pdf-file.schema';
@@ -85,6 +85,11 @@ export class PdfCollabGateway implements OnGatewayConnection, OnGatewayDisconnec
   emitAnnotationsChanged(event: AnnotationsChangedEvent) {
     const room = this.server.to(event.pdfId);
     (event.by ? room.except(event.by) : room).emit(ANNOTATIONS_CHANGED_EVENT, event);
+  }
+
+  /** Tells a file's room its annotation history grew (a save or a restore), so an open History tab reloads. */
+  emitHistoryChanged(pdfId: string) {
+    this.server?.to(pdfId).emit(HISTORY_CHANGED_EVENT, { pdfId });
   }
 
   /** Tells everyone who has the file open that its owner moved it to Trash, instead of a silent 404 on their next save. */

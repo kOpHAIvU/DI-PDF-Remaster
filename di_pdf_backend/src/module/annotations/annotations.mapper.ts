@@ -1,3 +1,4 @@
+import { RevisionRecord } from './annotation-history.types';
 import { StoredAnnotation } from './annotations.types';
 import { Annotation } from './schemas/annotation.schema';
 
@@ -22,3 +23,26 @@ export const noteText = (data: unknown): string | null => {
   const text = contents.trim();
   return text ? text : null;
 };
+
+/** The engine subtype of a record ("highlight", "ink"…), for the history timeline; null when it has none. */
+export const annotationSubtype = (data: unknown): string | null => {
+  const subtype = (data as { subtype?: unknown } | null)?.subtype;
+  return typeof subtype === 'string' ? subtype : null;
+};
+
+/** A history revision as a row the viewer can show. */
+export const revisionToStored = (revision: RevisionRecord): StoredAnnotation => ({
+  id: revision.annotationId,
+  page: revision.page,
+  data: revision.data,
+  resources: revision.resources ?? {},
+  version: revision.version,
+  order: revision.order,
+});
+
+/** Whether two rows draw the same annotation (versions aside): a restore leaves such a row alone. */
+export const sameContent = (a: StoredAnnotation, b: StoredAnnotation) =>
+  a.page === b.page &&
+  a.order === b.order &&
+  JSON.stringify(a.data) === JSON.stringify(b.data) &&
+  JSON.stringify(a.resources) === JSON.stringify(b.resources);
