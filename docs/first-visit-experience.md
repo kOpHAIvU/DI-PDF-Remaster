@@ -6,7 +6,7 @@ sign-in), and Recent for someone coming back. The look, components and copy are 
 
 | | |
 |---|---|
-| **Status** | Proposed. Nothing built yet |
+| **Status** | Phase 1 (R1–R6) built. Phases 2 and 3 proposed |
 | **Wireframe** | "First visit: guest home and recent page wireframe" design canvas (claude.ai artifact `P94HZtYj3PQWVi84B7vhcX`, owner's account), artboards 1–3 |
 | **Replaces** | `components/GuestDashboard` (A1 of [upload-and-dashboard.md](./upload-and-dashboard.md)) and `components/DocsEmpty` on Recent |
 | **Builds on** | [find-and-organize-documents.md](./find-and-organize-documents.md) (sidebar, folders, Starred, Trash, search), [recent-documents-redesign.md](./recent-documents-redesign.md) (cards), the sign-in preview (`components/AuthPreview`) |
@@ -172,6 +172,14 @@ where a baseline exists:
 | 1 | R1–R6: guest home, checklist (client-side progress first, from what the API already returns: files, folders), drop zone | None |
 | 2 | R7–R11: sample document, Continue card, Starred list, tips, analytics, server-stored checklist | Section 7 rows marked **New** |
 | 3 | R12–R14: notes since last visit, live presence on cards, guest upload | Recent item count, socket presence on the Dashboard |
+
+### Phase 1 as built
+
+- **Guest home** (`src/components/GuestHome`) replaces `GuestDashboard` at `/` and on every library route a signed-out visitor opens. The demo is hidden below the `sm` breakpoint, where the 416 px sample page does not fit.
+- **Shared-link field** accepts a full link on this site or a bare `/file/<id>` path, keeps only the `shared` token and refuses anything else (`src/utils/sharedLink.ts`).
+- **Checklist progress** is read from data the app already has: files owned (step 1), folders (3), recent searches (4) and an owned file whose sharing is not private (5). Step 2 is saved in `localStorage` (`di-pdf:onboarding:<userId>`) when an annotation autosave succeeds. Hide is also saved there, so both are per browser until the server-stored checklist in phase 2.
+- Step 2's action opens the latest file and step 5's opens the share dialog for the latest file you own; with no such file, the step has no button. Step 4 opens the search palette, whose open state now lives in `LibraryContext`.
+- Someone who already did every step never sees the card; it shows the "all set" line only to someone who finishes the last step while it is on screen.
 
 ## 11. Open questions
 
