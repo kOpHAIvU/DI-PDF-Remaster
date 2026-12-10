@@ -1,10 +1,21 @@
 # Find and organize documents (implementation spec)
 
-Status: **proposed**. Nothing here is built yet. It extends the Dashboard described in
+Status: **built** for phases 1 and 2 (folders, Move, Starred, Trash; Elasticsearch search). Phase 3 (tags) is not
+built. Where the code differs from this spec:
+
+- On the search page, the "Search in" and Owner filters are applied as `post_filter`, so the tab and owner counts don't
+  change when you pick one.
+- Paging uses `search_after` without a point-in-time, so a file indexed between pages can shift the order slightly.
+- With `SEARCH_ENABLED` off, `/search` still answers (file names only, from MongoDB) with `degraded: true`.
+- `?page=` opens the viewer on that page and `?q=` highlights every match (EmbedPDF's search plugin), revealing the
+  one on that page; Esc clears the highlights.
+- `GET /library/counts` (not in the first draft) feeds the sidebar badges.
+
+It extends the Dashboard described in
 [upload-and-dashboard.md](./upload-and-dashboard.md) and [recent-documents-redesign.md](./recent-documents-redesign.md).
 
 Wireframe: the "Find and organize documents" design canvas
-(<https://claude.ai/artifact/AisHPzjfEkZx5HqM6ku4j6>), artboards 1–6: My files, search suggestions, search results,
+(<https://claude.ai/artifact/AisHPzjfEkZx5HqM6ku4j6>), artboards 1–6: My documents, search suggestions, search results,
 Trash, Move dialog, phone.
 
 Design spec (components, tokens, every state and string): [design/find-and-organize-design-spec.md](./design/find-and-organize-design-spec.md).
@@ -16,8 +27,8 @@ deleting a file is permanent. This spec adds:
 
 | Feature | What the user gets |
 |---|---|
-| **Sidebar** | Recent · My files · Shared with me · Starred · Trash, plus the folder tree and the storage bar |
-| **Folders** | Create, rename, nest (5 levels), move files and folders, breadcrumbs |
+| **Sidebar** | Recent · My documents · Shared with me · Starred · Trash, plus the folder tree and the storage bar |
+| **Folders** | Create, rename, nest (2 levels: a folder and its sub-folders), move files and folders, breadcrumbs |
 | **Starred** | One click to pin a file; a Starred page |
 | **Trash** | Deleting moves to Trash for 30 days; restore or delete forever; Undo toast |
 | **Search** (Elasticsearch) | One box (`Ctrl K`) that searches **file names, text inside PDFs and annotation notes**, with suggestions while typing, highlighted snippets with page numbers, filters, typo tolerance and accent-insensitive Vietnamese |
@@ -46,7 +57,7 @@ bar, artboard 6).
 | Item | Route | Shows |
 |---|---|---|
 | Recent | `/` | Today's Recent grid/list, unchanged |
-| My files | `/files`, `/files/<folderId>` | Folders, then files I own in that folder |
+| My documents | `/files`, `/files/<folderId>` | Folders, then files I own in that folder |
 | Shared with me | `/shared` | Files where I'm in `sharedWith` |
 | Starred | `/starred` | Files I starred, any owner |
 | Trash | `/trash` | My trashed files and folders |
@@ -69,7 +80,7 @@ page. The actions menu gains **Move to…**, **Star / Unstar** and **Move to Tra
 class Folder {
   name: string;                  // 1–100 chars, trimmed, no "/"
   ownerId: ObjectId;             // ref User
-  parentId: ObjectId | null;     // null = "My files" root
+  parentId: ObjectId | null;     // null = "My documents" root
   ancestors: ObjectId[];         // root → parent, for breadcrumbs and "everything inside"
   trashedAt: Date | null;
   trashedWith: ObjectId | null;  // the folder whose trashing took this one along (see Trash)
@@ -84,7 +95,8 @@ class Folder {
 
 - Folders belong to one owner. Only the owner's own files go in them. A file shared with me appears in **Shared with
   me**, never inside my folders.
-- Max depth 5; max 500 folders per user. Names are unique among siblings (case-insensitive); on a clash the API returns
+- Max depth 2 (a top-level folder and one level of sub-folders; a sub-folder can't hold folders, only files); a move
+  that would put any folder, counting what is inside it, past depth 2 returns `400 FOLDER_TOO_DEEP`. Max 500 folders per user. Names are unique among siblings (case-insensitive); on a clash the API returns
   `409 FOLDER_NAME_TAKEN` and the UI suggests "Invoices (2)".
 - Moving a folder into itself or one of its descendants returns `400 FOLDER_CYCLE`.
 - Moving a folder rewrites `ancestors` for it and all its descendants in one `bulkWrite`, and re-indexes the files
@@ -121,7 +133,7 @@ owner" instead of a silent 404 on their next save.
 
 ---
 
-## 5. Lists: My files, Shared with me, Starred
+## 5. Lists: My documents, Shared with me, Starred
 
 These are plain Mongo queries (no Elasticsearch), paginated like Recent (`page`, `limit=12`), and return the same
 `RecentDocumentItem` shape plus `folderId` and `starred`, so the existing grid/list components render them.
@@ -423,7 +435,7 @@ All routes need a signed-in user. File routes use the existing `FileAccessGuard`
 | POST | `/folders` | user | `{ name, parentId }` |
 | GET | `/folders/tree` | user | All my folders (id, name, parentId) for the sidebar and the Move dialog |
 | GET | `/folders/:id/contents` | folder owner | Sub-folders + files, paginated (`root` for the top level) |
-| PATCH | `/folders/:id` | folder owner | Rename and/or move: `{ name?, parentId? }` |
+| PATCH | `/folders/:id` | folder owner | Rename, recolour and/or move: `{ name?, color?, parentId? }` (`color`: default, teal, amber, rose, grey) |
 | DELETE | `/folders/:id` | folder owner | Move to Trash with its contents |
 | PATCH | `/pdf-files/move` | owner of each | `{ fileIds, folderIds, targetFolderId }`, all or nothing |
 | PUT / DELETE | `/pdf-files/:id/star` | read | Star / unstar |
@@ -433,6 +445,7 @@ All routes need a signed-in user. File routes use the existing `FileAccessGuard`
 | POST | `/trash/restore` | owner | `{ fileIds, folderIds }` |
 | DELETE | `/trash/items` | owner | Delete forever: `{ fileIds, folderIds }` |
 | DELETE | `/trash` | user | Empty trash |
+| GET | `/library/counts` | user | Sidebar badges `{ myFiles, shared, starred, trash }`, each counted with its page's rule (Starred: files you can still open; Trash: top-level items) |
 
 Rate limits: `/search` 30/min/user, `/search/suggest` 120/min/user (Redis counter, `429` with `Retry-After`).
 
@@ -446,7 +459,7 @@ Rate limits: `/search` 30/min/user, `/search/suggest` 120/min/user (Redis counte
 src/
   layout/DashBoardLayout/          + AppSidebar (dsys Sidebar), header search
   components/GlobalSearch/         Command palette: input, suggestion groups, recent searches
-  views/Files/                     My files + folder pages (reuses DashBoard/components)
+  views/Files/                     My documents + folder pages (reuses DashBoard/components)
   views/Shared/  views/Starred/  views/Trash/  views/Search/
   views/DashBoard/components/      + MoveDialog, FolderCard, NewFolderDialog, Highlighted (renders <mark> safely)
   services/folderService.ts  searchService.ts  trashService.ts   (+ types/constants files)
@@ -469,7 +482,7 @@ component is needed; if a tree view is wanted later it belongs in dsys (`add-com
 | `search.didYouMean` | Did you mean {{term}}? | Có phải bạn muốn tìm {{term}}? |
 | `search.degraded` | Only file names were searched. Full-text search is temporarily unavailable. | Chỉ tìm theo tên tệp. Tìm kiếm toàn văn tạm thời không khả dụng. |
 | `search.scanned` | Only the name was searched: this PDF is a scan | Chỉ tìm theo tên: PDF này là bản quét |
-| `nav.myFiles` | My files | Tệp của tôi |
+| `nav.myFiles` | My documents | Tài liệu của tôi |
 | `nav.sharedWithMe` | Shared with me | Được chia sẻ với tôi |
 | `nav.starred` | Starred | Có gắn sao |
 | `nav.trash` | Trash | Thùng rác |
@@ -490,7 +503,7 @@ All strings go through `t()` in both translation files (`i18n` skill).
 | S1 | Type 1 character | No request; palette shows recent searches |
 | S2 | Type "budg" | Within ~250 ms: files and folders whose names start with it, highlighted (artboard 2) |
 | S3 | Press Enter | `/search?q=budg`: results with name, text and note matches (artboard 3) |
-| S4 | Word only inside page 3 of a PDF | Result shows "Page 3" badge + snippet; click opens the viewer on page 3 with the word highlighted |
+| S4 | Word only inside page 3 of a PDF | Result shows "Page 3" badge + snippet; click opens the viewer on page 3 with the word highlighted (every match in the file is highlighted; Esc clears them) |
 | S5 | "ngan sach" | Matches "Ngân sách 2027.pdf" and Vietnamese text inside PDFs |
 | S6 | Typo "budgte" | Fuzzy matches if any; otherwise empty state with "Did you mean budget?" |
 | S7 | Owner makes a file private while I'm on the results page | Next request no longer returns it; opening a stale result shows NoPermission, as today |
@@ -499,7 +512,7 @@ All strings go through `t()` in both translation files (`i18n` skill).
 | S10 | Elasticsearch down | Name-only results with the degraded `Alert` |
 | S11 | Move a folder into its own child | Disabled in the Move dialog; API `400 FOLDER_CYCLE` |
 | S12 | Trash a folder with 6 files, then restore | All 6 come back inside it |
-| S13 | Restore a file whose folder was deleted forever | Comes back to My files root; toast says where |
+| S13 | Restore a file whose folder was deleted forever | Comes back to My documents root; toast says where |
 | S14 | Trash a file someone has open | They see "This file was moved to Trash by its owner" |
 | S15 | Star a file, then lose access | Star removed; it leaves Starred |
 | S16 | Storage | Trashed files still count until deleted forever; the Trash page says so |
@@ -554,9 +567,18 @@ Each phase updates `docs/upload-and-dashboard.md` scenarios, the README feature 
 
 ## 14. Open questions
 
-1. Should Recent stay the home page, or should My files be? (Proposal: keep Recent as home.)
-2. Should people with **Edit** access be able to put a shared file into *their own* folders (a per-user shortcut)?
-   Not in v1.
-3. Is 30 days right for Trash, and should trashed files stop counting toward the 5 MB quota?
-4. Hosting: self-managed Elasticsearch in Docker, or a managed service (Elastic Cloud / OpenSearch Service)? The code
-   works with either; OpenSearch would need its own client package.
+Resolved:
+
+1. ~~Should Recent stay the home page?~~ Yes: `/` is Recent; My documents is one click away in the sidebar.
+2. ~~Edit users putting shared files into their own folders?~~ Not in v1 (non-goal); Starred covers "keep it handy".
+
+Open (blocking means it must be answered before release):
+
+3. **Product, non-blocking.** Is 30 days right for Trash, and should trashed files stop counting toward the 5 MB
+   quota? Today they count, and the Trash notice says so.
+4. **Engineering + ops, blocking for production.** Self-managed Elasticsearch in Docker, or a managed service
+   (Elastic Cloud / OpenSearch Service)? The code works with either; OpenSearch would need its own client package.
+5. **Product + data, non-blocking.** Section 11's product metrics (search use, search → open, zero-result rate,
+   folder adoption, Undo rate) have no targets and nothing records them yet: the app has no analytics. Decide the
+   tool and the targets (e.g. "30% of Dashboard sessions use search within a month") before judging the launch.
+
