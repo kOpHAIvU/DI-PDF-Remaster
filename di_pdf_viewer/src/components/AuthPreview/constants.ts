@@ -33,3 +33,6 @@ export const PREVIEW_TERM: PreviewSection = {
     '5.2 Either party may end it with 30 days written notice to the other party.',
   ],
 };
+
+/** Name signed on the page when the guest home's demo shows the Sign tool. */
+export const PREVIEW_SIGNER = 'Minh Tran';

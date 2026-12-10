@@ -71,6 +71,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const [foldersKey, setFoldersKey] = useState(0);
   const [currentFolderId, setCurrentFolderId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [version, setVersion] = useState(0);
   const [counts, setCounts] = useState<LibraryCounts | null>(null);
   const [countsKey, setCountsKey] = useState(0);
@@ -352,6 +353,8 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       setCurrentFolderId,
       searchQuery,
       setSearchQuery,
+      searchOpen,
+      setSearchOpen,
       counts,
       version,
       notifyChanged,
@@ -376,6 +379,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       foldersLoaded,
       currentFolderId,
       searchQuery,
+      searchOpen,
       counts,
       version,
       notifyChanged,

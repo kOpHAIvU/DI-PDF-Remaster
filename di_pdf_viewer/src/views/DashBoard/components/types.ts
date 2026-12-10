@@ -10,6 +10,7 @@ import {
   RecentSharing,
   SortOrder,
 } from '~/services/types';
+import { OnboardingStep } from '~/utils/onboarding';
 
 export type DocumentView = 'grid' | 'list';
 
@@ -183,4 +184,23 @@ export interface FolderListRowProps {
   folder: FolderNode;
   isDropTarget: boolean;
   onDropTargetChange: (folderId: string | null) => void;
+}
+
+/** One row of the "Get set up" checklist; `onAction` is left out when the step has nothing to start from yet. */
+export interface ChecklistStep {
+  id: OnboardingStep;
+  done: boolean;
+  onAction?: () => void;
+}
+
+export interface SetupChecklistProps {
+  steps: ChecklistStep[];
+  doneCount: number;
+  allDone: boolean;
+  onHide: () => void;
+}
+
+export interface RecentEmptyProps {
+  onUpload: () => void;
+  onImport: () => void;
 }
