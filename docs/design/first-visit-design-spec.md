@@ -83,7 +83,7 @@ sections 64 px (`py-16`), 40 px below the hero.
 | Tool | Shown on the page | Hint (en) |
 |---|---|---|
 | Highlight | Clause 4.2 highlighted | Highlight text, then underline, strike out or squiggle it. |
-| Note | Clause 4.2 highlighted + Le Vu's comment ("Can we make this 30 days?") | Notes show up for everyone on the file as they are added. |
+| Note | Clause 4.2 highlighted + Vu Le's comment ("Can we make this 30 days?") | Notes show up for everyone on the file as they are added. |
 | Draw | Red ellipse around clause 4.3 | Shapes, arrows and freehand pen, with undo. |
 | Sign | "Minh Tran" signature on the signature line | Draw, type or upload a signature, or add an Approved stamp. |
 

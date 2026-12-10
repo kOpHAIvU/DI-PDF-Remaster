@@ -3,7 +3,7 @@ export type PreviewTool = 'highlight' | 'note' | 'draw' | 'sign';
 
 export interface AuthPreviewProps {
   className?: string;
-  /** Default `note`: the highlight with Le Vu's comment. */
+  /** Default `note`: the highlight with Vu Le's comment. */
   tool?: PreviewTool;
   /**
    * `panel` (default, sign-in page): from 1440 px the comment card moves beside the page. `card` (guest home demo):

@@ -40,7 +40,7 @@ export const SHOWCASE_QUERY = 'payment due';
 
 export const SHOWCASE_FILES: ShowcaseFile[] = [
   { name: `${MARK_OPEN}Payment${MARK_CLOSE} schedule 2027.pdf`, location: { kind: 'mine', folder: 'Finance' } },
-  { name: 'Service agreement Q3.pdf', location: { kind: 'shared', owner: 'Le Vu' }, page: 2 },
+  { name: 'Service agreement Q3.pdf', location: { kind: 'shared', owner: 'Vu Le' }, page: 2 },
 ];
 
 export const SHOWCASE_SNIPPET = `4.2 ${MARK_OPEN}Payment${MARK_CLOSE} is ${MARK_OPEN}due${MARK_CLOSE} within 15 days of the invoice date.`;
