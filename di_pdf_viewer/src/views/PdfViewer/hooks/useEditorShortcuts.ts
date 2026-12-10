@@ -14,6 +14,7 @@ export function useEditorShortcuts({
   actions,
   onSave,
   onShowShortcuts,
+  onToggleReview,
 }: {
   engine: PdfEngine | null;
   canEdit: boolean;
@@ -21,6 +22,7 @@ export function useEditorShortcuts({
   actions: AnnotationActions;
   onSave: () => void;
   onShowShortcuts: () => void;
+  onToggleReview: () => void;
 }) {
   const editor = canEdit ? engine : null;
   const ids = selection.map((item) => item.id);
@@ -28,6 +30,7 @@ export function useEditorShortcuts({
   useViewerShortcuts({
     onSave: canEdit ? onSave : undefined,
     onShowShortcuts,
+    onToggleReview,
     onTool: editor ? (tool) => editor.setTool(tool) : undefined,
     onUndo: editor ? () => editor.undo() : undefined,
     onRedo: editor ? () => editor.redo() : undefined,

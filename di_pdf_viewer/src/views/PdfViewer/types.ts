@@ -33,6 +33,8 @@ export interface ViewerShortcutHandlers {
   onRedo?: () => void;
   /** Delete / Backspace: removes the selection (spec 10). */
   onDelete?: () => void;
+  /** C: opens or closes the Review panel (plan 5.4). Everyone. */
+  onToggleReview?: () => void;
   /** Esc: clears the selection, then goes back to Select. */
   onEscape?: () => void;
   /** Ctrl / ⌘ D, C, V (spec 7.2, 7.3). Each answers whether it handled the key; if not, the browser's own runs. */

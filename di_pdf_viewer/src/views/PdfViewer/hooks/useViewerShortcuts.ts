@@ -15,7 +15,8 @@ export function useViewerShortcuts(handlers: ViewerShortcutHandlers) {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      const { onSave, onShowShortcuts, onTool, onUndo, onRedo, onDelete, onEscape } = handlersRef.current;
+      const { onSave, onShowShortcuts, onTool, onUndo, onRedo, onDelete, onEscape, onToggleReview } =
+        handlersRef.current;
       const clipboardKeys = {
         d: handlersRef.current.onDuplicate,
         c: handlersRef.current.onCopy,
@@ -48,6 +49,8 @@ export function useViewerShortcuts(handlers: ViewerShortcutHandlers) {
         onDelete();
       } else if (onEscape && event.key === 'Escape') {
         onEscape();
+      } else if (onToggleReview && key === 'c' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        onToggleReview();
       } else if (onTool && !event.ctrlKey && !event.metaKey && !event.altKey && key in TOOL_KEYS) {
         onTool(TOOL_KEYS[key] as ToolId);
       }

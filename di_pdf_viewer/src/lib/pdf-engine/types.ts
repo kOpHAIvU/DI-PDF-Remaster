@@ -193,8 +193,8 @@ export interface PdfEngine {
   get(id: string): AnnotationInfo | null;
   /** Every annotation, sorted by page, then top to bottom, then left to right. */
   list(): AnnotationInfo[];
-  /** Goes to the annotation's page, centres it and selects it. Works read-only too. */
-  focus(id: string): void;
+  /** Goes to the annotation's page and centres it; selects it unless `select` is false. Works read-only too. */
+  focus(id: string, options?: { select?: boolean }): void;
   /** The document text under a text markup (highlight, underline, strikeout, squiggly); '' when there is none. */
   getTextOf(id: string): Promise<string>;
   /** Whether a page (1-based) has selectable text. Cached per page. */

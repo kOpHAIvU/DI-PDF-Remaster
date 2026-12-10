@@ -490,7 +490,7 @@ export function createEngine({
         .filter((item) => item.nm && KIND_BY_SUBTYPE[item.subtype])
         .map(toInfo)
         .sort((a, b) => a.page - b.page || (a.rect?.y ?? 0) - (b.rect?.y ?? 0) || (a.rect?.x ?? 0) - (b.rect?.x ?? 0)),
-    focus: (id: string) => {
+    focus: (id: string, options?: { select?: boolean }) => {
       const item = findById(id);
       if (!item) return;
       stage.reveal(
@@ -502,7 +502,7 @@ export function createEngine({
           ...(item.rect ? { rect: item.rect } : {}),
         } as never,
       );
-      annotation.selection.select([item.ref] as never);
+      if (options?.select !== false) annotation.selection.select([item.ref] as never);
     },
     getTextOf: async (id: string) => {
       const item = findById(id);

@@ -111,6 +111,12 @@ export interface ViewerHeaderProps {
   account: ReactNode;
   /** Signed in: the viewer sits in the library shell, and the header gets the sidebar toggle. */
   withSidebar?: boolean;
+  reviewOpen: boolean;
+  onToggleReview: () => void;
+  /** Focus returns here from the Review panel's list (Esc). */
+  reviewButtonRef: RefObject<HTMLButtonElement | null>;
+  /** While a History version is previewed, Restore takes Share's filled style (plan 5.4) and sits in its place. */
+  previewAction?: ReactNode;
 }
 
 export interface SaveStatusProps {

@@ -214,7 +214,50 @@
       "hintNote": "Nhấp vào vị trí đặt ghi chú",
       "hintPick": "Chọn một mục trong bảng"
     },
-    "redo": "Làm lại"
+    "redo": "Làm lại",
+    "review": {
+      "title": "Xem lại",
+      "description": "Mọi chú thích trên tệp này và lịch sử của chúng.",
+      "close": "Đóng bảng Xem lại",
+      "toggle": "Chú thích và lịch sử",
+      "annotations": "Chú thích",
+      "history": "Lịch sử"
+    },
+    "annotationsPanel": {
+      "search": "Tìm kiếm",
+      "filter": "Lọc",
+      "filtersOn_one": "Đang bật {{count}} bộ lọc",
+      "filtersOn_other": "Đang bật {{count}} bộ lọc",
+      "filterType": "Loại",
+      "filterAuthor": "Người tạo",
+      "allTypes": "Tất cả loại",
+      "everyone": "Mọi người",
+      "you": "Bạn",
+      "kinds": {
+        "markup": "Tô sáng và gạch chân",
+        "note": "Ghi chú",
+        "shape": "Hình",
+        "drawing": "Nét vẽ",
+        "text": "Hộp văn bản",
+        "stamp": "Con dấu và chữ ký"
+      },
+      "kindNames": {
+        "ink": "Nét vẽ",
+        "image": "Con dấu",
+        "other": "Chú thích"
+      },
+      "page": "Trang {{page}}",
+      "new": "Mới",
+      "actions": "Thao tác cho {{name}}",
+      "shown_one": "Đang hiện {{count}} chú thích",
+      "shown_other": "Đang hiện {{count}} chú thích",
+      "empty": "Chưa có chú thích",
+      "emptyEditor": "Dùng các công cụ bên trái để tô sáng văn bản, vẽ hoặc thêm ghi chú. Mọi thứ bạn thêm sẽ hiện ở đây.",
+      "emptyViewer": "Khi có người thêm tô sáng hoặc ghi chú, chúng sẽ hiện ở đây.",
+      "noMatch": "Không có chú thích phù hợp",
+      "noMatchHint": "Thử từ khác hoặc xóa bộ lọc.",
+      "clearFilters": "Xóa bộ lọc"
+    }
   },
   "sharing": {
     "title": "Chia sẻ “{{name}}”",
@@ -498,7 +541,8 @@
       "delete": "Xóa",
       "duplicate": "Nhân bản",
       "copy": "Sao chép",
-      "paste": "Dán"
+      "paste": "Dán",
+      "review": "Mở hoặc đóng bảng Xem lại"
     }
   },
   "signature": {

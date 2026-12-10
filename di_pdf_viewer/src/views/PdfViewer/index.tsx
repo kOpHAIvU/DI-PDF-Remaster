@@ -13,16 +13,20 @@ import { THEMES } from '~/constants/theme';
 import { useAuth } from '~/contexts/AuthContext';
 import { useTheme } from '~/contexts/ThemeContext';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
+import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
 import { useUserInfo } from '~/hooks/useUserInfo';
 import NotFoundLayout from '~/layout/NotFoundLayout';
-import { PdfEngine, PdfEngineView } from '~/lib/pdf-engine';
+import { AnnotationInfo, PdfEngine, PdfEngineView } from '~/lib/pdf-engine';
 import { canEditDocument, isOwner } from '~/utils/access';
 import { downloadBlob } from '~/utils/file';
 import { hasInAppHistory } from '~/utils/navigationHistory';
 
 import { ActionSheet } from './components/ActionSheet';
 import { NotePopover } from './components/NotePopover';
+import { ReviewPanel } from './components/ReviewPanel';
+import { AnnotationsTab } from './components/ReviewPanel/AnnotationsTab';
+import { ReviewTab } from './components/ReviewPanel/types';
 import { SelectionEditor } from './components/SelectionEditor';
 import { SignatureDialog } from './components/SignatureDialog';
 import { ToolRail } from './components/ToolRail';
@@ -34,6 +38,7 @@ import { DOWNLOAD_WARNING_MS } from './constants';
 import { useActiveTool } from './hooks/useActiveTool';
 import { useAnnotationAutosave } from './hooks/useAnnotationAutosave';
 import { useAnnotationCollab } from './hooks/useAnnotationCollab';
+import { useAnnotationList } from './hooks/useAnnotationList';
 import { useEditorShortcuts } from './hooks/useEditorShortcuts';
 import { useEngineSession } from './hooks/useEngineSession';
 import { useEraser } from './hooks/useEraser';
@@ -63,6 +68,10 @@ function PdfViewer() {
   const [engine, setEngine] = useState<PdfEngine | null>(null);
   const [permissionPopup, setPermissionPopup] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewTab, setReviewTab] = useState<ReviewTab>('annotations');
+  const reviewButtonRef = useRef<HTMLButtonElement>(null);
+  const { md } = useBreakpoint();
 
   const { status, pdfData, file, initialAnnotations, refreshMetadata } = usePdfDocument(id, shared);
   const canEdit = canEditDocument(pdfData?.access);
@@ -129,6 +138,36 @@ function PdfViewer() {
     onAddSignature: (page, point) => signing.addAt({ page, point }),
   });
   const editingNote = menus.editing?.kind === 'note' ? menus.editing : null;
+  const annotationList = useAnnotationList(engine, profile?.fullName ?? null, reviewOpen);
+
+  // Selecting on the page shows its row (plan 5.4).
+  useEffect(() => {
+    if (session.selection.length > 0) setReviewTab('annotations');
+  }, [session.selection]);
+
+  const toggleReview = useCallback(() => {
+    setReviewOpen((open) => {
+      // On phones the drawer is a floating surface: it closes the others (principle 2).
+      if (!open && !md) menus.closeMenu();
+      return !open;
+    });
+  }, [md, menus]);
+
+  /** A row was chosen: go to it on the page and select it; a note opens its popover. */
+  const openAnnotation = (item: AnnotationInfo) => {
+    if (!engine) return;
+    engine.focus(item.id, { select: false });
+    if (item.kind === 'note') {
+      if (canEdit) menus.editor.open(item.id);
+      else {
+        engine.select([item.id]);
+        viewedNote.open(item);
+      }
+    } else if (canEdit) menus.editor.selectQuietly(item.id);
+    else engine.select([item.id]);
+    // The phone drawer covers the page: get out of the way.
+    if (!md) setReviewOpen(false);
+  };
   const floatingOpen = !!menus.menu || !!menus.editing || !!viewedNote.note || permissionPopup;
 
   useEditorShortcuts({
@@ -138,6 +177,7 @@ function PdfViewer() {
     actions: menus.actions,
     onSave: saveNow,
     onShowShortcuts: () => setShortcutsOpen(true),
+    onToggleReview: toggleReview,
   });
 
   // Back in history when the previous page is in this app; a file opened from a link goes to the dashboard.
@@ -172,6 +212,9 @@ function PdfViewer() {
         onSave={saveNow}
         onDownload={handleDownload}
         onShare={() => setPermissionPopup(true)}
+        reviewOpen={reviewOpen}
+        onToggleReview={toggleReview}
+        reviewButtonRef={reviewButtonRef}
         account={
           isAuthenticated ? (
             <AccountMenu
@@ -187,54 +230,80 @@ function PdfViewer() {
         }
       />
 
-      <main className="relative min-h-0 flex-1 bg-muted">
-        <div ref={viewerRef} className="absolute inset-0">
-          <PdfEngineView
-            className="size-full"
-            file={file.blob}
-            readOnly={!canEdit}
-            author={profile?.fullName ?? null}
-            dark={resolvedTheme === THEMES.DARK}
-            onReady={setEngine}
-            onError={(error) => console.error('Opening the PDF failed:', error)}
-          />
-        </div>
-        {!session.loaded && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <Loading />
-          </div>
-        )}
-
-        <ViewerControls
-          zoomLevel={zoom.zoomLevel}
-          fitMode={zoom.fitMode}
-          onZoomChange={zoom.setZoom}
-          onFitModeChange={zoom.setFitMode}
-          onZoomIn={zoom.zoomIn}
-          onZoomOut={zoom.zoomOut}
-          currentPage={pages.currentPage}
-          totalPages={pages.totalPages}
-          onGoToPage={pages.goToPage}
-        />
-
-        {canEdit && engine && (
-          <>
-            <ToolRail
-              engine={engine}
-              signatures={signing.signatures}
-              authorName={profile?.fullName ?? ''}
-              suppressed={floatingOpen}
-              onPanelOpen={() => {
-                menus.closeMenu();
-                engine.clearSelection();
-              }}
-              onAddSignature={signing.openDialog}
-              onRemoveSignature={signing.remove}
+      <div className="flex min-h-0 flex-1">
+        <main className="relative min-h-0 min-w-0 flex-1 bg-muted">
+          <div ref={viewerRef} className="absolute inset-0">
+            <PdfEngineView
+              className="size-full"
+              file={file.blob}
+              readOnly={!canEdit}
+              author={profile?.fullName ?? null}
+              dark={resolvedTheme === THEMES.DARK}
+              onReady={setEngine}
+              onError={(error) => console.error('Opening the PDF failed:', error)}
             />
-            <ToolStatusPill tool={activeTool.tool} placing={activeTool.placing} noText={noText} />
-          </>
-        )}
-      </main>
+          </div>
+          {!session.loaded && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <Loading />
+            </div>
+          )}
+
+          <ViewerControls
+            zoomLevel={zoom.zoomLevel}
+            fitMode={zoom.fitMode}
+            onZoomChange={zoom.setZoom}
+            onFitModeChange={zoom.setFitMode}
+            onZoomIn={zoom.zoomIn}
+            onZoomOut={zoom.zoomOut}
+            currentPage={pages.currentPage}
+            totalPages={pages.totalPages}
+            onGoToPage={pages.goToPage}
+          />
+
+          {canEdit && engine && (
+            <>
+              <ToolRail
+                engine={engine}
+                signatures={signing.signatures}
+                authorName={profile?.fullName ?? ''}
+                suppressed={floatingOpen}
+                onPanelOpen={() => {
+                  menus.closeMenu();
+                  engine.clearSelection();
+                }}
+                onAddSignature={signing.openDialog}
+                onRemoveSignature={signing.remove}
+              />
+              <ToolStatusPill tool={activeTool.tool} placing={activeTool.placing} noText={noText} />
+            </>
+          )}
+        </main>
+
+        <ReviewPanel
+          open={reviewOpen}
+          onOpenChange={setReviewOpen}
+          tab={reviewTab}
+          onTabChange={setReviewTab}
+          showHistory={false}
+          annotationCount={annotationList.items.length}
+          annotations={
+            <AnnotationsTab
+              list={annotationList}
+              selectedIds={session.selection.map((item) => item.id)}
+              canEdit={canEdit}
+              returnFocusRef={reviewButtonRef}
+              onOpen={openAnnotation}
+              onEditStyle={(annotationId) => {
+                engine?.focus(annotationId, { select: false });
+                menus.editor.open(annotationId);
+              }}
+              onDuplicate={(annotationId) => menus.actions.duplicate([annotationId])}
+              onDelete={(annotationId) => menus.actions.remove([annotationId])}
+            />
+          }
+        />
+      </div>
 
       {permissionPopup && (
         <ShareDialog

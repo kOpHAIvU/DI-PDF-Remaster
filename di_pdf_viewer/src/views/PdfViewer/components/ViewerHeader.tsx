@@ -4,6 +4,7 @@ import {
   faCloudArrowUp,
   faDownload,
   faEye,
+  faRectangleList,
   faSpinner,
   IconDefinition,
 } from '@fortawesome/free-solid-svg-icons';
@@ -67,6 +68,10 @@ export function ViewerHeader({
   onShare,
   account,
   withSidebar = false,
+  reviewOpen,
+  onToggleReview,
+  reviewButtonRef,
+  previewAction,
 }: ViewerHeaderProps) {
   const { t } = useTranslation();
   const { sm } = useBreakpoint();
@@ -133,6 +138,24 @@ export function ViewerHeader({
           </Tooltip>
         )}
 
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <HeaderAction
+              ref={reviewButtonRef}
+              variant={reviewOpen ? 'secondary' : 'ghost'}
+              icon={faRectangleList}
+              label={t('viewer.review.title')}
+              compact={compact}
+              aria-pressed={reviewOpen}
+              onClick={onToggleReview}
+            />
+          </TooltipTrigger>
+          <TooltipContent className="flex items-center gap-2">
+            {t('viewer.review.toggle')}
+            <Kbd>C</Kbd>
+          </TooltipContent>
+        </Tooltip>
+
         <HeaderAction
           variant="outline"
           icon={faDownload}
@@ -141,8 +164,15 @@ export function ViewerHeader({
           onClick={onDownload}
         />
 
+        {previewAction}
         {canShare && (
-          <HeaderAction icon={faArrowUpFromBracket} label={t('common.share')} compact={compact} onClick={onShare} />
+          <HeaderAction
+            variant={previewAction ? 'outline' : 'default'}
+            icon={faArrowUpFromBracket}
+            label={t('common.share')}
+            compact={compact}
+            onClick={onShare}
+          />
         )}
 
         <Separator orientation="vertical" className="mx-1 h-6!" />

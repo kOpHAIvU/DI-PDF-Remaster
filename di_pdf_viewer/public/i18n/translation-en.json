@@ -214,7 +214,50 @@
       "hintNote": "Click where the note goes",
       "hintPick": "Pick one in the panel"
     },
-    "redo": "Redo"
+    "redo": "Redo",
+    "review": {
+      "title": "Review",
+      "description": "Every annotation on this file, and its history.",
+      "close": "Close the Review panel",
+      "toggle": "Annotations and history",
+      "annotations": "Annotations",
+      "history": "History"
+    },
+    "annotationsPanel": {
+      "search": "Search",
+      "filter": "Filter",
+      "filtersOn_one": "{{count}} filter on",
+      "filtersOn_other": "{{count}} filters on",
+      "filterType": "Type",
+      "filterAuthor": "Author",
+      "allTypes": "All types",
+      "everyone": "Everyone",
+      "you": "You",
+      "kinds": {
+        "markup": "Highlights and underlines",
+        "note": "Notes",
+        "shape": "Shapes",
+        "drawing": "Drawings",
+        "text": "Text boxes",
+        "stamp": "Stamps and signatures"
+      },
+      "kindNames": {
+        "ink": "Drawing",
+        "image": "Stamp",
+        "other": "Annotation"
+      },
+      "page": "Page {{page}}",
+      "new": "New",
+      "actions": "Actions for {{name}}",
+      "shown_one": "{{count}} annotation shown",
+      "shown_other": "{{count}} annotations shown",
+      "empty": "No annotations yet",
+      "emptyEditor": "Use the tools on the left to highlight text, draw or add a note. Everything you add shows up here.",
+      "emptyViewer": "When someone adds a highlight or a note, it shows up here.",
+      "noMatch": "No annotations match",
+      "noMatchHint": "Try another word, or clear the filters.",
+      "clearFilters": "Clear filters"
+    }
   },
   "sharing": {
     "title": "Share “{{name}}”",
@@ -498,7 +541,8 @@
       "delete": "Delete",
       "duplicate": "Duplicate",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "review": "Open or close the Review panel"
     }
   },
   "signature": {
