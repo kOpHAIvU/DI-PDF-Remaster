@@ -47,7 +47,7 @@ describe('AnnotationsService', () => {
   it('lists live rows only, skipping old XFDF documents', async () => {
     model.find.mockReturnValue(lean([row()]));
     await expect(service.list(file)).resolves.toEqual([
-      { id: 'a1', page: 1, data: { subtype: 'square' }, resources: {}, version: 1 },
+      { id: 'a1', page: 1, data: { subtype: 'square' }, resources: {}, version: 1, order: 0 },
     ]);
     expect(model.find).toHaveBeenCalledWith({ pdfId: 'pdf1', annotationId: { $exists: true }, deletedAt: null });
   });
@@ -62,6 +62,25 @@ describe('AnnotationsService', () => {
     expect(gateway.emitAnnotationsChanged).toHaveBeenCalledWith(
       expect.objectContaining({ pdfId: 'pdf1', by: 's1', ops: [expect.objectContaining({ type: 'upsert' })] }),
     );
+  });
+
+  it('returns a saved order, and the creation time for rows saved before order existed', async () => {
+    const createdAt = new Date('2026-12-01T10:00:00Z');
+    model.find.mockReturnValue(lean([row({ order: 42 }), { ...row({ annotationId: 'a2' }), createdAt }]));
+    const [first, second] = await service.list(file);
+    expect(first.order).toBe(42);
+    expect(second.order).toBe(createdAt.getTime());
+  });
+
+  it('saves the drawing order sent with an upsert, and leaves it alone when none is sent', async () => {
+    model.findOneAndUpdate.mockReturnValue(lean(row({ version: 2, order: 7 })));
+    const annotation = { id: 'a1', page: 1, data: {}, resources: {}, order: 7 };
+    await service.batch(file, { ops: [{ type: 'upsert', annotation, baseVersion: 1 }] }, 'u1', null);
+    expect(model.findOneAndUpdate.mock.calls[0][1].$set).toEqual(expect.objectContaining({ order: 7 }));
+
+    const { order: _order, ...withoutOrder } = annotation;
+    await service.batch(file, { ops: [{ type: 'upsert', annotation: withoutOrder, baseVersion: 2 }] }, 'u1', null);
+    expect(model.findOneAndUpdate.mock.calls[1][1].$set).not.toHaveProperty('order');
   });
 
   it('answers 409 with the current row for a stale op, and emits nothing', async () => {

@@ -73,13 +73,14 @@ export class AnnotationsService {
 
     try {
       if (op.type === 'upsert' && op.annotation) {
-        const { page, data, resources } = op.annotation;
+        const { page, data, resources, order } = op.annotation;
         const hashes = Object.values(resources).filter((hash) => SHA256_PATTERN.test(hash));
+        const ordered = order === undefined ? {} : { order };
         const row = await this.annotationModel
           .findOneAndUpdate(
             filter,
             {
-              $set: { page, data, resources, resourceHashes: hashes, updatedBy: userId, deletedAt: null },
+              $set: { page, data, resources, resourceHashes: hashes, updatedBy: userId, deletedAt: null, ...ordered },
               $inc: { version: 1 },
             },
             // A new annotation (base 0) is inserted; an existing one at another version makes this insert collide.

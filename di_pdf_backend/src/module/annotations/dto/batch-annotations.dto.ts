@@ -5,6 +5,7 @@ import {
   IsDefined,
   IsIn,
   IsInt,
+  IsNumber,
   IsObject,
   IsOptional,
   IsString,
@@ -29,6 +30,11 @@ export class StoredAnnotationDto {
 
   @IsObject()
   resources: Record<string, string>;
+
+  /** Drawing order on its page, higher in front. Older clients leave it out. */
+  @IsOptional()
+  @IsNumber({ allowNaN: false, allowInfinity: false })
+  order?: number;
 }
 
 export class AnnotationOpDto {

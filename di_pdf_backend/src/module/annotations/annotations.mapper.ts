@@ -2,12 +2,14 @@ import { StoredAnnotation } from './annotations.types';
 import { Annotation } from './schemas/annotation.schema';
 
 /** A row as the API answers it. */
-export const toStored = (row: Annotation): StoredAnnotation => ({
+export const toStored = (row: Annotation & { createdAt?: Date }): StoredAnnotation => ({
   id: row.annotationId,
   page: row.page,
   data: row.data,
   resources: row.resources ?? {},
   version: row.version,
+  // Rows saved before `order` existed stack in the order they were made.
+  order: row.order ?? row.createdAt?.getTime() ?? 0,
 });
 
 /**
