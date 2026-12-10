@@ -54,16 +54,32 @@ export const DUPLICATE_OFFSET = 10;
 /** A text box made from the page menu ("Add text here"), as the Text tool's click makes it. */
 export const TEXT_BOX_SIZE = { width: 180, height: 40 };
 
-/** Built-in tool defaults the spec changes (11.4, 11.5): engine tool id and the fields it starts with. */
+/** Ink strokes drawn within this long of each other join into one Ink annotation, one undo step (spec 11.5). */
+export const INK_JOIN_MS = 1000;
+
+/**
+ * Built-in tool defaults the spec changes (11.4, 11.5): engine tool id and the fields it starts with. The pens group
+ * strokes drawn in quick succession (known issue 14).
+ */
 export const TOOL_DEFAULTS = [
   { id: 'highlight', defaults: { color: '#ffeb3b', opacity: 1 } },
   { id: 'underline', defaults: { color: '#4285f4' } },
   { id: 'strikeout', defaults: { color: '#e53935' } },
   { id: 'squiggly', defaults: { color: '#e53935' } },
-  { id: 'ink', defaults: { color: '#000000', strokeWidth: 3, opacity: 1 } },
-  { id: 'ink-highlight', defaults: { color: '#ffeb3b', strokeWidth: 12, opacity: 0.5 } },
+  { id: 'ink', defaults: { color: '#000000', strokeWidth: 3, opacity: 1 }, ink: { groupStrokesMs: INK_JOIN_MS } },
+  {
+    id: 'ink-highlight',
+    defaults: { color: '#ffeb3b', strokeWidth: 12, opacity: 0.5 },
+    ink: { groupStrokesMs: INK_JOIN_MS },
+  },
   { id: 'note', defaults: { color: '#ffeb3b' } },
 ];
+
+/** Subtypes whose text is the document's, under their quads (Copy text, the annotations list). */
+export const TEXT_MARKUP_SUBTYPES: ReadonlySet<string> = new Set(['highlight', 'underline', 'strikeout', 'squiggly']);
+
+/** A character index past any page's end: text reads clamp to the page. */
+export const PAGE_END_INDEX = 1_000_000;
 
 /** The engine's tool while an image is armed for placement. */
 export const ARMED_IMAGE_TOOL = 'stamp';

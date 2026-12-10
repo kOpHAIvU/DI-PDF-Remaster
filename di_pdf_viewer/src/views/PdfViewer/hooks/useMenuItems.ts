@@ -21,6 +21,7 @@ import type { Point, ToolId } from '~/lib/pdf-engine';
 import { modifierKeyLabel } from '~/utils/keyboard';
 
 import { SHAPE_TOOLS } from '../components/constants';
+import { MARKUP_KINDS } from '../constants';
 import { MenuItem, MenuState } from '../types';
 import { AnnotationActions } from './useAnnotationActions';
 
@@ -64,8 +65,19 @@ export function useMenuItems(
         kind === 'note'
           ? { key: 'openNote', label: t('viewer.menu.openNote'), icon: faNoteSticky, onSelect: () => onEditStyle(id) }
           : { key: 'editStyle', label: t('viewer.menu.editStyle'), icon: faPalette, onSelect: () => onEditStyle(id) };
+      const markupText: MenuItem[] = MARKUP_KINDS.has(kind)
+        ? [
+            {
+              key: 'copyText',
+              label: t('viewer.menu.copyText'),
+              icon: faCopy,
+              onSelect: () => void actions.copyMarkupText(id),
+            },
+          ]
+        : [];
       return [
         first,
+        ...markupText,
         {
           key: 'duplicate',
           label: t('viewer.menu.duplicate'),

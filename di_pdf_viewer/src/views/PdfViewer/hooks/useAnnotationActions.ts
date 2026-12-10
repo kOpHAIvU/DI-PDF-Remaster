@@ -48,6 +48,25 @@ export function useAnnotationActions(engine: PdfEngine | null) {
   const sendToBack = useCallback((id: string) => void engine?.reorder(id, 'back'), [engine]);
   const addTextAt = useCallback((page: number, point: Point) => void engine?.createText(page, point), [engine]);
 
+  /** Copy text on a markup's menu (known issue 14): the document text under it. */
+  const copyMarkupText = useCallback(
+    async (id: string) => {
+      if (!engine) return;
+      const text = await engine.getTextOf(id);
+      if (!text) {
+        toast(t('viewer.menu.noMarkupText'));
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(t('viewer.menu.textCopied'));
+      } catch (error) {
+        console.warn('Copy text failed:', error);
+      }
+    },
+    [engine, t],
+  );
+
   const copyText = useCallback(async () => {
     if (!engine?.hasTextSelection()) return;
     try {
@@ -58,8 +77,8 @@ export function useAnnotationActions(engine: PdfEngine | null) {
   }, [engine]);
 
   return useMemo(
-    () => ({ remove, duplicate, copy, canPaste, paste, bringToFront, sendToBack, addTextAt, copyText }),
-    [remove, duplicate, copy, canPaste, paste, bringToFront, sendToBack, addTextAt, copyText],
+    () => ({ remove, duplicate, copy, canPaste, paste, bringToFront, sendToBack, addTextAt, copyText, copyMarkupText }),
+    [remove, duplicate, copy, canPaste, paste, bringToFront, sendToBack, addTextAt, copyText, copyMarkupText],
   );
 }
 

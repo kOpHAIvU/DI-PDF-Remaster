@@ -1,4 +1,4 @@
-import type { AnnotationKind } from '~/lib/pdf-engine';
+import type { AnnotationKind, ToolId } from '~/lib/pdf-engine';
 
 /** How long the "Couldn't download the file" toast stays (spec 9.3). */
 export const DOWNLOAD_WARNING_MS = 5000;
@@ -55,3 +55,19 @@ export const KIND_LABEL_KEYS: Record<AnnotationKind, string> = {
 /** `?page=N`: how often and how many times to wait for the page count after the engine is ready. */
 export const INITIAL_PAGE_RETRY_MS = 200;
 export const INITIAL_PAGE_TRIES = 15;
+
+/** Tools that mark document text: on a page without text they can do nothing (known issue 14). */
+export const MARKUP_TOOL_IDS: ReadonlySet<ToolId> = new Set<ToolId>([
+  'highlight',
+  'underline',
+  'strikeout',
+  'squiggly',
+]);
+
+/** Annotation kinds whose text is the document's, under the markup: their menu offers Copy text. */
+export const MARKUP_KINDS: ReadonlySet<AnnotationKind> = new Set<AnnotationKind>([
+  'highlight',
+  'underline',
+  'strikeout',
+  'squiggly',
+]);

@@ -183,7 +183,9 @@
       "pageLabel": "Page actions",
       "addNoteHere": "Add note here",
       "addSignatureHere": "Add signature here",
-      "openNote": "Open note"
+      "openNote": "Open note",
+      "noMarkupText": "There's no text under this markup",
+      "textCopied": "Text copied"
     },
     "sheet": {
       "description": "{{type}} · page {{page}}"
@@ -211,7 +213,8 @@
       "hintText": "Click or drag to add a text box",
       "hintNote": "Click where the note goes",
       "hintPick": "Pick one in the panel"
-    }
+    },
+    "redo": "Redo"
   },
   "sharing": {
     "title": "Share “{{name}}”",
@@ -351,7 +354,9 @@
         "draft": "Draft",
         "rejected": "Rejected",
         "confidential": "Confidential"
-      }
+      },
+      "addDate": "Add date",
+      "dateStamp": "Date stamp, {{date}}"
     },
     "imageTooLarge": "The image must be a PNG or JPG of at most 1 MB"
   },

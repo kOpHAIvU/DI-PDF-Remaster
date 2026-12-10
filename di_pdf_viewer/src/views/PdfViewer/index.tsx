@@ -40,6 +40,7 @@ import { useEraser } from './hooks/useEraser';
 import { useFirstPagePreview } from './hooks/useFirstPagePreview';
 import { useInitialPage } from './hooks/useInitialPage';
 import { useNoteViewer } from './hooks/useNoteViewer';
+import { useNoTextHint } from './hooks/useNoTextHint';
 import { usePageNavigation } from './hooks/usePageNavigation';
 import { usePdfDocument } from './hooks/usePdfDocument';
 import { usePdfZoom } from './hooks/usePdfZoom';
@@ -113,6 +114,7 @@ function PdfViewer() {
 
   const activeTool = useActiveTool(engine);
   useEraser(engine, viewerRef, canEdit && activeTool.tool === 'eraser');
+  const noText = useNoTextHint(engine, viewerRef, canEdit ? activeTool.tool : 'select');
   const signing = useSignaturePlacement(engine, profile?._id);
   const viewedNote = useNoteViewer(engine, viewerRef, canEdit);
 
@@ -220,6 +222,7 @@ function PdfViewer() {
             <ToolRail
               engine={engine}
               signatures={signing.signatures}
+              authorName={profile?.fullName ?? ''}
               suppressed={floatingOpen}
               onPanelOpen={() => {
                 menus.closeMenu();
@@ -228,7 +231,7 @@ function PdfViewer() {
               onAddSignature={signing.openDialog}
               onRemoveSignature={signing.remove}
             />
-            <ToolStatusPill tool={activeTool.tool} placing={activeTool.placing} />
+            <ToolStatusPill tool={activeTool.tool} placing={activeTool.placing} noText={noText} />
           </>
         )}
       </main>

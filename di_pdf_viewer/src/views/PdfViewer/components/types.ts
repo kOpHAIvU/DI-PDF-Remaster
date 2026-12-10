@@ -26,6 +26,8 @@ export interface PlaceTarget {
 export interface ToolRailProps {
   engine: PdfEngine;
   signatures: string[];
+  /** The signed-in user's name, written on the date stamp. */
+  authorName: string;
   /** Another floating surface (menu, style editor, note) is open: the panel hides (spec 11.2, principle 2). */
   suppressed: boolean;
   /** A panel opened: the page closes menus and the style editor. */
@@ -38,11 +40,17 @@ export interface ToolStatusPillProps {
   tool: ToolId;
   /** A picture is armed and follows the pointer. */
   placing: boolean;
+  /** A text markup tool is on and the page under the pointer has no text (known issue 14). */
+  noText?: boolean;
 }
 
 export interface ToolPanelProps {
   engine: PdfEngine;
   tool: ToolId;
+}
+
+export interface StampPanelProps extends ToolPanelProps {
+  authorName: string;
 }
 
 export interface SignPanelProps {

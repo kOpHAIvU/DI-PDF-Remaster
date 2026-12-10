@@ -183,7 +183,9 @@
       "pageLabel": "Thao tác trang",
       "addNoteHere": "Thêm ghi chú tại đây",
       "addSignatureHere": "Thêm chữ ký tại đây",
-      "openNote": "Mở ghi chú"
+      "openNote": "Mở ghi chú",
+      "noMarkupText": "Không có văn bản dưới đánh dấu này",
+      "textCopied": "Đã sao chép văn bản"
     },
     "sheet": {
       "description": "{{type}} · trang {{page}}"
@@ -211,7 +213,8 @@
       "hintText": "Nhấp hoặc kéo để thêm ô chữ",
       "hintNote": "Nhấp vào vị trí đặt ghi chú",
       "hintPick": "Chọn một mục trong bảng"
-    }
+    },
+    "redo": "Làm lại"
   },
   "sharing": {
     "title": "Chia sẻ “{{name}}”",
@@ -351,7 +354,9 @@
         "draft": "Bản nháp",
         "rejected": "Từ chối",
         "confidential": "Mật"
-      }
+      },
+      "addDate": "Thêm ngày",
+      "dateStamp": "Dấu ngày, {{date}}"
     },
     "imageTooLarge": "Ảnh phải là PNG hoặc JPG, tối đa 1 MB"
   },
