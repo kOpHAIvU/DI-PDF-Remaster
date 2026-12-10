@@ -155,6 +155,7 @@ describe('SelectionBar', () => {
     onMove: vi.fn(),
     onTrash: vi.fn(),
     onRemoveFromRecent: vi.fn(),
+    onMerge: vi.fn(),
     onClear: vi.fn(),
   };
 
@@ -172,6 +173,24 @@ describe('SelectionBar', () => {
     render(<SelectionBar {...props} ownedCount={0} sharedCount={3} />);
     expect(screen.queryByText(/trash\.moveMany/)).not.toBeInTheDocument();
     expect(screen.queryByText('move.action')).not.toBeInTheDocument();
+  });
+
+  it('offers Merge for 2 to 10 files, whoever owns them', () => {
+    const { rerender } = render(<SelectionBar {...props} count={1} ownedCount={0} sharedCount={1} />);
+    expect(screen.queryByText(/merge\.toolbar\.merge/)).not.toBeInTheDocument();
+
+    rerender(<SelectionBar {...props} count={3} ownedCount={0} sharedCount={3} />);
+    fireEvent.click(screen.getByText('merge.toolbar.merge {"count":3}'));
+    expect(props.onMerge).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps Merge visible but unusable past 10 files', () => {
+    const onMerge = vi.fn();
+    render(<SelectionBar {...props} onMerge={onMerge} count={11} ownedCount={11} sharedCount={0} />);
+    const button = screen.getByText('merge.toolbar.merge {"count":11}').closest('button');
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(button!);
+    expect(onMerge).not.toHaveBeenCalled();
   });
 
   it('has no Remove outside Recent', () => {

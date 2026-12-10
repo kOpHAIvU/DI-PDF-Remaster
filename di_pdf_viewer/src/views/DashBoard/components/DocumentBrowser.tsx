@@ -77,6 +77,10 @@ export function DocumentBrowser({
             clearSelection();
           }}
           onRemoveFromRecent={allowRemoveFromRecent ? () => actions.removeManyFromRecent(sharedSelected) : undefined}
+          onMerge={() => {
+            library.openMerge(selection.selectedRows);
+            clearSelection();
+          }}
           onClear={clearSelection}
         />
       ) : (

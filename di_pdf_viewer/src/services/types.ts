@@ -399,3 +399,25 @@ export interface HistoryPage {
 
 /** `POST /annotations/:id/history/restore`: a whole version, or one annotation. */
 export type RestoreTarget = { entryId: string } | { revisionId: string };
+
+/** One input of a merge, in output order (`di_pdf_backend` `MergePartDto`). `pages`: `1-3, 5, 8-`; all when left out. */
+export type MergePart =
+  | { source: 'file'; fileId: string; shared?: string; pages?: string }
+  | { source: 'upload'; index: number; pages?: string };
+
+export interface MergePlan {
+  name: string;
+  parts: MergePart[];
+}
+
+/** What `POST /pdf-files/merge` answers: the new file, like an upload. */
+export interface MergeResult {
+  newPdfFile: { _id: string; fileName: string };
+}
+
+/** The body of a merge error that concerns one input: which one, and its page count for a bad range. */
+export interface MergeErrorBody {
+  message?: string;
+  part?: number;
+  pageCount?: number;
+}

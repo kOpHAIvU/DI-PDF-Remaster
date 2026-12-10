@@ -819,5 +819,60 @@
     "emptied": "Đã dọn sạch thùng rác",
     "deleteFailed": "Không xoá được. Hãy thử lại.",
     "trashedByOwner": "Chủ sở hữu đã chuyển tệp này vào Thùng rác."
+  },
+  "merge": {
+    "title": "Gộp PDF",
+    "description": "Các tệp được ghép từ trên xuống dưới. Tệp gốc không thay đổi.",
+    "listLabel": "Các tệp sẽ gộp, theo thứ tự",
+    "needTwo": "Thêm ít nhất 2 tệp để gộp.",
+    "addFiles": "Thêm tệp",
+    "fromDocuments": "Từ tài liệu của bạn",
+    "fromComputer": "Từ máy tính",
+    "fromYourComputer": "Từ máy tính của bạn",
+    "pageCount_other": "{{count}} trang",
+    "pagesOf": "Trang của {{name}}",
+    "allPages": "Tất cả trang",
+    "customRange": "Chọn trang…",
+    "rangePlaceholder": "vd: 1-3, 5",
+    "moveUp": "Đưa {{name}} lên",
+    "moveDown": "Đưa {{name}} xuống",
+    "remove": "Bỏ {{name}}",
+    "moved": "Đã chuyển {{name}} đến vị trí {{position}} trên {{total}}",
+    "name": "Tên tệp",
+    "defaultName": "Đã gộp – {{name}}.pdf",
+    "summaryFiles_other": "{{count}} tệp",
+    "summarySize": "khoảng {{size}}",
+    "summaryLeft": "còn trống {{size}}",
+    "annotationsNote": "Chú thích không được đưa vào. Nếu cần, hãy tải tệp xuống từ trình xem trước để ghi chú thích vào tệp.",
+    "merge": "Gộp",
+    "merging": "Đang gộp…",
+    "merged_other": "Đã gộp {{count}} tệp thành {{name}}",
+    "manageFiles": "Quản lý tệp",
+    "pickerHint_other": "Bạn có thể thêm {{count}} tệp nữa.",
+    "searchPlaceholder": "Tìm trong tài liệu của bạn",
+    "noMatches": "Không có tài liệu phù hợp.",
+    "alreadyAdded": "Đã có trong danh sách gộp",
+    "addN_other": "Thêm {{count}} tệp",
+    "errors": {
+      "range_other": "Những trang đó không tồn tại. Tệp này có {{count}} trang.",
+      "rangeForm": "Nhập số trang theo thứ tự, ví dụ 1-3, 5, 8-.",
+      "access": "Bạn không còn quyền truy cập tệp này.",
+      "tooLarge": "Tệp này lớn hơn 1 MB.",
+      "notPdf": "Tệp này không phải PDF.",
+      "storage": "Cần khoảng {{needed}} để gộp nhưng bạn chỉ còn {{left}}.",
+      "locked": "Tệp này được đặt mật khẩu.",
+      "damaged": "Không đọc được tệp này.",
+      "network": "Không gộp được các tệp. Kiểm tra kết nối rồi thử lại.",
+      "tooMany": "Bạn chỉ có thể gộp tối đa {{count}} tệp mỗi lần.",
+      "tooManyPages": "Tệp sau khi gộp sẽ vượt quá 500 trang. Hãy chọn ít trang hơn.",
+      "pickerFailed": "Không tải được tài liệu của bạn."
+    },
+    "toolbar": {
+      "merge_other": "Gộp {{count}} tệp",
+      "tooMany": "Chỉ gộp tối đa {{count}} tệp mỗi lần"
+    },
+    "uploadMenu": {
+      "merge": "Gộp PDF…"
+    }
   }
 }

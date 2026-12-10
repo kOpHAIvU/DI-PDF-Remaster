@@ -14,10 +14,12 @@ import {
 } from 'react';
 
 import { FolderNameDialog } from '~/components/FolderNameDialog';
+import { MergeDialog } from '~/components/MergeDialog';
 import { MoveDialog } from '~/components/MoveDialog';
 import { UploadProcess } from '~/components/Popup/UploadProcess';
 import { UploadSucess } from '~/components/Popup/UploadSucess';
 import { UploadWarning } from '~/components/Popup/UploadWarning';
+import { NO_MERGE_FILES } from '~/constants/merge';
 import { MAX_FOLDER_DEPTH, UNDO_TOAST_MS } from '~/constants/organize';
 import { ROUTES } from '~/constants/routes';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
@@ -26,7 +28,7 @@ import { ApiError } from '~/services/apiClient';
 import { FOLDER_ERROR } from '~/services/constants';
 import { libraryService } from '~/services/libraryService';
 import { trashService } from '~/services/trashService';
-import { FolderColor, FolderNode, LibraryCounts } from '~/services/types';
+import { FolderColor, FolderNode, LibraryCounts, LibraryItem } from '~/services/types';
 import { useGoogleDrivePicker } from '~/views/DashBoard/hooks/useGoogleDrivePicker';
 import { usePdfUpload } from '~/views/DashBoard/hooks/usePdfUpload';
 import { useStorageUsage } from '~/views/DashBoard/hooks/useStorageUsage';
@@ -63,7 +65,7 @@ const describeNames = (names: string[], more: (count: number) => string) =>
  */
 export function LibraryProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
-  const { navigate } = useAppNavigate();
+  const { navigate, goToFile } = useAppNavigate();
   const [folders, setFolders] = useState<FolderNode[]>([]);
   const [foldersLoaded, setFoldersLoaded] = useState(false);
   const [foldersKey, setFoldersKey] = useState(0);
@@ -161,6 +163,8 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 
   // --- Move ---
   const [moveRequest, setMoveRequest] = useState<MoveRequest | null>(null);
+  const [mergeFiles, setMergeFiles] = useState<LibraryItem[] | null>(null);
+  const openMerge = useCallback((files: LibraryItem[] = []) => setMergeFiles(files), []);
   const [moveBusy, setMoveBusy] = useState(false);
 
   const moveTo = useCallback(
@@ -360,6 +364,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       openRenameFolder,
       setFolderColor,
       openMove: setMoveRequest,
+      openMerge,
       moveTo,
       trashFiles,
       trashFolder,
@@ -382,6 +387,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       openNewFolder,
       openRenameFolder,
       setFolderColor,
+      openMerge,
       moveTo,
       trashFiles,
       trashFolder,
@@ -434,6 +440,19 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         onCancel={() => setMoveRequest(null)}
         onMove={(target) => void submitMove(target)}
         onCreateFolder={createFolderFromMove}
+      />
+      <MergeDialog
+        open={!!mergeFiles}
+        initialFiles={mergeFiles ?? NO_MERGE_FILES}
+        storageLeft={storage.usage ? storage.usage.limit - storage.usage.used : null}
+        onClose={() => setMergeFiles(null)}
+        onMerged={(file, count) => {
+          setMergeFiles(null);
+          notifyChanged();
+          // Stays on the dashboard for when the user comes back from the viewer (spec 5.2).
+          toast.success(t('merge.merged', { count, name: file.fileName }));
+          goToFile(file._id);
+        }}
       />
     </LibraryContext.Provider>
   );
