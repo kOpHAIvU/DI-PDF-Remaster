@@ -1,8 +1,11 @@
-import { BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { InjectModel } from '@nestjs/mongoose';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 import Redis from 'ioredis';
 import { Model, Types } from 'mongoose';
+import { PDFDocument } from 'pdf-lib';
 import { v4 as uuidv4 } from 'uuid';
 
 import { AwsService } from '@/aws/aws.service';
@@ -10,21 +13,40 @@ import { PdfCollabGateway } from '@/common/gateway/gateway.module';
 
 import { AddUserPermissionDto } from './dto/add-user-permission.dto';
 import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
-import { GRANTABLE_ACCESS, GrantableAccess, isFileOwner, isGrantable, OWNER_ACCESS, sameId } from './file-access';
+import { MergePlanDto } from './dto/merge-pdf.dto';
+import {
+  GRANTABLE_ACCESS,
+  GrantableAccess,
+  isFileOwner,
+  isGrantable,
+  OWNER_ACCESS,
+  resolveFileAccess,
+  sameId,
+} from './file-access';
 import { FileContext, PdfFileDocument } from './file-access.types';
 import {
+  DAMAGED_PDF,
+  FILE_NOT_FOUND,
+  INVALID_MERGE_PLAN,
+  INVALID_PAGE_RANGE,
   INVALID_THUMBNAIL,
   MAKE_PUBLIC_FIRST,
+  MERGE_MAX_PAGES,
+  NO_PERMISSION,
   NO_FILE_UPLOADED,
   ONLY_PDF_ALLOWED,
   OUT_OF_STORAGE,
+  PASSWORD_PROTECTED_PDF,
   PDF_MIME_TYPE,
   PRESIGNED_URL_CACHE_SECONDS,
   PRESIGNED_URL_TTL_SECONDS,
   STORAGE_LIMIT_BYTES,
   THUMBNAIL_PREFIX,
+  TOO_MANY_PAGES,
+  UNPROCESSABLE_STATUS,
   USER_NOT_FOUND,
 } from './pdf-files.constants';
+import { bodyToBuffer, parsePageRange, partError } from './pdf-merge';
 import { isPdfBuffer, thumbnailExtension } from './pdf-upload';
 import { AccessLevel, FileType, PdfFile } from './schemas/pdf-file.schema';
 import { toStored } from '../annotations/annotations.mapper';
@@ -78,8 +100,112 @@ export class PdfFilesService {
     if (!isPdfBuffer(file.buffer)) throw new BadRequestException(ONLY_PDF_ALLOWED);
     // Uploading from inside a folder puts the file there; the folder must be the uploader's and not in Trash.
     const folder = await this.folders.resolveTarget(dto.folderId, userId.toString());
+    return await this.storePdf(file.buffer, file.originalname, userId, {
+      fileName: dto.fileName,
+      type: dto.type ?? FileType.DEFAULT,
+      folderId: folder?._id ?? null,
+      thumbnail,
+      size: file.size,
+    });
+  }
 
-    const size = file.size;
+  /**
+   * Combines PDFs into one new private file the caller owns (docs/design/merge-pdf-spec.md). Inputs are files the
+   * caller can open (any role) or files sent with the request, in plan order, each with an optional page range. The
+   * originals are never changed, annotations are not copied, and the result is stored and counted like an upload.
+   * An error about one input carries its `part` index.
+   */
+  async mergePdfs(userId: Types.ObjectId | string, rawPlan: string | undefined, uploads: Express.Multer.File[] = []) {
+    const plan = await this.parseMergePlan(rawPlan);
+    const merged = await PDFDocument.create();
+    let total = 0;
+
+    for (const [index, part] of plan.parts.entries()) {
+      const bytes = await this.mergeInput(userId, part, index, uploads);
+      let source: PDFDocument;
+      let pageCount: number;
+      try {
+        // Loaded even when encrypted so it can be told apart from a damaged file (pdf-lib can't copy its pages).
+        // pdf-lib reads leniently: a file with no readable page is damaged too.
+        source = await PDFDocument.load(bytes, { updateMetadata: false, ignoreEncryption: true });
+        pageCount = source.getPageCount();
+      } catch {
+        throw partError(UNPROCESSABLE_STATUS, DAMAGED_PDF, index);
+      }
+      if (source.isEncrypted) throw partError(UNPROCESSABLE_STATUS, PASSWORD_PROTECTED_PDF, index);
+      if (pageCount === 0) throw partError(UNPROCESSABLE_STATUS, DAMAGED_PDF, index);
+      let pages: number[];
+      try {
+        pages = parsePageRange(part.pages, pageCount);
+      } catch {
+        throw partError(HttpStatus.BAD_REQUEST, INVALID_PAGE_RANGE, index, { pageCount });
+      }
+      total += pages.length;
+      if (total > MERGE_MAX_PAGES) throw partError(HttpStatus.BAD_REQUEST, TOO_MANY_PAGES, index);
+      const copied = await merged.copyPages(source, pages);
+      copied.forEach((page) => merged.addPage(page));
+    }
+
+    const buffer = Buffer.from(await merged.save());
+    const fileName = plan.name.toLowerCase().endsWith('.pdf') ? plan.name : `${plan.name}.pdf`;
+    // Merged files land in "My documents"; the viewer uploads the preview afterwards (`setThumbnail`).
+    return await this.storePdf(buffer, fileName, userId, { fileName, type: FileType.DEFAULT, folderId: null });
+  }
+
+  private async parseMergePlan(rawPlan: string | undefined) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(rawPlan ?? '');
+    } catch {
+      throw new BadRequestException(INVALID_MERGE_PLAN);
+    }
+    const plan = plainToInstance(MergePlanDto, parsed);
+    if (!plan || (await validate(plan, { whitelist: true, forbidNonWhitelisted: true })).length > 0) {
+      throw new BadRequestException(INVALID_MERGE_PLAN);
+    }
+    return plan;
+  }
+
+  /** One input's bytes: a stored file the caller can open, or an uploaded PDF. */
+  private async mergeInput(
+    userId: Types.ObjectId | string,
+    part: MergePlanDto['parts'][number],
+    index: number,
+    uploads: Express.Multer.File[],
+  ): Promise<Buffer> {
+    if (part.source === 'upload') {
+      const upload = part.index === undefined ? undefined : uploads[part.index];
+      if (!upload) throw partError(HttpStatus.BAD_REQUEST, NO_FILE_UPLOADED, index);
+      if (!isPdfBuffer(upload.buffer)) throw partError(HttpStatus.BAD_REQUEST, ONLY_PDF_ALLOWED, index);
+      return upload.buffer;
+    }
+    const file = await this.pdfFileModel.findById(part.fileId);
+    if (!file || file.trashedAt) throw partError(HttpStatus.NOT_FOUND, FILE_NOT_FOUND, index);
+    if (!resolveFileAccess(file, userId, part.shared ?? null).access) {
+      throw partError(HttpStatus.FORBIDDEN, NO_PERMISSION, index);
+    }
+    return await bodyToBuffer(await this.awsService.getFile(file.storagePath));
+  }
+
+  /**
+   * Stores a new PDF the caller owns. The size is measured here, never taken from the client, and the storage quota is
+   * reserved in one atomic update so parallel uploads can't overshoot it. If anything after the reservation fails,
+   * the quota is given back and whatever was already created is removed.
+   */
+  private async storePdf(
+    buffer: Buffer,
+    originalName: string,
+    userId: Types.ObjectId | string,
+    meta: {
+      fileName: string;
+      type: FileType;
+      folderId: Types.ObjectId | null;
+      thumbnail?: Express.Multer.File;
+      /** Multer's count for an upload; a merge's result is measured from its bytes. */
+      size?: number;
+    },
+  ) {
+    const size = meta.size ?? buffer.length;
     const reserved = await this.userModel.findOneAndUpdate(
       // `usedStorage: null` also matches accounts created without the field.
       { _id: userId, $or: [{ usedStorage: null }, { usedStorage: { $lte: STORAGE_LIMIT_BYTES - size } }] },
@@ -90,19 +216,19 @@ export class PdfFilesService {
       throw new BadRequestException(OUT_OF_STORAGE);
     }
 
-    const storagePath = `pdfs/${uuidv4()}-${file.originalname}`;
+    const storagePath = `pdfs/${uuidv4()}-${originalName}`;
     let pdfId: Types.ObjectId | undefined;
     let thumbnailPath: string | null = null;
     try {
-      await this.awsService.uploadFile(storagePath, file.buffer, PDF_MIME_TYPE);
+      await this.awsService.uploadFile(storagePath, buffer, PDF_MIME_TYPE);
 
       const newPdfFile = await this.pdfFileModel.create({
-        fileName: dto.fileName,
+        fileName: meta.fileName,
         fileSize: size,
         storagePath,
         ownerId: userId,
-        type: dto.type ?? FileType.DEFAULT,
-        folderId: folder?._id ?? null,
+        type: meta.type,
+        folderId: meta.folderId,
       });
       pdfId = newPdfFile._id;
 
@@ -113,7 +239,7 @@ export class PdfFilesService {
       });
 
       // The preview is optional: a missing or refused one never fails the upload.
-      thumbnailPath = await this.storeThumbnail(newPdfFile._id, thumbnail);
+      thumbnailPath = await this.storeThumbnail(newPdfFile._id, meta.thumbnail);
       if (thumbnailPath) {
         await this.pdfFileModel.updateOne({ _id: newPdfFile._id }, { $set: { thumbnailPath } });
         newPdfFile.thumbnailPath = thumbnailPath;
