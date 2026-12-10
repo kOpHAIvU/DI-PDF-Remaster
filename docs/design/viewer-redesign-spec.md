@@ -851,7 +851,7 @@ Known differences, where this spec and the code win:
   popover are not drawn.
 - Every Proposed board uses the full-page layout (section 6) and the tool rail (11.2). The As built page keeps today's
   app header and bottom-right toolbar.
-- Presence avatars show sample initials ("LV", "GB", "+1"); they are phase 2 (6.2).
+- Presence avatars show sample initials ("VL", "GB", "+1"); they are phase 2 (6.2).
 - File name, page count, user name and page content are placeholders.
 
 ## 16. Future consideration (not planned)
