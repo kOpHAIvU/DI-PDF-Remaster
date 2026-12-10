@@ -1,10 +1,12 @@
 import { faPlus, faTrashCan, faUpload } from '@fortawesome/free-solid-svg-icons';
-import { Button, Icon, Text, toast } from '@vulh/dsys';
-import { useMemo, useRef } from 'react';
+import { Button, Icon, Label, Switch, Text, toast } from '@vulh/dsys';
+import { useId, useMemo, useRef, useState } from 'react';
 
 import { SectionLabel, SegmentedToggle } from '~/components/AnnotationControls';
 import { StyleForm, STYLE_VARIANT_BY_TOOL } from '~/components/AnnotationStyle';
 import {
+  DATE_STAMP,
+  DATE_STAMP_SEPARATOR,
   IMAGE_STAMP_WIDTH_PT,
   MARK_PRESETS,
   MARK_WIDTH_PT,
@@ -18,12 +20,13 @@ import {
   canvasToPlacedImage,
   dataUrlToPlacedImage,
   fileToDataUrl,
+  formatStampDate,
   isAcceptedImage,
   renderStampCanvas,
 } from '~/utils/annotationImage';
 
 import { DRAW_TOOLS, MARKUP_TOOLS, SHAPE_TOOLS } from './constants';
-import { SignPanelProps, ToolPanelProps } from './types';
+import { SignPanelProps, StampPanelProps, ToolPanelProps } from './types';
 import { useToolStyle } from '../hooks/useToolStyle';
 
 /** The style form for the active tool, under an optional picker of the tools in its group. */
@@ -147,19 +150,43 @@ export function SignPanel({ engine, signatures, onAdd, onRemove }: SignPanelProp
   );
 }
 
-/** Preset stamps, the check and cross marks, and an uploaded image (spec 11.8). Choosing one arms placement. */
-export function StampPanel({ engine }: ToolPanelProps) {
+/**
+ * Preset stamps, the check and cross marks, the date stamp and an uploaded image (spec 11.8, plan 4.2). Choosing one
+ * arms placement. "Add date" writes today's date after a preset's word.
+ */
+export function StampPanel({ engine, authorName }: StampPanelProps) {
   const { t } = useTranslation();
   const fileInput = useRef<HTMLInputElement>(null);
+  const dateSwitchId = useId();
+  const [withDate, setWithDate] = useState(false);
+  // Read once per panel: a panel left open past midnight keeps the date it showed.
+  const today = useMemo(() => formatStampDate(new Date()), []);
+  const presetText = (text: string) => (withDate ? `${text}${DATE_STAMP_SEPARATOR}${today}` : text);
   const previews = useMemo(
-    () => STAMP_PRESETS.map((preset) => renderStampCanvas(preset.text, preset.color, true).toDataURL()),
-    [],
+    () =>
+      STAMP_PRESETS.map((preset) =>
+        renderStampCanvas(
+          withDate ? `${preset.text}${DATE_STAMP_SEPARATOR}${today}` : preset.text,
+          preset.color,
+          true,
+        ).toDataURL(),
+      ),
+    [withDate, today],
+  );
+  const datePreview = useMemo(
+    () => renderStampCanvas(today, DATE_STAMP.color, true, authorName || undefined).toDataURL(),
+    [today, authorName],
   );
 
   const armPreset = async (index: number) => {
     const preset = STAMP_PRESETS[index];
-    const canvas = renderStampCanvas(preset.text, preset.color, true);
-    engine.armImage('stamp', await canvasToPlacedImage(canvas, preset.text, STAMP_WIDTH_PT));
+    const text = presetText(preset.text);
+    const canvas = renderStampCanvas(text, preset.color, true);
+    engine.armImage('stamp', await canvasToPlacedImage(canvas, text, STAMP_WIDTH_PT));
+  };
+  const armDate = async () => {
+    const canvas = renderStampCanvas(today, DATE_STAMP.color, true, authorName || undefined);
+    engine.armImage('stamp', await canvasToPlacedImage(canvas, `${DATE_STAMP.text} ${today}`, STAMP_WIDTH_PT));
   };
   const armMark = async (index: number) => {
     const mark = MARK_PRESETS[index];
@@ -192,6 +219,15 @@ export function StampPanel({ engine }: ToolPanelProps) {
             <img src={previews[index]} alt="" className="max-h-7 max-w-full object-contain" />
           </button>
         ))}
+        <button
+          type="button"
+          aria-label={t('annotation.stamp.dateStamp', { date: today })}
+          onClick={() => void armDate()}
+          className="flex h-10 items-center justify-center rounded-md border bg-white px-1 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- a canvas data URL */}
+          <img src={datePreview} alt="" className="max-h-8 max-w-full object-contain" />
+        </button>
         <div className="flex h-10 gap-1" role="group" aria-label={t('annotation.stamp.checkCross')}>
           {MARK_PRESETS.map((mark, index) => (
             <button
@@ -206,6 +242,12 @@ export function StampPanel({ engine }: ToolPanelProps) {
             </button>
           ))}
         </div>
+      </div>
+      <div className="flex items-center justify-between gap-2">
+        <Label htmlFor={dateSwitchId} className="text-sm font-normal">
+          {t('annotation.stamp.addDate')}
+        </Label>
+        <Switch id={dateSwitchId} checked={withDate} onCheckedChange={setWithDate} />
       </div>
       <SectionLabel>{t('annotation.stamp.image')}</SectionLabel>
       <Button variant="outline" size="sm" onClick={() => fileInput.current?.click()}>

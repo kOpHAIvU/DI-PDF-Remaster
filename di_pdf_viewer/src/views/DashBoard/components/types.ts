@@ -67,6 +67,8 @@ export interface SelectionBarProps {
   onMove: () => void;
   onTrash: () => void;
   onRemoveFromRecent?: () => void;
+  /** Merge the selected files (any role: viewers can download them anyway). */
+  onMerge: () => void;
   onClear: () => void;
 }
 

@@ -2,7 +2,7 @@
 
 import { localEngine } from '@embedpdf/engine';
 import { AnnotationLayer, annotationPlugin, useAnnotation } from '@embedpdf/react/annotation';
-import { historyPlugin, useHistory } from '@embedpdf/react/history';
+import { historyPlugin, useHistory, useHistoryState } from '@embedpdf/react/history';
 import { interactionPlugin, PagePointerSource, useInteraction } from '@embedpdf/react/interaction';
 import { RenderLayer, renderPlugin } from '@embedpdf/react/render';
 import { DocumentGate, useDocuments, Viewer } from '@embedpdf/react/runtime';
@@ -31,6 +31,8 @@ function EngineBridge({
   const documents = useDocuments();
   const textSelection = useSelection();
   const search = useSearch();
+  const canUndo = useHistoryState((state) => state.canUndo);
+  const canRedo = useHistoryState((state) => state.canRedo);
   const onReadyRef = useRef(onReady);
   onReadyRef.current = onReady;
   const readOnlyRef = useRef(readOnly);
@@ -61,6 +63,10 @@ function EngineBridge({
   useEffect(() => {
     facade?.setReadOnly(readOnly);
   }, [facade, readOnly]);
+
+  useEffect(() => {
+    facade?.setHistoryState({ canUndo, canRedo });
+  }, [facade, canUndo, canRedo]);
 
   return null;
 }

@@ -33,6 +33,7 @@ export const DOCUMENT_SHORTCUTS: readonly ShortcutItem[] = [
   { labelKey: 'shortcuts.items.duplicate', keys: [MOD_KEY, 'D'], editOnly: true },
   { labelKey: 'shortcuts.items.copy', keys: [MOD_KEY, 'C'] },
   { labelKey: 'shortcuts.items.paste', keys: [MOD_KEY, 'V'], editOnly: true },
+  { labelKey: 'shortcuts.items.review', keys: ['C'] },
   { labelKey: 'shortcuts.items.cancel', keys: ['Esc'] },
   { labelKey: 'shortcuts.items.showShortcuts', keys: ['?'] },
 ];

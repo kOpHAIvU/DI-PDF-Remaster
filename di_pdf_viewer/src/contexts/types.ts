@@ -45,6 +45,8 @@ export interface LibraryContextValue {
   openRenameFolder: (folder: FolderNode) => void;
   setFolderColor: (folder: FolderNode, color: FolderColor) => Promise<void>;
   openMove: (request: MoveRequest) => void;
+  /** Opens Merge PDFs with these files (the selection), or empty. */
+  openMerge: (files?: LibraryItem[]) => void;
   /** Moves without the dialog (drag and drop). */
   moveTo: (request: MoveRequest, targetFolderId: string | null) => Promise<void>;
   trashFiles: (rows: Pick<LibraryItem, 'fileId' | 'fileName'>[]) => Promise<void>;

@@ -366,3 +366,58 @@ export interface SuggestResponse {
   folders: SuggestFolder[];
   degraded: boolean;
 }
+
+/** One annotation's change in a history entry (`di_pdf_backend` `HistoryChange`). */
+export interface HistoryChange {
+  revisionId: string;
+  annotationId: string;
+  type: 'create' | 'update' | 'delete' | 'restore';
+  page: number;
+  /** Engine subtype: "highlight", "ink", "text" (a note)… */
+  subtype: string | null;
+}
+
+/** One line of the History timeline: consecutive saves by one person within 10 minutes. */
+export interface HistoryEntry {
+  id: string;
+  userId: string | null;
+  userName: string | null;
+  from: string;
+  to: string;
+  counts: { created: number; updated: number; deleted: number; restored: number };
+  kinds: string[];
+  pages: number[];
+  batchIds: string[];
+  changes: HistoryChange[];
+}
+
+/** `GET /annotations/:id/history`. */
+export interface HistoryPage {
+  entries: HistoryEntry[];
+  nextCursor: string | null;
+}
+
+/** `POST /annotations/:id/history/restore`: a whole version, or one annotation. */
+export type RestoreTarget = { entryId: string } | { revisionId: string };
+
+/** One input of a merge, in output order (`di_pdf_backend` `MergePartDto`). `pages`: `1-3, 5, 8-`; all when left out. */
+export type MergePart =
+  | { source: 'file'; fileId: string; shared?: string; pages?: string }
+  | { source: 'upload'; index: number; pages?: string };
+
+export interface MergePlan {
+  name: string;
+  parts: MergePart[];
+}
+
+/** What `POST /pdf-files/merge` answers: the new file, like an upload. */
+export interface MergeResult {
+  newPdfFile: { _id: string; fileName: string };
+}
+
+/** The body of a merge error that concerns one input: which one, and its page count for a bad range. */
+export interface MergeErrorBody {
+  message?: string;
+  part?: number;
+  pageCount?: number;
+}

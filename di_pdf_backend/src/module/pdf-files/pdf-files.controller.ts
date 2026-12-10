@@ -13,7 +13,7 @@ import {
   Param,
   Query,
 } from '@nestjs/common';
-import { FileFieldsInterceptor, FileInterceptor } from '@nestjs/platform-express';
+import { FileFieldsInterceptor, FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 
 import { Public } from '@/common/decorator/customize';
 
@@ -23,12 +23,14 @@ import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
 import { DeleteLinkPermissionDto } from './dto/delete-link-permisson.dto';
 import { DeleteUserPermissionDto } from './dto/delete-user-permisson.dto';
 import { IsPublicDto } from './dto/is-public.dto';
+import { MergeRequestDto } from './dto/merge-pdf.dto';
 import { RenamePdfFileDto } from './dto/rename-pdf-file.dto';
 import { CurrentFile, RequireFileRole } from './file-access.decorator';
 import { FileContext, FileRole } from './file-access.types';
-import { THUMBNAIL_FIELD } from './pdf-files.constants';
+import { MERGE_FILES_FIELD, MERGE_MAX_FILES, THUMBNAIL_FIELD } from './pdf-files.constants';
 import { PdfFilesService } from './pdf-files.service';
 import { PdfUploadFiles } from './pdf-files.types';
+import { MERGE_UPLOAD_OPTIONS } from './pdf-merge';
 import { PDF_UPLOAD_FIELDS, PDF_UPLOAD_OPTIONS, THUMBNAIL_UPLOAD_OPTIONS } from './pdf-upload';
 import { ListFilesDto } from '../library/dto/list-files.dto';
 import { MoveItemsDto } from '../library/dto/move-items.dto';
@@ -40,6 +42,20 @@ export class PdfFilesController {
   @UseInterceptors(FileFieldsInterceptor(PDF_UPLOAD_FIELDS, PDF_UPLOAD_OPTIONS))
   async uploadPdf(@UploadedFiles() files: PdfUploadFiles | undefined, @Request() req, @Body() body: CreatePdfFileDto) {
     return await this.pdfFilesService.uploadPdf(files?.file?.[0], req.user._id, body, files?.thumbnail?.[0]);
+  }
+
+  /**
+   * Combines 2–10 PDFs into a new file the caller owns (docs/design/merge-pdf-spec.md). `plan` is JSON
+   * (`MergePlanDto`); files from the computer ride as `files` and the plan names them by index.
+   */
+  @Post('merge')
+  @UseInterceptors(FilesInterceptor(MERGE_FILES_FIELD, MERGE_MAX_FILES, MERGE_UPLOAD_OPTIONS))
+  async mergePdfs(
+    @UploadedFiles() files: Express.Multer.File[] | undefined,
+    @Request() req,
+    @Body() body: MergeRequestDto,
+  ) {
+    return await this.pdfFilesService.mergePdfs(req.user._id, body.plan, files ?? []);
   }
 
   /** Files other people shared with the caller. Declared before `:id` so it isn't read as a file id. */

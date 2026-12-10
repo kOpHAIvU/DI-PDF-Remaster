@@ -125,15 +125,15 @@ Decorative "what DI-PDF does" panel. Static: no data, no animation, no links.
   2. The page: 460 × 560, white paper, `rounded-sm`, soft shadow, text 11.5 / 1.7 near-black. Content: "4. Payment
      terms" with clauses 4.1–4.3, "5. Term and termination" with 5.1–5.2, then four grey text lines.
      At `lg` the 520 × 560 group is scaled to 80 % (`scale-[0.8] origin-top-left`) inside a 416 × 448 box.
-  3. Share row: three 32 px `Avatar`s overlapping (`-space-x-1`, `ring-2 ring-background`): MT `bg-primary`,
+  3. Share row: three 32 px `Avatar`s overlapping (`-space-x-1`, `ring-2 ring-background`): VL `bg-primary`,
      GB `bg-chart-2`, AN `bg-muted`; then "Shared with 3 people · Can edit" (`text-sm text-muted-foreground`).
 - **Moments on the page:**
   - Highlight on clause 4.2 "Payment is due within 15 days of the invoice date." (`<mark>` with `bg-warning/40`).
   - Comment: a 14 px `bg-primary` pin at the end of the highlight, a 1 px `bg-primary/50` connector, and a 240 px
-    comment card (`rounded-xl border bg-card p-3 shadow`): 24 px avatar "LV", "Le Vu", "2 min" muted, text
+    comment card (`rounded-xl border bg-card p-3 shadow`): 24 px avatar "VL", "Vu Le", "2 min" muted, text
     "Can we move this to 30 days?". Below 1440 px the card overlaps the page's right edge, under the highlight;
     from 1440 px it sits beside the page with a horizontal connector.
-  - Cursor: `faArrowPointer` in `text-chart-2` with a "Bao" label (`bg-chart-2 text-white`, 10 px) on clause 5.1.
+  - Cursor: `faArrowPointer` in `text-chart-2` with a "Gia Bao" label (`bg-chart-2 text-white`, 10 px) on clause 5.1.
 - Sample content lives in `AuthPreview/constants.ts`; only the file name, page counter, comment and share line are
   translated (`authPreview.*`). None of it is real data.
 

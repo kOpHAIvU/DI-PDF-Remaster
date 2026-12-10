@@ -1,4 +1,4 @@
-import type { AnnotationKind } from '~/lib/pdf-engine';
+import type { AnnotationKind, ToolId } from '~/lib/pdf-engine';
 
 /** How long the "Couldn't download the file" toast stays (spec 9.3). */
 export const DOWNLOAD_WARNING_MS = 5000;
@@ -13,6 +13,8 @@ export const SOCKET_EVENTS = {
   JOIN: 'joinPdfRoom',
   /** Sent by the server after a saved batch (`di_pdf_backend` `ANNOTATIONS_CHANGED_EVENT`). */
   CHANGED: 'annotations:changed',
+  /** A save or restore added to the file's history (`di_pdf_backend` `HISTORY_CHANGED_EVENT`). */
+  HISTORY_CHANGED: 'history:changed',
   /** The owner moved the file to Trash (`di_pdf_backend` `FILE_TRASHED_EVENT`). */
   TRASHED: 'fileTrashed',
   /** Emitted by NestJS when a handler throws `WsException`. */
@@ -55,3 +57,22 @@ export const KIND_LABEL_KEYS: Record<AnnotationKind, string> = {
 /** `?page=N`: how often and how many times to wait for the page count after the engine is ready. */
 export const INITIAL_PAGE_RETRY_MS = 200;
 export const INITIAL_PAGE_TRIES = 15;
+
+/** Tools that mark document text: on a page without text they can do nothing (known issue 14). */
+export const MARKUP_TOOL_IDS: ReadonlySet<ToolId> = new Set<ToolId>([
+  'highlight',
+  'underline',
+  'strikeout',
+  'squiggly',
+]);
+
+/** Annotation kinds whose text is the document's, under the markup: their menu offers Copy text. */
+export const MARKUP_KINDS: ReadonlySet<AnnotationKind> = new Set<AnnotationKind>([
+  'highlight',
+  'underline',
+  'strikeout',
+  'squiggly',
+]);
+
+/** How long the "Version restored" toast offers Undo. */
+export const RESTORE_UNDO_MS = 8000;

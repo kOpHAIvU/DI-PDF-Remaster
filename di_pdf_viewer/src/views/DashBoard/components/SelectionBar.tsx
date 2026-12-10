@@ -1,6 +1,7 @@
-import { faFolderTree, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons';
-import { Button, Icon, Text } from '@vulh/dsys';
+import { faFolderTree, faObjectGroup, faTrashCan, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { Button, Icon, Text, Tooltip, TooltipContent, TooltipTrigger } from '@vulh/dsys';
 
+import { MERGE_MAX_FILES, MERGE_MIN_FILES } from '~/constants/merge';
 import { useTranslation } from '~/hooks/useTranslation';
 
 import { SelectionBarProps } from './types';
@@ -17,6 +18,7 @@ export function SelectionBar({
   onMove,
   onTrash,
   onRemoveFromRecent,
+  onMerge,
   onClear,
 }: SelectionBarProps) {
   const { t } = useTranslation();
@@ -38,6 +40,30 @@ export function SelectionBar({
           <Icon icon={faXmark} />
           {t('dashboard.selection.remove', { count: sharedCount })}
         </Button>
+      )}
+      {count >= MERGE_MIN_FILES && count <= MERGE_MAX_FILES && (
+        <Button variant="outline" size="sm" disabled={isBusy} onClick={onMerge}>
+          <Icon icon={faObjectGroup} />
+          {t('merge.toolbar.merge', { count })}
+        </Button>
+      )}
+      {count > MERGE_MAX_FILES && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            {/* aria-disabled, not disabled: it stays focusable and hoverable so the tooltip can say why. */}
+            <Button
+              variant="outline"
+              size="sm"
+              aria-disabled
+              className="opacity-50"
+              onClick={(event) => event.preventDefault()}
+            >
+              <Icon icon={faObjectGroup} />
+              {t('merge.toolbar.merge', { count })}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>{t('merge.toolbar.tooMany', { count: MERGE_MAX_FILES })}</TooltipContent>
+        </Tooltip>
       )}
       {ownedCount > 0 && (
         <>

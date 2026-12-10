@@ -55,3 +55,25 @@ export const FILE_TOO_LARGE = 'File too large';
 export const OUT_OF_STORAGE = 'Out of memory!';
 
 export const USER_NOT_FOUND = 'User not found!';
+
+/** Merge PDF (docs/design/merge-pdf-spec.md): files per merge, and pages in the result. */
+export const MERGE_MIN_FILES = 2;
+export const MERGE_MAX_FILES = 10;
+export const MERGE_MAX_PAGES = 500;
+
+/** Multipart fields of `POST /pdf-files/merge`: the JSON plan, and the files from the computer it names by index. */
+export const MERGE_PLAN_FIELD = 'plan';
+export const MERGE_FILES_FIELD = 'files';
+
+/** Longest name a merged file may get, as rename allows. */
+export const MERGE_NAME_MAX_LENGTH = 255;
+
+export const INVALID_MERGE_PLAN = 'Invalid merge plan';
+export const INVALID_PAGE_RANGE = 'Invalid page range';
+export const TOO_MANY_PAGES = 'Too many pages';
+/** 422s the viewer matches to name the file (`MERGE_ERROR`). */
+export const PASSWORD_PROTECTED_PDF = 'Password-protected PDF';
+export const DAMAGED_PDF = 'Damaged PDF';
+
+/** HTTP status for a PDF that can't be read (encrypted or damaged). */
+export const UNPROCESSABLE_STATUS = 422;

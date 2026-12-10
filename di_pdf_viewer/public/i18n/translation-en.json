@@ -183,7 +183,9 @@
       "pageLabel": "Page actions",
       "addNoteHere": "Add note here",
       "addSignatureHere": "Add signature here",
-      "openNote": "Open note"
+      "openNote": "Open note",
+      "noMarkupText": "There's no text under this markup",
+      "textCopied": "Text copied"
     },
     "sheet": {
       "description": "{{type}} · page {{page}}"
@@ -211,6 +213,84 @@
       "hintText": "Click or drag to add a text box",
       "hintNote": "Click where the note goes",
       "hintPick": "Pick one in the panel"
+    },
+    "redo": "Redo",
+    "review": {
+      "title": "Review",
+      "description": "Every annotation on this file, and its history.",
+      "close": "Close the Review panel",
+      "toggle": "Annotations and history",
+      "annotations": "Annotations",
+      "history": "History"
+    },
+    "annotationsPanel": {
+      "search": "Search",
+      "filter": "Filter",
+      "filtersOn_one": "{{count}} filter on",
+      "filtersOn_other": "{{count}} filters on",
+      "filterType": "Type",
+      "filterAuthor": "Author",
+      "allTypes": "All types",
+      "everyone": "Everyone",
+      "you": "You",
+      "kinds": {
+        "markup": "Highlights and underlines",
+        "note": "Notes",
+        "shape": "Shapes",
+        "drawing": "Drawings",
+        "text": "Text boxes",
+        "stamp": "Stamps and signatures"
+      },
+      "kindNames": {
+        "ink": "Drawing",
+        "image": "Stamp",
+        "other": "Annotation"
+      },
+      "page": "Page {{page}}",
+      "new": "New",
+      "actions": "Actions for {{name}}",
+      "shown_one": "{{count}} annotation shown",
+      "shown_other": "{{count}} annotations shown",
+      "empty": "No annotations yet",
+      "emptyEditor": "Use the tools on the left to highlight text, draw or add a note. Everything you add shows up here.",
+      "emptyViewer": "When someone adds a highlight or a note, it shows up here.",
+      "noMatch": "No annotations match",
+      "noMatchHint": "Try another word, or clear the filters.",
+      "clearFilters": "Clear filters"
+    },
+    "history": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "you": "You",
+      "someone": "Someone with the link",
+      "current": "Current",
+      "summary_one": "{{count}} change",
+      "summary_other": "{{count}} changes",
+      "changesLabel": "Changes in this version",
+      "change": {
+        "created": "Added {{kind}} on page {{page}}",
+        "updated": "Changed {{kind}} on page {{page}}",
+        "deleted": "Deleted {{kind}} on page {{page}}",
+        "restored": "Restored {{kind}} on page {{page}}"
+      },
+      "restoreOne": "Restore",
+      "restoredOne": "Annotation restored",
+      "loadMore": "Load more",
+      "empty": "No changes yet",
+      "emptyHint": "Each save shows up here, so you can look back at an earlier version or bring back something deleted.",
+      "loadFailed": "Couldn't load the history.",
+      "retry": "Try again",
+      "viewing": "Viewing the version from {{date}}",
+      "viewingHint": "Saved by {{name}} · read-only · outlined marks show what changed",
+      "backToCurrent": "Back to current",
+      "restoreVersion": "Restore this version",
+      "confirmTitle": "Restore the version from {{date}}?",
+      "confirmBody": "Annotations go back to how they were then, for everyone with the file open. This is saved as a new step in History, so you can undo it.",
+      "keepCurrent": "Keep current",
+      "confirmRestore": "Restore version",
+      "restored": "Version from {{date}} restored",
+      "restoreFailed": "Couldn't restore. Check your connection and try again.",
+      "previewFailed": "Couldn't open that version. Try again."
     }
   },
   "sharing": {
@@ -351,7 +431,9 @@
         "draft": "Draft",
         "rejected": "Rejected",
         "confidential": "Confidential"
-      }
+      },
+      "addDate": "Add date",
+      "dateStamp": "Date stamp, {{date}}"
     },
     "imageTooLarge": "The image must be a PNG or JPG of at most 1 MB"
   },
@@ -493,7 +575,8 @@
       "delete": "Delete",
       "duplicate": "Duplicate",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "review": "Open or close the Review panel"
     }
   },
   "signature": {
@@ -736,5 +819,67 @@
     "emptied": "Trash emptied",
     "deleteFailed": "Couldn't delete. Try again.",
     "trashedByOwner": "This file was moved to Trash by its owner."
+  },
+  "merge": {
+    "title": "Merge PDFs",
+    "description": "Files are combined top to bottom. The originals don't change.",
+    "listLabel": "Files to merge, in order",
+    "needTwo": "Add at least 2 files to merge.",
+    "addFiles": "Add files",
+    "fromDocuments": "From your documents",
+    "fromComputer": "From your computer",
+    "fromYourComputer": "From your computer",
+    "pageCount_one": "{{count}} page",
+    "pageCount_other": "{{count}} pages",
+    "pagesOf": "Pages of {{name}}",
+    "allPages": "All pages",
+    "customRange": "Custom range…",
+    "rangePlaceholder": "e.g. 1-3, 5",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "remove": "Remove {{name}}",
+    "moved": "{{name}} moved to position {{position}} of {{total}}",
+    "name": "File name",
+    "defaultName": "Merged – {{name}}.pdf",
+    "summaryFiles_one": "{{count}} file",
+    "summaryFiles_other": "{{count}} files",
+    "summarySize": "about {{size}}",
+    "summaryLeft": "{{size}} of storage left",
+    "annotationsNote": "Annotations aren't included. Download a file from the viewer first if you need them written in.",
+    "merge": "Merge",
+    "merging": "Merging…",
+    "merged_one": "Merged {{count}} file into {{name}}",
+    "merged_other": "Merged {{count}} files into {{name}}",
+    "manageFiles": "Manage files",
+    "pickerHint_one": "You can add {{count}} more file.",
+    "pickerHint_other": "You can add {{count}} more files.",
+    "searchPlaceholder": "Search your documents",
+    "noMatches": "No documents match.",
+    "alreadyAdded": "Already in the merge",
+    "addN_one": "Add {{count}} file",
+    "addN_other": "Add {{count}} files",
+    "errors": {
+      "range_one": "Those pages don't exist. This file has {{count}} page.",
+      "range_other": "Those pages don't exist. This file has {{count}} pages.",
+      "rangeForm": "Use page numbers in order, like 1-3, 5, 8-.",
+      "access": "You no longer have access to this file.",
+      "tooLarge": "This file is over 1 MB.",
+      "notPdf": "This isn't a PDF.",
+      "storage": "This merge needs about {{needed}} but you have {{left}} left.",
+      "locked": "This file is password-protected.",
+      "damaged": "This file can't be read.",
+      "network": "Couldn't merge the files. Check your connection and try again.",
+      "tooMany": "You can merge up to {{count}} files at once.",
+      "tooManyPages": "The merged file would have more than 500 pages. Choose fewer pages.",
+      "pickerFailed": "Couldn't load your documents."
+    },
+    "toolbar": {
+      "merge_one": "Merge {{count}} file",
+      "merge_other": "Merge {{count}} files",
+      "tooMany": "Merge up to {{count}} files at once"
+    },
+    "uploadMenu": {
+      "merge": "Merge PDFs…"
+    }
   }
 }

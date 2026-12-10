@@ -6,6 +6,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
   Request,
   StreamableFile,
   UploadedFile,
@@ -21,6 +22,7 @@ import { AnnotationsService } from './annotations.service';
 import { CurrentFile, RequireFileRole } from '../pdf-files/file-access.decorator';
 import { FileContext, FileRole } from '../pdf-files/file-access.types';
 import { BatchAnnotationsDto } from './dto/batch-annotations.dto';
+import { HistoryQueryDto, RestoreHistoryDto } from './dto/history.dto';
 
 /**
  * A file's annotations, one row each (docs/design/pdf-engine-decision.md, section 4). Public routes so share-link
@@ -47,6 +49,32 @@ export class AnnotationsController {
     @Headers(SOCKET_ID_HEADER) socketId?: string,
   ) {
     return await this.annotationsService.batch(file, dto, req.user?._id?.toString() ?? null, socketId || null);
+  }
+
+  /** Owner and Edit only: history shows deleted annotations (plan 7.3). */
+  @Get(':id/history')
+  @Public()
+  @RequireFileRole(FileRole.EDIT, { allowShareLink: true })
+  async history(@CurrentFile() { file }: FileContext, @Query() query: HistoryQueryDto) {
+    return await this.annotationsService.listHistory(file, query);
+  }
+
+  @Get(':id/history/:entryId/state')
+  @Public()
+  @RequireFileRole(FileRole.EDIT, { allowShareLink: true })
+  async historyState(@CurrentFile() { file }: FileContext, @Param('entryId') entryId: string) {
+    return await this.annotationsService.historyState(file, entryId);
+  }
+
+  @Post(':id/history/restore')
+  @Public()
+  @RequireFileRole(FileRole.EDIT, { allowShareLink: true })
+  async restore(
+    @CurrentFile() { file }: FileContext,
+    @Body() dto: RestoreHistoryDto,
+    @Request() req: { user?: { _id?: { toString(): string } } },
+  ) {
+    return await this.annotationsService.restore(file, dto, req.user?._id?.toString() ?? null);
   }
 
   @Post(':id/resources')

@@ -123,6 +123,12 @@ export const RAIL_GROUPS: readonly (readonly RailGroup[])[] = [
 
 export const RAIL_ITEMS = RAIL_GROUPS.flat();
 
+/** The rail's last group (plan 4.1): undo and redo, with the key shown after Ctrl / ⌘. */
+export const HISTORY_BUTTONS = [
+  { id: 'undo', labelKey: 'viewer.undo', key: 'Z' },
+  { id: 'redo', labelKey: 'viewer.redo', key: 'Y' },
+] as const;
+
 /** Rail items without an options panel. */
 export const NO_PANEL: ReadonlySet<RailItem> = new Set<RailItem>(['select', 'note']);
 

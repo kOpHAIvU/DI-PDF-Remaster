@@ -64,7 +64,8 @@ async function bootstrap() {
   app.enableCors({
     origin: process.env.FE_URI,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-    allowedHeaders: 'Content-Type, Authorization, If-Modified-Since',
+    // X-Socket-Id: a save names the editor's socket so the change isn't echoed back to it (annotations.controller).
+    allowedHeaders: 'Content-Type, Authorization, If-Modified-Since, X-Socket-Id',
     credentials: true,
   });
 

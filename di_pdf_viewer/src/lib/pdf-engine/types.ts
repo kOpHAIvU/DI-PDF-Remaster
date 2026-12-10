@@ -80,6 +80,23 @@ export interface AnnotationInfo {
   /** A note's text, a text box's text. */
   contents: string | null;
   author: string | null;
+  /** When it was last changed (ISO), as the engine records it; null when the PDF didn't say. */
+  modified: string | null;
+  /** Its box on the page, in PDF points from the page's top-left; null when the engine has none. */
+  rect: PageRect | null;
+}
+
+export interface PageRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Whether undo and redo can run (the tool rail's buttons follow it). */
+export interface HistoryState {
+  canUndo: boolean;
+  canRedo: boolean;
 }
 
 /**
@@ -93,6 +110,8 @@ export interface StoredAnnotation {
   data: unknown;
   resources: Record<string, string>;
   version: number;
+  /** Drawing order on its page: higher is in front. Absent on rows saved before it existed. */
+  order?: number;
 }
 
 /** An annotation ready to save: its row (without a version) and the bytes of each resource, by hash. */
@@ -129,6 +148,13 @@ export interface EngineEvents {
   zoom: number;
   /** Annotations moved on screen (scroll, zoom, page change): anchored UI re-measures. */
   viewport: undefined;
+  /** Undo / redo availability changed. */
+  history: HistoryState;
+  /**
+   * The set of annotations changed, whoever changed it: a load, a remote or 409 row, a preview, or the user. `change`
+   * leaves loads and remote rows out on purpose (it feeds saving); lists use this one.
+   */
+  annotations: undefined;
 }
 
 export interface PdfEngine {
@@ -165,6 +191,14 @@ export interface PdfEngine {
   clearSelection(): void;
   getSelection(): AnnotationInfo[];
   get(id: string): AnnotationInfo | null;
+  /** Every annotation, sorted by page, then top to bottom, then left to right. */
+  list(): AnnotationInfo[];
+  /** Goes to the annotation's page and centres it; selects it unless `select` is false. Works read-only too. */
+  focus(id: string, options?: { select?: boolean }): void;
+  /** The document text under a text markup (highlight, underline, strikeout, squiggly); '' when there is none. */
+  getTextOf(id: string): Promise<string>;
+  /** Whether a page (1-based) has selectable text. Cached per page. */
+  pageHasText(page: number): Promise<boolean>;
   /** The annotation's box on screen, in window coordinates; null when it isn't laid out. */
   rectOf(id: string): DOMRect | null;
   /** Initial load: no undo step, no change events. */
@@ -194,6 +228,14 @@ export interface PdfEngine {
   redo(): void;
   canUndo(): boolean;
   canRedo(): boolean;
+  /**
+   * Shows `rows` instead of the current annotations, read-only, until `endPreview`. Adds no `change` event; the undo
+   * history is cleared when the preview ends, since the document was swapped under it.
+   */
+  preview(rows: StoredAnnotation[], loadResource: ResourceLoader): Promise<void>;
+  /** Puts the current annotations back after `preview`. */
+  endPreview(): Promise<void>;
+  isPreviewing(): boolean;
   /** Rows to save for these annotations; those that no longer exist are left out. */
   serialize(ids: string[]): Promise<SerializedAnnotation[]>;
   /** The PDF with the annotations written in. */

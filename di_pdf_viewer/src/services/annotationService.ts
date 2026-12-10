@@ -1,6 +1,8 @@
+import type { StoredAnnotation } from '~/lib/pdf-engine/types';
+
 import { apiRequest, apiRequestBytes } from './apiClient';
 import { ANNOTATION_RESOURCE_FIELD, SOCKET_ID_HEADER } from './constants';
-import { AnnotationOp, AnnotationOpResult, AnnotationRequestOptions } from './types';
+import { AnnotationOp, AnnotationOpResult, AnnotationRequestOptions, HistoryPage, RestoreTarget } from './types';
 
 /** Per-annotation storage (docs/design/pdf-engine-decision.md, section 4). Rows load with `pdfService.getPdf`. */
 export const annotationService = {
@@ -26,6 +28,32 @@ export const annotationService = {
       query: { shared },
     });
     return data.hash;
+  },
+
+  /** Owner or Edit. The History timeline, newest first; pass `cursor` for older entries. */
+  getHistory: async (pdfId: string, options: { cursor?: string | null; shared?: string | null } = {}) => {
+    const { data } = await apiRequest<HistoryPage>(`/annotations/${pdfId}/history`, {
+      query: { shared: options.shared, cursor: options.cursor ?? undefined },
+    });
+    return data;
+  },
+
+  /** Owner or Edit. Every annotation as it was right after a history entry, for a read-only preview. */
+  getHistoryState: async (pdfId: string, entryId: string, shared?: string | null) => {
+    const { data } = await apiRequest<{ rows: StoredAnnotation[] }>(`/annotations/${pdfId}/history/${entryId}/state`, {
+      query: { shared },
+    });
+    return data.rows;
+  },
+
+  /** Owner or Edit. Restores a version or one annotation; collaborators and this page get it over the socket. */
+  restoreHistory: async (pdfId: string, target: RestoreTarget, shared?: string | null) => {
+    const { data } = await apiRequest<{ batchId: string; restored: number }>(`/annotations/${pdfId}/history/restore`, {
+      method: 'POST',
+      body: target,
+      query: { shared },
+    });
+    return data;
   },
 
   /** A resource's bytes, by hash. */

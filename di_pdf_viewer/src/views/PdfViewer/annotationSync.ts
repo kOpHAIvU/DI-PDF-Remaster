@@ -15,6 +15,8 @@ export function createAnnotationSync(pdfId: string, shared: string | null, engin
   // Resources the server has: those named by loaded rows, and those uploaded since.
   const uploaded = new Set<string>();
   let socketId: string | null = null;
+  // While a history version is previewed, collaborators' changes wait here and apply when it ends (plan 7.4).
+  let held: AnnotationsChangedEvent[] | null = null;
 
   const loadResource = (hash: string) => annotationService.getResource(pdfId, hash, shared);
 
@@ -90,9 +92,25 @@ export function createAnnotationSync(pdfId: string, shared: string | null, engin
       }
     },
 
+    /** Queues collaborators' changes instead of applying them (a preview is showing other rows). */
+    hold() {
+      held ??= [];
+    },
+
+    /** Applies what was queued since `hold`, in order, and goes back to applying changes as they come. */
+    async release() {
+      const queued = held ?? [];
+      held = null;
+      for (const event of queued) await this.applyRemote(event);
+    },
+
     /** A collaborator's saved changes. */
     async applyRemote(event: AnnotationsChangedEvent) {
       if (event.pdfId !== pdfId) return;
+      if (held) {
+        held.push(event);
+        return;
+      }
       for (const op of event.ops) {
         const id = op.type === 'upsert' ? op.annotation.id : op.id;
         pending.delete(id);

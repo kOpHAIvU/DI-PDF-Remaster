@@ -4,9 +4,9 @@ import { invalidateCache } from '~/utils/requestCache';
 import { thumbnailFileName } from '~/utils/thumbnail';
 
 import { ApiError, apiRequest } from './apiClient';
-import { LIBRARY_CACHE_KEY, THUMBNAIL_FIELD, UPLOAD_TYPE } from './constants';
+import { LIBRARY_CACHE_KEY, MERGE_FILES_FIELD, MERGE_PLAN_FIELD, THUMBNAIL_FIELD, UPLOAD_TYPE } from './constants';
 import { documentService } from './documentService';
-import { ACCESS, PdfData, PdfDetail, SharedLink, PdfResponse, SharingResponse } from './types';
+import { ACCESS, MergePlan, MergeResult, PdfData, PdfDetail, SharedLink, PdfResponse, SharingResponse } from './types';
 
 export const pdfService = {
   getPdf: async (pdfId: string, shared?: string | null): Promise<PdfDetail> => {
@@ -68,6 +68,21 @@ export const pdfService = {
   /** Owner only. Deletes the file for everyone, and drops it from this browser's PDF cache. */
 
   /** `keepalive` lets the save finish after the tab closes (`pagehide`). */
+  /**
+   * Combines 2–10 PDFs into a new private file (docs/design/merge-pdf-spec.md): files you can open by id, files from
+   * the computer by their index in `uploads`. Resolves with the new file; rejects with ApiError (its body may name the
+   * failing `part`).
+   */
+  merge: async (plan: MergePlan, uploads: File[], signal?: AbortSignal) => {
+    const body = new FormData();
+    body.append(MERGE_PLAN_FIELD, JSON.stringify(plan));
+    uploads.forEach((file) => body.append(MERGE_FILES_FIELD, file, file.name));
+    const { data } = await apiRequest<MergeResult>('/pdf-files/merge', { method: 'POST', body, signal });
+    documentService.invalidateRecentDocuments();
+    invalidateCache(LIBRARY_CACHE_KEY);
+    return data.newPdfFile;
+  },
+
   /** Owner or Edit. Sends the first-page preview of a file that has none; the server keeps an existing one. */
   uploadThumbnail: async (fileId: string, thumbnail: Blob) => {
     const body = new FormData();

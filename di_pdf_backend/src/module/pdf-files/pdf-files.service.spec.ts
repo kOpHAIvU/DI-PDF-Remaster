@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Types } from 'mongoose';
+import { PDFDocument, PDFName } from 'pdf-lib';
 
 import { AwsService } from '@/aws/aws.service';
 import { PdfCollabGateway } from '@/common/gateway/gateway.module';
@@ -9,7 +10,15 @@ import { mockProvider } from '@/common/testing/mock-providers';
 
 import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
 import {
+  DAMAGED_PDF,
+  FILE_NOT_FOUND,
+  INVALID_MERGE_PLAN,
+  INVALID_PAGE_RANGE,
   INVALID_THUMBNAIL,
+  MERGE_MAX_PAGES,
+  NO_PERMISSION,
+  PASSWORD_PROTECTED_PDF,
+  TOO_MANY_PAGES,
   MAX_THUMBNAIL_SIZE_BYTES,
   NO_FILE_UPLOADED,
   ONLY_PDF_ALLOWED,
@@ -42,6 +51,17 @@ const pdfFile = (bytes = '%PDF-1.7 body', size = 1024) =>
 
 const WEBP_BYTES = Buffer.concat([Buffer.from('RIFF'), Buffer.alloc(4), Buffer.from('WEBPVP8 ')]);
 const JPEG_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0]);
+
+/** A real PDF whose pages are `width` points wide, so a merge's page order can be checked by width. */
+async function makePdf(widths: number[], encrypted = false) {
+  const doc = await PDFDocument.create();
+  widths.forEach((width) => doc.addPage([width, 200]));
+  if (encrypted) doc.context.trailerInfo.Encrypt = doc.context.obj({ Filter: PDFName.of('Standard') });
+  return Buffer.from(await doc.save());
+}
+
+const upload = (buffer: Buffer) =>
+  ({ buffer, size: buffer.length, originalname: 'local.pdf', mimetype: 'application/pdf' }) as Express.Multer.File;
 
 const image = (buffer: Buffer, mimetype: string, size = buffer.length) =>
   ({ buffer, size, mimetype, fieldname: 'thumbnail', originalname: 'thumb' }) as Express.Multer.File;
@@ -284,6 +304,232 @@ describe('PdfFilesService', () => {
     it('does not touch the quota when the size is unknown', async () => {
       await service.deleteFile({ ...file, fileSize: undefined } as never);
       expect(userModel.updateOne).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('mergePdfs', () => {
+    const otherOwner = new Types.ObjectId();
+    const ownedId = new Types.ObjectId().toString();
+    const sharedId = new Types.ObjectId().toString();
+    const plan = (parts: unknown[], name = 'Merged – report') => JSON.stringify({ name, parts });
+    let files: Record<string, Buffer>;
+
+    const errorOf = async (promise: Promise<unknown>) => {
+      try {
+        await promise;
+      } catch (error) {
+        return error as { getStatus: () => number; getResponse: () => Record<string, unknown> };
+      }
+      throw new Error('expected a rejection');
+    };
+
+    beforeEach(async () => {
+      files = { [ownedId]: await makePdf([101, 102]), [sharedId]: await makePdf([201, 202, 203]) };
+      pdfFileModel.findById = jest.fn((id: string) =>
+        Promise.resolve(
+          id === ownedId
+            ? { _id: id, ownerId: userId, storagePath: `pdfs/${id}`, isPublic: false, sharedWith: [], sharedLink: [] }
+            : id === sharedId
+              ? {
+                  _id: id,
+                  ownerId: otherOwner,
+                  storagePath: `pdfs/${id}`,
+                  isPublic: true,
+                  sharedWith: [{ userId, access: 'View' }],
+                  sharedLink: [],
+                }
+              : null,
+        ),
+      );
+      aws.getFile = jest.fn((key: string) => {
+        const id = key.replace('pdfs/', '');
+        return Promise.resolve({ transformToByteArray: () => Promise.resolve(new Uint8Array(files[id])) });
+      });
+    });
+
+    it('combines owned, shared (View) and uploaded files in plan order, with page ranges', async () => {
+      const local = await makePdf([301]);
+      await service.mergePdfs(
+        userId,
+        plan([
+          { source: 'file', fileId: sharedId, pages: '1, 3' },
+          { source: 'upload', index: 0 },
+          { source: 'file', fileId: ownedId },
+        ]),
+        [upload(local)],
+      );
+
+      const [, bytes] = aws.uploadFile.mock.calls[0] as [string, Buffer];
+      const merged = await PDFDocument.load(bytes);
+      expect(merged.getPages().map((page) => page.getWidth())).toEqual([201, 203, 301, 101, 102]);
+    });
+
+    it('stores the result as a private file of the caller, in My documents, counted once', async () => {
+      await service.mergePdfs(
+        userId,
+        plan([
+          { source: 'file', fileId: ownedId },
+          { source: 'file', fileId: sharedId },
+        ]),
+      );
+
+      expect(pdfFileModel.create).toHaveBeenCalledWith(
+        expect.objectContaining({ ownerId: userId, fileName: 'Merged – report.pdf', folderId: null }),
+      );
+      expect(pdfFileModel.create.mock.calls[0][0]).not.toHaveProperty('sharedWith');
+      expect(userModel.findOneAndUpdate).toHaveBeenCalledTimes(1);
+    });
+
+    it('gives the storage back when S3 fails', async () => {
+      aws.uploadFile.mockRejectedValue(new Error('S3 down'));
+      await expect(
+        service.mergePdfs(
+          userId,
+          plan([
+            { source: 'file', fileId: ownedId },
+            { source: 'file', fileId: ownedId },
+          ]),
+        ),
+      ).rejects.toThrow('S3 down');
+      expect(userModel.updateOne).toHaveBeenCalledWith(
+        { _id: userId },
+        { $inc: { usedStorage: expect.any(Number) as number } },
+      );
+    });
+
+    it('names the part the caller cannot open', async () => {
+      const stranger = new Types.ObjectId().toString();
+      files[stranger] = await makePdf([1]);
+      pdfFileModel.findById.mockImplementation((id: string) =>
+        Promise.resolve(
+          id === stranger
+            ? {
+                _id: id,
+                ownerId: otherOwner,
+                storagePath: `pdfs/${id}`,
+                isPublic: true,
+                sharedWith: [],
+                sharedLink: [],
+              }
+            : null,
+        ),
+      );
+      const forbidden = await errorOf(
+        service.mergePdfs(
+          userId,
+          plan([
+            { source: 'upload', index: 0 },
+            { source: 'file', fileId: stranger },
+          ]),
+          [upload(await makePdf([1]))],
+        ),
+      );
+      expect(forbidden.getStatus()).toBe(403);
+      expect(forbidden.getResponse()).toMatchObject({ message: NO_PERMISSION, part: 1 });
+
+      const missing = await errorOf(
+        service.mergePdfs(
+          userId,
+          plan([
+            { source: 'file', fileId: new Types.ObjectId().toString() },
+            { source: 'file', fileId: stranger },
+          ]),
+        ),
+      );
+      expect(missing.getResponse()).toMatchObject({ message: FILE_NOT_FOUND, part: 0 });
+    });
+
+    it('refuses a password-protected or damaged PDF, naming it', async () => {
+      const locked = await errorOf(
+        service.mergePdfs(
+          userId,
+          plan([
+            { source: 'file', fileId: ownedId },
+            { source: 'upload', index: 0 },
+          ]),
+          [upload(await makePdf([1], true))],
+        ),
+      );
+      expect(locked.getStatus()).toBe(422);
+      expect(locked.getResponse()).toMatchObject({ message: PASSWORD_PROTECTED_PDF, part: 1 });
+
+      const damaged = await errorOf(
+        service.mergePdfs(
+          userId,
+          plan([
+            { source: 'upload', index: 0 },
+            { source: 'file', fileId: ownedId },
+          ]),
+          [upload(Buffer.from('%PDF-1.7 nothing else', 'latin1'))],
+        ),
+      );
+      expect(damaged.getResponse()).toMatchObject({ message: DAMAGED_PDF, part: 0 });
+    });
+
+    it('refuses a range past the end with the page count', async () => {
+      const error = await errorOf(
+        service.mergePdfs(
+          userId,
+          plan([
+            { source: 'file', fileId: ownedId },
+            { source: 'file', fileId: ownedId, pages: '2-5' },
+          ]),
+        ),
+      );
+      expect(error.getStatus()).toBe(400);
+      expect(error.getResponse()).toMatchObject({ message: INVALID_PAGE_RANGE, part: 1, pageCount: 2 });
+    });
+
+    it(`refuses more than ${MERGE_MAX_PAGES} pages`, async () => {
+      files[ownedId] = await makePdf(Array.from({ length: 300 }, () => 10));
+      const error = await errorOf(
+        service.mergePdfs(
+          userId,
+          plan([
+            { source: 'file', fileId: ownedId },
+            { source: 'file', fileId: ownedId },
+          ]),
+        ),
+      );
+      expect(error.getResponse()).toMatchObject({ message: TOO_MANY_PAGES, part: 1 });
+      expect(aws.uploadFile).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['not JSON', '{'],
+      ['one file', plan([{ source: 'file', fileId: ownedId }])],
+      ['eleven files', plan(Array.from({ length: 11 }, () => ({ source: 'file', fileId: ownedId })))],
+      [
+        'no name',
+        plan(
+          [
+            { source: 'file', fileId: ownedId },
+            { source: 'file', fileId: ownedId },
+          ],
+          '  ',
+        ),
+      ],
+      [
+        'an unknown field',
+        plan([
+          { source: 'file', fileId: ownedId, rotate: 90 },
+          { source: 'file', fileId: ownedId },
+        ]),
+      ],
+    ])('refuses a plan with %s', async (_, raw) => {
+      await expect(service.mergePdfs(userId, raw)).rejects.toThrow(INVALID_MERGE_PLAN);
+    });
+
+    it('refuses an upload index with no file', async () => {
+      await expect(
+        service.mergePdfs(
+          userId,
+          plan([
+            { source: 'upload', index: 3 },
+            { source: 'file', fileId: ownedId },
+          ]),
+        ),
+      ).rejects.toThrow(NO_FILE_UPLOADED);
     });
   });
 });

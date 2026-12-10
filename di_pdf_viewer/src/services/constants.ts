@@ -15,6 +15,22 @@ export const PDF_ERROR = {
   FILE_TOO_LARGE: 'File too large',
 } as const;
 
+/** Merge errors the dialog maps to a row or an alert (`di_pdf_backend` `pdf-files.constants.ts`). */
+export const MERGE_ERROR = {
+  INVALID_RANGE: 'Invalid page range',
+  NO_PERMISSION: 'You have no permission',
+  NOT_FOUND: 'File id not found',
+  // An error message, not a secret: the rule only sees "password".
+  // eslint-disable-next-line sonarjs/no-hardcoded-passwords
+  PASSWORD_PROTECTED: 'Password-protected PDF',
+  DAMAGED: 'Damaged PDF',
+  TOO_MANY_PAGES: 'Too many pages',
+} as const;
+
+/** Multipart fields of `POST /pdf-files/merge`. */
+export const MERGE_PLAN_FIELD = 'plan';
+export const MERGE_FILES_FIELD = 'files';
+
 /** Password errors from the API (`di_pdf_backend/src/auth/auth.constants.ts`) that the UI maps to messages. */
 export const PASSWORD_ERROR = {
   WRONG_CURRENT: 'Current password is incorrect.',

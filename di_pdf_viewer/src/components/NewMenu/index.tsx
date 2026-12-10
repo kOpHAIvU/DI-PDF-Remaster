@@ -1,4 +1,4 @@
-import { faCloud, faFolderPlus, faPlus, faUpload } from '@fortawesome/free-solid-svg-icons';
+import { faCloud, faFolderPlus, faObjectGroup, faPlus, faUpload } from '@fortawesome/free-solid-svg-icons';
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Icon } from '@vulh/dsys';
 
 import { useLibrary } from '~/contexts/LibraryContext';
@@ -33,6 +33,10 @@ export function NewMenu({ folderId, canCreateFolder }: NewMenuProps) {
         <DropdownMenuItem onSelect={library.openDrivePicker}>
           <Icon icon={faCloud} />
           {t('nav.importFromDrive')}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => library.openMerge()}>
+          <Icon icon={faObjectGroup} />
+          {t('merge.uploadMenu.merge')}
         </DropdownMenuItem>
         <DropdownMenuItem disabled={!canCreateFolder} onSelect={() => library.openNewFolder(folderId)}>
           <Icon icon={faFolderPlus} />

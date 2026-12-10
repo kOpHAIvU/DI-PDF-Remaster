@@ -18,5 +18,5 @@ export function useNoteViewer(engine: PdfEngine | null, containerRef: RefObject<
     return () => element.removeEventListener('click', onClick);
   }, [engine, containerRef, canEdit]);
 
-  return { note, close: () => setNote(null) };
+  return { note, open: setNote, close: () => setNote(null) };
 }
