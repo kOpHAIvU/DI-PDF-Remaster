@@ -19,6 +19,7 @@ import { AnnotationsChangedEvent } from '@/module/annotations/annotations.types'
 import { resolveFileAccess } from '@/module/pdf-files/file-access';
 import { PdfFile, PdfFileSchema } from '@/module/pdf-files/schemas/pdf-file.schema';
 
+import { FILE_TRASHED_EVENT } from './gateway.constants';
 import { ClientData, JoinPayload } from './gateway.types';
 
 /**
@@ -56,7 +57,7 @@ export class PdfCollabGateway implements OnGatewayConnection, OnGatewayDisconnec
 
   private async resolveAccess(pdfId: string, userId: string | undefined, shared: string | null) {
     const file = await this.pdfFileModel.findById(pdfId);
-    if (!file) throw new WsException('File id not found');
+    if (!file || file.trashedAt) throw new WsException('File id not found');
     return resolveFileAccess(file, userId, shared).access;
   }
 
@@ -84,6 +85,11 @@ export class PdfCollabGateway implements OnGatewayConnection, OnGatewayDisconnec
   emitAnnotationsChanged(event: AnnotationsChangedEvent) {
     const room = this.server.to(event.pdfId);
     (event.by ? room.except(event.by) : room).emit(ANNOTATIONS_CHANGED_EVENT, event);
+  }
+
+  /** Tells everyone who has the file open that its owner moved it to Trash, instead of a silent 404 on their next save. */
+  emitFileTrashed(pdfId: string) {
+    this.server?.to(pdfId).emit(FILE_TRASHED_EVENT, { pdfId });
   }
 }
 

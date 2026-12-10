@@ -9,6 +9,7 @@ import { EmailModule } from '@/mail/email.module';
 
 import { RecentDocumentController } from './recent-document.controller';
 import { RecentDocumentService } from './recent-document.service';
+import { LibraryModule } from '../library/library.module';
 import { PdfFilesModule } from '../pdf-files/pdf-files.module';
 import { UserModule } from '../user/user.module';
 import { RecentDocument, RecentDocumentSchema } from './schemas/recent-document.schema';
@@ -20,6 +21,7 @@ import { RecentDocument, RecentDocumentSchema } from './schemas/recent-document.
     forwardRef(() => PdfFilesModule),
     EmailModule,
     AwsModule,
+    LibraryModule,
   ],
   controllers: [RecentDocumentController],
   providers: [RecentDocumentService, AuthService, JwtStrategy, LocalStrategy],

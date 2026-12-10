@@ -6,6 +6,7 @@ import { historyPlugin, useHistory } from '@embedpdf/react/history';
 import { interactionPlugin, PagePointerSource, useInteraction } from '@embedpdf/react/interaction';
 import { RenderLayer, renderPlugin } from '@embedpdf/react/render';
 import { DocumentGate, useDocuments, Viewer } from '@embedpdf/react/runtime';
+import { SearchLayer, searchPlugin, useSearch } from '@embedpdf/react/search';
 import { SelectionLayer, selectionPlugin, useSelection } from '@embedpdf/react/selection';
 import { Stage, stagePlugin, useStage } from '@embedpdf/react/stage';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -29,6 +30,7 @@ function EngineBridge({
   const interaction = useInteraction();
   const documents = useDocuments();
   const textSelection = useSelection();
+  const search = useSearch();
   const onReadyRef = useRef(onReady);
   onReadyRef.current = onReady;
   const readOnlyRef = useRef(readOnly);
@@ -47,13 +49,14 @@ function EngineBridge({
       interaction,
       documents,
       textSelection,
+      search,
       container: container.current,
     });
     next.setReadOnly(readOnlyRef.current);
     setFacade(next);
     onReadyRef.current(next);
     return () => next.destroy();
-  }, [annotation, stage, history, interaction, documents, textSelection, container]);
+  }, [annotation, stage, history, interaction, documents, textSelection, search, container]);
 
   useEffect(() => {
     facade?.setReadOnly(readOnly);
@@ -85,6 +88,8 @@ export default function EmbedPdfView({
       interactionPlugin(),
       selectionPlugin(),
       historyPlugin(),
+      // Highlights the term a search result linked here with (`?q=`).
+      searchPlugin(),
       annotationPlugin({
         tools: [{ id: 'arrow', extends: 'line', defaults: { lineEndings: ARROW_LINE_ENDINGS } }, ...TOOL_DEFAULTS],
         // A new annotation is selected without opening the style editor (spec 8.1); the tool stays on (11.3).
@@ -117,6 +122,7 @@ export default function EmbedPdfView({
             {() => (
               <>
                 <RenderLayer />
+                <SearchLayer />
                 <SelectionLayer />
                 <AnnotationLayer />
                 <PagePointerSource />

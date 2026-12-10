@@ -47,7 +47,7 @@ export function usePdfUpload(onUploaded: () => void) {
   );
 
   const upload = useCallback(
-    async (file: File) => {
+    async (file: File, folderId?: string | null) => {
       if (!isValidUploadFile(file)) {
         showWarning('dashboard.errors.invalidFile');
         return;
@@ -61,7 +61,7 @@ export function usePdfUpload(onUploaded: () => void) {
       try {
         // Best effort: without a preview the file still uploads and the Dashboard shows the fallback icon.
         const thumbnail = await renderPdfThumbnail(file);
-        await pdfService.upload(file, thumbnail);
+        await pdfService.upload(file, thumbnail, undefined, folderId);
         showSuccessToast(onUploaded);
       } catch (error) {
         console.error('Upload failed:', error);

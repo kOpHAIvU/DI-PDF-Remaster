@@ -19,6 +19,7 @@ import { BatchResult, SavedOp, StoredAnnotation } from './annotations.types';
 import { PdfFileDocument } from '../pdf-files/file-access.types';
 import { AnnotationOpDto, BatchAnnotationsDto } from './dto/batch-annotations.dto';
 import { Annotation } from './schemas/annotation.schema';
+import { SearchIndexQueue } from '../search/search-queue.service';
 
 @Injectable()
 export class AnnotationsService {
@@ -27,6 +28,7 @@ export class AnnotationsService {
     private readonly annotationModel: Model<Annotation>,
     private readonly awsService: AwsService,
     private readonly gateway: PdfCollabGateway,
+    private readonly searchQueue: SearchIndexQueue,
   ) {}
 
   /** Any access (checked by `FileAccessGuard`). The file's live annotations; old XFDF documents are skipped. */
@@ -52,7 +54,11 @@ export class AnnotationsService {
       if (result.saved) saved.push(result.saved);
     }
 
-    if (saved.length > 0) this.gateway.emitAnnotationsChanged({ pdfId, ops: saved, by: socketId });
+    if (saved.length > 0) {
+      this.gateway.emitAnnotationsChanged({ pdfId, ops: saved, by: socketId });
+      // Notes are searchable: re-index them, debounced.
+      void this.searchQueue.notesChanged(pdfId);
+    }
     return { results };
   }
 

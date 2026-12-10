@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { RecentDocument } from '~/services/types';
+import { LibraryItem } from '~/services/types';
 
 /** Which Recent files are selected for a bulk action. Selection mode is on while at least one is selected. */
-export function useDocumentSelection(rows: RecentDocument[]) {
+export function useDocumentSelection(rows: LibraryItem[]) {
   const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
 
   // Only rows still in the list count (a file may disappear after a reload).

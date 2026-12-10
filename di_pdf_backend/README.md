@@ -40,6 +40,10 @@ Then update the values accordingly.
 | `MONGODB_URI`                                                               | MongoDB connection string. See [MongoDB Atlas Guide](https://www.mongodb.com/docs/atlas/tutorial/connect-to-your-cluster/)                                                                               |
 | `FE_URI`                                                                    | URI of the frontend app. Check your frontend’s `.env.example`                                                                                                                                            |
 | `PORT`                                                                      | Server port (default: `8081`)                                                                                                                                                                            |
+| `RABBITMQ_URL` | RabbitMQ URL for the email and `search_index` queues (default `amqp://localhost:5672`) |
+| `SEARCH_ENABLED` | `true` turns on PDF text indexing and Elasticsearch search. Off: `/search` matches file names in MongoDB and answers `degraded: true` |
+| `ELASTICSEARCH_NODE`, `ELASTICSEARCH_API_KEY` | Elasticsearch URL (e.g. `http://localhost:9200`) and an optional API key |
+| `ELASTICSEARCH_INDEX` | Index alias (default `di_pdf_files`) |
 | `JWT_SECRET`                                                                | Secret key for signing JWT tokens                                                                                                                                                                        |
 | `JWT_ACCESS_TOKEN_EXPIRED`                                                  | JWT access token expiry time, e.g., `30m`                                                                                                                                                                |
 | `MAIL_USER`, `MAIL_PASSWORD`                                                | Gmail account and app password. See [Google Support](https://support.google.com/accounts/answer/185833?hl=vi) and [Google Security](https://myaccount.google.com/security)                               |
@@ -48,12 +52,27 @@ Then update the values accordingly.
 
 ### 🔌 Services
 
-These are not configured through `.env` yet. Both are hard-coded to `localhost` with the default ports (see the root README for the `docker run` commands).
+Redis is hard-coded to `localhost:6379`; RabbitMQ and Elasticsearch come from `.env` (start all three with `npm run infra:up` from the repo root).
 
 | Service | Address | Used for |
 | --- | --- | --- |
 | Redis | `localhost:6379` | Presigned S3 download URL cache, Nest microservice transport |
-| RabbitMQ | `amqp://localhost:5672`, queue `send_email` | Activation and invitation emails (`mail/email.consumer.ts`) |
+| RabbitMQ | `RABBITMQ_URL`, queues `send_email` and `search_index` (durable) | Activation and invitation emails (`mail/email.consumer.ts`); search indexing jobs (`module/search/search-index.consumer.ts`) |
+| Elasticsearch | `ELASTICSEARCH_NODE`, alias `ELASTICSEARCH_INDEX` | Full-text search over names, PDF text and notes (`module/search`) |
+
+### 🔎 Search index
+
+With `SEARCH_ENABLED=true` the API creates the index on start and indexes files as they are uploaded, renamed, shared,
+moved, trashed or annotated. To index the files that already exist (or after a mapping change), rebuild it:
+
+```bash
+npm run search:reindex   # builds a new versioned index, then swaps the alias to it
+```
+
+### ⚠️ Behaviour change: deleting a file
+
+`DELETE /pdf-files/:id` now moves the file to **Trash** (restorable for 30 days). Deleting forever is
+`DELETE /trash/items`, and a daily job purges Trash items older than 30 days.
 
 ### 🧪 Checks
 

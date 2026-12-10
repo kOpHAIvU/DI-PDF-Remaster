@@ -8,6 +8,7 @@ import { AnnotationsController } from './annotations.controller';
 import { AnnotationsService } from './annotations.service';
 import { Annotation, AnnotationSchema } from './schemas/annotation.schema';
 import { PdfFilesModule } from '../pdf-files/pdf-files.module';
+import { SearchQueueModule } from '../search/search-queue.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { PdfFilesModule } from '../pdf-files/pdf-files.module';
     forwardRef(() => PdfFilesModule),
     AwsModule,
     GateWayModule,
+    SearchQueueModule,
   ],
   controllers: [AnnotationsController],
   providers: [AnnotationsService],

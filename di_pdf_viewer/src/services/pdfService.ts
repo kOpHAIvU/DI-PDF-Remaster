@@ -1,10 +1,10 @@
 import { ENV } from '~/config/env';
 import { getToken } from '~/utils/authToken';
-import { deletePDF } from '~/utils/indexedDB';
+import { invalidateCache } from '~/utils/requestCache';
 import { thumbnailFileName } from '~/utils/thumbnail';
 
 import { ApiError, apiRequest } from './apiClient';
-import { THUMBNAIL_FIELD, UPLOAD_TYPE } from './constants';
+import { LIBRARY_CACHE_KEY, THUMBNAIL_FIELD, UPLOAD_TYPE } from './constants';
 import { documentService } from './documentService';
 import { ACCESS, PdfData, PdfDetail, SharedLink, PdfResponse, SharingResponse } from './types';
 
@@ -66,11 +66,6 @@ export const pdfService = {
   },
 
   /** Owner only. Deletes the file for everyone, and drops it from this browser's PDF cache. */
-  deleteFile: async (fileId: string) => {
-    await apiRequest<unknown>(`/pdf-files/${fileId}`, { method: 'DELETE' });
-    documentService.invalidateRecentDocuments();
-    await deletePDF(fileId).catch(() => undefined);
-  },
 
   /** `keepalive` lets the save finish after the tab closes (`pagehide`). */
   /** Owner or Edit. Sends the first-page preview of a file that has none; the server keeps an existing one. */
@@ -85,12 +80,14 @@ export const pdfService = {
    * XHR instead of fetch so upload progress can be reported. Resolves on 2xx, rejects with ApiError.
    * `thumbnail` is the optional first-page preview; the server ignores it if it isn't valid.
    */
-  upload: (file: File, thumbnail?: Blob | null, onProgress?: (percent: number) => void) =>
+  /** `folderId`: upload into one of your folders (the "My documents" root when omitted). */
+  upload: (file: File, thumbnail?: Blob | null, onProgress?: (percent: number) => void, folderId?: string | null) =>
     new Promise<void>((resolve, reject) => {
       const body = new FormData();
       body.append('file', file);
       body.append('fileName', file.name);
       body.append('type', UPLOAD_TYPE);
+      if (folderId) body.append('folderId', folderId);
       if (thumbnail) body.append(THUMBNAIL_FIELD, thumbnail, thumbnailFileName(thumbnail));
 
       const xhr = new XMLHttpRequest();
@@ -100,6 +97,7 @@ export const pdfService = {
       xhr.onload = () => {
         if (xhr.status >= 200 && xhr.status < 300) {
           documentService.invalidateRecentDocuments();
+          invalidateCache(LIBRARY_CACHE_KEY);
           resolve();
           return;
         }

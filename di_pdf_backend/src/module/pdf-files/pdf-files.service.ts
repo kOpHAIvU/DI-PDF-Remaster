@@ -6,6 +6,7 @@ import { Model, Types } from 'mongoose';
 import { v4 as uuidv4 } from 'uuid';
 
 import { AwsService } from '@/aws/aws.service';
+import { PdfCollabGateway } from '@/common/gateway/gateway.module';
 
 import { AddUserPermissionDto } from './dto/add-user-permission.dto';
 import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
@@ -28,8 +29,15 @@ import { isPdfBuffer, thumbnailExtension } from './pdf-upload';
 import { AccessLevel, FileType, PdfFile } from './schemas/pdf-file.schema';
 import { toStored } from '../annotations/annotations.mapper';
 import { Annotation } from '../annotations/schemas/annotation.schema';
+import { DocumentItemsService } from '../library/document-items.service';
+import { MoveItemsDto } from '../library/dto/move-items.dto';
+import { FoldersService } from '../library/folders.service';
+import { sharedWithMeMatch } from '../library/library-queries';
+import { ListQuery } from '../library/library.types';
+import { StarsService } from '../library/stars.service';
 import { openedNow } from '../recent-document/recent-document.dates';
 import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
+import { SearchIndexQueue } from '../search/search-queue.service';
 import { User } from '../user/schemas/user.schema';
 
 @Injectable()
@@ -48,6 +56,11 @@ export class PdfFilesService {
     @Inject('REDIS_CLIENT') private readonly redisClient: Redis,
     @Inject('EMAIL_SERVICE') private client: ClientProxy,
     private readonly awsService: AwsService,
+    private readonly gateway: PdfCollabGateway,
+    private readonly folders: FoldersService,
+    private readonly stars: StarsService,
+    private readonly items: DocumentItemsService,
+    private readonly searchQueue: SearchIndexQueue,
   ) {}
 
   /**
@@ -63,6 +76,8 @@ export class PdfFilesService {
   ) {
     if (!file) throw new BadRequestException(NO_FILE_UPLOADED);
     if (!isPdfBuffer(file.buffer)) throw new BadRequestException(ONLY_PDF_ALLOWED);
+    // Uploading from inside a folder puts the file there; the folder must be the uploader's and not in Trash.
+    const folder = await this.folders.resolveTarget(dto.folderId, userId.toString());
 
     const size = file.size;
     const reserved = await this.userModel.findOneAndUpdate(
@@ -87,6 +102,7 @@ export class PdfFilesService {
         storagePath,
         ownerId: userId,
         type: dto.type ?? FileType.DEFAULT,
+        folderId: folder?._id ?? null,
       });
       pdfId = newPdfFile._id;
 
@@ -103,6 +119,7 @@ export class PdfFilesService {
         newPdfFile.thumbnailPath = thumbnailPath;
       }
 
+      this.searchQueue.publish('file.content', [newPdfFile._id]);
       return { newRecent, newPdfFile };
     } catch (error) {
       await this.rollbackUpload(userId, size, storagePath, pdfId, thumbnailPath);
@@ -180,11 +197,48 @@ export class PdfFilesService {
   async renameFile(file: PdfFileDocument, fileName: string) {
     file.fileName = fileName;
     await file.save();
+    this.searchQueue.publish('file.upsert', [file._id]);
     return file;
   }
 
   /**
-   * Owner only (checked by `FileAccessGuard`). Deletes the file for everyone: the document first, so nobody can open
+   * Owner only (checked by `FileAccessGuard`). `DELETE /pdf-files/:id` moves the file to Trash: nobody else can open it
+   * any more, it leaves every list and search, and the people who have it open are told. Storage stays counted until
+   * it is deleted forever (`deleteFile`, from Trash).
+   */
+  async trashFile(file: PdfFileDocument) {
+    file.trashedAt = new Date();
+    file.trashedWith = null;
+    await file.save();
+    await this.forgetDownloadUrl(file);
+    this.gateway.emitFileTrashed(file._id.toString());
+    this.searchQueue.publish('file.upsert', [file._id]);
+    return { _id: file._id, fileName: file.fileName, trashedAt: file.trashedAt };
+  }
+
+  /** The "Shared with me" page: files other people shared with the caller, still public and not in Trash. */
+  listShared(userId: string, query: ListQuery) {
+    return this.items.listFiles(sharedWithMeMatch(userId), query, userId);
+  }
+
+  listStarred(userId: string, query: ListQuery) {
+    return this.stars.list(userId, query);
+  }
+
+  star(file: PdfFileDocument, userId: string) {
+    return this.stars.star(file, userId);
+  }
+
+  unstar(fileId: string, userId: string) {
+    return this.stars.unstar(fileId, userId);
+  }
+
+  moveItems(userId: string, dto: MoveItemsDto) {
+    return this.folders.moveItems(userId, dto);
+  }
+
+  /**
+   * Deletes the file forever (from Trash, or the 30-day purge). Deletes the file for everyone: the document first, so nobody can open
    * it any more, then its annotations, every Recent entry, the cached download URL, the S3 object and its preview,
    * and gives the owner's storage back. The clean-up steps are best effort and logged, so one failure doesn't leave the rest.
    */
@@ -195,6 +249,7 @@ export class PdfFilesService {
     const results = await Promise.allSettled([
       this.annotationModel.deleteMany({ pdfId: file._id }),
       this.recentDocumentModel.deleteMany({ fileId: file._id }),
+      this.stars.removeForFile(file._id),
       this.forgetDownloadUrl(file),
       this.awsService.deleteFile(file.storagePath),
       ...(file.thumbnailPath ? [this.awsService.deleteFile(file.thumbnailPath)] : []),
@@ -204,6 +259,7 @@ export class PdfFilesService {
       .filter((result): result is PromiseRejectedResult => result.status === 'rejected')
       .forEach((result) => this.logger.error(`Delete clean-up step failed for ${file._id}: ${String(result.reason)}`));
 
+    this.searchQueue.publish('file.delete', [file._id]);
     return { _id: file._id };
   }
 
@@ -235,12 +291,16 @@ export class PdfFilesService {
     await this.redisClient.del(file._id.toString());
   }
 
+  /** These people lost access: the file leaves their Recent list and their Starred page. */
   private async removeRecent(fileId: Types.ObjectId | string, userIds: (Types.ObjectId | string)[]) {
     if (userIds.length === 0) return;
-    await this.recentDocumentModel.deleteMany({
-      fileId: fileId.toString(),
-      userId: { $in: userIds.map((id) => id.toString()) },
-    });
+    await Promise.all([
+      this.recentDocumentModel.deleteMany({
+        fileId: fileId.toString(),
+        userId: { $in: userIds.map((id) => id.toString()) },
+      }),
+      this.stars.removeForUsers(fileId, userIds),
+    ]);
   }
 
   /** Access was already checked by `FileAccessGuard` (`FileRole.READ`); this loads what the viewer needs. */
@@ -255,6 +315,7 @@ export class PdfFilesService {
       else file.sharedWith[index].access = access;
       file.markModified('sharedWith');
       await file.save();
+      this.searchQueue.publish('file.upsert', [file._id]);
     }
 
     // Rows only: documents from before per-annotation storage have no `annotationId` and are skipped.
@@ -326,9 +387,11 @@ export class PdfFilesService {
       file.sharedLink = [];
       file.sharedWith = [];
       await this.forgetDownloadUrl(file);
+      await this.stars.removeAllExcept(file._id, file.ownerId);
     }
 
     await file.save();
+    this.searchQueue.publish('file.upsert', [file._id]);
 
     return file;
   }
@@ -368,6 +431,7 @@ export class PdfFilesService {
 
     file.markModified('sharedWith');
     await file.save();
+    this.searchQueue.publish('file.upsert', [file._id]);
 
     return file;
   }
@@ -397,6 +461,7 @@ export class PdfFilesService {
     await file.save();
     await this.removeRecent(file._id, [targetUserId]);
     await this.forgetDownloadUrl(file);
+    this.searchQueue.publish('file.upsert', [file._id]);
 
     return { message: 'Permission removed successfully' };
   }
