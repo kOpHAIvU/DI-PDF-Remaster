@@ -28,7 +28,8 @@
     "back": "Back",
     "cancel": "Cancel",
     "done": "Done",
-    "undo": "Undo"
+    "undo": "Undo",
+    "tryAgain": "Try again"
   },
   "placeholder": {
     "email": "name@example.com",
@@ -63,7 +64,7 @@
     "recentDocuments": "Recent Document",
     "total": "Total {{count}}",
     "defaultUpload": "Default Upload",
-    "uploadDocument": "Upload Document",
+    "uploadDocument": "Upload a document",
     "fromLocalFile": "From local file",
     "fromGoogleDrive": "From Google Drive",
     "fileName": "File name",
@@ -118,8 +119,6 @@
       "count_one": "{{count}} selected",
       "count_other": "{{count}} selected",
       "clear": "Clear selection",
-      "delete_one": "Delete {{count}} file",
-      "delete_other": "Delete {{count}} files",
       "remove_one": "Remove {{count}} from list",
       "remove_other": "Remove {{count}} from list"
     },
@@ -129,25 +128,15 @@
       "success": "File renamed",
       "failed": "Could not rename the file. Please try again."
     },
-    "delete": {
-      "title": "Delete this file?",
-      "description": "\"{{name}}\" and its annotations will be deleted for you and everyone it is shared with. This can't be undone.",
-      "success": "File deleted",
-      "failed": "Could not delete the file. Please try again.",
-      "titleMany_one": "Delete {{count}} file?",
-      "titleMany_other": "Delete {{count}} files?",
-      "descriptionMany": "These files and their annotations will be deleted for you and everyone they are shared with. This can't be undone.",
-      "successMany_one": "{{count}} file deleted",
-      "successMany_other": "{{count}} files deleted",
-      "partial": "Deleted {{done}} of {{count}} files. The rest could not be deleted, please try again."
-    },
     "removeFromRecent": {
       "success": "Removed from your list. Opening the file again brings it back.",
       "failed": "Could not remove the file from your list. Please try again.",
       "successMany_one": "Removed {{count}} file from your list.",
       "successMany_other": "Removed {{count}} files from your list.",
       "partial": "Removed {{done}} of {{count}} files from your list. Please try again for the rest."
-    }
+    },
+    "dragHint": "Drag onto a folder to move it, or press M to choose a folder.",
+    "dropToUploadHere": "Drop a PDF to upload it to {{name}}"
   },
   "viewer": {
     "annotationTools": "Annotation tools",
@@ -524,5 +513,228 @@
     "ink": "Ink colour",
     "font": "Style",
     "choose": "Choose image"
+  },
+  "nav": {
+    "label": "Library",
+    "toggleSidebar": "Show or hide the sidebar",
+    "openMenu": "Open menu",
+    "new": "New",
+    "recent": "Recent",
+    "myFiles": "My documents",
+    "sharedWithMe": "Shared with me",
+    "starred": "Starred",
+    "trash": "Trash",
+    "folders": "Folders",
+    "uploadFile": "Upload file",
+    "importFromDrive": "Import from Google Drive",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items"
+  },
+  "files": {
+    "upload": "Upload",
+    "heading": "Documents",
+    "error": "Couldn't load your documents.",
+    "empty": {
+      "title": "No documents yet",
+      "description": "Upload a PDF or create a folder to get started."
+    }
+  },
+  "folder": {
+    "new": "New folder",
+    "create": "Create",
+    "rename": "Rename folder",
+    "name": "Folder name",
+    "untitled": "Untitled folder",
+    "created": "Created {{name}}",
+    "failed": "Couldn't save the folder. Try again.",
+    "nameTaken": "A folder named “{{name}}” is already here",
+    "nameInvalid": "Use a name without “/”",
+    "tooDeep": "Folders can be nested up to {{max}} levels",
+    "limit": "You have reached the limit of 500 folders.",
+    "notFound": "This folder doesn't exist or was moved to Trash.",
+    "backToMyFiles": "Back to My documents",
+    "showPath": "Show the full path",
+    "menu": "Actions for {{name}}",
+    "viewAllFiles": "View all {{count}} files",
+    "filesFailed": "Couldn't load the files",
+    "count": "{{folders}} · {{files}}",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files",
+    "folders_one": "{{count}} folder",
+    "folders_other": "{{count}} folders",
+    "empty": {
+      "title": "This folder is empty",
+      "description": "Upload a PDF here, drag files onto it, or create a folder inside."
+    },
+    "color": "Colour",
+    "colorFailed": "Couldn't change the folder's colour. Try again.",
+    "colors": {
+      "default": "Default",
+      "teal": "Teal",
+      "amber": "Amber",
+      "rose": "Rose",
+      "grey": "Grey"
+    }
+  },
+  "move": {
+    "action": "Move to…",
+    "title_one": "Move {{count}} item",
+    "title_other": "Move {{count}} items",
+    "titleOne": "Move \"{{name}}\"",
+    "andMore": "and {{count}} more",
+    "tree": "Folders",
+    "here": "Move here",
+    "current": "(current)",
+    "newFolderHere": "New folder here",
+    "done": "Moved to “{{folder}}”",
+    "openFolder": "Open folder",
+    "failed": "Couldn't move. Try again.",
+    "nameTaken": "A folder with the same name is already there.",
+    "undoFailed": "Couldn't undo the move.",
+    "reason": {
+      "current": "It's already here",
+      "self": "A folder can't go inside itself",
+      "tooDeep": "That would go past 5 levels of folders"
+    }
+  },
+  "star": {
+    "star": "Star",
+    "unstar": "Remove star",
+    "add": "Star {{name}}",
+    "remove": "Remove star from {{name}}",
+    "failed": "Couldn't update the star. Try again."
+  },
+  "starred": {
+    "empty": {
+      "title": "No starred files",
+      "description": "Star the files you use most to find them here."
+    }
+  },
+  "shared": {
+    "empty": {
+      "title": "Nothing shared with you yet",
+      "description": "Files other people share with you show up here."
+    }
+  },
+  "sort": {
+    "label": "Sort by",
+    "name": "Name",
+    "opened": "Last opened",
+    "modified": "Last modified",
+    "size": "Size",
+    "added": "Date added",
+    "best": "Best match",
+    "ascending": "Sort ascending",
+    "descending": "Sort descending"
+  },
+  "filters": {
+    "modified": "Modified",
+    "owner": "Owner",
+    "location": "Location",
+    "searchIn": "Search in",
+    "inNames": "File and folder names",
+    "inText": "Text inside PDFs",
+    "inNotes": "Annotations and notes",
+    "anyone": "Anyone",
+    "ownedByMe": "Owned by me",
+    "sharedWithMe": "Shared with me",
+    "anyTime": "Any time",
+    "last7Days": "Last 7 days",
+    "last30Days": "Last 30 days",
+    "lastYear": "Last year",
+    "thisYear": "This year",
+    "everywhere": "Everywhere",
+    "starredOnly": "Starred only",
+    "clear": "Clear filters",
+    "clearOne": "Clear {{name}}",
+    "active_one": "{{count}} filter on.",
+    "active_other": "{{count}} filters on.",
+    "button_one": "Filters ({{count}})",
+    "button_other": "Filters ({{count}})"
+  },
+  "search": {
+    "placeholder": "Search file names, text and notes",
+    "open": "Search",
+    "recent": "Recent searches",
+    "files": "Files",
+    "inText": "Search “{{q}}” in file text and notes",
+    "sharedBy": "Shared by {{name}}",
+    "suggestionCount_one": "{{count}} suggestion",
+    "suggestionCount_other": "{{count}} suggestions",
+    "suggestError": "Suggestions aren’t available right now",
+    "filters": "Filters",
+    "results_one": "{{count}} result for \"{{q}}\"",
+    "results_other": "{{count}} results for \"{{q}}\"",
+    "resultsCapped_one": "{{max}}+ results",
+    "resultsCapped_other": "{{max}}+ results",
+    "refine": "Showing the first 1,000. Add a filter to narrow it down.",
+    "loadingMore": "Loading more results…",
+    "showResults_one": "Show {{count}} result",
+    "showResults_other": "Show {{count}} results",
+    "error": "Search didn’t work. Try again.",
+    "degraded": "Only file names were searched. Full-text search is temporarily unavailable.",
+    "didYouMeanPrefix": "Did you mean",
+    "noResults": {
+      "title": "No results for \"{{q}}\""
+    },
+    "start": {
+      "title": "Search your library",
+      "description": "Find files by name, by the text in them, or by their notes."
+    },
+    "page": "Page {{page}}",
+    "note": "Note by {{author}} · page {{page}}",
+    "someone": "someone",
+    "scanned": "Only the name was searched: this PDF is a scan",
+    "sharedOwnedBy": "Shared · owned by {{name}}",
+    "tabs": {
+      "all": "All",
+      "names": "Names",
+      "text": "Text",
+      "notes": "Notes"
+    },
+    "clear": "Clear search"
+  },
+  "trash": {
+    "moveTo": "Move to Trash",
+    "moveMany_one": "Move {{count}} to Trash",
+    "moveMany_other": "Move {{count}} to Trash",
+    "moved": "“{{name}}” moved to Trash",
+    "movedMany_one": "Moved {{count}} item to Trash",
+    "movedMany_other": "Moved {{count}} items to Trash",
+    "partial": "Moved {{done}} of {{count}} to Trash. Some could not be moved.",
+    "failed": "Couldn't move to Trash. Try again.",
+    "undoFailed": "Couldn't undo. Restore it from Trash.",
+    "notice": "Items are deleted for good {{days}} days after you move them here. Files in Trash still count toward your storage, and nobody you shared them with can open them.",
+    "error": "Couldn't load Trash.",
+    "emptyState": "Trash is empty",
+    "wasIn": "Was in",
+    "deletedAt": "Deleted",
+    "deletedIn": "Deleted for good in",
+    "daysLeft_one": "{{count}} day",
+    "daysLeft_other": "{{count}} days",
+    "folderWith_one": "(folder, {{count}} file)",
+    "folderWith_other": "(folder, {{count}} files)",
+    "restore": "Restore",
+    "restored": "“{{name}}” restored",
+    "restoredToRoot": "“{{name}}” restored to My documents because its folder is gone",
+    "restoredMany_one": "Restored {{count}} item",
+    "restoredMany_other": "Restored {{count}} items",
+    "someToRoot": "Some items went to My documents because their folder is gone.",
+    "restoreFailed": "Couldn't restore. Try again.",
+    "openFolder": "Open folder",
+    "deleteForever": {
+      "action": "Delete forever",
+      "title_one": "Delete {{count}} item forever?",
+      "title_other": "Delete {{count}} items forever?",
+      "description": "You can't undo this. Shared people lose access too."
+    },
+    "empty": {
+      "action": "Empty trash",
+      "title": "Empty trash?"
+    },
+    "deleted": "Deleted forever",
+    "emptied": "Trash emptied",
+    "deleteFailed": "Couldn't delete. Try again.",
+    "trashedByOwner": "This file was moved to Trash by its owner."
   }
 }

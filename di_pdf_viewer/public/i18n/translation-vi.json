@@ -28,7 +28,8 @@
     "back": "Quay lại",
     "cancel": "Hủy",
     "done": "Xong",
-    "undo": "Hoàn tác"
+    "undo": "Hoàn tác",
+    "tryAgain": "Thử lại"
   },
   "placeholder": {
     "email": "name@example.com",
@@ -118,8 +119,6 @@
       "count_one": "Đã chọn {{count}}",
       "count_other": "Đã chọn {{count}}",
       "clear": "Bỏ chọn",
-      "delete_one": "Xóa {{count}} tập tin",
-      "delete_other": "Xóa {{count}} tập tin",
       "remove_one": "Gỡ {{count}} khỏi danh sách",
       "remove_other": "Gỡ {{count}} khỏi danh sách"
     },
@@ -129,25 +128,15 @@
       "success": "Đã đổi tên tập tin",
       "failed": "Không thể đổi tên tập tin. Vui lòng thử lại."
     },
-    "delete": {
-      "title": "Xóa tập tin này?",
-      "description": "\"{{name}}\" và các chú thích của nó sẽ bị xóa đối với bạn và mọi người được chia sẻ. Không thể hoàn tác.",
-      "success": "Đã xóa tập tin",
-      "failed": "Không thể xóa tập tin. Vui lòng thử lại.",
-      "titleMany_one": "Xóa {{count}} tập tin?",
-      "titleMany_other": "Xóa {{count}} tập tin?",
-      "descriptionMany": "Các tập tin này và chú thích của chúng sẽ bị xóa với bạn và mọi người được chia sẻ. Không thể hoàn tác.",
-      "successMany_one": "Đã xóa {{count}} tập tin",
-      "successMany_other": "Đã xóa {{count}} tập tin",
-      "partial": "Đã xóa {{done}}/{{count}} tập tin. Không xóa được các tập tin còn lại, vui lòng thử lại."
-    },
     "removeFromRecent": {
       "success": "Đã xóa khỏi danh sách của bạn. Mở lại tập tin sẽ đưa nó trở lại.",
       "failed": "Không thể xóa tập tin khỏi danh sách. Vui lòng thử lại.",
       "successMany_one": "Đã gỡ {{count}} tập tin khỏi danh sách của bạn.",
       "successMany_other": "Đã gỡ {{count}} tập tin khỏi danh sách của bạn.",
       "partial": "Đã gỡ {{done}}/{{count}} tập tin khỏi danh sách. Vui lòng thử lại với các tập tin còn lại."
-    }
+    },
+    "dragHint": "Kéo vào một thư mục để di chuyển, hoặc nhấn M để chọn thư mục.",
+    "dropToUploadHere": "Thả tệp PDF để tải lên {{name}}"
   },
   "viewer": {
     "annotationTools": "Công cụ chú thích",
@@ -524,5 +513,228 @@
     "ink": "Màu mực",
     "font": "Kiểu chữ",
     "choose": "Chọn ảnh"
+  },
+  "nav": {
+    "label": "Thư viện",
+    "toggleSidebar": "Ẩn hoặc hiện thanh bên",
+    "openMenu": "Mở menu",
+    "new": "Mới",
+    "recent": "Gần đây",
+    "myFiles": "Tài liệu của tôi",
+    "sharedWithMe": "Được chia sẻ với tôi",
+    "starred": "Có gắn sao",
+    "trash": "Thùng rác",
+    "folders": "Thư mục",
+    "uploadFile": "Tải tệp lên",
+    "importFromDrive": "Nhập từ Google Drive",
+    "itemCount_one": "{{count}} mục",
+    "itemCount_other": "{{count}} mục"
+  },
+  "files": {
+    "upload": "Tải lên",
+    "heading": "Tài liệu",
+    "error": "Không tải được tài liệu của bạn.",
+    "empty": {
+      "title": "Chưa có tài liệu nào",
+      "description": "Tải lên một tệp PDF hoặc tạo thư mục để bắt đầu."
+    }
+  },
+  "folder": {
+    "new": "Thư mục mới",
+    "create": "Tạo",
+    "rename": "Đổi tên thư mục",
+    "name": "Tên thư mục",
+    "untitled": "Thư mục chưa đặt tên",
+    "created": "Đã tạo {{name}}",
+    "failed": "Không lưu được thư mục. Hãy thử lại.",
+    "nameTaken": "Đã có thư mục tên “{{name}}” ở đây",
+    "nameInvalid": "Tên không được chứa “/”",
+    "tooDeep": "Chỉ lồng thư mục tối đa {{max}} cấp",
+    "limit": "Bạn đã đạt giới hạn 500 thư mục.",
+    "notFound": "Thư mục này không tồn tại hoặc đã bị chuyển vào Thùng rác.",
+    "backToMyFiles": "Về Tài liệu của tôi",
+    "showPath": "Hiện toàn bộ đường dẫn",
+    "menu": "Thao tác với {{name}}",
+    "viewAllFiles": "Xem tất cả {{count}} tệp",
+    "filesFailed": "Không tải được danh sách tệp",
+    "count": "{{folders}} · {{files}}",
+    "files_one": "{{count}} tệp",
+    "files_other": "{{count}} tệp",
+    "folders_one": "{{count}} thư mục",
+    "folders_other": "{{count}} thư mục",
+    "empty": {
+      "title": "Thư mục trống",
+      "description": "Tải tệp PDF lên đây, kéo tệp vào, hoặc tạo thư mục con."
+    },
+    "color": "Màu",
+    "colorFailed": "Không đổi được màu thư mục. Hãy thử lại.",
+    "colors": {
+      "default": "Mặc định",
+      "teal": "Xanh ngọc",
+      "amber": "Hổ phách",
+      "rose": "Hồng",
+      "grey": "Xám"
+    }
+  },
+  "move": {
+    "action": "Di chuyển tới…",
+    "title_one": "Di chuyển {{count}} mục",
+    "title_other": "Di chuyển {{count}} mục",
+    "titleOne": "Di chuyển \"{{name}}\"",
+    "andMore": "và {{count}} mục khác",
+    "tree": "Thư mục",
+    "here": "Chuyển tới đây",
+    "current": "(hiện tại)",
+    "newFolderHere": "Thư mục mới tại đây",
+    "done": "Đã chuyển đến “{{folder}}”",
+    "openFolder": "Mở thư mục",
+    "failed": "Không di chuyển được. Hãy thử lại.",
+    "nameTaken": "Ở đó đã có thư mục cùng tên.",
+    "undoFailed": "Không hoàn tác được việc di chuyển.",
+    "reason": {
+      "current": "Đã ở đây rồi",
+      "self": "Không thể đặt thư mục vào chính nó",
+      "tooDeep": "Sẽ vượt quá 5 cấp thư mục"
+    }
+  },
+  "star": {
+    "star": "Gắn sao",
+    "unstar": "Bỏ gắn sao",
+    "add": "Gắn sao {{name}}",
+    "remove": "Bỏ gắn sao {{name}}",
+    "failed": "Không cập nhật được dấu sao. Hãy thử lại."
+  },
+  "starred": {
+    "empty": {
+      "title": "Chưa có tệp gắn sao",
+      "description": "Gắn sao các tệp bạn hay dùng để tìm chúng ở đây."
+    }
+  },
+  "shared": {
+    "empty": {
+      "title": "Chưa có gì được chia sẻ với bạn",
+      "description": "Tệp người khác chia sẻ với bạn sẽ hiện ở đây."
+    }
+  },
+  "sort": {
+    "label": "Sắp xếp theo",
+    "name": "Tên",
+    "opened": "Mở gần nhất",
+    "modified": "Sửa gần nhất",
+    "size": "Kích thước",
+    "added": "Ngày thêm",
+    "best": "Phù hợp nhất",
+    "ascending": "Sắp xếp tăng dần",
+    "descending": "Sắp xếp giảm dần"
+  },
+  "filters": {
+    "modified": "Ngày sửa",
+    "owner": "Chủ sở hữu",
+    "location": "Vị trí",
+    "searchIn": "Tìm trong",
+    "inNames": "Tên tệp và thư mục",
+    "inText": "Nội dung PDF",
+    "inNotes": "Chú thích và ghi chú",
+    "anyone": "Bất kỳ ai",
+    "ownedByMe": "Của tôi",
+    "sharedWithMe": "Được chia sẻ với tôi",
+    "anyTime": "Bất kỳ lúc nào",
+    "last7Days": "7 ngày qua",
+    "last30Days": "30 ngày qua",
+    "lastYear": "Năm qua",
+    "thisYear": "Năm nay",
+    "everywhere": "Mọi nơi",
+    "starredOnly": "Chỉ mục có gắn sao",
+    "clear": "Xoá bộ lọc",
+    "clearOne": "Xoá {{name}}",
+    "active_one": "Đang bật {{count}} bộ lọc.",
+    "active_other": "Đang bật {{count}} bộ lọc.",
+    "button_one": "Bộ lọc ({{count}})",
+    "button_other": "Bộ lọc ({{count}})"
+  },
+  "search": {
+    "placeholder": "Tìm tên tệp, nội dung và ghi chú",
+    "open": "Tìm kiếm",
+    "recent": "Tìm kiếm gần đây",
+    "files": "Tệp",
+    "inText": "Tìm “{{q}}” trong nội dung và ghi chú",
+    "sharedBy": "{{name}} đã chia sẻ",
+    "suggestionCount_one": "{{count}} gợi ý",
+    "suggestionCount_other": "{{count}} gợi ý",
+    "suggestError": "Hiện không thể gợi ý",
+    "filters": "Bộ lọc",
+    "results_one": "{{count}} kết quả cho \"{{q}}\"",
+    "results_other": "{{count}} kết quả cho \"{{q}}\"",
+    "resultsCapped_one": "Hơn {{max}} kết quả",
+    "resultsCapped_other": "Hơn {{max}} kết quả",
+    "refine": "Đang hiện 1.000 kết quả đầu. Thêm bộ lọc để thu hẹp.",
+    "loadingMore": "Đang tải thêm kết quả…",
+    "showResults_one": "Xem {{count}} kết quả",
+    "showResults_other": "Xem {{count}} kết quả",
+    "error": "Không tìm được. Hãy thử lại.",
+    "degraded": "Chỉ tìm theo tên tệp. Tìm kiếm toàn văn tạm thời không khả dụng.",
+    "didYouMeanPrefix": "Có phải bạn muốn tìm",
+    "noResults": {
+      "title": "Không có kết quả cho \"{{q}}\""
+    },
+    "start": {
+      "title": "Tìm trong thư viện",
+      "description": "Tìm tệp theo tên, theo nội dung bên trong, hoặc theo ghi chú."
+    },
+    "page": "Trang {{page}}",
+    "note": "Ghi chú của {{author}} · trang {{page}}",
+    "someone": "ai đó",
+    "scanned": "Chỉ tìm theo tên: PDF này là bản quét",
+    "sharedOwnedBy": "Được chia sẻ · của {{name}}",
+    "tabs": {
+      "all": "Tất cả",
+      "names": "Tên",
+      "text": "Nội dung",
+      "notes": "Ghi chú"
+    },
+    "clear": "Xoá nội dung tìm kiếm"
+  },
+  "trash": {
+    "moveTo": "Chuyển vào Thùng rác",
+    "moveMany_one": "Chuyển {{count}} vào Thùng rác",
+    "moveMany_other": "Chuyển {{count}} vào Thùng rác",
+    "moved": "Đã chuyển “{{name}}” vào thùng rác",
+    "movedMany_one": "Đã chuyển {{count}} mục vào Thùng rác",
+    "movedMany_other": "Đã chuyển {{count}} mục vào Thùng rác",
+    "partial": "Đã chuyển {{done}}/{{count}} vào Thùng rác. Một số mục không chuyển được.",
+    "failed": "Không chuyển vào Thùng rác được. Hãy thử lại.",
+    "undoFailed": "Không hoàn tác được. Hãy khôi phục từ Thùng rác.",
+    "notice": "Mục trong thùng rác sẽ bị xoá vĩnh viễn sau {{days}} ngày. Tệp trong thùng rác vẫn tính vào dung lượng của bạn và người được chia sẻ không thể mở chúng.",
+    "error": "Không tải được Thùng rác.",
+    "emptyState": "Thùng rác trống",
+    "wasIn": "Vị trí cũ",
+    "deletedAt": "Ngày xoá",
+    "deletedIn": "Xoá vĩnh viễn sau",
+    "daysLeft_one": "{{count}} ngày",
+    "daysLeft_other": "{{count}} ngày",
+    "folderWith_one": "(thư mục, {{count}} tệp)",
+    "folderWith_other": "(thư mục, {{count}} tệp)",
+    "restore": "Khôi phục",
+    "restored": "Đã khôi phục “{{name}}”",
+    "restoredToRoot": "Đã khôi phục “{{name}}” vào Tài liệu của tôi vì thư mục cũ không còn",
+    "restoredMany_one": "Đã khôi phục {{count}} mục",
+    "restoredMany_other": "Đã khôi phục {{count}} mục",
+    "someToRoot": "Một số mục được đưa về Tài liệu của tôi vì thư mục cũ không còn.",
+    "restoreFailed": "Không khôi phục được. Hãy thử lại.",
+    "openFolder": "Mở thư mục",
+    "deleteForever": {
+      "action": "Xoá vĩnh viễn",
+      "title_one": "Xoá vĩnh viễn {{count}} mục?",
+      "title_other": "Xoá vĩnh viễn {{count}} mục?",
+      "description": "Không thể hoàn tác. Người được chia sẻ cũng mất quyền truy cập."
+    },
+    "empty": {
+      "action": "Dọn sạch thùng rác",
+      "title": "Dọn sạch thùng rác?"
+    },
+    "deleted": "Đã xoá vĩnh viễn",
+    "emptied": "Đã dọn sạch thùng rác",
+    "deleteFailed": "Không xoá được. Hãy thử lại.",
+    "trashedByOwner": "Chủ sở hữu đã chuyển tệp này vào Thùng rác."
   }
 }

@@ -1,9 +1,12 @@
+import { faStar as faStarRegular } from '@fortawesome/free-regular-svg-icons';
 import {
   faArrowUpRightFromSquare,
   faEllipsisVertical,
+  faFolderTree,
   faPen,
   faShareNodes,
-  faTrash,
+  faStar,
+  faTrashCan,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
 import {
@@ -21,8 +24,8 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { DocumentActionsMenuProps } from './types';
 
 /**
- * Row menu. Owners can share, rename and delete; people the file is shared with can remove it from their list
- * (an owner's file has no other place to be found, so owners don't get that option).
+ * Row menu. Owners can share, rename, move and move to Trash; everyone can star. On Recent, people the file is shared
+ * with can also remove it from their list.
  */
 export function DocumentActionsMenu({
   row,
@@ -30,11 +33,15 @@ export function DocumentActionsMenu({
   onOpen,
   onShare,
   onRename,
-  onDelete,
+  onTrash,
+  onMove,
   onRemoveFromRecent,
+  onToggleStar,
+  isStarred,
   className,
 }: DocumentActionsMenuProps) {
   const { t } = useTranslation();
+  const starred = isStarred(row);
 
   return (
     <DropdownMenu>
@@ -53,8 +60,6 @@ export function DocumentActionsMenu({
       <DropdownMenuContent
         align="end"
         // Solid white surface (the theme's popover colour in dark mode), so the menu never shows the card through.
-        // Same width as the Upload menu, with roomier items: the labels are short, so it would otherwise shrink to
-        // dsys's 8rem minimum.
         className="min-w-[200px] bg-white text-neutral-950 shadow-lg dark:bg-popover dark:text-popover-foreground [&_[role=menuitem]]:py-2"
         onClick={(event) => event.stopPropagation()}
       >
@@ -62,7 +67,7 @@ export function DocumentActionsMenu({
           <Icon icon={faArrowUpRightFromSquare} />
           {t('dashboard.actions.open')}
         </DropdownMenuItem>
-        {isOwner ? (
+        {isOwner && (
           <>
             <DropdownMenuItem onSelect={() => onShare(row)}>
               <Icon icon={faShareNodes} />
@@ -72,17 +77,31 @@ export function DocumentActionsMenu({
               <Icon icon={faPen} />
               {t('dashboard.actions.rename')}
             </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => onMove(row)}>
+              <Icon icon={faFolderTree} />
+              {t('move.action')}
+            </DropdownMenuItem>
+          </>
+        )}
+        <DropdownMenuItem onSelect={() => onToggleStar(row)}>
+          <Icon icon={starred ? faStar : faStarRegular} />
+          {t(starred ? 'star.unstar' : 'star.star')}
+        </DropdownMenuItem>
+        {isOwner ? (
+          <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" onSelect={() => onDelete(row)}>
-              <Icon icon={faTrash} />
-              {t('dashboard.actions.delete')}
+            <DropdownMenuItem variant="destructive" onSelect={() => onTrash(row)}>
+              <Icon icon={faTrashCan} />
+              {t('trash.moveTo')}
             </DropdownMenuItem>
           </>
         ) : (
-          <DropdownMenuItem onSelect={() => onRemoveFromRecent(row)}>
-            <Icon icon={faXmark} />
-            {t('dashboard.actions.removeFromRecent')}
-          </DropdownMenuItem>
+          onRemoveFromRecent && (
+            <DropdownMenuItem onSelect={() => onRemoveFromRecent(row)}>
+              <Icon icon={faXmark} />
+              {t('dashboard.actions.removeFromRecent')}
+            </DropdownMenuItem>
+          )
         )}
       </DropdownMenuContent>
     </DropdownMenu>

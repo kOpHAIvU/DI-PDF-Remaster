@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { io } from 'socket.io-client';
 
 import { ENV } from '~/config/env';
@@ -11,9 +11,17 @@ import { SOCKET_EVENTS } from '../constants';
 /**
  * Real-time collaboration: joins the file's socket room and applies collaborators' saved changes. Clients only
  * listen; the server sends `annotations:changed` after each saved batch, leaving out the editor who saved (our socket
- * id goes with each save). The server checks the role on join, the same rules as opening the file.
+ * id goes with each save), and `fileTrashed` when the owner moves the file to Trash. The server checks the role on
+ * join, the same rules as opening the file.
  */
-export function useAnnotationCollab(pdfId: string | undefined, shared: string | null, sync: AnnotationSync | null) {
+export function useAnnotationCollab(
+  pdfId: string | undefined,
+  shared: string | null,
+  sync: AnnotationSync | null,
+  onTrashed: () => void,
+) {
+  const onTrashedRef = useRef(onTrashed);
+  onTrashedRef.current = onTrashed;
   // Reconnect when the login changes, so the server re-checks the role with the current token.
   const token = useAuthToken();
 
@@ -30,6 +38,9 @@ export function useAnnotationCollab(pdfId: string | undefined, shared: string | 
     };
     socket.on('connect', join);
     socket.on(SOCKET_EVENTS.CHANGED, handleChanged);
+    socket.on(SOCKET_EVENTS.TRASHED, (event: { pdfId?: string }) => {
+      if (event?.pdfId === pdfId) onTrashedRef.current();
+    });
     socket.on(SOCKET_EVENTS.EXCEPTION, (error: { message?: string }) => {
       console.warn('Live collaboration refused:', error?.message ?? error);
     });

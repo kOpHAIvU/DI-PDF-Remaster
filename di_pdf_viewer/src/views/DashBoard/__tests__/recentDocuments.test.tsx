@@ -23,7 +23,7 @@ const row = (overrides: Partial<RecentDocument> = {}): RecentDocument => ({
   fileSize: 820_000,
   openedAt: '2026-12-04T02:14:00.000Z',
   access: ACCESS.OWNER,
-  owner: { id: 'u1', fullName: 'Lan Nguyen', avatar: null },
+  owner: { id: 'u1', fullName: 'Gia Bao', avatar: null },
   sharing: { kind: 'private', peopleCount: 0, people: [] },
   thumbnailUrl: null,
   ...overrides,
@@ -42,7 +42,7 @@ describe('AccessBadge', () => {
   ] as const)('shows %s with the owner for files shared with you', (access, label) => {
     render(<AccessBadge row={row({ access })} />);
     expect(screen.getByText(label)).toBeInTheDocument();
-    expect(screen.getByRole('button')).toHaveAccessibleName(expect.stringContaining('Lan Nguyen'));
+    expect(screen.getByRole('button')).toHaveAccessibleName(expect.stringContaining('Gia Bao'));
   });
 });
 
@@ -149,18 +149,33 @@ describe('useDocumentSelection', () => {
 });
 
 describe('SelectionBar', () => {
-  const props = { count: 3, isBusy: false, onDelete: vi.fn(), onRemoveFromRecent: vi.fn(), onClear: vi.fn() };
+  const props = {
+    count: 3,
+    isBusy: false,
+    onMove: vi.fn(),
+    onTrash: vi.fn(),
+    onRemoveFromRecent: vi.fn(),
+    onClear: vi.fn(),
+  };
 
-  it('offers Delete for your files and Remove for shared ones, with counts', () => {
+  it('offers Move and Trash for your files and Remove for shared ones, with counts', () => {
     render(<SelectionBar {...props} ownedCount={2} sharedCount={1} />);
-    fireEvent.click(screen.getByText('dashboard.selection.delete {"count":2}'));
+    fireEvent.click(screen.getByText('move.action'));
+    fireEvent.click(screen.getByText('trash.moveMany {"count":2}'));
     fireEvent.click(screen.getByText('dashboard.selection.remove {"count":1}'));
-    expect(props.onDelete).toHaveBeenCalled();
+    expect(props.onMove).toHaveBeenCalled();
+    expect(props.onTrash).toHaveBeenCalled();
     expect(props.onRemoveFromRecent).toHaveBeenCalled();
   });
 
   it('hides an action nothing selected can take', () => {
     render(<SelectionBar {...props} ownedCount={0} sharedCount={3} />);
-    expect(screen.queryByText(/dashboard\.selection\.delete/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/trash\.moveMany/)).not.toBeInTheDocument();
+    expect(screen.queryByText('move.action')).not.toBeInTheDocument();
+  });
+
+  it('has no Remove outside Recent', () => {
+    render(<SelectionBar {...props} onRemoveFromRecent={undefined} ownedCount={0} sharedCount={3} />);
+    expect(screen.queryByText(/dashboard\.selection\.remove/)).not.toBeInTheDocument();
   });
 });
