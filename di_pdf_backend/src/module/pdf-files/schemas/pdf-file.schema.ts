@@ -60,7 +60,25 @@ export class PdfFile {
 
   @Prop({ type: [SharedLink], default: [] })
   sharedLink: SharedLink[];
+
+  /** The owner's folder the file is in; `null` is the "My documents" root. */
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Folder', default: null })
+  folderId: Types.ObjectId | null;
+
+  /** Set when the owner moves the file to Trash. Nobody else can open it until it is restored. */
+  @Prop({ type: Date, default: null })
+  trashedAt: Date | null;
+
+  /** The folder whose trashing took this file along, so restoring that folder brings exactly it back. */
+  @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'Folder', default: null })
+  trashedWith: Types.ObjectId | null;
+
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 export const PdfFileSchema = SchemaFactory.createForClass(PdfFile);
+PdfFileSchema.index({ ownerId: 1, folderId: 1, trashedAt: 1 });
+PdfFileSchema.index({ 'sharedWith.userId': 1, trashedAt: 1 });
+PdfFileSchema.index({ trashedAt: 1 });
 export const SharedUserSchema = SchemaFactory.createForClass(SharedUser);
 export const SharedLinkSchema = SchemaFactory.createForClass(SharedLink);

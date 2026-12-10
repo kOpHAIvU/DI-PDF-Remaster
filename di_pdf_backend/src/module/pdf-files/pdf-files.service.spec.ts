@@ -4,6 +4,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { Types } from 'mongoose';
 
 import { AwsService } from '@/aws/aws.service';
+import { PdfCollabGateway } from '@/common/gateway/gateway.module';
 import { mockProvider } from '@/common/testing/mock-providers';
 
 import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
@@ -20,7 +21,11 @@ import { PdfFilesService } from './pdf-files.service';
 import { isPdfBuffer, PDF_UPLOAD_OPTIONS, thumbnailExtension } from './pdf-upload';
 import { PdfFile } from './schemas/pdf-file.schema';
 import { Annotation } from '../annotations/schemas/annotation.schema';
+import { DocumentItemsService } from '../library/document-items.service';
+import { FoldersService } from '../library/folders.service';
+import { StarsService } from '../library/stars.service';
 import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
+import { SearchIndexQueue } from '../search/search-queue.service';
 import { User } from '../user/schemas/user.schema';
 
 const userId = new Types.ObjectId().toString();
@@ -49,6 +54,9 @@ describe('PdfFilesService', () => {
   let annotationModel: Record<string, jest.Mock>;
   let aws: Record<string, jest.Mock>;
   let redis: Record<string, jest.Mock>;
+  let gateway: Record<string, jest.Mock>;
+  let stars: Record<string, jest.Mock>;
+  let searchQueue: Record<string, jest.Mock>;
 
   beforeEach(async () => {
     userModel = {
@@ -64,6 +72,13 @@ describe('PdfFilesService', () => {
     recentModel = { create: jest.fn().mockResolvedValue({}), deleteMany: jest.fn().mockResolvedValue({}) };
     annotationModel = { create: jest.fn().mockResolvedValue({}), deleteMany: jest.fn().mockResolvedValue({}) };
     redis = { del: jest.fn().mockResolvedValue(1) };
+    gateway = { emitFileTrashed: jest.fn() };
+    stars = {
+      removeForFile: jest.fn().mockResolvedValue(undefined),
+      removeForUsers: jest.fn().mockResolvedValue(undefined),
+      removeAllExcept: jest.fn().mockResolvedValue(undefined),
+    };
+    searchQueue = { publish: jest.fn() };
     aws = { uploadFile: jest.fn().mockResolvedValue({}), deleteFile: jest.fn().mockResolvedValue({}) };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -76,6 +91,11 @@ describe('PdfFilesService', () => {
         { provide: 'REDIS_CLIENT', useValue: redis },
         mockProvider('EMAIL_SERVICE'),
         { provide: AwsService, useValue: aws },
+        { provide: PdfCollabGateway, useValue: gateway },
+        { provide: FoldersService, useValue: { resolveTarget: jest.fn().mockResolvedValue(null) } },
+        { provide: StarsService, useValue: stars },
+        mockProvider(DocumentItemsService),
+        { provide: SearchIndexQueue, useValue: searchQueue },
       ],
     }).compile();
 

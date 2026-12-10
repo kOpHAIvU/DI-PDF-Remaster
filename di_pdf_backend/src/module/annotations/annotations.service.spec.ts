@@ -7,6 +7,7 @@ import { PdfCollabGateway } from '@/common/gateway/gateway.module';
 import { AnnotationsService } from './annotations.service';
 import { Annotation } from './schemas/annotation.schema';
 import { PdfFileDocument } from '../pdf-files/file-access.types';
+import { SearchIndexQueue } from '../search/search-queue.service';
 
 const file = { _id: { toString: () => 'pdf1' } } as unknown as PdfFileDocument;
 const lean = (value: unknown) => ({ lean: jest.fn().mockResolvedValue(value) });
@@ -37,6 +38,7 @@ describe('AnnotationsService', () => {
         { provide: getModelToken(Annotation.name), useValue: model },
         { provide: AwsService, useValue: { uploadFile: jest.fn(), getFile: jest.fn() } },
         { provide: PdfCollabGateway, useValue: gateway },
+        { provide: SearchIndexQueue, useValue: { notesChanged: jest.fn().mockResolvedValue(undefined) } },
       ],
     }).compile();
     service = module.get(AnnotationsService);

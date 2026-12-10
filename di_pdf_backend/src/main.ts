@@ -6,6 +6,8 @@ import { useContainer } from 'class-validator';
 
 import { AppModule } from './app.module';
 import { ResponseInterceptor } from './common/Interceptor/response.interceptor';
+import { SEARCH_INDEX_QUEUE } from './module/search/search-queue.constants';
+import { isSearchEnabled, rabbitMqUrl } from './module/search/search.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -33,11 +35,25 @@ async function bootstrap() {
   app.connectMicroservice({
     transport: Transport.RMQ,
     options: {
-      urls: ['amqp://localhost:5672'],
+      urls: [rabbitMqUrl(configService)],
       queue: 'send_email',
       queueOptions: { durable: false },
     },
   });
+
+  // Search index updates: a durable queue, acknowledged only once Elasticsearch has the change.
+  if (isSearchEnabled(configService)) {
+    app.connectMicroservice<MicroserviceOptions>({
+      transport: Transport.RMQ,
+      options: {
+        urls: [rabbitMqUrl(configService)],
+        queue: SEARCH_INDEX_QUEUE,
+        queueOptions: { durable: true },
+        noAck: false,
+        prefetchCount: 1,
+      },
+    });
+  }
 
   await app.startAllMicroservices();
 

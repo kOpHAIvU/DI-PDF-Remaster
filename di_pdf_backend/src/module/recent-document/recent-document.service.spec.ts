@@ -7,6 +7,8 @@ import { AwsService } from '@/aws/aws.service';
 import { toSharing } from './recent-document.mapper';
 import { RecentDocumentService } from './recent-document.service';
 import { RecentDocument } from './schemas/recent-document.schema';
+import { DocumentItemsService } from '../library/document-items.service';
+import { Star } from '../library/schemas/star.schema';
 import { FILE_NOT_FOUND } from '../pdf-files/pdf-files.constants';
 import { AccessLevel, PdfFile } from '../pdf-files/schemas/pdf-file.schema';
 import { User } from '../user/schemas/user.schema';
@@ -37,17 +39,18 @@ describe('RecentDocumentService', () => {
   beforeEach(async () => {
     recentModel = {
       deleteOne: jest.fn().mockResolvedValue({ deletedCount: 1 }),
-      find: jest.fn(),
-      countDocuments: jest.fn().mockResolvedValue(0),
+      aggregate: jest.fn().mockResolvedValue([]),
       findOneAndUpdate: jest.fn().mockResolvedValue({}),
     };
-    pdfFileModel = { find: jest.fn(() => query([])) };
+    pdfFileModel = { find: jest.fn(() => query([])), collection: { name: 'pdffiles' } } as never;
     userModel = { find: jest.fn(() => query([])) };
     aws = { getPresignedUrl: jest.fn().mockResolvedValue('https://signed/thumb') };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         RecentDocumentService,
+        DocumentItemsService,
+        { provide: getModelToken(Star.name), useValue: { find: jest.fn(() => query([])) } },
         { provide: getModelToken(RecentDocument.name), useValue: recentModel },
         { provide: getModelToken(PdfFile.name), useValue: pdfFileModel },
         { provide: getModelToken(User.name), useValue: userModel },
@@ -112,36 +115,41 @@ describe('RecentDocumentService', () => {
     }));
 
     beforeEach(() => {
-      recentModel.find.mockReturnValue(query(entries));
-      recentModel.countDocuments.mockResolvedValue(4);
+      // MongoDB already dropped the entry whose file is gone; the privatised file changed after that query.
+      recentModel.aggregate.mockResolvedValue([{ entries: entries.slice(0, 3), total: [{ count: 2 }] }]);
       pdfFileModel.find.mockReturnValue(query([ownFile, sharedFile, privatisedFile]));
       userModel.find.mockReturnValue(
         query([
           {
             _id: me,
-            fullName: 'Linh Tran',
+            fullName: 'Le Vu',
             avatar: '',
             password: 'hash',
             gmail: 'me@example.com',
             codeId: 'c',
             resetTokenHash: 'r',
           },
-          { _id: owner, fullName: 'Lan Nguyen', avatar: 'https://a/owner.png', password: 'hash' },
+          { _id: owner, fullName: 'Gia Bao', avatar: 'https://a/owner.png', password: 'hash' },
           { _id: friend, fullName: 'Bao Ngoc', avatar: null },
         ]),
       );
     });
 
-    it('sorts and paginates in MongoDB by openedAt', async () => {
+    it('drops files in Trash or that the caller cannot open before sorting, paging and counting', async () => {
       await service.findAll({ page: 2, limit: 12, isDesc: 'true' }, me.toString());
-      const chain = recentModel.find.mock.results[0].value;
-      expect(recentModel.find).toHaveBeenCalledWith({ userId: me });
-      expect(chain.sort).toHaveBeenCalledWith({ openedAt: -1, _id: -1 });
-      expect(chain.skip).toHaveBeenCalledWith(12);
-      expect(chain.limit).toHaveBeenCalledWith(12);
+      const [pipeline] = recentModel.aggregate.mock.calls[0];
+      expect(pipeline[0]).toEqual({ $match: { userId: me } });
+      const lookup = pipeline[1].$lookup.pipeline[0].$match;
+      expect(lookup.trashedAt).toBeNull();
+      expect(lookup.$or[0].ownerId).toEqual(me);
+      expect(lookup.$or[1].sharedWith.$elemMatch.access.$in).toEqual([AccessLevel.EDIT, AccessLevel.VIEW]);
+      expect(pipeline[2]).toEqual({ $match: { 'visible.0': { $exists: true } } });
+      const { entries: page, total } = pipeline[3].$facet;
+      expect(page.slice(0, 3)).toEqual([{ $sort: { openedAt: -1, _id: -1 } }, { $skip: 12 }, { $limit: 12 }]);
+      expect(total).toEqual([{ $count: 'count' }]);
 
       await service.findAll({ page: 1, limit: 12, isDesc: 'false' }, me.toString());
-      expect(recentModel.find.mock.results[1].value.sort).toHaveBeenCalledWith({ openedAt: 1, _id: 1 });
+      expect(recentModel.aggregate.mock.calls[1][0][3].$facet.entries[0]).toEqual({ $sort: { openedAt: 1, _id: 1 } });
     });
 
     it('loads the files and the people with one query each', async () => {
@@ -153,7 +161,7 @@ describe('RecentDocumentService', () => {
     it('leaves out deleted files and files the caller can no longer open', async () => {
       const result = await service.findAll({ page: 1, limit: 12, isDesc: 'true' }, me.toString());
       expect(result.items.map((item) => item.fileName)).toEqual(['mine.pdf', 'shared.pdf']);
-      expect(result.totalRecords).toBe(4);
+      expect(result.totalRecords).toBe(2);
       expect(result.totalPages).toBe(1);
     });
 
@@ -166,18 +174,20 @@ describe('RecentDocumentService', () => {
         fileSize: 820_000,
         openedAt: openedAt.toISOString(),
         access: 'Owner',
-        owner: { id: me.toString(), fullName: 'Linh Tran', avatar: null },
+        owner: { id: me.toString(), fullName: 'Le Vu', avatar: null },
         sharing: { kind: 'private', peopleCount: 0, people: [] },
         thumbnailUrl: 'https://signed/thumb',
+        folderId: null,
+        starred: false,
       });
       expect(aws.getPresignedUrl).toHaveBeenCalledWith('thumbnails/a.webp', expect.any(Number));
 
       expect(shared.access).toBe(AccessLevel.VIEW);
-      expect(shared.owner).toEqual({ id: owner.toString(), fullName: 'Lan Nguyen', avatar: 'https://a/owner.png' });
+      expect(shared.owner).toEqual({ id: owner.toString(), fullName: 'Gia Bao', avatar: 'https://a/owner.png' });
       expect(shared.sharing.kind).toBe('link');
       expect(shared.sharing.peopleCount).toBe(2);
       expect(shared.sharing.people).toEqual([
-        { fullName: 'Linh Tran', avatar: null },
+        { fullName: 'Le Vu', avatar: null },
         { fullName: 'Bao Ngoc', avatar: null },
       ]);
       expect(shared.thumbnailUrl).toBeNull();

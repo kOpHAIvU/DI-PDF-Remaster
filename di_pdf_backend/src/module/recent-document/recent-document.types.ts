@@ -62,3 +62,9 @@ export interface RecentItemSource {
   people: RecentUser[];
   thumbnailUrl: string | null;
 }
+
+/** One page of the caller's visible Recent entries and how many there are in all. */
+export interface RecentPage {
+  entries: { fileId: Types.ObjectId; openedAt?: Date | null }[];
+  total: { count: number }[];
+}
