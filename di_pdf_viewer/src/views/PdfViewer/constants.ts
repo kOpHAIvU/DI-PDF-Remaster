@@ -13,6 +13,8 @@ export const SOCKET_EVENTS = {
   JOIN: 'joinPdfRoom',
   /** Sent by the server after a saved batch (`di_pdf_backend` `ANNOTATIONS_CHANGED_EVENT`). */
   CHANGED: 'annotations:changed',
+  /** The owner moved the file to Trash (`di_pdf_backend` `FILE_TRASHED_EVENT`). */
+  TRASHED: 'fileTrashed',
   /** Emitted by NestJS when a handler throws `WsException`. */
   EXCEPTION: 'exception',
 } as const;
@@ -49,3 +51,7 @@ export const KIND_LABEL_KEYS: Record<AnnotationKind, string> = {
   image: 'viewer.tools.stamp',
   other: 'viewer.menu.label',
 };
+
+/** `?page=N`: how often and how many times to wait for the page count after the engine is ready. */
+export const INITIAL_PAGE_RETRY_MS = 200;
+export const INITIAL_PAGE_TRIES = 15;

@@ -14,7 +14,7 @@ Mobile).
 | Layout | Table only | **Grid of cards** (default) or **list**, switched with a `ToggleGroup` |
 | Preview | None | First page of the PDF, as an image |
 | Columns / fields | File name, Document Owner, Last Updated (date + time) | File name, **Your access**, **Sharing**, **Last opened**, **File size** |
-| Owner | Own column, with avatar | Tooltip of the access badge ("Owned by Lan Nguyen"). Hidden for your own files |
+| Owner | Own column, with avatar | Tooltip of the access badge ("Owned by Gia Bao"). Hidden for your own files |
 | Sort | Last Updated, newest/oldest | Last opened, newest/oldest (same behaviour, new label) |
 | Page size | 10 | 12 (fills 2, 3 and 4 column grids) |
 | Loading | 5 skeleton rows | 8 skeleton cards (grid) or 5 skeleton rows (list) |

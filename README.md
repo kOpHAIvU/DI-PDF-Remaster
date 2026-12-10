@@ -88,7 +88,8 @@ npm run setup
 
 This installs the root tools, both apps' dependencies (`npm run install:all`) and starts MongoDB, Redis, RabbitMQ and
 Elasticsearch from [`docker-compose.yml`](./docker-compose.yml), waiting until every container is healthy
-(`npm run infra:up`). MongoDB uses user `root`, password `123456`. Elasticsearch is not used by the code yet.
+(`npm run infra:up`). MongoDB uses user `root`, password `123456`. Elasticsearch powers search when the backend has
+`SEARCH_ENABLED=true`; run `npm run search:reindex` in `di_pdf_backend` once to index existing files.
 
 | Script | Does |
 |---|---|
@@ -113,6 +114,7 @@ For the local setup above, typical values are:
 ```dotenv
 MONGODB_URI=mongodb://root:123456@localhost:27017/di_pdf?authSource=admin
 ELASTICSEARCH_NODE=http://localhost:9200
+SEARCH_ENABLED=true
 FE_URI=http://localhost:3000
 PORT=8081
 GOOGLE_CALLBACK_URL=http://localhost:8081/api/auth/google/callback
@@ -176,7 +178,13 @@ Open **http://localhost:3000** and sign up — the activation email is sent from
   - PDF only, up to 1 MB (checked by the browser and the API), password-protected PDFs refused, 5 MB of storage per user
   - Recent documents as a grid of first-page previews or a list, with your access, sharing, size and last opened; infinite scroll, newest/oldest
   - Storage bar showing how much of the 5 MB is used
-  - Rename and delete your files; remove files shared with you from your list
+  - Rename your files; remove files shared with you from your Recent list
+  - Sidebar with Recent, My documents, Shared with me, Starred and Trash (bottom bar on phones)
+  - Folders: create, rename, nest up to 5 levels, move files and folders (drag and drop or Move to…), breadcrumbs
+  - Star files to find them on the Starred page
+  - Trash: deleting moves a file or folder to Trash for 30 days, with Undo; restore or delete forever
+  - Search (`Ctrl K`): file names, text inside PDFs and annotation notes, with suggestions, highlighted snippets that
+    open the right page, filters and accent-insensitive Vietnamese (Elasticsearch; names only when it's off)
 
 - 👁 **Viewer**
   - View PDFs online (EmbedPDF), page navigation, zoom (buttons, Ctrl + wheel, Ctrl +/-)
@@ -214,6 +222,7 @@ Each document lists every scenario and its result as the code behaves today, fol
 | [login-scenarios.md](./docs/login-scenarios.md) | Email/password login, Google OAuth, activation link, sessions, forgot / reset / change password |
 | [upload-and-dashboard.md](./docs/upload-and-dashboard.md) | Recent documents, local / drag-and-drop / Google Drive upload, limits and quota |
 | [recent-documents-redesign.md](./docs/recent-documents-redesign.md) | Grid/list Recent documents with previews, access, sharing, last opened, size |
+| [find-and-organize-documents.md](./docs/find-and-organize-documents.md) | Folders, Starred, Trash and Elasticsearch search (behaviour spec; design spec in `docs/design`) |
 | [viewer-and-annotations.md](./docs/viewer-and-annotations.md) | Opening a file, navigation, zoom, download, annotation tools, autosave |
 | [file-roles-scenarios.md](./docs/file-roles-scenarios.md) | Roles, sharing, share links, permission endpoints |
 | [collaboration-and-caching.md](./docs/collaboration-and-caching.md) | Socket.io protocol, caches, Redis and RabbitMQ |

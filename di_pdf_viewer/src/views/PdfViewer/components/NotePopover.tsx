@@ -119,7 +119,7 @@ export function NotePopover({ engine, note, readOnly, authorName, onClose }: Not
               placeholder={t('annotation.note.placeholder')}
               value={text}
               onChange={(event) => setText(event.target.value)}
-              // eslint-disable-next-line jsx-a11y/no-autofocus -- the note was just opened to be written (spec 11.6)
+
               autoFocus
               rows={4}
             />

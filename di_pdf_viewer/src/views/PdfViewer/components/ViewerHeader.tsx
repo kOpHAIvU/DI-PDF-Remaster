@@ -10,6 +10,7 @@ import {
 import {
   Badge,
   Button,
+  SidebarTrigger,
   cn,
   Heading,
   Icon,
@@ -65,6 +66,7 @@ export function ViewerHeader({
   onDownload,
   onShare,
   account,
+  withSidebar = false,
 }: ViewerHeaderProps) {
   const { t } = useTranslation();
   const { sm } = useBreakpoint();
@@ -73,6 +75,7 @@ export function ViewerHeader({
 
   return (
     <header className="flex h-14 w-full shrink-0 items-center gap-1 border-b bg-card px-2 sm:gap-2 sm:px-3">
+      {withSidebar && <SidebarTrigger className="size-9 shrink-0" label={t('nav.toggleSidebar')} />}
       <Button
         variant="ghost"
         size="icon"

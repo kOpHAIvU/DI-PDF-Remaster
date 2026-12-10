@@ -10,6 +10,8 @@ import {
   UploadedFile,
   UploadedFiles,
   Request,
+  Param,
+  Query,
 } from '@nestjs/common';
 import { FileFieldsInterceptor, FileInterceptor } from '@nestjs/platform-express';
 
@@ -28,6 +30,8 @@ import { THUMBNAIL_FIELD } from './pdf-files.constants';
 import { PdfFilesService } from './pdf-files.service';
 import { PdfUploadFiles } from './pdf-files.types';
 import { PDF_UPLOAD_FIELDS, PDF_UPLOAD_OPTIONS, THUMBNAIL_UPLOAD_OPTIONS } from './pdf-upload';
+import { ListFilesDto } from '../library/dto/list-files.dto';
+import { MoveItemsDto } from '../library/dto/move-items.dto';
 @Controller('pdf-files')
 export class PdfFilesController {
   constructor(private readonly pdfFilesService: PdfFilesService) {}
@@ -36,6 +40,23 @@ export class PdfFilesController {
   @UseInterceptors(FileFieldsInterceptor(PDF_UPLOAD_FIELDS, PDF_UPLOAD_OPTIONS))
   async uploadPdf(@UploadedFiles() files: PdfUploadFiles | undefined, @Request() req, @Body() body: CreatePdfFileDto) {
     return await this.pdfFilesService.uploadPdf(files?.file?.[0], req.user._id, body, files?.thumbnail?.[0]);
+  }
+
+  /** Files other people shared with the caller. Declared before `:id` so it isn't read as a file id. */
+  @Get('shared')
+  listShared(@Query() query: ListFilesDto, @Request() req) {
+    return this.pdfFilesService.listShared(req.user._id, query);
+  }
+
+  @Get('starred')
+  listStarred(@Query() query: ListFilesDto, @Request() req) {
+    return this.pdfFilesService.listStarred(req.user._id, query);
+  }
+
+  /** Moves the caller's files and folders into a folder (`targetFolderId: null` for the root), all or nothing. */
+  @Patch('move')
+  moveItems(@Body() body: MoveItemsDto, @Request() req) {
+    return this.pdfFilesService.moveItems(req.user._id, body);
   }
 
   @Get(':id')
@@ -101,9 +122,22 @@ export class PdfFilesController {
     return await this.pdfFilesService.setThumbnail(file, thumbnail);
   }
 
+  @Put(':id/star')
+  @RequireFileRole(FileRole.READ)
+  star(@CurrentFile() { file }: FileContext, @Request() req) {
+    return this.pdfFilesService.star(file, req.user._id);
+  }
+
+  /** Only touches the caller's own star, so it needs no access to the file. */
+  @Delete(':id/star')
+  unstar(@Param('id') id: string, @Request() req) {
+    return this.pdfFilesService.unstar(id, req.user._id);
+  }
+
+  /** Moves the file to Trash. Deleting forever happens from Trash (`DELETE /trash/items`). */
   @Delete(':id')
   @RequireFileRole(FileRole.OWNER)
-  async deleteFile(@CurrentFile() { file }: FileContext) {
-    return await this.pdfFilesService.deleteFile(file);
+  async trashFile(@CurrentFile() { file }: FileContext) {
+    return await this.pdfFilesService.trashFile(file);
   }
 }

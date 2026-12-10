@@ -2,6 +2,7 @@ import type { useAnnotation } from '@embedpdf/react/annotation';
 import type { useHistory } from '@embedpdf/react/history';
 import type { useInteraction } from '@embedpdf/react/interaction';
 import type { useDocuments } from '@embedpdf/react/runtime';
+import type { useSearch } from '@embedpdf/react/search';
 import type { useSelection } from '@embedpdf/react/selection';
 import type { useStage } from '@embedpdf/react/stage';
 
@@ -39,6 +40,7 @@ type HistoryApi = ReturnType<typeof useHistory>;
 type InteractionApi = ReturnType<typeof useInteraction>;
 type DocumentsApi = ReturnType<typeof useDocuments>;
 type TextSelectionApi = ReturnType<typeof useSelection>;
+type SearchApi = ReturnType<typeof useSearch>;
 
 /** The engine's refs, as far as this adapter reads them. */
 interface PageRef {
@@ -97,6 +99,7 @@ export interface EngineDeps {
   interaction: InteractionApi;
   documents: DocumentsApi;
   textSelection: TextSelectionApi;
+  search: SearchApi;
   /** The element the stage fills: viewport coordinates are relative to it. */
   container: HTMLElement;
 }
@@ -138,6 +141,7 @@ export function createEngine({
   interaction,
   documents,
   textSelection,
+  search,
   container,
 }: EngineDeps) {
   const listeners = new Map<keyof EngineEvents, Set<(value: never) => void>>();
@@ -302,6 +306,17 @@ export function createEngine({
       current: () => stage.getCurrentPageIndex() + 1,
       goTo: (page: number) => stage.goToPage(Math.max(0, page - 1)),
     },
+    find: async (text: string, page?: number) => {
+      if (!text.trim() || !search.canSearch()) return false;
+      const from = page ? Math.max(0, page - 1) : undefined;
+      const result = await search.search({ text: text.trim() }, from === undefined ? undefined : { from });
+      if (result.status !== 'complete' || result.hitCount === 0) return false;
+      // Prefer a match on the page the link pointed at; otherwise the first one after it.
+      const onPage = from === undefined ? [] : search.listHits({ page: from });
+      search.goToHit(onPage[0] ?? 0);
+      return true;
+    },
+    clearFind: () => search.clear(),
     setReadOnly: (readOnly: boolean) => {
       annotation.updateSettings({ editable: !readOnly } as never);
       if (readOnly) engine.setTool('select');

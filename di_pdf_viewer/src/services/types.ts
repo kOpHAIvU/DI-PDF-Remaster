@@ -201,3 +201,168 @@ export interface PdfResponse {
     thumbnailPath?: string | null;
   };
 }
+
+/** One file of any Dashboard list: the Recent row plus its folder and whether the caller starred it. */
+export interface LibraryItem extends RecentDocument {
+  /** Present on every list since the folders release; `null` is the "My documents" root. */
+  folderId?: string | null;
+  starred?: boolean;
+}
+
+export interface LibraryPage {
+  rows: LibraryItem[];
+  totalRecords: number;
+  totalPages: number;
+}
+
+export interface LibraryResponse {
+  items: LibraryItem[];
+  totalRecords: number;
+  totalPages: number;
+}
+
+export type ListSort = 'name' | 'opened' | 'size' | 'added' | 'modified';
+export type SortOrder = 'asc' | 'desc';
+export type ModifiedWindow = '7d' | '30d' | '1y';
+export type OwnerFilter = 'any' | 'me' | 'others';
+
+export interface ListQuery {
+  page: number;
+  limit: number;
+  sort: ListSort;
+  order: SortOrder;
+  modified?: ModifiedWindow;
+  owner?: OwnerFilter;
+}
+
+export interface FolderRef {
+  id: string;
+  name: string;
+}
+
+/** `GET /library/counts`: the sidebar badges (Recent has none). */
+export interface LibraryCounts {
+  myFiles: number;
+  shared: number;
+  starred: number;
+  trash: number;
+}
+
+/** Mirrors `FOLDER_COLORS` in the backend's `library.constants.ts`. */
+export type FolderColor = 'default' | 'teal' | 'amber' | 'rose' | 'grey';
+
+export interface FolderNode extends FolderRef {
+  parentId: string | null;
+  fileCount: number;
+  color: FolderColor;
+}
+
+export interface FolderContents extends LibraryResponse {
+  folder: (FolderRef & { parentId: string | null; depth: number }) | null;
+  breadcrumbs: FolderRef[];
+  folders: FolderNode[];
+}
+
+export interface MoveItemsPayload {
+  fileIds: string[];
+  folderIds: string[];
+  targetFolderId: string | null;
+}
+
+export interface MoveResult {
+  movedFileIds: string[];
+  movedFolderIds: string[];
+  target: FolderRef | null;
+}
+
+export type TrashKind = 'file' | 'folder';
+
+export interface TrashItem {
+  kind: TrashKind;
+  id: string;
+  name: string;
+  trashedAt: string;
+  purgeAt: string;
+  size: number;
+  fileCount: number;
+  location: FolderRef[];
+}
+
+export interface TrashSelection {
+  fileIds: string[];
+  folderIds: string[];
+}
+
+export interface RestoredItem {
+  kind: TrashKind;
+  id: string;
+  name: string;
+  folderId: string | null;
+  toRoot: boolean;
+}
+
+export type SearchIn = 'name' | 'text' | 'notes';
+export type SearchSort = 'best' | 'modified' | 'name';
+export type TextStatus = 'ok' | 'empty' | 'failed';
+
+export interface SearchMatch {
+  kind: 'text' | 'note';
+  page: number;
+  author?: string;
+  /** HTML-escaped, with `<mark>` only. Render with `Highlighted`. */
+  snippet: string;
+}
+
+export interface SearchResultItem extends LibraryItem {
+  folderPath: FolderRef[];
+  nameHighlight: string | null;
+  matches: SearchMatch[];
+  textStatus: TextStatus | null;
+}
+
+export interface SearchCounts {
+  names: number;
+  text: number;
+  notes: number;
+  owner: { me: number; others: number };
+}
+
+export interface SearchResponse {
+  items: SearchResultItem[];
+  total: number;
+  counts: SearchCounts;
+  nextCursor: string | null;
+  didYouMean: string | null;
+  degraded: boolean;
+  tookMs: number;
+}
+
+export interface SearchFilters {
+  q: string;
+  in: SearchIn[];
+  owner: OwnerFilter;
+  modified?: ModifiedWindow | 'thisYear';
+  folderId?: string;
+  starred: boolean;
+  sort: SearchSort;
+}
+
+export interface SuggestFile {
+  id: string;
+  name: string;
+  nameHighlight: string;
+  ownerId: string;
+  ownerName: string;
+  folderPath: FolderRef[];
+}
+
+export interface SuggestFolder extends FolderRef {
+  fileCount: number;
+  path: FolderRef[];
+}
+
+export interface SuggestResponse {
+  files: SuggestFile[];
+  folders: SuggestFolder[];
+  degraded: boolean;
+}

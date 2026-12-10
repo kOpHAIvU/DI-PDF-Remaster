@@ -14,6 +14,7 @@ import {
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
 import { ACCESS } from '~/services/types';
+import { writeDragPayload } from '~/utils/dragPayload';
 import { formatBytes } from '~/utils/file';
 
 import { AccessBadge } from './AccessBadge';
@@ -22,6 +23,7 @@ import { DocumentActionsMenu } from './DocumentActionsMenu';
 import { DocumentPreview } from './DocumentPreview';
 import { LastOpened } from './LastOpened';
 import { SharingSummary } from './SharingSummary';
+import { StarButton } from './StarButton';
 import { DocumentTableProps } from './types';
 
 function SkeletonRows({ isWide }: { isWide: boolean }) {
@@ -62,7 +64,7 @@ function SkeletonRows({ isWide }: { isWide: boolean }) {
 }
 
 /**
- * List view. From `md`: thumbnail + name, access, sharing, last opened, size, ⋮. Sorting is in `RecentToolbar`.
+ * List view. From `md`: thumbnail + name, access, sharing, last opened, size, ⋮. Sorting is in `ListToolbar`.
  * Below `md`: name with "size · access" under it, last opened, ⋮.
  */
 export function DocumentTable({
@@ -77,8 +79,11 @@ export function DocumentTable({
   onOpen,
   onShare,
   onRename,
-  onDelete,
+  onTrash,
+  onMove,
   onRemoveFromRecent,
+  onToggleStar,
+  isStarred,
 }: DocumentTableProps) {
   const { t, i18n } = useTranslation();
   const { md: isWide } = useBreakpoint();
@@ -115,6 +120,13 @@ export function DocumentTable({
               key={row.fileId}
               data-state={isSelected(row.fileId) ? 'selected' : undefined}
               className="h-16 cursor-pointer"
+              draggable={row.access === ACCESS.OWNER}
+              onDragStart={(event) =>
+                writeDragPayload(event.dataTransfer, {
+                  files: [{ fileId: row.fileId, fileName: row.fileName, folderId: row.folderId ?? null }],
+                  folders: [],
+                })
+              }
               // While selecting, a row click toggles its selection instead of opening the file.
               onClick={() => (isSelecting ? onToggleSelect(row.fileId) : onOpen(row.fileId))}
             >
@@ -131,9 +143,17 @@ export function DocumentTable({
                 <div className="flex min-w-0 items-center gap-3">
                   <DocumentPreview src={row.thumbnailUrl} variant="thumb" />
                   <div className="grid min-w-0 gap-0.5">
-                    <Text weight="medium" size="sm" className="truncate" title={row.fileName}>
-                      {row.fileName}
-                    </Text>
+                    <div className="flex min-w-0 items-center gap-1">
+                      <Text weight="medium" size="sm" className="truncate" title={row.fileName}>
+                        {row.fileName}
+                      </Text>
+                      <StarButton
+                        fileName={row.fileName}
+                        starred={isStarred(row)}
+                        onToggle={() => onToggleStar(row)}
+                        className="size-7 shrink-0"
+                      />
+                    </div>
                     {!isWide && (
                       <div className="flex min-w-0 items-center gap-2">
                         <Text variant="muted" size="xs" className="truncate">
@@ -174,8 +194,11 @@ export function DocumentTable({
                   onOpen={onOpen}
                   onShare={onShare}
                   onRename={onRename}
-                  onDelete={onDelete}
+                  onTrash={onTrash}
+                  onMove={onMove}
                   onRemoveFromRecent={onRemoveFromRecent}
+                  onToggleStar={onToggleStar}
+                  isStarred={isStarred}
                 />
               </TableCell>
             </TableRow>

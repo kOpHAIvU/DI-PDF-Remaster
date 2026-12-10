@@ -38,6 +38,7 @@ import { useEditorShortcuts } from './hooks/useEditorShortcuts';
 import { useEngineSession } from './hooks/useEngineSession';
 import { useEraser } from './hooks/useEraser';
 import { useFirstPagePreview } from './hooks/useFirstPagePreview';
+import { useInitialPage } from './hooks/useInitialPage';
 import { useNoteViewer } from './hooks/useNoteViewer';
 import { usePageNavigation } from './hooks/usePageNavigation';
 import { usePdfDocument } from './hooks/usePdfDocument';
@@ -72,10 +73,22 @@ function PdfViewer() {
   const session = useEngineSession(engine, id, shared, initialAnnotations, () => markDirtyRef.current());
   const autosave = useAnnotationAutosave(session.saveChanges, canEdit);
   markDirtyRef.current = autosave.markDirty;
-  useAnnotationCollab(id, shared, session.sync);
+  useAnnotationCollab(id, shared, session.sync, () => {
+    // Someone else's file went to Trash while it was open: say so and leave (spec 6.4).
+    if (isOwner(pdfData?.access)) return;
+    toast.error(t('trash.trashedByOwner'));
+    goHome();
+  });
 
   const zoom = usePdfZoom(engine, viewerRef);
   const pages = usePageNavigation(engine);
+  const pageParam = Number(searchParams.get('page'));
+  useInitialPage(
+    engine,
+    Number.isInteger(pageParam) && pageParam > 0 ? pageParam : null,
+    searchParams.get('q'),
+    pages.goToPage,
+  );
   const firstPage = useFirstPagePreview(file?.blob, permissionPopup);
 
   const { save: saveAnnotations } = autosave;
@@ -131,22 +144,23 @@ function PdfViewer() {
   if (status === 'not-found') return <NotFoundLayout />;
   if (status === 'no-permission') {
     return (
-      <div className="h-dvh bg-background p-4">
+      <div className="h-full bg-background p-4">
         <NoPermission />
       </div>
     );
   }
   if (status === 'loading' || !pdfData || !file) {
     return (
-      <div className="flex h-dvh w-full items-center justify-center overflow-hidden bg-background">
+      <div className="flex h-full w-full items-center justify-center overflow-hidden bg-background">
         <Loading />
       </div>
     );
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background">
+    <div className="flex h-full flex-col overflow-hidden bg-background">
       <ViewerHeader
+        withSidebar={isAuthenticated}
         fileName={pdfData.fileName}
         canEdit={canEdit}
         canShare={isOwner(pdfData.access)}

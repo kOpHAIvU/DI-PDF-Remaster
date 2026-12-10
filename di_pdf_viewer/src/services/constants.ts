@@ -33,3 +33,18 @@ export const ANNOTATION_RESOURCE_FIELD = 'file';
 
 /** Header that carries our socket id on saves, so the server leaves us out of the broadcast. */
 export const SOCKET_ID_HEADER = 'X-Socket-Id';
+
+export const LIBRARY_CACHE_KEY = 'documents:library:';
+
+/** Folder errors from the API (`di_pdf_backend/src/module/library/library.constants.ts`). */
+export const FOLDER_ERROR = {
+  NAME_TAKEN: 'FOLDER_NAME_TAKEN',
+  NAME_INVALID: 'FOLDER_NAME_INVALID',
+  CYCLE: 'FOLDER_CYCLE',
+  TOO_DEEP: 'FOLDER_TOO_DEEP',
+  LIMIT: 'FOLDER_LIMIT',
+  NOT_FOUND: 'FOLDER_NOT_FOUND',
+} as const;
+
+/** `GET /folders/:id/contents` reads the top of "My documents" with this id. */
+export const ROOT_FOLDER_ID = 'root';

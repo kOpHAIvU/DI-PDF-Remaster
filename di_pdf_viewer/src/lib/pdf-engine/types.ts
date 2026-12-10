@@ -146,6 +146,13 @@ export interface PdfEngine {
     current(): number;
     goTo(page: number): void;
   };
+  /**
+   * Highlights every match of `text` in the document and reveals one: the first on `page` (1-based) when given,
+   * otherwise the first after it. Resolves false when nothing matches or the PDF has no text layer.
+   */
+  find(text: string, page?: number): Promise<boolean>;
+  /** Removes the highlights `find` drew. */
+  clearFind(): void;
   /** Can change while the document is open (fixes viewer known issue 3). */
   setReadOnly(readOnly: boolean): void;
   setTool(tool: ToolId): void;

@@ -34,7 +34,8 @@ export class FileAccessGuard implements CanActivate {
     if (typeof fileId !== 'string' || !Types.ObjectId.isValid(fileId)) throw new NotFoundException(FILE_NOT_FOUND);
 
     const file = await this.pdfFileModel.findById(fileId);
-    if (!file) throw new NotFoundException(FILE_NOT_FOUND);
+    // A file in Trash is gone for everyone until it is restored (Trash routes don't go through this guard).
+    if (!file || file.trashedAt) throw new NotFoundException(FILE_NOT_FOUND);
 
     const token = req.query.shared;
     const shared = requirement.allowShareLink && typeof token === 'string' && token ? token : null;

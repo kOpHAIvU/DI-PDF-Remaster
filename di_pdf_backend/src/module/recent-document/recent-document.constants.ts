@@ -5,4 +5,5 @@ export const SHARING_PREVIEW_COUNT = 3;
 export const PUBLIC_USER_FIELDS = '_id fullName avatar';
 
 /** Only these file fields are read for the Recent list. Share-link tokens are read to know a link exists, never sent. */
-export const RECENT_FILE_FIELDS = '_id fileName fileSize ownerId isPublic sharedWith sharedLink thumbnailPath';
+export const RECENT_FILE_FIELDS =
+  '_id fileName fileSize ownerId isPublic sharedWith sharedLink thumbnailPath folderId trashedAt createdAt updatedAt';

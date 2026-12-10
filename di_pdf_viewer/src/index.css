@@ -57,3 +57,22 @@
     cursor: default;
   }
 }
+
+/*
+ * Ripple on the sidebar's New button: a ring in the primary colour spreads out and fades, then rests, to draw the eye
+ * to uploading. It stops while the pointer is over the button, while it has keyboard focus or its menu is open, and
+ * for anyone who asks for reduced motion.
+ */
+@theme {
+  --animate-cta-ripple: cta-ripple 3s ease-out infinite;
+
+  @keyframes cta-ripple {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary) 45%, transparent);
+    }
+    40%,
+    100% {
+      box-shadow: 0 0 0 10px color-mix(in oklch, var(--primary) 0%, transparent);
+    }
+  }
+}

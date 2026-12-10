@@ -4,13 +4,13 @@ import { PreviewCollaborator, PreviewSection } from './types';
 
 export const PREVIEW_PAGE = { current: 2, total: 6 } as const;
 
-export const PREVIEW_COMMENT = { author: 'Minh Tran', initials: 'MT', time: '2 min' } as const;
+export const PREVIEW_COMMENT = { author: 'Le Vu', initials: 'LV', time: '2 min' } as const;
 
-export const PREVIEW_CURSOR_NAME = 'Lan';
+export const PREVIEW_CURSOR_NAME = 'Bao';
 
 export const PREVIEW_COLLABORATORS: PreviewCollaborator[] = [
-  { initials: 'MT', className: 'bg-primary text-primary-foreground' },
-  { initials: 'LP', className: 'bg-chart-2 text-white' },
+  { initials: 'LV', className: 'bg-primary text-primary-foreground' },
+  { initials: 'GB', className: 'bg-chart-2 text-white' },
   { initials: 'AN', className: 'bg-muted text-muted-foreground' },
 ];
 

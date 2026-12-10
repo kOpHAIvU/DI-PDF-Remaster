@@ -101,6 +101,8 @@ export interface ViewerHeaderProps {
   onShare: () => void;
   /** Right end of the header: the account menu, or Sign in for signed-out guests. */
   account: ReactNode;
+  /** Signed in: the viewer sits in the library shell, and the header gets the sidebar toggle. */
+  withSidebar?: boolean;
 }
 
 export interface SaveStatusProps {
