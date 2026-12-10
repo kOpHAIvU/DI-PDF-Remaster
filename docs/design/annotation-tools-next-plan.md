@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed, 2026-12-10 |
+| **Status** | Implemented, 2026-12-10: phases 1–4 on `feat/annotation-review-merge` |
 | **Builds on** | [viewer-redesign-spec.md](./viewer-redesign-spec.md) (section 11 tool rail, 16 future), [pdf-engine-decision.md](./pdf-engine-decision.md), [../viewer-and-annotations.md](../viewer-and-annotations.md) |
 
 ## 1. Where things stand

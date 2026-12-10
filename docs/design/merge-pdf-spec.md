@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Proposed, 2026-12-10 |
+| **Status** | Implemented, 2026-12-10 (phase 1) on `feat/annotation-review-merge`. The dialog shows page counts for files from the computer only; for stored files the server reports them with a range error |
 | **Builds on** | [../upload-and-dashboard.md](../upload-and-dashboard.md) (limits, upload, storage), [../recent-documents-redesign.md](../recent-documents-redesign.md) (R13–R14 multi-select), [../file-roles-scenarios.md](../file-roles-scenarios.md) |
 | **Wireframe** | "Merge PDF" page of the annotation tools design canvas |
 

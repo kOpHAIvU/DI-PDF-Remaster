@@ -24,18 +24,20 @@ Behaviour is documented in `docs/viewer-and-annotations.md` and `docs/collaborat
 
 | File | Role |
 |---|---|
-| `src/lib/pdf-engine/types.ts` | The facade: `PdfEngine`, `ToolId`, `ToolStyle`, `AnnotationInfo`, `StoredAnnotation`, events |
-| `src/lib/pdf-engine/embedpdf/createEngine.ts` | Implements `PdfEngine` over EmbedPDF capabilities; maps refs to stable ids (`nm`), suppresses change events while loading or applying remote rows |
+| `src/lib/pdf-engine/types.ts` | The facade: `PdfEngine`, `ToolId`, `ToolStyle`, `AnnotationInfo`, `StoredAnnotation`, events (`history` for undo/redo state, `annotations` after any change). Also `list()`, `focus(id)`, `getTextOf(id)` (a markup's words), `pageHasText(page)`, and `preview(rows)` / `endPreview()` (a read-only history version that restores the live document and clears undo) |
+| `src/lib/pdf-engine/embedpdf/createEngine.ts` | Implements `PdfEngine` over EmbedPDF capabilities; maps refs to stable ids (`nm`), suppresses change events while loading or applying remote rows; keeps each annotation's drawing `order` (saved with the row, applied on load and remote changes) |
 | `src/lib/pdf-engine/embedpdf/EmbedPdfView.tsx` | Mounts EmbedPDF's `Viewer` + `Stage` and hands the facade to `onReady` |
-| `views/PdfViewer/annotationSync.ts` | Pending changes, versions, batch save, 409 quiet merge, remote changes |
+| `views/PdfViewer/annotationSync.ts` | Pending changes, versions, batch save, 409 quiet merge, remote changes; `hold()` / `release()` queue remote changes during a history preview |
 | `hooks/useEngineSession.ts` | Loads the rows into the engine, tracks local changes, follows the selection |
 | `hooks/useAnnotationAutosave.ts` | Save status machine (spec 9.1, 9.2), 10 s autosave, leave warning, keepalive flush |
 | `hooks/useAnnotationCollab.ts` | Socket room per file; applies `annotations:changed`; passes our socket id to saves |
 | `hooks/usePdfDocument.ts` | Metadata + rows from the API, PDF bytes from IndexedDB (downloaded on first visit) |
 | `hooks/usePdfZoom.ts`, `usePageNavigation.ts` | Zoom (levels, fit modes, Ctrl+wheel) and paging on the engine's events |
 | `hooks/useViewerShortcuts.ts`, `useEditorShortcuts.ts` | All viewer keys |
+| `components/ReviewPanel/`, `hooks/useAnnotationList.ts` | Review panel: the Annotations tab (live list, filters, jump) and the History tab |
+| `hooks/useAnnotationHistory.ts`, `useHistoryPreview.ts`, `components/PreviewBar.tsx`, `PreviewOutlines.tsx`, `historyFormat.ts` | History timeline (reloads on `history:changed`), read-only preview, restore with Undo |
 | `components/ToolRail.tsx`, `ToolPanels.tsx`, `ToolStatusPill.tsx`, `SelectionEditor.tsx`, `NotePopover.tsx`, `SignatureDialog.tsx` | Tool rail with its panels and status pill, the anchored style editor, the note popover and the signature dialog; panels and editor use `~/components/AnnotationStyle` |
-| `src/services/annotationService.ts` | `saveBatch`, `uploadResource`, `getResource` |
+| `src/services/annotationService.ts` | `saveBatch`, `uploadResource`, `getResource`, `getHistory`, `getHistoryState`, `restoreHistory` |
 | `src/utils/indexedDB.ts` | PDF bytes cache only (annotations are never cached) |
 
 ## Data flow
@@ -53,7 +55,10 @@ Behaviour is documented in `docs/viewer-and-annotations.md` and `docs/collaborat
 
 Socket events must match `di_pdf_backend/src/common/gateway/gateway.module.ts` and
 `di_pdf_backend/src/module/annotations/annotations.constants.ts`: `joinPdfRoom` (`{ pdfId, shared }`, sent on every
-connect) and `annotations:changed`. Change both sides together.
+connect), `annotations:changed` and `history:changed` (after any save or restore). Change both sides together.
+
+History lives in `annotation_revisions` (`AnnotationHistoryService`, 90 days); every batch records one revision per
+op, and restore goes through the same batch path with `by: null` so this page gets it over the socket too.
 
 ## Permissions
 
