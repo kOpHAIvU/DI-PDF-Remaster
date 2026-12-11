@@ -1,0 +1,11 @@
+# Netlify site settings: Base directory = di_pdf_viewer (paths below are relative to it).
+[build]
+  command = "npm run build"
+  publish = ".next"
+  # Exit 0 skips the build: only build when something under di_pdf_viewer/ changed,
+  # including the dsys submodule pointer.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+
+[build.environment]
+  # Node 24 ships npm 11, which the package-lock.json files are written with.
+  NODE_VERSION = "24"
