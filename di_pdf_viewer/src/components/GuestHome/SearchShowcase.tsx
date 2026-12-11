@@ -17,7 +17,7 @@ export function SearchShowcase() {
   return (
     <section aria-labelledby="guest-search-title" className="flex flex-wrap items-center gap-10">
       <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-3.5">
-        <Heading id="guest-search-title" level={2} size="xl">
+        <Heading id="guest-search-title" level={2} size="xl" className="scroll-mt-8">
           {t('guestHome.search.title')}
         </Heading>
         <Text size="base" variant="muted" className="leading-relaxed">

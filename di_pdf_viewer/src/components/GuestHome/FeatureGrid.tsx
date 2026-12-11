@@ -10,7 +10,7 @@ export function FeatureGrid() {
 
   return (
     <section aria-labelledby="guest-features-title" className="flex flex-col gap-6">
-      <Heading id="guest-features-title" level={2} size="xl">
+      <Heading id="guest-features-title" level={2} size="xl" className="scroll-mt-8">
         {t('guestHome.features.title')}
       </Heading>
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">

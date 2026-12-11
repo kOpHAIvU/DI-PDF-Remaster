@@ -26,7 +26,7 @@ export function SharedLinkField() {
   };
 
   return (
-    <form onSubmit={submit} noValidate className="rounded-xl bg-muted p-4 sm:px-5">
+    <form onSubmit={submit} noValidate className="scroll-mt-8 rounded-xl bg-muted p-4 sm:px-5">
       <Field data-invalid={invalid || undefined}>
         <FieldLabel htmlFor="guest-shared-link">{t('guestHome.sharedLink.label')}</FieldLabel>
         <div className="flex flex-wrap gap-3">
@@ -43,7 +43,7 @@ export function SharedLinkField() {
               setValue(event.target.value);
               setInvalid(false);
             }}
-            className="min-w-0 flex-[1_1_280px] bg-card"
+            className="min-w-0 flex-[1_1_280px] scroll-mt-16 bg-card"
           />
           <Button type="submit" variant="outline">
             {t('guestHome.sharedLink.open')}

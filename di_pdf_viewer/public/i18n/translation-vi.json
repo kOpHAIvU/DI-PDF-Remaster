@@ -123,6 +123,27 @@
     "cta": {
       "title": "Tải lên tệp PDF đầu tiên trong chưa đầy một phút.",
       "body": "Đăng ký bằng email hoặc tài khoản Google."
+    },
+    "explore": "Xem bạn nhận được gì",
+    "footer": {
+      "tagline": "Đọc, chú thích và tìm PDF cùng nhóm của bạn, bằng tiếng Anh và tiếng Việt.",
+      "product": "Sản phẩm",
+      "account": "Tài khoản",
+      "links": {
+        "demo": "Dùng thử",
+        "search": "Tìm trong PDF",
+        "features": "Tính năng",
+        "createAccount": "Tạo tài khoản miễn phí",
+        "signIn": "Đăng nhập",
+        "sharedLink": "Mở đường liên kết được chia sẻ",
+        "portfolio": "Portfolio",
+        "github": "GitHub",
+        "source": "Mã nguồn"
+      },
+      "copyright": "© {{year}} DI-PDF",
+      "madeBy": "Tác giả",
+      "newTab": "(mở trong thẻ mới)",
+      "builtWith": "Vũ Lê xây dựng bằng Next.js và NestJS"
     }
   },
   "onboarding": {

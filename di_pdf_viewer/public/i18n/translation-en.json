@@ -123,6 +123,27 @@
     "cta": {
       "title": "Upload your first PDF in under a minute.",
       "body": "Sign up with email or with Google."
+    },
+    "explore": "See what you get",
+    "footer": {
+      "tagline": "Read, mark up and find your PDFs with your team, in English and Tiếng Việt.",
+      "product": "Product",
+      "account": "Account",
+      "links": {
+        "demo": "Try the demo",
+        "search": "Search inside PDFs",
+        "features": "Features",
+        "createAccount": "Create a free account",
+        "signIn": "Sign in",
+        "sharedLink": "Open a shared link",
+        "portfolio": "Portfolio",
+        "github": "GitHub",
+        "source": "Source code"
+      },
+      "copyright": "© {{year}} DI-PDF",
+      "madeBy": "Made by",
+      "newTab": "(opens in a new tab)",
+      "builtWith": "Built by Vu Le with Next.js and NestJS"
     }
   },
   "onboarding": {

@@ -19,10 +19,14 @@ function DashBoardLayout({ children }: DashBoardLayoutProps) {
 
   if (!isAuthenticated) {
     return (
-      <div className="flex h-full flex-col">
+      <>
         <Header />
-        <main className="mt-[60px] flex-1 overflow-auto">{children}</main>
-      </div>
+        {/*
+          Pinned to the viewport under the fixed 60 px header rather than sized from html → body → 100%: on phones that
+          chain can resolve taller than the visible screen, and body hides overflow, so the page's bottom was cut off.
+        */}
+        <main className="fixed inset-x-0 top-[60px] bottom-0 overflow-y-auto">{children}</main>
+      </>
     );
   }
 
