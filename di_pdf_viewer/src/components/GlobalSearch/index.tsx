@@ -29,9 +29,13 @@ import { SearchPalette } from './SearchPalette';
 export function GlobalSearch() {
   const { t } = useTranslation();
   const { md } = useBreakpoint();
-  const [open, setOpen] = useState(false);
+  const library = useOptionalLibrary();
+  // Open state lives in the library, so other parts of the page (the first-visit checklist) can open the palette.
+  const [localOpen, setLocalOpen] = useState(false);
+  const open = library?.searchOpen ?? localOpen;
+  const setOpen = library?.setSearchOpen ?? setLocalOpen;
   // On the results page the box shows the query, so the page needs no second search field on wide screens.
-  const searchQuery = useOptionalLibrary()?.searchQuery ?? '';
+  const searchQuery = library?.searchQuery ?? '';
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -42,7 +46,7 @@ export function GlobalSearch() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [setOpen]);
 
   if (!md) {
     return (

@@ -32,6 +32,9 @@ export interface LibraryContextValue {
   /** Sidebar badges; null until loaded or when the request failed (badges are hidden then). */
   counts: LibraryCounts | null;
   setSearchQuery: (q: string) => void;
+  /** Whether the header's search palette is open: `Ctrl K` and the first-visit checklist open it. */
+  searchOpen: boolean;
+  setSearchOpen: (open: boolean) => void;
   /** Changes after anything that can change a list; pages reload when it does. */
   version: number;
   /** Something changed outside these actions (share dialog, rename): reload lists, folders and storage. */

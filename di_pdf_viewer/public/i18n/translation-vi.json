@@ -55,9 +55,136 @@
     "system": "Theo hệ thống",
     "auto": "Tự động"
   },
-  "guestDashboard": {
-    "please": "Hãy",
-    "experienceMore": "để trải nghiệm nhiều tính năng hơn..."
+  "guestHome": {
+    "title": "Đọc, chú thích và tìm mọi tệp PDF ở cùng một nơi.",
+    "lead": "Đánh dấu, bình luận và ký cùng nhóm theo thời gian thực. Sắp xếp tệp vào thư mục và tìm theo nội dung bên trong, không chỉ theo tên.",
+    "createAccount": "Tạo tài khoản miễn phí",
+    "limits": "Miễn phí: 5 MB lưu trữ, mỗi PDF tối đa 1 MB. Có tiếng Anh và tiếng Việt, giao diện sáng và tối.",
+    "demo": {
+      "label": "Thử ngay:",
+      "notSaved": "Không có gì ở đây được lưu.",
+      "tools": {
+        "highlight": "Đánh dấu",
+        "note": "Ghi chú",
+        "draw": "Vẽ",
+        "sign": "Ký"
+      },
+      "hints": {
+        "highlight": "Đánh dấu văn bản, rồi gạch chân, gạch ngang hoặc gạch sóng.",
+        "note": "Ghi chú hiện ngay cho mọi người trên tệp khi được thêm.",
+        "draw": "Hình, mũi tên và bút vẽ tự do, có hoàn tác.",
+        "sign": "Vẽ, gõ hoặc tải lên chữ ký, hoặc thêm con dấu Đã duyệt."
+      }
+    },
+    "sharedLink": {
+      "label": "Có người gửi bạn đường dẫn?",
+      "placeholder": "Dán đường dẫn tới tệp PDF được chia sẻ",
+      "open": "Mở",
+      "invalid": "Đây không phải đường dẫn tệp DI-PDF."
+    },
+    "search": {
+      "title": "Tìm tệp PDF chỉ từ một câu bạn còn nhớ",
+      "body": "Nhấn {{shortcut}} rồi gõ. Tìm kiếm xem cả tên tệp, nội dung trong từng PDF và ghi chú của nhóm, rồi mở tệp đúng trang có kết quả. Không cần gõ dấu: “hop dong” vẫn tìm ra “hợp đồng”.",
+      "pictureLabel": "Ví dụ: tìm “payment due” ra một tệp theo tên và một hợp đồng được chia sẻ theo một câu ở trang 2."
+    },
+    "features": {
+      "title": "Những gì bạn có khi tạo tài khoản",
+      "annotate": {
+        "title": "Chú thích và ký",
+        "body": "Đánh dấu, gạch chân, hình vẽ, bút, hộp văn bản, ghi chú, chữ ký và con dấu như Đã duyệt hoặc Bản nháp.",
+        "where": "Trong trình xem"
+      },
+      "share": {
+        "title": "Chia sẻ và làm việc cùng nhau",
+        "body": "Chủ sở hữu, Có thể chỉnh sửa hoặc Chỉ xem cho từng người, hoặc bất kỳ ai có đường dẫn. Thay đổi hiện ngay.",
+        "where": "Nút Chia sẻ"
+      },
+      "search": {
+        "title": "Tìm trong mọi tệp PDF",
+        "body": "Tên tệp, nội dung trang và ghi chú, kèm trang khớp được đánh dấu.",
+        "where": "Ctrl K, ở bất kỳ trang nào"
+      },
+      "folders": {
+        "title": "Thư mục",
+        "body": "Lồng thư mục hai cấp, tô màu và kéo tệp vào.",
+        "where": "Thanh bên › Tài liệu của tôi"
+      },
+      "starred": {
+        "title": "Gắn sao",
+        "body": "Gắn sao những tệp bạn hay mở lại và mở chúng chỉ với một cú nhấp.",
+        "where": "Thanh bên › Có gắn sao"
+      },
+      "trash": {
+        "title": "Thùng rác dễ khôi phục",
+        "body": "Tệp đã xóa được giữ 30 ngày, có Hoàn tác ngay sau đó và Khôi phục bất cứ lúc nào.",
+        "where": "Thanh bên › Thùng rác"
+      }
+    },
+    "cta": {
+      "title": "Tải lên tệp PDF đầu tiên trong chưa đầy một phút.",
+      "body": "Đăng ký bằng email hoặc tài khoản Google."
+    },
+    "explore": "Xem bạn nhận được gì",
+    "footer": {
+      "tagline": "Đọc, chú thích và tìm PDF cùng nhóm của bạn, bằng tiếng Anh và tiếng Việt.",
+      "product": "Sản phẩm",
+      "account": "Tài khoản",
+      "links": {
+        "demo": "Dùng thử",
+        "search": "Tìm trong PDF",
+        "features": "Tính năng",
+        "createAccount": "Tạo tài khoản miễn phí",
+        "signIn": "Đăng nhập",
+        "sharedLink": "Mở đường liên kết được chia sẻ",
+        "portfolio": "Portfolio",
+        "github": "GitHub",
+        "source": "Mã nguồn"
+      },
+      "copyright": "© {{year}} DI-PDF",
+      "madeBy": "Tác giả",
+      "newTab": "(mở trong thẻ mới)",
+      "builtWith": "Vũ Lê xây dựng bằng Next.js và NestJS"
+    }
+  },
+  "onboarding": {
+    "welcome": "Chào mừng, {{name}}",
+    "title": "Bắt đầu",
+    "progress": "Đã xong {{done}}/{{total}}",
+    "progressLabel": "Tiến độ thiết lập",
+    "hide": "Ẩn",
+    "done": "đã xong",
+    "allSet": "Bạn đã sẵn sàng. Mọi thứ đều có ở thanh bên và ô tìm kiếm.",
+    "steps": {
+      "upload": {
+        "title": "Tải lên tệp PDF đầu tiên",
+        "description": "Từ máy tính hoặc Google Drive, hoặc thả tệp vào trang này.",
+        "action": "Tải tệp lên"
+      },
+      "markup": {
+        "title": "Chú thích một trang",
+        "description": "Mở một tệp PDF, rồi đánh dấu một dòng, để lại ghi chú hoặc đặt chữ ký.",
+        "action": "Mở tệp gần nhất"
+      },
+      "folder": {
+        "title": "Tạo thư mục",
+        "description": "Nhóm tệp theo khách hàng hoặc dự án. Kéo tệp vào thư mục.",
+        "action": "Thư mục mới"
+      },
+      "search": {
+        "title": "Tìm trong tệp của bạn",
+        "description": "Ctrl K tìm chữ trong nội dung và ghi chú, không chỉ theo tên.",
+        "action": "Thử tìm kiếm"
+      },
+      "share": {
+        "title": "Chia sẻ một tệp",
+        "description": "Mời người khác sửa hoặc xem, hoặc bật đường dẫn chia sẻ.",
+        "action": "Chia sẻ tệp gần nhất"
+      }
+    },
+    "drop": {
+      "title": "Thả tệp PDF vào bất kỳ đâu trên trang này",
+      "description": "Tối đa 1 MB, không đặt mật khẩu. Tệp sẽ nằm ở đầu Tài liệu của tôi."
+    }
   },
   "dashboard": {
     "dropToUpload": "Kéo và thả các tập tin PDF vào đây để tải lên",
@@ -479,7 +606,8 @@
     "fileName": "Hợp đồng dịch vụ Q3.pdf",
     "page": "Trang {{current}}/{{total}}",
     "comment": "Mình đổi thành 30 ngày được không?",
-    "shared": "Đã chia sẻ với {{count}} người · Có thể chỉnh sửa"
+    "shared": "Đã chia sẻ với {{count}} người · Có thể chỉnh sửa",
+    "signature": "Chữ ký"
   },
   "activate": {
     "expiredTitle": "Liên kết kích hoạt đã hết hạn",

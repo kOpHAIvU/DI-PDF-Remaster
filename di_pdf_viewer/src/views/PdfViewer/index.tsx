@@ -21,6 +21,7 @@ import { AnnotationInfo, PdfEngine, PdfEngineView } from '~/lib/pdf-engine';
 import { canEditDocument, isOwner } from '~/utils/access';
 import { downloadBlob } from '~/utils/file';
 import { hasInAppHistory } from '~/utils/navigationHistory';
+import { markOnboardingStep } from '~/utils/onboarding';
 
 import { ActionSheet } from './components/ActionSheet';
 import { NotePopover } from './components/NotePopover';
@@ -86,7 +87,9 @@ function PdfViewer() {
   // The save status hears of changes through this; the session is wired to it below.
   const markDirtyRef = useRef<() => void>(() => undefined);
   const session = useEngineSession(engine, id, shared, initialAnnotations, () => markDirtyRef.current());
-  const autosave = useAnnotationAutosave(session.saveChanges, canEdit);
+  const userId = profile?._id;
+  const recordMarkup = useCallback(() => markOnboardingStep(userId, 'markup'), [userId]);
+  const autosave = useAnnotationAutosave(session.saveChanges, canEdit, recordMarkup);
   markDirtyRef.current = autosave.markDirty;
   const history = useAnnotationHistory(id, shared, canEdit && reviewOpen && reviewTab === 'history');
   useAnnotationCollab(

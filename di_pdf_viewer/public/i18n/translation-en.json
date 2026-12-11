@@ -55,9 +55,136 @@
     "system": "System",
     "auto": "Auto"
   },
-  "guestDashboard": {
-    "please": "Please",
-    "experienceMore": "to experience more features..."
+  "guestHome": {
+    "title": "Read, mark up and find every PDF in one place.",
+    "lead": "Highlight, comment and sign with your team in real time. Keep files in folders, and search the words inside them, not just their names.",
+    "createAccount": "Create a free account",
+    "limits": "Free: 5 MB of storage, PDFs up to 1 MB. English and Tiếng Việt, light and dark.",
+    "demo": {
+      "label": "Try it:",
+      "notSaved": "Nothing here is saved.",
+      "tools": {
+        "highlight": "Highlight",
+        "note": "Note",
+        "draw": "Draw",
+        "sign": "Sign"
+      },
+      "hints": {
+        "highlight": "Highlight text, then underline, strike out or squiggle it.",
+        "note": "Notes show up for everyone on the file as they are added.",
+        "draw": "Shapes, arrows and freehand pen, with undo.",
+        "sign": "Draw, type or upload a signature, or add an Approved stamp."
+      }
+    },
+    "sharedLink": {
+      "label": "Someone sent you a link?",
+      "placeholder": "Paste the link to a shared PDF",
+      "open": "Open",
+      "invalid": "This isn't a DI-PDF file link."
+    },
+    "search": {
+      "title": "Find the PDF from one sentence you remember",
+      "body": "Press {{shortcut}} and type. Search looks through file names, the text inside each PDF and your team’s notes, then opens the file at the matching page. It ignores accents, so “hop dong” finds “hợp đồng”.",
+      "pictureLabel": "Example: searching “payment due” finds a file by its name and a shared contract by a sentence on page 2."
+    },
+    "features": {
+      "title": "What you get with an account",
+      "annotate": {
+        "title": "Annotate and sign",
+        "body": "Highlight, underline, shapes, pen, text boxes, notes, signatures and stamps such as Approved or Draft.",
+        "where": "In the viewer"
+      },
+      "share": {
+        "title": "Share and work together",
+        "body": "Owner, Can edit or Can view for each person, or anyone with the link. Changes appear live.",
+        "where": "Share button"
+      },
+      "search": {
+        "title": "Search inside every PDF",
+        "body": "File names, page text and notes, with the matching page highlighted.",
+        "where": "Ctrl K, from any page"
+      },
+      "folders": {
+        "title": "Folders",
+        "body": "Nest folders two levels deep, colour them, and drag files in.",
+        "where": "Sidebar › My documents"
+      },
+      "starred": {
+        "title": "Starred",
+        "body": "Star the files you keep coming back to and open them in one click.",
+        "where": "Sidebar › Starred"
+      },
+      "trash": {
+        "title": "Trash that forgives",
+        "body": "Deleted files stay 30 days, with Undo right after and Restore any time.",
+        "where": "Sidebar › Trash"
+      }
+    },
+    "cta": {
+      "title": "Upload your first PDF in under a minute.",
+      "body": "Sign up with email or with Google."
+    },
+    "explore": "See what you get",
+    "footer": {
+      "tagline": "Read, mark up and find your PDFs with your team, in English and Tiếng Việt.",
+      "product": "Product",
+      "account": "Account",
+      "links": {
+        "demo": "Try the demo",
+        "search": "Search inside PDFs",
+        "features": "Features",
+        "createAccount": "Create a free account",
+        "signIn": "Sign in",
+        "sharedLink": "Open a shared link",
+        "portfolio": "Portfolio",
+        "github": "GitHub",
+        "source": "Source code"
+      },
+      "copyright": "© {{year}} DI-PDF",
+      "madeBy": "Made by",
+      "newTab": "(opens in a new tab)",
+      "builtWith": "Built by Vu Le with Next.js and NestJS"
+    }
+  },
+  "onboarding": {
+    "welcome": "Welcome, {{name}}",
+    "title": "Get set up",
+    "progress": "{{done}} of {{total}} done",
+    "progressLabel": "Setup progress",
+    "hide": "Hide",
+    "done": "done",
+    "allSet": "You're all set. Everything here is in the sidebar and the search box.",
+    "steps": {
+      "upload": {
+        "title": "Upload your first PDF",
+        "description": "From your computer or Google Drive, or drop it on this page.",
+        "action": "Upload file"
+      },
+      "markup": {
+        "title": "Mark up a page",
+        "description": "Open a PDF, then highlight a line, leave a note or place a signature.",
+        "action": "Open latest file"
+      },
+      "folder": {
+        "title": "Make a folder",
+        "description": "Group files by client or project. Drag files onto it.",
+        "action": "New folder"
+      },
+      "search": {
+        "title": "Search inside your files",
+        "description": "Ctrl K finds words in the text and notes, not just names.",
+        "action": "Try search"
+      },
+      "share": {
+        "title": "Share a file",
+        "description": "Invite people to edit or view, or turn on a link.",
+        "action": "Share latest file"
+      }
+    },
+    "drop": {
+      "title": "Drop a PDF anywhere on this page",
+      "description": "Up to 1 MB, no password. It goes to the top of My documents."
+    }
   },
   "dashboard": {
     "dropToUpload": "Drag and drop PDF files here to upload",
@@ -479,7 +606,8 @@
     "fileName": "Service agreement Q3.pdf",
     "page": "Page {{current}} of {{total}}",
     "comment": "Can we move this to 30 days?",
-    "shared": "Shared with {{count}} people · Can edit"
+    "shared": "Shared with {{count}} people · Can edit",
+    "signature": "Signature"
   },
   "activate": {
     "expiredTitle": "This activation link has expired",

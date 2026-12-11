@@ -226,6 +226,7 @@ Each document lists every scenario and its result as the code behaves today, fol
 | [viewer-and-annotations.md](./docs/viewer-and-annotations.md) | Opening a file, navigation, zoom, download, annotation tools, autosave |
 | [file-roles-scenarios.md](./docs/file-roles-scenarios.md) | Roles, sharing, share links, permission endpoints |
 | [collaboration-and-caching.md](./docs/collaboration-and-caching.md) | Socket.io protocol, caches, Redis and RabbitMQ |
+| [first-visit-experience.md](./docs/first-visit-experience.md) | Guest home, onboarding checklist, Continue card and tips on Recent: plan, behaviour and API (proposed) |
 
 Design specs (the agreed look and states of a screen, for people and coding agents):
 
@@ -234,6 +235,7 @@ Design specs (the agreed look and states of a screen, for people and coding agen
 | [design/signin-redesign-spec.md](./docs/design/signin-redesign-spec.md) | Sign in, sign up, password and activation screens |
 | [design/viewer-redesign-spec.md](./docs/design/viewer-redesign-spec.md) | PDF viewer: full-page layout and account menu, share dialog, annotation tools (highlight, draw, note, sign, stamp), right-click menus, anchored style editor, save status (proposed) |
 | [design/pdf-engine-decision.md](./docs/design/pdf-engine-decision.md) | Replacing Apryse WebViewer: options compared, EmbedPDF behind an in-house facade, per-annotation storage (decided) |
+| [design/first-visit-design-spec.md](./docs/design/first-visit-design-spec.md) | Guest home with demo, empty Recent with the setup checklist, returning Recent with Continue card, Starred and tips (proposed) |
 
 ---
 

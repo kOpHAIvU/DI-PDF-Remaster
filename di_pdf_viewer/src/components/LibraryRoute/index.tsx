@@ -3,7 +3,7 @@
 import { Spinner } from '@vulh/dsys';
 import { Suspense } from 'react';
 
-import { GuestDashboard } from '~/components/GuestDashboard';
+import { GuestHome } from '~/components/GuestHome';
 import { useAuth } from '~/contexts/AuthContext';
 import { useOptionalLibrary } from '~/contexts/LibraryContext';
 
@@ -16,7 +16,7 @@ import { LibraryRouteProps } from './types';
 export function LibraryRoute({ children }: LibraryRouteProps) {
   const { isAuthenticated } = useAuth();
   const library = useOptionalLibrary();
-  if (!isAuthenticated || !library) return <GuestDashboard />;
+  if (!isAuthenticated || !library) return <GuestHome />;
   return (
     <Suspense
       fallback={

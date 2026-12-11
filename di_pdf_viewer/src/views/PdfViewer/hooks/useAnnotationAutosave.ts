@@ -19,8 +19,9 @@ const failureOf = (error: unknown): SaveFailure => {
  * - Autosave runs every 10 s, only when something changed, and keeps retrying while Failed.
  *   A 403 (edit access revoked) stops it.
  * - Closing the tab warns while there is unsaved work, and hiding the page sends the pending save with `keepalive`.
+ * - `onSaved` runs after each successful save (the first-visit checklist's "Mark up a page" step listens to it).
  */
-export function useAnnotationAutosave(saveChanges: SaveChanges | null, enabled: boolean) {
+export function useAnnotationAutosave(saveChanges: SaveChanges | null, enabled: boolean, onSaved?: () => void) {
   const [status, setStatus] = useState<SaveStatusValue>(SAVED);
   const dirty = useRef(false);
   const saving = useRef(false);
@@ -42,6 +43,7 @@ export function useAnnotationAutosave(saveChanges: SaveChanges | null, enabled: 
         await saveChanges(options);
         // A change made while the request was in flight is still waiting for the next tick.
         setStatus(dirty.current ? { state: 'unsaved', failure: null } : SAVED);
+        onSaved?.();
       } catch (error) {
         dirty.current = true;
         const failure = failureOf(error);
@@ -52,7 +54,7 @@ export function useAnnotationAutosave(saveChanges: SaveChanges | null, enabled: 
         saving.current = false;
       }
     },
-    [saveChanges, enabled],
+    [saveChanges, enabled, onSaved],
   );
 
   useEffect(() => {
