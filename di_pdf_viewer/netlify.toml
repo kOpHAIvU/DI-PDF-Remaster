@@ -9,3 +9,8 @@
 [build.environment]
   # Node 24 ships npm 11, which the package-lock.json files are written with.
   NODE_VERSION = "24"
+
+# Runs the Next.js adapter on every build, so server-rendered routes become Netlify Functions.
+# Without it Netlify serves only static files and every page returns Netlify's 404.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
