@@ -1,0 +1,20 @@
+{
+  "name": "di-pdf-remaster",
+  "private": true,
+  "description": "Root scripts for running DI-PDF locally",
+  "scripts": {
+    "setup": "npm install && npm run install:all && npm run infra:up",
+    "install:all": "npm --prefix di_pdf_backend install && npm --prefix di_pdf_viewer install",
+    "dev": "concurrently -n backend,viewer -c blue,magenta \"npm:dev:backend\" \"npm:dev:viewer\"",
+    "dev:backend": "npm --prefix di_pdf_backend run dev",
+    "dev:viewer": "npm --prefix di_pdf_viewer run dev",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "infra:reset": "docker compose down -v",
+    "infra:ps": "docker compose ps",
+    "infra:logs": "docker compose logs -f"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

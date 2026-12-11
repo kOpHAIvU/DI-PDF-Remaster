@@ -11,3 +11,9 @@ export const ACCOUNT_THEME_OPTIONS = [
 
 /** Keyboard key that opens the shortcuts dialog, shown next to the menu item. */
 export const SHORTCUTS_KEY_LABEL = '?';
+
+/** `?account=password` (from a security notification or email) opens the change-password dialog. */
+export const ACCOUNT_PARAM = 'account';
+// A URL value, not a secret.
+// eslint-disable-next-line sonarjs/no-hardcoded-passwords
+export const ACCOUNT_PARAM_PASSWORD = 'password';

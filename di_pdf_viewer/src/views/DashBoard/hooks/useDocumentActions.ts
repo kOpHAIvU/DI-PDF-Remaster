@@ -5,18 +5,17 @@ import { ShareFilePreview } from '~/components/ShareDialog/types';
 import { useTranslation } from '~/hooks/useTranslation';
 import { documentService } from '~/services/documentService';
 import { pdfService } from '~/services/pdfService';
-import { PdfData, RecentDocument } from '~/services/types';
+import { PdfData, LibraryItem } from '~/services/types';
 
 import { BulkToastKeys } from './types';
 
 /**
- * Share / rename / delete / remove-from-list for one Recent row or several, with the dialog state they need.
+ * Share / rename / remove-from-list for one row or several (moving and Trash are in `LibraryContext`), with the dialog state they need.
  * `onChanged` runs after any change succeeds (the Dashboard reloads its list and storage there).
  */
 export function useDocumentActions(onChanged: () => void) {
   const { t } = useTranslation();
-  const [renaming, setRenaming] = useState<RecentDocument | null>(null);
-  const [deleting, setDeleting] = useState<RecentDocument[]>([]);
+  const [renaming, setRenaming] = useState<LibraryItem | null>(null);
   const [sharing, setSharing] = useState<{ file: PdfData; preview: ShareFilePreview } | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
@@ -62,7 +61,7 @@ export function useDocumentActions(onChanged: () => void) {
    * all done, some done, or none. The list reloads whenever anything changed.
    */
   const runMany = useCallback(
-    async (rows: RecentDocument[], action: (fileId: string) => Promise<void>, keys: BulkToastKeys) => {
+    async (rows: LibraryItem[], action: (fileId: string) => Promise<void>, keys: BulkToastKeys) => {
       if (rows.length === 1) return run(() => action(rows[0].fileId), keys.one, keys.failed);
 
       setIsBusy(true);
@@ -86,19 +85,8 @@ export function useDocumentActions(onChanged: () => void) {
     [run, t, onChanged],
   );
 
-  const confirmDelete = useCallback(async () => {
-    if (deleting.length === 0) return;
-    const ok = await runMany(deleting, pdfService.deleteFile, {
-      one: 'dashboard.delete.success',
-      many: 'dashboard.delete.successMany',
-      partial: 'dashboard.delete.partial',
-      failed: 'dashboard.delete.failed',
-    });
-    if (ok) setDeleting([]);
-  }, [deleting, runMany]);
-
   const removeManyFromRecent = useCallback(
-    (rows: RecentDocument[]) =>
+    (rows: LibraryItem[]) =>
       void runMany(rows, documentService.removeFromRecent, {
         one: 'dashboard.removeFromRecent.success',
         many: 'dashboard.removeFromRecent.successMany',
@@ -110,7 +98,7 @@ export function useDocumentActions(onChanged: () => void) {
 
   /** Owner only. Loads the sharing settings, then the Dashboard opens the share dialog. */
   const startShare = useCallback(
-    async (row: RecentDocument) => {
+    async (row: LibraryItem) => {
       try {
         setSharing({ file: await pdfService.getSharing(row.fileId), preview: { thumbnailUrl: row.thumbnailUrl } });
       } catch (error) {
@@ -130,19 +118,13 @@ export function useDocumentActions(onChanged: () => void) {
   return {
     isBusy,
     sharing,
-    startShare: (row: RecentDocument) => void startShare(row),
+    startShare: (row: LibraryItem) => void startShare(row),
     closeShare,
     renaming,
     startRename: setRenaming,
     cancelRename: () => setRenaming(null),
     rename,
-    deleting,
-    startDelete: (row: RecentDocument) => setDeleting([row]),
-    /** Owner's files only; the Dashboard filters the selection. */
-    startDeleteMany: setDeleting,
-    cancelDelete: () => setDeleting([]),
-    confirmDelete,
-    removeFromRecent: (row: RecentDocument) => removeManyFromRecent([row]),
+    removeFromRecent: (row: LibraryItem) => removeManyFromRecent([row]),
     removeManyFromRecent,
   };
 }

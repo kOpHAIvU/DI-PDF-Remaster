@@ -1,8 +1,11 @@
+import { faRotateLeft, faRotateRight } from '@fortawesome/free-solid-svg-icons';
 import {
+  Button,
   Card,
   cn,
   Icon,
   Kbd,
+  KbdGroup,
   Separator,
   ToggleGroup,
   ToggleGroupItem,
@@ -15,9 +18,11 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
 import type { ToolId } from '~/lib/pdf-engine';
+import { modifierKeyLabel } from '~/utils/keyboard';
 
-import { NO_PANEL, RAIL_GROUPS, RAIL_ITEMS } from './constants';
+import { HISTORY_BUTTONS, NO_PANEL, RAIL_GROUPS, RAIL_ITEMS } from './constants';
 import { DrawPanel, HighlightPanel, ShapePanel, SignPanel, StampPanel, TextPanel } from './ToolPanels';
+import { useHistoryState } from '../hooks/useHistoryState';
 import { railItemOf as itemOf } from '../toolRail';
 import { RailItem, ToolRailProps } from './types';
 
@@ -29,6 +34,7 @@ import { RailItem, ToolRailProps } from './types';
 export function ToolRail({
   engine,
   signatures,
+  authorName,
   suppressed,
   onPanelOpen,
   onAddSignature,
@@ -41,6 +47,7 @@ export function ToolRail({
   const [panelTop, setPanelTop] = useState(0);
   const railRef = useRef<HTMLDivElement>(null);
   const active = itemOf(tool);
+  const history = useHistoryState(engine);
 
   // The tool also changes from the keyboard, from Esc and after placing a picture: the rail follows it, and a tool
   // chosen by key opens its panel as a click would.
@@ -85,7 +92,7 @@ export function ToolRail({
   else if (active === 'text') panel = <TextPanel engine={engine} tool={tool} />;
   else if (active === 'sign')
     panel = <SignPanel engine={engine} signatures={signatures} onAdd={onAddSignature} onRemove={onRemoveSignature} />;
-  else if (active === 'stamp') panel = <StampPanel engine={engine} tool={tool} />;
+  else if (active === 'stamp') panel = <StampPanel engine={engine} tool={tool} authorName={authorName} />;
 
   return (
     <>
@@ -134,6 +141,33 @@ export function ToolRail({
             </Fragment>
           ))}
         </ToggleGroup>
+        {/* Undo and redo (plan 4.1): the same steps as Ctrl Z / Ctrl Y, the user's own actions only. */}
+        <Separator orientation={sm ? 'horizontal' : 'vertical'} className="my-0.5" />
+        <div className={cn('flex gap-0.5', sm ? 'flex-col' : 'flex-row')}>
+          {HISTORY_BUTTONS.map((item) => (
+            <Tooltip key={item.id}>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size={sm ? 'icon' : 'icon-lg'}
+                  aria-label={t(item.labelKey)}
+                  disabled={item.id === 'undo' ? !history.canUndo : !history.canRedo}
+                  onClick={item.id === 'undo' ? history.undo : history.redo}
+                  className="flex-none"
+                >
+                  <Icon icon={item.id === 'undo' ? faRotateLeft : faRotateRight} />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side={sm ? 'right' : 'top'} className="flex items-center gap-2">
+                {t(item.labelKey)}
+                <KbdGroup>
+                  <Kbd>{modifierKeyLabel()}</Kbd>
+                  <Kbd>{item.key}</Kbd>
+                </KbdGroup>
+              </TooltipContent>
+            </Tooltip>
+          ))}
+        </div>
       </Card>
 
       {showPanel && panel && (

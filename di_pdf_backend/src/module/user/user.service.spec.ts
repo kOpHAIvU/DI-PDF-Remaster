@@ -4,6 +4,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { Types } from 'mongoose';
 
 import { mockModel, mockProvider } from '@/common/testing/mock-providers';
+import { EmailQueue } from '@/mail/email-queue.service';
 
 import { User } from './schemas/user.schema';
 import { PRIVATE_USER_FIELDS } from './user.constants';
@@ -30,7 +31,7 @@ describe('UserService', () => {
         mockModel(PdfFile.name),
         { provide: getModelToken(User.name), useValue: userModel },
         { provide: JwtService, useValue: jwtService },
-        mockProvider('EMAIL_SERVICE'),
+        mockProvider(EmailQueue),
       ],
     }).compile();
 

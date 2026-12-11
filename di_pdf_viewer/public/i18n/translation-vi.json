@@ -28,7 +28,8 @@
     "back": "Quay lại",
     "cancel": "Hủy",
     "done": "Xong",
-    "undo": "Hoàn tác"
+    "undo": "Hoàn tác",
+    "tryAgain": "Thử lại"
   },
   "placeholder": {
     "email": "name@example.com",
@@ -54,9 +55,136 @@
     "system": "Theo hệ thống",
     "auto": "Tự động"
   },
-  "guestDashboard": {
-    "please": "Hãy",
-    "experienceMore": "để trải nghiệm nhiều tính năng hơn..."
+  "guestHome": {
+    "title": "Đọc, chú thích và tìm mọi tệp PDF ở cùng một nơi.",
+    "lead": "Đánh dấu, bình luận và ký cùng nhóm theo thời gian thực. Sắp xếp tệp vào thư mục và tìm theo nội dung bên trong, không chỉ theo tên.",
+    "createAccount": "Tạo tài khoản miễn phí",
+    "limits": "Miễn phí: 5 MB lưu trữ, mỗi PDF tối đa 1 MB. Có tiếng Anh và tiếng Việt, giao diện sáng và tối.",
+    "demo": {
+      "label": "Thử ngay:",
+      "notSaved": "Không có gì ở đây được lưu.",
+      "tools": {
+        "highlight": "Đánh dấu",
+        "note": "Ghi chú",
+        "draw": "Vẽ",
+        "sign": "Ký"
+      },
+      "hints": {
+        "highlight": "Đánh dấu văn bản, rồi gạch chân, gạch ngang hoặc gạch sóng.",
+        "note": "Ghi chú hiện ngay cho mọi người trên tệp khi được thêm.",
+        "draw": "Hình, mũi tên và bút vẽ tự do, có hoàn tác.",
+        "sign": "Vẽ, gõ hoặc tải lên chữ ký, hoặc thêm con dấu Đã duyệt."
+      }
+    },
+    "sharedLink": {
+      "label": "Có người gửi bạn đường dẫn?",
+      "placeholder": "Dán đường dẫn tới tệp PDF được chia sẻ",
+      "open": "Mở",
+      "invalid": "Đây không phải đường dẫn tệp DI-PDF."
+    },
+    "search": {
+      "title": "Tìm tệp PDF chỉ từ một câu bạn còn nhớ",
+      "body": "Nhấn {{shortcut}} rồi gõ. Tìm kiếm xem cả tên tệp, nội dung trong từng PDF và ghi chú của nhóm, rồi mở tệp đúng trang có kết quả. Không cần gõ dấu: “hop dong” vẫn tìm ra “hợp đồng”.",
+      "pictureLabel": "Ví dụ: tìm “payment due” ra một tệp theo tên và một hợp đồng được chia sẻ theo một câu ở trang 2."
+    },
+    "features": {
+      "title": "Những gì bạn có khi tạo tài khoản",
+      "annotate": {
+        "title": "Chú thích và ký",
+        "body": "Đánh dấu, gạch chân, hình vẽ, bút, hộp văn bản, ghi chú, chữ ký và con dấu như Đã duyệt hoặc Bản nháp.",
+        "where": "Trong trình xem"
+      },
+      "share": {
+        "title": "Chia sẻ và làm việc cùng nhau",
+        "body": "Chủ sở hữu, Có thể chỉnh sửa hoặc Chỉ xem cho từng người, hoặc bất kỳ ai có đường dẫn. Thay đổi hiện ngay.",
+        "where": "Nút Chia sẻ"
+      },
+      "search": {
+        "title": "Tìm trong mọi tệp PDF",
+        "body": "Tên tệp, nội dung trang và ghi chú, kèm trang khớp được đánh dấu.",
+        "where": "Ctrl K, ở bất kỳ trang nào"
+      },
+      "folders": {
+        "title": "Thư mục",
+        "body": "Lồng thư mục hai cấp, tô màu và kéo tệp vào.",
+        "where": "Thanh bên › Tài liệu của tôi"
+      },
+      "starred": {
+        "title": "Gắn sao",
+        "body": "Gắn sao những tệp bạn hay mở lại và mở chúng chỉ với một cú nhấp.",
+        "where": "Thanh bên › Có gắn sao"
+      },
+      "trash": {
+        "title": "Thùng rác dễ khôi phục",
+        "body": "Tệp đã xóa được giữ 30 ngày, có Hoàn tác ngay sau đó và Khôi phục bất cứ lúc nào.",
+        "where": "Thanh bên › Thùng rác"
+      }
+    },
+    "cta": {
+      "title": "Tải lên tệp PDF đầu tiên trong chưa đầy một phút.",
+      "body": "Đăng ký bằng email hoặc tài khoản Google."
+    },
+    "explore": "Xem bạn nhận được gì",
+    "footer": {
+      "tagline": "Đọc, chú thích và tìm PDF cùng nhóm của bạn, bằng tiếng Anh và tiếng Việt.",
+      "product": "Sản phẩm",
+      "account": "Tài khoản",
+      "links": {
+        "demo": "Dùng thử",
+        "search": "Tìm trong PDF",
+        "features": "Tính năng",
+        "createAccount": "Tạo tài khoản miễn phí",
+        "signIn": "Đăng nhập",
+        "sharedLink": "Mở đường liên kết được chia sẻ",
+        "portfolio": "Portfolio",
+        "github": "GitHub",
+        "source": "Mã nguồn"
+      },
+      "copyright": "© {{year}} DI-PDF",
+      "madeBy": "Tác giả",
+      "newTab": "(mở trong thẻ mới)",
+      "builtWith": "Vũ Lê xây dựng bằng Next.js và NestJS"
+    }
+  },
+  "onboarding": {
+    "welcome": "Chào mừng, {{name}}",
+    "title": "Bắt đầu",
+    "progress": "Đã xong {{done}}/{{total}}",
+    "progressLabel": "Tiến độ thiết lập",
+    "hide": "Ẩn",
+    "done": "đã xong",
+    "allSet": "Bạn đã sẵn sàng. Mọi thứ đều có ở thanh bên và ô tìm kiếm.",
+    "steps": {
+      "upload": {
+        "title": "Tải lên tệp PDF đầu tiên",
+        "description": "Từ máy tính hoặc Google Drive, hoặc thả tệp vào trang này.",
+        "action": "Tải tệp lên"
+      },
+      "markup": {
+        "title": "Chú thích một trang",
+        "description": "Mở một tệp PDF, rồi đánh dấu một dòng, để lại ghi chú hoặc đặt chữ ký.",
+        "action": "Mở tệp gần nhất"
+      },
+      "folder": {
+        "title": "Tạo thư mục",
+        "description": "Nhóm tệp theo khách hàng hoặc dự án. Kéo tệp vào thư mục.",
+        "action": "Thư mục mới"
+      },
+      "search": {
+        "title": "Tìm trong tệp của bạn",
+        "description": "Ctrl K tìm chữ trong nội dung và ghi chú, không chỉ theo tên.",
+        "action": "Thử tìm kiếm"
+      },
+      "share": {
+        "title": "Chia sẻ một tệp",
+        "description": "Mời người khác sửa hoặc xem, hoặc bật đường dẫn chia sẻ.",
+        "action": "Chia sẻ tệp gần nhất"
+      }
+    },
+    "drop": {
+      "title": "Thả tệp PDF vào bất kỳ đâu trên trang này",
+      "description": "Tối đa 1 MB, không đặt mật khẩu. Tệp sẽ nằm ở đầu Tài liệu của tôi."
+    }
   },
   "dashboard": {
     "dropToUpload": "Kéo và thả các tập tin PDF vào đây để tải lên",
@@ -118,8 +246,6 @@
       "count_one": "Đã chọn {{count}}",
       "count_other": "Đã chọn {{count}}",
       "clear": "Bỏ chọn",
-      "delete_one": "Xóa {{count}} tập tin",
-      "delete_other": "Xóa {{count}} tập tin",
       "remove_one": "Gỡ {{count}} khỏi danh sách",
       "remove_other": "Gỡ {{count}} khỏi danh sách"
     },
@@ -129,25 +255,15 @@
       "success": "Đã đổi tên tập tin",
       "failed": "Không thể đổi tên tập tin. Vui lòng thử lại."
     },
-    "delete": {
-      "title": "Xóa tập tin này?",
-      "description": "\"{{name}}\" và các chú thích của nó sẽ bị xóa đối với bạn và mọi người được chia sẻ. Không thể hoàn tác.",
-      "success": "Đã xóa tập tin",
-      "failed": "Không thể xóa tập tin. Vui lòng thử lại.",
-      "titleMany_one": "Xóa {{count}} tập tin?",
-      "titleMany_other": "Xóa {{count}} tập tin?",
-      "descriptionMany": "Các tập tin này và chú thích của chúng sẽ bị xóa với bạn và mọi người được chia sẻ. Không thể hoàn tác.",
-      "successMany_one": "Đã xóa {{count}} tập tin",
-      "successMany_other": "Đã xóa {{count}} tập tin",
-      "partial": "Đã xóa {{done}}/{{count}} tập tin. Không xóa được các tập tin còn lại, vui lòng thử lại."
-    },
     "removeFromRecent": {
       "success": "Đã xóa khỏi danh sách của bạn. Mở lại tập tin sẽ đưa nó trở lại.",
       "failed": "Không thể xóa tập tin khỏi danh sách. Vui lòng thử lại.",
       "successMany_one": "Đã gỡ {{count}} tập tin khỏi danh sách của bạn.",
       "successMany_other": "Đã gỡ {{count}} tập tin khỏi danh sách của bạn.",
       "partial": "Đã gỡ {{done}}/{{count}} tập tin khỏi danh sách. Vui lòng thử lại với các tập tin còn lại."
-    }
+    },
+    "dragHint": "Kéo vào một thư mục để di chuyển, hoặc nhấn M để chọn thư mục.",
+    "dropToUploadHere": "Thả tệp PDF để tải lên {{name}}"
   },
   "viewer": {
     "annotationTools": "Công cụ chú thích",
@@ -194,7 +310,9 @@
       "pageLabel": "Thao tác trang",
       "addNoteHere": "Thêm ghi chú tại đây",
       "addSignatureHere": "Thêm chữ ký tại đây",
-      "openNote": "Mở ghi chú"
+      "openNote": "Mở ghi chú",
+      "noMarkupText": "Không có văn bản dưới đánh dấu này",
+      "textCopied": "Đã sao chép văn bản"
     },
     "sheet": {
       "description": "{{type}} · trang {{page}}"
@@ -222,6 +340,84 @@
       "hintText": "Nhấp hoặc kéo để thêm ô chữ",
       "hintNote": "Nhấp vào vị trí đặt ghi chú",
       "hintPick": "Chọn một mục trong bảng"
+    },
+    "redo": "Làm lại",
+    "review": {
+      "title": "Xem lại",
+      "description": "Mọi chú thích trên tệp này và lịch sử của chúng.",
+      "close": "Đóng bảng Xem lại",
+      "toggle": "Chú thích và lịch sử",
+      "annotations": "Chú thích",
+      "history": "Lịch sử"
+    },
+    "annotationsPanel": {
+      "search": "Tìm kiếm",
+      "filter": "Lọc",
+      "filtersOn_one": "Đang bật {{count}} bộ lọc",
+      "filtersOn_other": "Đang bật {{count}} bộ lọc",
+      "filterType": "Loại",
+      "filterAuthor": "Người tạo",
+      "allTypes": "Tất cả loại",
+      "everyone": "Mọi người",
+      "you": "Bạn",
+      "kinds": {
+        "markup": "Tô sáng và gạch chân",
+        "note": "Ghi chú",
+        "shape": "Hình",
+        "drawing": "Nét vẽ",
+        "text": "Hộp văn bản",
+        "stamp": "Con dấu và chữ ký"
+      },
+      "kindNames": {
+        "ink": "Nét vẽ",
+        "image": "Con dấu",
+        "other": "Chú thích"
+      },
+      "page": "Trang {{page}}",
+      "new": "Mới",
+      "actions": "Thao tác cho {{name}}",
+      "shown_one": "Đang hiện {{count}} chú thích",
+      "shown_other": "Đang hiện {{count}} chú thích",
+      "empty": "Chưa có chú thích",
+      "emptyEditor": "Dùng các công cụ bên trái để tô sáng văn bản, vẽ hoặc thêm ghi chú. Mọi thứ bạn thêm sẽ hiện ở đây.",
+      "emptyViewer": "Khi có người thêm tô sáng hoặc ghi chú, chúng sẽ hiện ở đây.",
+      "noMatch": "Không có chú thích phù hợp",
+      "noMatchHint": "Thử từ khác hoặc xóa bộ lọc.",
+      "clearFilters": "Xóa bộ lọc"
+    },
+    "history": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "you": "Bạn",
+      "someone": "Người có đường liên kết",
+      "current": "Hiện tại",
+      "summary_one": "{{count}} thay đổi",
+      "summary_other": "{{count}} thay đổi",
+      "changesLabel": "Các thay đổi trong phiên bản này",
+      "change": {
+        "created": "Đã thêm {{kind}} ở trang {{page}}",
+        "updated": "Đã sửa {{kind}} ở trang {{page}}",
+        "deleted": "Đã xóa {{kind}} ở trang {{page}}",
+        "restored": "Đã khôi phục {{kind}} ở trang {{page}}"
+      },
+      "restoreOne": "Khôi phục",
+      "restoredOne": "Đã khôi phục chú thích",
+      "loadMore": "Tải thêm",
+      "empty": "Chưa có thay đổi",
+      "emptyHint": "Mỗi lần lưu sẽ hiện ở đây, để bạn xem lại phiên bản cũ hoặc lấy lại thứ đã xóa.",
+      "loadFailed": "Không tải được lịch sử.",
+      "retry": "Thử lại",
+      "viewing": "Đang xem phiên bản lúc {{date}}",
+      "viewingHint": "Lưu bởi {{name}} · chỉ xem · viền đánh dấu những gì đã thay đổi",
+      "backToCurrent": "Về bản hiện tại",
+      "restoreVersion": "Khôi phục phiên bản này",
+      "confirmTitle": "Khôi phục phiên bản lúc {{date}}?",
+      "confirmBody": "Chú thích sẽ trở về như lúc đó, với mọi người đang mở tệp. Việc này được lưu thành một bước mới trong Lịch sử, nên bạn có thể hoàn tác.",
+      "keepCurrent": "Giữ bản hiện tại",
+      "confirmRestore": "Khôi phục phiên bản",
+      "restored": "Đã khôi phục phiên bản lúc {{date}}",
+      "restoreFailed": "Không khôi phục được. Kiểm tra kết nối rồi thử lại.",
+      "previewFailed": "Không mở được phiên bản đó. Hãy thử lại."
     }
   },
   "sharing": {
@@ -338,7 +534,9 @@
       "meta": "Vừa xong · trang {{page}}",
       "pageMeta": "Trang {{page}}",
       "more": "Thao tác khác",
-      "save": "Lưu ghi chú"
+      "save": "Lưu ghi chú",
+      "mentionList": "Người có thể nhắc tên",
+      "placeholderMention": "Thêm ghi chú. Gõ @ để nhắc tên ai đó"
     },
     "sign": {
       "saved": "Chữ ký đã lưu",
@@ -362,7 +560,9 @@
         "draft": "Bản nháp",
         "rejected": "Từ chối",
         "confidential": "Mật"
-      }
+      },
+      "addDate": "Thêm ngày",
+      "dateStamp": "Dấu ngày, {{date}}"
     },
     "imageTooLarge": "Ảnh phải là PNG hoặc JPG, tối đa 1 MB"
   },
@@ -408,7 +608,8 @@
     "fileName": "Hợp đồng dịch vụ Q3.pdf",
     "page": "Trang {{current}}/{{total}}",
     "comment": "Mình đổi thành 30 ngày được không?",
-    "shared": "Đã chia sẻ với {{count}} người · Có thể chỉnh sửa"
+    "shared": "Đã chia sẻ với {{count}} người · Có thể chỉnh sửa",
+    "signature": "Chữ ký"
   },
   "activate": {
     "expiredTitle": "Liên kết kích hoạt đã hết hạn",
@@ -504,7 +705,8 @@
       "delete": "Xóa",
       "duplicate": "Nhân bản",
       "copy": "Sao chép",
-      "paste": "Dán"
+      "paste": "Dán",
+      "review": "Mở hoặc đóng bảng Xem lại"
     }
   },
   "signature": {
@@ -524,5 +726,426 @@
     "ink": "Màu mực",
     "font": "Kiểu chữ",
     "choose": "Chọn ảnh"
+  },
+  "nav": {
+    "label": "Thư viện",
+    "toggleSidebar": "Ẩn hoặc hiện thanh bên",
+    "openMenu": "Mở menu",
+    "new": "Mới",
+    "recent": "Gần đây",
+    "myFiles": "Tài liệu của tôi",
+    "sharedWithMe": "Được chia sẻ với tôi",
+    "starred": "Có gắn sao",
+    "trash": "Thùng rác",
+    "folders": "Thư mục",
+    "uploadFile": "Tải tệp lên",
+    "importFromDrive": "Nhập từ Google Drive",
+    "itemCount_one": "{{count}} mục",
+    "itemCount_other": "{{count}} mục"
+  },
+  "files": {
+    "upload": "Tải lên",
+    "heading": "Tài liệu",
+    "error": "Không tải được tài liệu của bạn.",
+    "empty": {
+      "title": "Chưa có tài liệu nào",
+      "description": "Tải lên một tệp PDF hoặc tạo thư mục để bắt đầu."
+    }
+  },
+  "folder": {
+    "new": "Thư mục mới",
+    "create": "Tạo",
+    "rename": "Đổi tên thư mục",
+    "name": "Tên thư mục",
+    "untitled": "Thư mục chưa đặt tên",
+    "created": "Đã tạo {{name}}",
+    "failed": "Không lưu được thư mục. Hãy thử lại.",
+    "nameTaken": "Đã có thư mục tên “{{name}}” ở đây",
+    "nameInvalid": "Tên không được chứa “/”",
+    "tooDeep": "Chỉ lồng thư mục tối đa {{max}} cấp",
+    "limit": "Bạn đã đạt giới hạn 500 thư mục.",
+    "notFound": "Thư mục này không tồn tại hoặc đã bị chuyển vào Thùng rác.",
+    "backToMyFiles": "Về Tài liệu của tôi",
+    "showPath": "Hiện toàn bộ đường dẫn",
+    "menu": "Thao tác với {{name}}",
+    "viewAllFiles": "Xem tất cả {{count}} tệp",
+    "filesFailed": "Không tải được danh sách tệp",
+    "count": "{{folders}} · {{files}}",
+    "files_one": "{{count}} tệp",
+    "files_other": "{{count}} tệp",
+    "folders_one": "{{count}} thư mục",
+    "folders_other": "{{count}} thư mục",
+    "empty": {
+      "title": "Thư mục trống",
+      "description": "Tải tệp PDF lên đây, kéo tệp vào, hoặc tạo thư mục con."
+    },
+    "color": "Màu",
+    "colorFailed": "Không đổi được màu thư mục. Hãy thử lại.",
+    "colors": {
+      "default": "Mặc định",
+      "teal": "Xanh ngọc",
+      "amber": "Hổ phách",
+      "rose": "Hồng",
+      "grey": "Xám"
+    }
+  },
+  "move": {
+    "action": "Di chuyển tới…",
+    "title_one": "Di chuyển {{count}} mục",
+    "title_other": "Di chuyển {{count}} mục",
+    "titleOne": "Di chuyển \"{{name}}\"",
+    "andMore": "và {{count}} mục khác",
+    "tree": "Thư mục",
+    "here": "Chuyển tới đây",
+    "current": "(hiện tại)",
+    "newFolderHere": "Thư mục mới tại đây",
+    "done": "Đã chuyển đến “{{folder}}”",
+    "openFolder": "Mở thư mục",
+    "failed": "Không di chuyển được. Hãy thử lại.",
+    "nameTaken": "Ở đó đã có thư mục cùng tên.",
+    "undoFailed": "Không hoàn tác được việc di chuyển.",
+    "reason": {
+      "current": "Đã ở đây rồi",
+      "self": "Không thể đặt thư mục vào chính nó",
+      "tooDeep": "Sẽ vượt quá 5 cấp thư mục"
+    }
+  },
+  "star": {
+    "star": "Gắn sao",
+    "unstar": "Bỏ gắn sao",
+    "add": "Gắn sao {{name}}",
+    "remove": "Bỏ gắn sao {{name}}",
+    "failed": "Không cập nhật được dấu sao. Hãy thử lại."
+  },
+  "starred": {
+    "empty": {
+      "title": "Chưa có tệp gắn sao",
+      "description": "Gắn sao các tệp bạn hay dùng để tìm chúng ở đây."
+    }
+  },
+  "shared": {
+    "empty": {
+      "title": "Chưa có gì được chia sẻ với bạn",
+      "description": "Tệp người khác chia sẻ với bạn sẽ hiện ở đây."
+    }
+  },
+  "sort": {
+    "label": "Sắp xếp theo",
+    "name": "Tên",
+    "opened": "Mở gần nhất",
+    "modified": "Sửa gần nhất",
+    "size": "Kích thước",
+    "added": "Ngày thêm",
+    "best": "Phù hợp nhất",
+    "ascending": "Sắp xếp tăng dần",
+    "descending": "Sắp xếp giảm dần"
+  },
+  "filters": {
+    "modified": "Ngày sửa",
+    "owner": "Chủ sở hữu",
+    "location": "Vị trí",
+    "searchIn": "Tìm trong",
+    "inNames": "Tên tệp và thư mục",
+    "inText": "Nội dung PDF",
+    "inNotes": "Chú thích và ghi chú",
+    "anyone": "Bất kỳ ai",
+    "ownedByMe": "Của tôi",
+    "sharedWithMe": "Được chia sẻ với tôi",
+    "anyTime": "Bất kỳ lúc nào",
+    "last7Days": "7 ngày qua",
+    "last30Days": "30 ngày qua",
+    "lastYear": "Năm qua",
+    "thisYear": "Năm nay",
+    "everywhere": "Mọi nơi",
+    "starredOnly": "Chỉ mục có gắn sao",
+    "clear": "Xoá bộ lọc",
+    "clearOne": "Xoá {{name}}",
+    "active_one": "Đang bật {{count}} bộ lọc.",
+    "active_other": "Đang bật {{count}} bộ lọc.",
+    "button_one": "Bộ lọc ({{count}})",
+    "button_other": "Bộ lọc ({{count}})"
+  },
+  "search": {
+    "placeholder": "Tìm tên tệp, nội dung và ghi chú",
+    "open": "Tìm kiếm",
+    "recent": "Tìm kiếm gần đây",
+    "files": "Tệp",
+    "inText": "Tìm “{{q}}” trong nội dung và ghi chú",
+    "sharedBy": "{{name}} đã chia sẻ",
+    "suggestionCount_one": "{{count}} gợi ý",
+    "suggestionCount_other": "{{count}} gợi ý",
+    "suggestError": "Hiện không thể gợi ý",
+    "filters": "Bộ lọc",
+    "results_one": "{{count}} kết quả cho \"{{q}}\"",
+    "results_other": "{{count}} kết quả cho \"{{q}}\"",
+    "resultsCapped_one": "Hơn {{max}} kết quả",
+    "resultsCapped_other": "Hơn {{max}} kết quả",
+    "refine": "Đang hiện 1.000 kết quả đầu. Thêm bộ lọc để thu hẹp.",
+    "loadingMore": "Đang tải thêm kết quả…",
+    "showResults_one": "Xem {{count}} kết quả",
+    "showResults_other": "Xem {{count}} kết quả",
+    "error": "Không tìm được. Hãy thử lại.",
+    "degraded": "Chỉ tìm theo tên tệp. Tìm kiếm toàn văn tạm thời không khả dụng.",
+    "didYouMeanPrefix": "Có phải bạn muốn tìm",
+    "noResults": {
+      "title": "Không có kết quả cho \"{{q}}\""
+    },
+    "start": {
+      "title": "Tìm trong thư viện",
+      "description": "Tìm tệp theo tên, theo nội dung bên trong, hoặc theo ghi chú."
+    },
+    "page": "Trang {{page}}",
+    "note": "Ghi chú của {{author}} · trang {{page}}",
+    "someone": "ai đó",
+    "scanned": "Chỉ tìm theo tên: PDF này là bản quét",
+    "sharedOwnedBy": "Được chia sẻ · của {{name}}",
+    "tabs": {
+      "all": "Tất cả",
+      "names": "Tên",
+      "text": "Nội dung",
+      "notes": "Ghi chú"
+    },
+    "clear": "Xoá nội dung tìm kiếm"
+  },
+  "trash": {
+    "moveTo": "Chuyển vào Thùng rác",
+    "moveMany_one": "Chuyển {{count}} vào Thùng rác",
+    "moveMany_other": "Chuyển {{count}} vào Thùng rác",
+    "moved": "Đã chuyển “{{name}}” vào thùng rác",
+    "movedMany_one": "Đã chuyển {{count}} mục vào Thùng rác",
+    "movedMany_other": "Đã chuyển {{count}} mục vào Thùng rác",
+    "partial": "Đã chuyển {{done}}/{{count}} vào Thùng rác. Một số mục không chuyển được.",
+    "failed": "Không chuyển vào Thùng rác được. Hãy thử lại.",
+    "undoFailed": "Không hoàn tác được. Hãy khôi phục từ Thùng rác.",
+    "notice": "Mục trong thùng rác sẽ bị xoá vĩnh viễn sau {{days}} ngày. Tệp trong thùng rác vẫn tính vào dung lượng của bạn và người được chia sẻ không thể mở chúng.",
+    "error": "Không tải được Thùng rác.",
+    "emptyState": "Thùng rác trống",
+    "wasIn": "Vị trí cũ",
+    "deletedAt": "Ngày xoá",
+    "deletedIn": "Xoá vĩnh viễn sau",
+    "daysLeft_one": "{{count}} ngày",
+    "daysLeft_other": "{{count}} ngày",
+    "folderWith_one": "(thư mục, {{count}} tệp)",
+    "folderWith_other": "(thư mục, {{count}} tệp)",
+    "restore": "Khôi phục",
+    "restored": "Đã khôi phục “{{name}}”",
+    "restoredToRoot": "Đã khôi phục “{{name}}” vào Tài liệu của tôi vì thư mục cũ không còn",
+    "restoredMany_one": "Đã khôi phục {{count}} mục",
+    "restoredMany_other": "Đã khôi phục {{count}} mục",
+    "someToRoot": "Một số mục được đưa về Tài liệu của tôi vì thư mục cũ không còn.",
+    "restoreFailed": "Không khôi phục được. Hãy thử lại.",
+    "openFolder": "Mở thư mục",
+    "deleteForever": {
+      "action": "Xoá vĩnh viễn",
+      "title_one": "Xoá vĩnh viễn {{count}} mục?",
+      "title_other": "Xoá vĩnh viễn {{count}} mục?",
+      "description": "Không thể hoàn tác. Người được chia sẻ cũng mất quyền truy cập."
+    },
+    "empty": {
+      "action": "Dọn sạch thùng rác",
+      "title": "Dọn sạch thùng rác?"
+    },
+    "deleted": "Đã xoá vĩnh viễn",
+    "emptied": "Đã dọn sạch thùng rác",
+    "deleteFailed": "Không xoá được. Hãy thử lại.",
+    "trashedByOwner": "Chủ sở hữu đã chuyển tệp này vào Thùng rác."
+  },
+  "merge": {
+    "title": "Gộp PDF",
+    "description": "Các tệp được ghép từ trên xuống dưới. Tệp gốc không thay đổi.",
+    "listLabel": "Các tệp sẽ gộp, theo thứ tự",
+    "needTwo": "Thêm ít nhất 2 tệp để gộp.",
+    "addFiles": "Thêm tệp",
+    "fromDocuments": "Từ tài liệu của bạn",
+    "fromComputer": "Từ máy tính",
+    "fromYourComputer": "Từ máy tính của bạn",
+    "pageCount_other": "{{count}} trang",
+    "pagesOf": "Trang của {{name}}",
+    "allPages": "Tất cả trang",
+    "customRange": "Chọn trang…",
+    "rangePlaceholder": "vd: 1-3, 5",
+    "moveUp": "Đưa {{name}} lên",
+    "moveDown": "Đưa {{name}} xuống",
+    "remove": "Bỏ {{name}}",
+    "moved": "Đã chuyển {{name}} đến vị trí {{position}} trên {{total}}",
+    "name": "Tên tệp",
+    "defaultName": "Đã gộp – {{name}}.pdf",
+    "summaryFiles_other": "{{count}} tệp",
+    "summarySize": "khoảng {{size}}",
+    "summaryLeft": "còn trống {{size}}",
+    "annotationsNote": "Chú thích không được đưa vào. Nếu cần, hãy tải tệp xuống từ trình xem trước để ghi chú thích vào tệp.",
+    "merge": "Gộp",
+    "merging": "Đang gộp…",
+    "merged_other": "Đã gộp {{count}} tệp thành {{name}}",
+    "manageFiles": "Quản lý tệp",
+    "pickerHint_other": "Bạn có thể thêm {{count}} tệp nữa.",
+    "searchPlaceholder": "Tìm trong tài liệu của bạn",
+    "noMatches": "Không có tài liệu phù hợp.",
+    "alreadyAdded": "Đã có trong danh sách gộp",
+    "addN_other": "Thêm {{count}} tệp",
+    "errors": {
+      "range_other": "Những trang đó không tồn tại. Tệp này có {{count}} trang.",
+      "rangeForm": "Nhập số trang theo thứ tự, ví dụ 1-3, 5, 8-.",
+      "access": "Bạn không còn quyền truy cập tệp này.",
+      "tooLarge": "Tệp này lớn hơn 1 MB.",
+      "notPdf": "Tệp này không phải PDF.",
+      "storage": "Cần khoảng {{needed}} để gộp nhưng bạn chỉ còn {{left}}.",
+      "locked": "Tệp này được đặt mật khẩu.",
+      "damaged": "Không đọc được tệp này.",
+      "network": "Không gộp được các tệp. Kiểm tra kết nối rồi thử lại.",
+      "tooMany": "Bạn chỉ có thể gộp tối đa {{count}} tệp mỗi lần.",
+      "tooManyPages": "Tệp sau khi gộp sẽ vượt quá 500 trang. Hãy chọn ít trang hơn.",
+      "pickerFailed": "Không tải được tài liệu của bạn."
+    },
+    "toolbar": {
+      "merge_other": "Gộp {{count}} tệp",
+      "tooMany": "Chỉ gộp tối đa {{count}} tệp mỗi lần"
+    },
+    "uploadMenu": {
+      "merge": "Gộp PDF…"
+    }
+  },
+  "notifications": {
+    "title": "Thông báo",
+    "bellLabel": "Thông báo, {{count}} chưa đọc",
+    "markAllRead": "Đánh dấu tất cả là đã đọc",
+    "viewAll": "Xem tất cả thông báo",
+    "unreadLabel": "Chưa đọc:",
+    "formerUser": "Một người dùng cũ",
+    "untitledFile": "Tệp không tên",
+    "tabs": {
+      "all": "Tất cả",
+      "unread": "Chưa đọc",
+      "mentions": "Lượt nhắc",
+      "sharing": "Chia sẻ",
+      "activity": "Hoạt động tệp"
+    },
+    "groups": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "thisWeek": "Đầu tuần này",
+      "earlier": "Trước đó"
+    },
+    "access": {
+      "edit": "có thể chỉnh sửa",
+      "view": "có thể xem"
+    },
+    "types": {
+      "mention": "<b>{{actor}}</b> đã nhắc đến bạn trong <b>{{file}}</b>",
+      "shared": "<b>{{actor}}</b> đã chia sẻ <b>{{file}}</b> với bạn ({{access}})",
+      "accessChanged": "<b>{{actor}}</b> đã đổi quyền của bạn thành {{access}} trên <b>{{file}}</b>",
+      "accessRemoved": "<b>{{actor}}</b> đã xoá quyền truy cập của bạn vào <b>{{file}}</b>",
+      "activity_one": "<b>{{actor}}</b> đã thêm một chú thích vào <b>{{file}}</b>",
+      "activity_other": "<b>{{actor}}</b> đã thêm {{count}} chú thích vào <b>{{file}}</b>",
+      "andOthers_one": "{{actor}} và {{count}} người khác",
+      "andOthers_other": "{{actor}} và {{count}} người khác",
+      "firstOpen": "<b>{{actor}}</b> đã mở <b>{{file}}</b>",
+      "trashExpiring_one": "{{count}} tệp trong Thùng rác sẽ bị xoá vĩnh viễn sau {{days}} ngày",
+      "trashExpiring_other": "{{count}} tệp trong Thùng rác sẽ bị xoá vĩnh viễn sau {{days}} ngày",
+      "signIn": "Đăng nhập mới vào tài khoản của bạn từ {{device}}",
+      "passwordChanged": "Mật khẩu của bạn đã được đổi"
+    },
+    "empty": {
+      "title": "Chưa có thông báo nào",
+      "description": "Khi ai đó chia sẻ tệp với bạn, nhắc đến bạn hoặc chỉnh sửa tệp của bạn, bạn sẽ thấy ở đây."
+    },
+    "caughtUp": {
+      "title": "Bạn đã xem hết",
+      "description": "Hoạt động mới trên tệp của bạn sẽ hiện ở đây."
+    },
+    "error": {
+      "title": "Không tải được thông báo",
+      "description": "Kiểm tra kết nối rồi thử lại."
+    },
+    "retry": "Thử lại",
+    "page": {
+      "description": "Hoạt động trên tệp của bạn và tệp được chia sẻ với bạn, lưu trong 90 ngày.",
+      "showing": "Đang hiển thị {{shown}} / {{total}}",
+      "loadMore": "Tải thêm",
+      "file": "Tệp",
+      "allFiles": "Tất cả tệp"
+    },
+    "menu": {
+      "label": "Thao tác khác",
+      "markRead": "Đánh dấu là đã đọc",
+      "markUnread": "Đánh dấu là chưa đọc",
+      "remove": "Xoá thông báo",
+      "mute": "Tắt thông báo tệp này",
+      "unmute": "Bật lại thông báo tệp này",
+      "muted": "Đã tắt thông báo. Bạn sẽ không được báo về ghi chú hay hoạt động của tệp.",
+      "unmuted": "Đã bật lại thông báo tệp",
+      "muteFailed": "Không đổi được. Hãy thử lại."
+    },
+    "toast": {
+      "view": "Xem"
+    }
+  },
+  "notificationSettings": {
+    "menu": "Thông báo",
+    "short": "Cài đặt",
+    "title": "Cài đặt thông báo",
+    "description": "Chọn những gì bạn muốn được báo, trong ứng dụng và qua email.",
+    "loadFailed": "Không tải được cài đặt thông báo",
+    "whatTitle": "Báo cho tôi khi",
+    "whatDescription": "Trong ứng dụng hiện dưới biểu tượng chuông. Email gửi vào hộp thư của bạn.",
+    "inApp": "Trong ứng dụng",
+    "email": "Email",
+    "inAppFor": "Trong ứng dụng: {{type}}",
+    "emailFor": "Email: {{type}}",
+    "locked": "Luôn bật để giữ an toàn cho tài khoản",
+    "sections": {
+      "sharing": "Chia sẻ",
+      "annotations": "Nhắc tên và chú thích",
+      "files": "Tệp",
+      "security": "Tài khoản và bảo mật"
+    },
+    "types": {
+      "shared": "Có người chia sẻ tệp với tôi",
+      "accessChanged": "Quyền của tôi với một tệp thay đổi",
+      "accessRemoved": "Tôi bị gỡ quyền truy cập một tệp",
+      "mention": "Có người nhắc tên tôi trong ghi chú",
+      "activity": "Có người chú thích tệp của tôi",
+      "firstOpen": "Có người mở tệp tôi chia sẻ lần đầu",
+      "trashExpiring": "Tệp trong Thùng rác sắp bị xóa",
+      "signIn": "Có lượt đăng nhập mới vào tài khoản",
+      "passwordChanged": "Mật khẩu của tôi được đổi"
+    },
+    "deliveryTitle": "Gửi email",
+    "emailsGoTo": "Email được gửi tới {{email}}",
+    "frequencyLabel": "Tần suất gửi email",
+    "frequency": {
+      "instant": "Ngay khi có",
+      "instantHint": "Mỗi thông báo bật email sẽ có một email.",
+      "daily": "Tóm tắt hằng ngày",
+      "dailyHint": "Chú thích và lượt mở đầu tiên gộp trong một email mỗi ngày. Chia sẻ, nhắc tên và bảo mật vẫn gửi ngay.",
+      "weekly": "Tóm tắt hằng tuần",
+      "weeklyHint": "Chú thích và lượt mở đầu tiên gộp trong một email vào thứ Hai. Chia sẻ, nhắc tên và bảo mật vẫn gửi ngay.",
+      "urgentOnly": "Chỉ email khẩn",
+      "urgentOnlyHint": "Không gửi email về chú thích hay lượt mở đầu tiên. Chia sẻ, nhắc tên và bảo mật vẫn gửi ngay."
+    },
+    "summaryAt": "Gửi bản tóm tắt lúc",
+    "timeZone": "Múi giờ",
+    "skipWhenOpen": "Không gửi email về tệp tôi đang mở",
+    "save": "Lưu thay đổi",
+    "saved": "Đã lưu cài đặt thông báo",
+    "saveFailed": "Không lưu được cài đặt. Hãy thử lại.",
+    "leaveTitle": "Rời đi mà không lưu?",
+    "leaveDescription": "Các thay đổi trong cài đặt thông báo sẽ mất.",
+    "keepEditing": "Tiếp tục sửa",
+    "discard": "Bỏ thay đổi"
+  },
+  "unsubscribe": {
+    "title": "Hủy đăng ký những email này?",
+    "description": "Bạn vẫn thấy các thông báo này trong DI-PDF. Không thể tắt email bảo mật.",
+    "confirm": "Hủy đăng ký",
+    "settings": "Quản lý cài đặt thông báo",
+    "invalidTitle": "Liên kết này không dùng được",
+    "invalid": "Liên kết hủy đăng ký bị thiếu hoặc đã bị sửa. Hãy dùng liên kết trong email mới nhất, hoặc đổi cài đặt trong DI-PDF.",
+    "doneTitle": "Đã hủy đăng ký",
+    "done": {
+      "type": "Bạn sẽ không nhận những email này nữa.",
+      "summary": "Bạn sẽ không nhận email tóm tắt nữa. Email khẩn vẫn được gửi.",
+      "all": "Bạn sẽ không nhận email thông báo nữa, trừ email bảo mật."
+    }
   }
 }

@@ -48,6 +48,10 @@ export class User {
 
   @Prop({ type: Date, default: null })
   lastResetEmailAt: Date | null; // Enforces the reset-email cooldown
+
+  /** Hashes of the devices and sign-in methods seen, for the "new sign-in" security notification. */
+  @Prop({ type: [String], default: [] })
+  knownDevices: string[];
 }
 export const UserSchema = SchemaFactory.createForClass(User);
 UserSchema.index({ gmail: 'text', fullName: 'text' });

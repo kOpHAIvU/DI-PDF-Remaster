@@ -201,3 +201,328 @@ export interface PdfResponse {
     thumbnailPath?: string | null;
   };
 }
+
+/** One file of any Dashboard list: the Recent row plus its folder and whether the caller starred it. */
+export interface LibraryItem extends RecentDocument {
+  /** Present on every list since the folders release; `null` is the "My documents" root. */
+  folderId?: string | null;
+  starred?: boolean;
+}
+
+export interface LibraryPage {
+  rows: LibraryItem[];
+  totalRecords: number;
+  totalPages: number;
+}
+
+export interface LibraryResponse {
+  items: LibraryItem[];
+  totalRecords: number;
+  totalPages: number;
+}
+
+export type ListSort = 'name' | 'opened' | 'size' | 'added' | 'modified';
+export type SortOrder = 'asc' | 'desc';
+export type ModifiedWindow = '7d' | '30d' | '1y';
+export type OwnerFilter = 'any' | 'me' | 'others';
+
+export interface ListQuery {
+  page: number;
+  limit: number;
+  sort: ListSort;
+  order: SortOrder;
+  modified?: ModifiedWindow;
+  owner?: OwnerFilter;
+}
+
+export interface FolderRef {
+  id: string;
+  name: string;
+}
+
+/** `GET /library/counts`: the sidebar badges (Recent has none). */
+export interface LibraryCounts {
+  myFiles: number;
+  shared: number;
+  starred: number;
+  trash: number;
+}
+
+/** Mirrors `FOLDER_COLORS` in the backend's `library.constants.ts`. */
+export type FolderColor = 'default' | 'teal' | 'amber' | 'rose' | 'grey';
+
+export interface FolderNode extends FolderRef {
+  parentId: string | null;
+  fileCount: number;
+  color: FolderColor;
+}
+
+export interface FolderContents extends LibraryResponse {
+  folder: (FolderRef & { parentId: string | null; depth: number }) | null;
+  breadcrumbs: FolderRef[];
+  folders: FolderNode[];
+}
+
+export interface MoveItemsPayload {
+  fileIds: string[];
+  folderIds: string[];
+  targetFolderId: string | null;
+}
+
+export interface MoveResult {
+  movedFileIds: string[];
+  movedFolderIds: string[];
+  target: FolderRef | null;
+}
+
+export type TrashKind = 'file' | 'folder';
+
+export interface TrashItem {
+  kind: TrashKind;
+  id: string;
+  name: string;
+  trashedAt: string;
+  purgeAt: string;
+  size: number;
+  fileCount: number;
+  location: FolderRef[];
+}
+
+export interface TrashSelection {
+  fileIds: string[];
+  folderIds: string[];
+}
+
+export interface RestoredItem {
+  kind: TrashKind;
+  id: string;
+  name: string;
+  folderId: string | null;
+  toRoot: boolean;
+}
+
+export type SearchIn = 'name' | 'text' | 'notes';
+export type SearchSort = 'best' | 'modified' | 'name';
+export type TextStatus = 'ok' | 'empty' | 'failed';
+
+export interface SearchMatch {
+  kind: 'text' | 'note';
+  page: number;
+  author?: string;
+  /** HTML-escaped, with `<mark>` only. Render with `Highlighted`. */
+  snippet: string;
+}
+
+export interface SearchResultItem extends LibraryItem {
+  folderPath: FolderRef[];
+  nameHighlight: string | null;
+  matches: SearchMatch[];
+  textStatus: TextStatus | null;
+}
+
+export interface SearchCounts {
+  names: number;
+  text: number;
+  notes: number;
+  owner: { me: number; others: number };
+}
+
+export interface SearchResponse {
+  items: SearchResultItem[];
+  total: number;
+  counts: SearchCounts;
+  nextCursor: string | null;
+  didYouMean: string | null;
+  degraded: boolean;
+  tookMs: number;
+}
+
+export interface SearchFilters {
+  q: string;
+  in: SearchIn[];
+  owner: OwnerFilter;
+  modified?: ModifiedWindow | 'thisYear';
+  folderId?: string;
+  starred: boolean;
+  sort: SearchSort;
+}
+
+export interface SuggestFile {
+  id: string;
+  name: string;
+  nameHighlight: string;
+  ownerId: string;
+  ownerName: string;
+  folderPath: FolderRef[];
+}
+
+export interface SuggestFolder extends FolderRef {
+  fileCount: number;
+  path: FolderRef[];
+}
+
+export interface SuggestResponse {
+  files: SuggestFile[];
+  folders: SuggestFolder[];
+  degraded: boolean;
+}
+
+/** One annotation's change in a history entry (`di_pdf_backend` `HistoryChange`). */
+export interface HistoryChange {
+  revisionId: string;
+  annotationId: string;
+  type: 'create' | 'update' | 'delete' | 'restore';
+  page: number;
+  /** Engine subtype: "highlight", "ink", "text" (a note)… */
+  subtype: string | null;
+}
+
+/** One line of the History timeline: consecutive saves by one person within 10 minutes. */
+export interface HistoryEntry {
+  id: string;
+  userId: string | null;
+  userName: string | null;
+  from: string;
+  to: string;
+  counts: { created: number; updated: number; deleted: number; restored: number };
+  kinds: string[];
+  pages: number[];
+  batchIds: string[];
+  changes: HistoryChange[];
+}
+
+/** `GET /annotations/:id/history`. */
+export interface HistoryPage {
+  entries: HistoryEntry[];
+  nextCursor: string | null;
+}
+
+/** `POST /annotations/:id/history/restore`: a whole version, or one annotation. */
+export type RestoreTarget = { entryId: string } | { revisionId: string };
+
+/** One input of a merge, in output order (`di_pdf_backend` `MergePartDto`). `pages`: `1-3, 5, 8-`; all when left out. */
+export type MergePart =
+  | { source: 'file'; fileId: string; shared?: string; pages?: string }
+  | { source: 'upload'; index: number; pages?: string };
+
+export interface MergePlan {
+  name: string;
+  parts: MergePart[];
+}
+
+/** What `POST /pdf-files/merge` answers: the new file, like an upload. */
+export interface MergeResult {
+  newPdfFile: { _id: string; fileName: string };
+}
+
+/** The body of a merge error that concerns one input: which one, and its page count for a bad range. */
+export interface MergeErrorBody {
+  message?: string;
+  part?: number;
+  pageCount?: number;
+}
+
+/** Kinds of notification (`di_pdf_backend` `NotificationType`). */
+export type NotificationType =
+  | 'file.shared'
+  | 'file.access_changed'
+  | 'file.access_removed'
+  | 'annotation.mention'
+  | 'annotation.activity'
+  | 'file.first_open'
+  | 'trash.expiring'
+  | 'security.sign_in'
+  | 'security.password_changed';
+
+/** Tabs of the dropdown and the Notifications page. */
+export type NotificationFilter = 'all' | 'unread' | 'mentions' | 'sharing' | 'activity';
+
+export interface NotificationActor {
+  id: string;
+  /** `null` when the account was deleted: shown as "A former user". */
+  name: string | null;
+  avatar: string | null;
+}
+
+export interface NotificationPayload {
+  access?: string;
+  previousAccess?: string;
+  fileName?: string;
+  page?: number;
+  annotationId?: string;
+  count?: number;
+  days?: number;
+  device?: string;
+  /** Start of the note that mentions the reader. */
+  quote?: string;
+  /** Sign-in method of a new sign-in: `password` or `google`. */
+  method?: string;
+  fileNames?: string[];
+}
+
+/** One notification. The server sends facts; the text is built here, in the reader's language. */
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  actors: NotificationActor[];
+  file: { id: string; name: string } | null;
+  payload: NotificationPayload;
+  read: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NotificationPage {
+  items: AppNotification[];
+  nextCursor: string | null;
+  total: number;
+}
+
+export interface NotificationQuery {
+  filter?: NotificationFilter;
+  fileId?: string;
+  cursor?: string;
+}
+
+export interface NotificationFileOption {
+  id: string;
+  name: string;
+}
+
+/** `notification:read`: rows read or unread in another tab or device. */
+export interface NotificationReadEvent {
+  ids: string[];
+  read: boolean;
+}
+
+export interface NotificationChannel {
+  inApp: boolean;
+  email: boolean;
+}
+
+export type EmailFrequency = 'instant' | 'daily' | 'weekly' | 'urgent_only';
+
+/** `GET /notifications/preferences` (defaults filled in). */
+export interface NotificationPreferences {
+  channels: Record<NotificationType, NotificationChannel>;
+  /** Types that can't be turned off (security). */
+  locked: NotificationType[];
+  emailFrequency: EmailFrequency;
+  /** Local hour (0–23) of the daily or weekly summary. */
+  summaryHour: number;
+  timeZone: string;
+  skipEmailWhenOpen: boolean;
+  mutedFiles: string[];
+  language: string;
+}
+
+export type NotificationPreferencesUpdate = Partial<
+  Pick<NotificationPreferences, 'channels' | 'emailFrequency' | 'summaryHour' | 'timeZone' | 'skipEmailWhenOpen'>
+>;
+
+/** Someone who can open a file, for the @mention picker. */
+export interface FilePerson {
+  id: string;
+  fullName: string;
+  avatar: string | null;
+}

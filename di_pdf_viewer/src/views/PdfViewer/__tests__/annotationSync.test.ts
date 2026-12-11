@@ -129,4 +129,19 @@ describe('createAnnotationSync', () => {
     expect(engine.apply).toHaveBeenCalledWith({ type: 'delete', id: 'a' }, expect.any(Function));
     expect(sync.hasChanges()).toBe(false);
   });
+
+  it('holds collaborators’ changes during a preview and applies them in order on release', async () => {
+    const engine = makeEngine();
+    const sync = createAnnotationSync('pdf-1', null, engine);
+    sync.hold();
+    await sync.applyRemote({ pdfId: 'pdf-1', ops: [{ type: 'upsert', annotation: row('a1', 2) }], by: null });
+    await sync.applyRemote({ pdfId: 'pdf-1', ops: [{ type: 'delete', id: 'a1', version: 3 }], by: null });
+    expect(engine.apply).not.toHaveBeenCalled();
+
+    await sync.release();
+    expect(engine.apply.mock.calls.map(([change]) => change.type)).toEqual(['upsert', 'delete']);
+
+    await sync.applyRemote({ pdfId: 'pdf-1', ops: [{ type: 'upsert', annotation: row('a2', 1) }], by: null });
+    expect(engine.apply).toHaveBeenCalledTimes(3);
+  });
 });

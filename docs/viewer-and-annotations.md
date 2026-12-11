@@ -91,6 +91,9 @@ tool again toggles the panel. The tool stays on until `Esc`, Select or another t
 status pill at the top centre says what to do next and "Esc to cancel". Only one floating surface shows at a time: a
 menu, the style editor or a note hides the panel, and opening a panel closes them.
 
+**Undo** and **Redo** sit at the end of the rail, enabled with the engine's history (`useHistoryState`) and doing the
+same as Ctrl Z / Ctrl Y. They are hidden for View and Guest like the rest of the rail.
+
 Keys: P select, H / U / K / G highlight / underline / strikeout / squiggly, F pen, E eraser, R / O / L / A shapes,
 T text, N note, S sign, Q stamp, I image stamp (`src/lib/pdf-engine/keymap.ts`, listed in the shortcuts dialog).
 
@@ -101,10 +104,10 @@ T text, N note, S sign, Q stamp, I image stamp (`src/lib/pdf-engine/keymap.ts`, 
 | **Shape**: Rectangle, Ellipse, Polygon, Line, Arrow | Rectangle, ellipse, polygon: tab **Fill** / **Stroke** with 8 swatches (the first is "no colour") and, on Stroke, the width (0–20 px). Line, arrow: stroke colour (7 swatches) and width (1–20 px). Opacity (default 100 %) |
 | **Type** (free text) | Font (Helvetica, Times, Courier: the standard PDF fonts), size (type 1–512 pt or pick a preset), text colour, frame tab **Fill** / **Border line**, border width, opacity (default 100 %) |
 | **Highlight**: Highlight, Underline, Strikeout, Squiggly | Colour (7 swatches), opacity. Defaults: highlight yellow 100 % (multiply blending), underline blue, strikeout and squiggly red. Drag over text; scanned pages have no text to mark |
-| **Draw**: Pen, Highlighter pen, Eraser | Colour, thickness 1–20 px, opacity. Pen black 3 px 100 %, highlighter pen yellow 12 px 50 %. The eraser deletes each ink stroke it is dragged across (`useEraser`, `engine.eraseAt`) |
+| **Draw**: Pen, Highlighter pen, Eraser | Colour, thickness 1–20 px, opacity. Pen black 3 px 100 %, highlighter pen yellow 12 px 50 %. Strokes drawn within 1 s of each other join into one annotation and one undo step (`INK_JOIN_MS`). The eraser deletes each ink stroke it is dragged across (`useEraser`, `engine.eraseAt`) |
 | **Note** | None. A click places a 24 pt note and opens its popover (`NotePopover`): author, "Just now · page n", text, colour, Cancel / Save note, ⋯ → Delete. Cancel on a note never given text deletes it. Editors open a note by selecting it; View / Guest click it to read it |
 | **Sign** | Saved signatures (up to 4, in this browser's `localStorage` per user id), **Add signature**. The dialog (`SignatureDialog`) has Draw / Type / Upload tabs and "Save for next time". Clicking a saved one arms it: a ghost follows the pointer and a click places it 200 pt wide. It is a picture, not a certified digital signature |
-| **Stamp** | Approved, Reviewed, Draft, Rejected, Confidential, a check and a cross mark (drawn to a canvas, English text), or **Upload image** (PNG / JPG up to 1 MB). Choosing one arms placement like a signature |
+| **Stamp** | Approved, Reviewed, Draft, Rejected, Confidential, a check and a cross mark (drawn to a canvas, English text), or **Upload image** (PNG / JPG up to 1 MB). **Add date** appends today's date in a fixed English format ("APPROVED · 10 DEC 2026"); the **Date** stamp is the date with your name under it. Choosing one arms placement like a signature |
 
 Images are downsized to 600 px on the long side and saved once through `POST /annotations/:id/resources` (E).
 The page menu adds **Add note here** and **Add signature here** (the newest saved signature, or the dialog first);
@@ -136,6 +139,9 @@ and closes the editor; scrolling or zooming closes it. The desktop menu is a dsy
 | Page or annotation | View, Guest | Copy text (disabled with no text selected) · Zoom in, Zoom out · Download |
 
 Duplicate lands 10 pt down-right and is selected. Copy keeps the annotation ids in an app clipboard (lost on reload).
+A highlight, underline, strikeout or squiggly also has **Copy text**, which copies the words it covers. With a text
+tool on, a page with no text layer (a scan) shows "No text on this page" in the status pill when the pointer is over
+it (`useNoTextHint`).
 
 ### Delete with undo
 
@@ -143,6 +149,23 @@ Delete from the menu, the sheet, the editor or the `Delete` / `Backspace` key sh
 **Undo** for 5 s (`DELETE_UNDO_MS`); Undo is the same as Ctrl+Z. Undo and redo of a delete reach the engine as a
 re-read of the page's annotations; the adapter compares ids before and after and reports them as changes, so they are
 saved.
+
+### Review panel (`components/ReviewPanel`)
+
+**Review** in the header (key `C`) opens a panel docked at the right from `lg`, a sheet on tablets and a drawer on
+phones. It has two tabs.
+
+- **Annotations** (every role): every annotation grouped by page, live with collaborators' changes (new ones are
+  marked). A row shows the kind, author, time and the text it marks or contains. Filters by author, kind and text
+  combine, with counts and Clear filters. Clicking a row (or Enter) goes to the page, centres the annotation and
+  selects it; a note opens its popover. Selecting on the page highlights the row.
+- **History** (Owner and Edit): every save, newest first, grouped by day; one person's saves within 10 minutes form
+  one entry, with change chips ("+ Highlight ×2", "− Note"). The newest is **Current**. Selecting an older entry
+  previews that version read-only: a bar over the document ("Viewing the version from …", **Back to current**,
+  **Restore this version**), what it added or changed is outlined, the tool rail hides, pending edits are saved
+  first and collaborators' changes wait until the preview ends. Esc ends it. **Restore this version** (after a
+  confirm) or **Restore** on one deleted annotation saves a new step that reaches everyone; its toast offers Undo.
+  The server keeps 90 days of history (`annotation_revisions`).
 
 ---
 
@@ -182,5 +205,5 @@ are not reported.
 | 10 | ~~New free-text boxes default to 50 % opacity~~ Fixed: 100 % | `components/AnnotationStyle` | D |
 | 11 | Annotations saved before the engine change (XFDF) are not shown; `scripts/drop-xfdf-annotations.ts` deletes them | backend | A |
 | 12 | ~~Delete has no undo toast~~ Fixed (D, "Delete with undo") | `useAnnotationActions.ts` | D |
-| 13 | Bring to front / Send to back is not saved: rows carry no drawing order, so a reload shows the saved order | `annotations.service.ts` | D |
-| 14 | Ink strokes drawn within 1 s are separate annotations (spec 11.5 joins them), and there is no "Copy text" on a markup's menu or "no text on this page" pill yet | `ToolRail.tsx`, `useMenuItems.ts` | D |
+| 13 | ~~Bring to front / Send to back is not saved~~ Fixed: rows carry `order` | `annotations.service.ts` | D |
+| 14 | ~~Ink strokes within 1 s are separate, no "Copy text" on a markup, no "no text on this page" pill~~ Fixed (D) | `ToolRail.tsx`, `useMenuItems.ts` | D |

@@ -1,4 +1,9 @@
-import { IMAGE_TYPES, MAX_IMAGE_SIDE_PX, MAX_IMAGE_UPLOAD_BYTES } from '~/constants/annotationImages';
+import {
+  DATE_STAMP_MONTHS,
+  IMAGE_TYPES,
+  MAX_IMAGE_SIDE_PX,
+  MAX_IMAGE_UPLOAD_BYTES,
+} from '~/constants/annotationImages';
 import type { PlacedImage } from '~/lib/pdf-engine';
 
 const loadImage = (src: string) =>
@@ -96,20 +101,34 @@ export function trimCanvas(canvas: HTMLCanvasElement, margin = 8) {
   return out;
 }
 
-/** A rendered preset stamp: bold uppercase text in a rounded border, or a single mark. */
-export function renderStampCanvas(text: string, color: string, bordered: boolean) {
+/** Today as a stamp writes it: `10 DEC 2026`, the same in every language. */
+export const formatStampDate = (date: Date) =>
+  `${String(date.getDate()).padStart(2, '0')} ${DATE_STAMP_MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+
+/**
+ * A rendered preset stamp: bold uppercase text in a rounded border, or a single mark. `subtitle` adds a smaller second
+ * line (the date stamp's name).
+ */
+export function renderStampCanvas(text: string, color: string, bordered: boolean, subtitle?: string) {
   const fontSize = bordered ? 56 : 96;
+  const subSize = Math.round(fontSize * 0.55);
   const font = `bold ${fontSize}px Helvetica, Arial, sans-serif`;
+  const subFont = `${subSize}px Helvetica, Arial, sans-serif`;
   const measure = document.createElement('canvas').getContext('2d');
-  if (measure) measure.font = font;
-  const textWidth = measure?.measureText(text).width ?? fontSize * text.length * 0.6;
+  const widthOf = (line: string, lineFont: string, size: number) => {
+    if (!measure) return size * line.length * 0.6;
+    measure.font = lineFont;
+    return measure.measureText(line).width;
+  };
+  const textWidth = Math.max(widthOf(text, font, fontSize), subtitle ? widthOf(subtitle, subFont, subSize) : 0);
   const pad = bordered ? 28 : 8;
+  const lineHeight = fontSize * 1.2;
+  const subHeight = subtitle ? subSize * 1.3 : 0;
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(textWidth + pad * 2);
-  canvas.height = Math.ceil(fontSize * 1.2 + pad * 2);
+  canvas.height = Math.ceil(lineHeight + subHeight + pad * 2);
   const context = canvas.getContext('2d');
   if (!context) return canvas;
-  context.font = font;
   context.fillStyle = color;
   context.strokeStyle = color;
   context.textAlign = 'center';
@@ -120,7 +139,12 @@ export function renderStampCanvas(text: string, color: string, bordered: boolean
     context.roundRect(4, 4, canvas.width - 8, canvas.height - 8, 16);
     context.stroke();
   }
-  context.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+  context.font = font;
+  context.fillText(text, canvas.width / 2, pad + lineHeight / 2 + 2);
+  if (subtitle) {
+    context.font = subFont;
+    context.fillText(subtitle, canvas.width / 2, pad + lineHeight + subHeight / 2);
+  }
   return canvas;
 }
 

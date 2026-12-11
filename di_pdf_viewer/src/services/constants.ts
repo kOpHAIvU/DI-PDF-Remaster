@@ -15,6 +15,22 @@ export const PDF_ERROR = {
   FILE_TOO_LARGE: 'File too large',
 } as const;
 
+/** Merge errors the dialog maps to a row or an alert (`di_pdf_backend` `pdf-files.constants.ts`). */
+export const MERGE_ERROR = {
+  INVALID_RANGE: 'Invalid page range',
+  NO_PERMISSION: 'You have no permission',
+  NOT_FOUND: 'File id not found',
+  // An error message, not a secret: the rule only sees "password".
+  // eslint-disable-next-line sonarjs/no-hardcoded-passwords
+  PASSWORD_PROTECTED: 'Password-protected PDF',
+  DAMAGED: 'Damaged PDF',
+  TOO_MANY_PAGES: 'Too many pages',
+} as const;
+
+/** Multipart fields of `POST /pdf-files/merge`. */
+export const MERGE_PLAN_FIELD = 'plan';
+export const MERGE_FILES_FIELD = 'files';
+
 /** Password errors from the API (`di_pdf_backend/src/auth/auth.constants.ts`) that the UI maps to messages. */
 export const PASSWORD_ERROR = {
   WRONG_CURRENT: 'Current password is incorrect.',
@@ -33,3 +49,25 @@ export const ANNOTATION_RESOURCE_FIELD = 'file';
 
 /** Header that carries our socket id on saves, so the server leaves us out of the broadcast. */
 export const SOCKET_ID_HEADER = 'X-Socket-Id';
+
+export const LIBRARY_CACHE_KEY = 'documents:library:';
+
+/** Folder errors from the API (`di_pdf_backend/src/module/library/library.constants.ts`). */
+export const FOLDER_ERROR = {
+  NAME_TAKEN: 'FOLDER_NAME_TAKEN',
+  NAME_INVALID: 'FOLDER_NAME_INVALID',
+  CYCLE: 'FOLDER_CYCLE',
+  TOO_DEEP: 'FOLDER_TOO_DEEP',
+  LIMIT: 'FOLDER_LIMIT',
+  NOT_FOUND: 'FOLDER_NOT_FOUND',
+} as const;
+
+/** `GET /folders/:id/contents` reads the top of "My documents" with this id. */
+export const ROOT_FOLDER_ID = 'root';
+
+/** Socket events on the signed-in user's own room (`di_pdf_backend` `NOTIFICATION_EVENTS`). */
+export const NOTIFICATION_EVENTS = {
+  NEW: 'notification:new',
+  READ: 'notification:read',
+  COUNT: 'notification:count',
+} as const;

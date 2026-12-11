@@ -4,13 +4,13 @@ import { PreviewCollaborator, PreviewSection } from './types';
 
 export const PREVIEW_PAGE = { current: 2, total: 6 } as const;
 
-export const PREVIEW_COMMENT = { author: 'Minh Tran', initials: 'MT', time: '2 min' } as const;
+export const PREVIEW_COMMENT = { author: 'Vu Le', initials: 'VL', time: '2 min' } as const;
 
-export const PREVIEW_CURSOR_NAME = 'Lan';
+export const PREVIEW_CURSOR_NAME = 'Gia Bao';
 
 export const PREVIEW_COLLABORATORS: PreviewCollaborator[] = [
-  { initials: 'MT', className: 'bg-primary text-primary-foreground' },
-  { initials: 'LP', className: 'bg-chart-2 text-white' },
+  { initials: 'VL', className: 'bg-primary text-primary-foreground' },
+  { initials: 'GB', className: 'bg-chart-2 text-white' },
   { initials: 'AN', className: 'bg-muted text-muted-foreground' },
 ];
 
@@ -33,3 +33,6 @@ export const PREVIEW_TERM: PreviewSection = {
     '5.2 Either party may end it with 30 days written notice to the other party.',
   ],
 };
+
+/** Name signed on the page when the guest home's demo shows the Sign tool. */
+export const PREVIEW_SIGNER = 'Vu Le';

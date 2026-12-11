@@ -6,6 +6,9 @@ import { useContainer } from 'class-validator';
 
 import { AppModule } from './app.module';
 import { ResponseInterceptor } from './common/Interceptor/response.interceptor';
+import { EMAIL_PREFETCH, EMAIL_QUEUE } from './mail/email.constants';
+import { SEARCH_INDEX_QUEUE } from './module/search/search-queue.constants';
+import { isSearchEnabled, rabbitMqUrl } from './module/search/search.config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -30,14 +33,31 @@ async function bootstrap() {
     },
   });
 
-  app.connectMicroservice({
+  // Emails: a durable queue, acknowledged only once the mail server took the email (retries in EmailConsumer).
+  app.connectMicroservice<MicroserviceOptions>({
     transport: Transport.RMQ,
     options: {
-      urls: ['amqp://localhost:5672'],
-      queue: 'send_email',
-      queueOptions: { durable: false },
+      urls: [rabbitMqUrl(configService)],
+      queue: EMAIL_QUEUE,
+      queueOptions: { durable: true },
+      noAck: false,
+      prefetchCount: EMAIL_PREFETCH,
     },
   });
+
+  // Search index updates: a durable queue, acknowledged only once Elasticsearch has the change.
+  if (isSearchEnabled(configService)) {
+    app.connectMicroservice<MicroserviceOptions>({
+      transport: Transport.RMQ,
+      options: {
+        urls: [rabbitMqUrl(configService)],
+        queue: SEARCH_INDEX_QUEUE,
+        queueOptions: { durable: true },
+        noAck: false,
+        prefetchCount: 1,
+      },
+    });
+  }
 
   await app.startAllMicroservices();
 
@@ -48,7 +68,8 @@ async function bootstrap() {
   app.enableCors({
     origin: process.env.FE_URI,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
-    allowedHeaders: 'Content-Type, Authorization, If-Modified-Since',
+    // X-Socket-Id: a save names the editor's socket so the change isn't echoed back to it (annotations.controller).
+    allowedHeaders: 'Content-Type, Authorization, If-Modified-Since, X-Socket-Id',
     credentials: true,
   });
 

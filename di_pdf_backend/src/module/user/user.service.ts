@@ -1,13 +1,5 @@
-import {
-  BadRequestException,
-  HttpException,
-  HttpStatus,
-  Inject,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { BadRequestException, HttpException, HttpStatus, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { ClientProxy } from '@nestjs/microservices';
 import { InjectModel } from '@nestjs/mongoose';
 import dayjs from 'dayjs';
 import { Model, Types } from 'mongoose';
@@ -21,6 +13,8 @@ import {
 import { CreateAuthDto } from '@/auth/dto/create-auth.dto';
 import { PaginationDto } from '@/common/dto/pagination.dto';
 import { hashPasswordHelper } from '@/common/helpers/util';
+import { EmailQueue } from '@/mail/email-queue.service';
+import { EMAIL_PATTERN } from '@/mail/email.constants';
 
 import { CreateUserDto } from './dto/create-user.dto';
 import { SearchFileDto } from './dto/search-file.dto';
@@ -39,7 +33,7 @@ export class UserService {
     @InjectModel(User.name)
     private readonly userModel: Model<User>,
     private jwtService: JwtService,
-    @Inject('EMAIL_SERVICE') private client: ClientProxy,
+    private readonly emailQueue: EmailQueue,
   ) {}
 
   isEmailExist = async (gmail: string) => {
@@ -162,7 +156,7 @@ export class UserService {
       usedStorage: 0,
     });
 
-    await this.client.emit('send_activation_email', {
+    this.emailQueue.send(EMAIL_PATTERN.ACTIVATION, {
       to: user.gmail,
       name: user.fullName ?? user.gmail,
       code: codeId,

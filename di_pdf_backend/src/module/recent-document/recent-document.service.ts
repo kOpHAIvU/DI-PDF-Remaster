@@ -1,32 +1,27 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 
-import { AwsService } from '@/aws/aws.service';
 import { PaginationDto2 } from '@/common/dto/pagination2.dto';
 
-import { FILE_NOT_FOUND, PRESIGNED_URL_TTL_SECONDS } from './../pdf-files/pdf-files.constants';
-import { AccessLevel, PdfFile } from './../pdf-files/schemas/pdf-file.schema';
-import { PUBLIC_USER_FIELDS, RECENT_FILE_FIELDS, SHARING_PREVIEW_COUNT } from './recent-document.constants';
+import { FILE_NOT_FOUND } from './../pdf-files/pdf-files.constants';
+import { PdfFile } from './../pdf-files/schemas/pdf-file.schema';
+import { RECENT_FILE_FIELDS } from './recent-document.constants';
 import { openedNow } from './recent-document.dates';
-import { toRecentDocumentItem } from './recent-document.mapper';
-import { RecentDocumentItem, RecentDocumentList, RecentFile, RecentUser } from './recent-document.types';
+import { RecentPage } from './recent-document.types';
 import { RecentDocument } from './schemas/recent-document.schema';
-import { resolveFileAccess } from '../pdf-files/file-access';
-import { User } from '../user/schemas/user.schema';
+import { DocumentItemsService } from '../library/document-items.service';
+import { readableFileMatch } from '../library/library-queries';
+import { LibraryList, ListFile } from '../library/library.types';
 
 @Injectable()
 export class RecentDocumentService {
-  private readonly logger = new Logger(RecentDocumentService.name);
-
   constructor(
     @InjectModel(RecentDocument.name)
     private readonly recentDocumentModel: Model<RecentDocument>,
     @InjectModel(PdfFile.name)
     private pdfFileModel: Model<PdfFile>,
-    @InjectModel(User.name)
-    private readonly userModel: Model<User>,
-    private readonly awsService: AwsService,
+    private readonly items: DocumentItemsService,
   ) {}
 
   /**
@@ -42,77 +37,56 @@ export class RecentDocumentService {
   }
 
   /**
-   * The caller's Recent list, last opened first (or oldest first). Sorted and paginated in MongoDB, then the page's
-   * files and the people shown on it are loaded with one query each. Entries whose file is gone, or that the caller
-   * can no longer open (e.g. the owner made it private), are left out but kept, so the file comes back if it is
-   * shared again. An entry without `openedAt` (written before it existed) sorts as the oldest.
+   * The caller's Recent list, last opened first (or oldest first). Entries whose file is in Trash, gone, or that the
+   * caller can no longer open (e.g. the owner made it private) are left out but kept, so the file comes back if it is
+   * restored or shared again. They're filtered in MongoDB before sorting and paging, so the total and the pages count
+   * only what the list shows. An entry without `openedAt` (written before it existed) sorts as the oldest.
    */
-  async findAll(paginationDto: PaginationDto2, userId: Types.ObjectId | string): Promise<RecentDocumentList> {
+  async findAll(paginationDto: PaginationDto2, userId: Types.ObjectId | string): Promise<LibraryList> {
     const { page = 1, limit = 10 } = paginationDto;
     const direction = paginationDto.isDesc === 'false' ? 1 : -1;
-    const filter = { userId: new Types.ObjectId(userId.toString()) };
-
-    const [entries, totalRecords] = await Promise.all([
-      this.recentDocumentModel
-        .find(filter)
-        .sort({ openedAt: direction, _id: direction })
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .lean(),
-      this.recentDocumentModel.countDocuments(filter),
+    const [result] = await this.recentDocumentModel.aggregate<RecentPage>([
+      { $match: { userId: new Types.ObjectId(userId.toString()) } },
+      {
+        $lookup: {
+          from: this.pdfFileModel.collection.name,
+          let: { fid: '$fileId' },
+          pipeline: [
+            { $match: { $expr: { $eq: ['$_id', '$$fid'] }, ...readableFileMatch(userId.toString()) } },
+            { $project: { _id: 1 } },
+          ],
+          as: 'visible',
+        },
+      },
+      { $match: { 'visible.0': { $exists: true } } },
+      {
+        $facet: {
+          entries: [
+            { $sort: { openedAt: direction, _id: direction } },
+            { $skip: (page - 1) * limit },
+            { $limit: limit },
+            { $project: { fileId: 1, openedAt: 1 } },
+          ],
+          total: [{ $count: 'count' }],
+        },
+      },
     ]);
+    const entries = result?.entries ?? [];
+    const totalRecords = result?.total[0]?.count ?? 0;
 
     const files = await this.pdfFileModel
       .find({ _id: { $in: entries.map((entry) => entry.fileId) } })
       .select(RECENT_FILE_FIELDS)
-      .lean<RecentFile[]>();
+      .lean<(ListFile & { trashedAt?: Date | null })[]>();
     const filesById = new Map(files.map((file) => [file._id.toString(), file]));
+    const openedAt = new Map(entries.map((entry) => [entry.fileId?.toString(), entry.openedAt]));
 
-    const rows = entries.flatMap((entry) => {
-      const file = filesById.get(entry.fileId?.toString());
-      if (!file) return [];
-      // A signed-in caller is never a Guest: no access at all means the row is hidden.
-      const { access } = resolveFileAccess(file, userId);
-      if (!access || access === AccessLevel.GUEST) return [];
-      return [{ file, access, openedAt: entry.openedAt }];
-    });
-
-    const peopleIds = (file: RecentFile) =>
-      file.isPublic ? file.sharedWith.slice(0, SHARING_PREVIEW_COUNT).map((entry) => entry.userId) : [];
-    const userIds = rows.flatMap(({ file }) => [file.ownerId, ...peopleIds(file)]).filter(Boolean);
-    const users = userIds.length
-      ? await this.userModel
-          .find({ _id: { $in: userIds } })
-          .select(PUBLIC_USER_FIELDS)
-          .lean<RecentUser[]>()
-      : [];
-    const usersById = new Map(users.map((user) => [user._id.toString(), user]));
-
-    const items: RecentDocumentItem[] = await Promise.all(
-      rows.map(async ({ file, access, openedAt }) =>
-        toRecentDocumentItem({
-          file,
-          access,
-          openedAt,
-          owner: usersById.get(file.ownerId?.toString()),
-          people: peopleIds(file).flatMap((id) => usersById.get(id?.toString()) ?? []),
-          thumbnailUrl: await this.thumbnailUrl(file.thumbnailPath),
-        }),
-      ),
-    );
+    // Same rule again on the loaded files, in case one changed between the two queries.
+    const ordered = entries.flatMap((entry) => filesById.get(entry.fileId?.toString()) ?? []);
+    const rows = this.items.readableRows(ordered, userId.toString(), (file) => openedAt.get(file._id.toString()));
+    const items = await this.items.toItems(rows, userId.toString());
 
     return { items, totalRecords, totalPages: Math.ceil(totalRecords / limit) };
-  }
-
-  /** Presigned URL of a preview; `null` when there is none or signing fails (the card shows the fallback icon). */
-  private async thumbnailUrl(path: string | null | undefined) {
-    if (!path) return null;
-    try {
-      return await this.awsService.getPresignedUrl(path, PRESIGNED_URL_TTL_SECONDS);
-    } catch (error) {
-      this.logger.warn(`Could not sign a preview URL: ${String(error)}`);
-      return null;
-    }
   }
 
   /**

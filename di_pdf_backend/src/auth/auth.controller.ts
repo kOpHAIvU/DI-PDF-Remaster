@@ -26,8 +26,8 @@ export class AuthController {
 
   @Post('login')
   @Public()
-  async handleLogin(@Body() loginDto: LoginDto) {
-    return await this.authService.login(loginDto);
+  async handleLogin(@Body() loginDto: LoginDto, @Request() req) {
+    return await this.authService.login(loginDto, req.headers?.['user-agent']);
   }
 
   @Post('register')
@@ -92,6 +92,7 @@ export class AuthController {
       sub: req.user.user?._id ? req.user.user?._id : req.user.newUser?._id,
     };
     const jwt = this.jwtService.sign(payload);
+    await this.authService.googleSignedIn(payload.sub, req.headers?.['user-agent']);
     res.redirect(`${process.env.FE_URI}/auth/activate?token=${jwt}`);
   }
 }

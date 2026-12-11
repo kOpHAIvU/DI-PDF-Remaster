@@ -8,12 +8,15 @@ import {
   DropdownMenuTrigger,
   Heading,
   Icon,
+  SidebarTrigger,
   Text,
 } from '@vulh/dsys';
 import Image from 'next/image';
 
 import logo from '~/assets/svg/di-pdf-logo-v2.svg';
 import { AccountMenu } from '~/components/AccountMenu';
+import { GlobalSearch } from '~/components/GlobalSearch';
+import { NotificationBell } from '~/components/NotificationBell';
 import { LANGUAGE_OPTIONS, LANGUAGES } from '~/constants/language';
 import { THEME_OPTIONS, THEMES } from '~/constants/theme';
 import { useAuth } from '~/contexts/AuthContext';
@@ -22,6 +25,8 @@ import { useAppNavigate } from '~/hooks/useAppNavigate';
 import { useBreakpoint } from '~/hooks/useBreakpoint';
 import { useTranslation } from '~/hooks/useTranslation';
 import { changeLanguage } from '~/localization';
+
+import { HeaderProps } from './types';
 
 function LanguageMenu() {
   const { t, i18n } = useTranslation();
@@ -75,13 +80,15 @@ function ThemeMenu() {
   );
 }
 
-function Header() {
+/** `withLibrary`: inside the signed-in Dashboard shell, with the sidebar toggle (phones) and the search box. */
+function Header({ withLibrary = false }: HeaderProps) {
   const { t } = useTranslation();
   const { isAuthenticated, profile } = useAuth();
   const { goHome, goSignIn, goSignUp } = useAppNavigate();
 
   return (
-    <header className="fixed top-0 z-10 flex h-[60px] w-full items-center gap-2 border-b bg-card px-2 sm:px-4">
+    <header className="fixed top-0 z-20 flex h-[60px] w-full items-center gap-2 border-b bg-card px-2 sm:px-4">
+      {withLibrary && <SidebarTrigger className="size-9" label={t('nav.toggleSidebar')} />}
       <Button variant="ghost" className="h-auto gap-2 px-2 py-1" onClick={() => goHome()}>
         <Image className="size-9" src={logo} alt={t('app.brand')} priority />
         <Heading level={1} size="md" asChild>
@@ -89,7 +96,13 @@ function Header() {
         </Heading>
       </Button>
 
-      <div className="ml-auto flex items-center gap-1 sm:gap-2">
+      {withLibrary && (
+        <div className="flex min-w-0 flex-1 justify-end md:justify-center md:px-4">
+          <GlobalSearch />
+        </div>
+      )}
+
+      <div className={withLibrary ? 'flex items-center gap-1 sm:gap-2' : 'ml-auto flex items-center gap-1 sm:gap-2'}>
         {/* Signed-in users find theme and language in the account menu. */}
         {!isAuthenticated && (
           <>
@@ -99,7 +112,8 @@ function Header() {
         )}
 
         {isAuthenticated ? (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <NotificationBell />
             <Text weight="medium" className="hidden max-w-[200px] truncate sm:block">
               {t('header.greeting', { name: profile?.fullName ?? '' })}
             </Text>

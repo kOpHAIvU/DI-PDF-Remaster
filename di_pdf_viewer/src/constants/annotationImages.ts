@@ -25,6 +25,14 @@ export const STAMP_PRESETS = [
   { id: 'confidential', text: 'CONFIDENTIAL', color: '#c62828' },
 ] as const;
 
+/**
+ * The date stamp (plan 4.2). Its text is document content: a fixed English `DD MMM YYYY` format, so every language
+ * produces the same stamp.
+ */
+export const DATE_STAMP_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+export const DATE_STAMP_SEPARATOR = ' · ';
+export const DATE_STAMP = { id: 'date', text: 'DATE', color: '#1565c0' } as const;
+
 /** The check and cross marks, placed small. */
 export const MARK_PRESETS = [
   { id: 'check', glyph: '✓', color: '#2e7d32', labelKey: 'annotation.stamp.check' },

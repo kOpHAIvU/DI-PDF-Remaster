@@ -28,7 +28,8 @@
     "back": "Back",
     "cancel": "Cancel",
     "done": "Done",
-    "undo": "Undo"
+    "undo": "Undo",
+    "tryAgain": "Try again"
   },
   "placeholder": {
     "email": "name@example.com",
@@ -54,16 +55,143 @@
     "system": "System",
     "auto": "Auto"
   },
-  "guestDashboard": {
-    "please": "Please",
-    "experienceMore": "to experience more features..."
+  "guestHome": {
+    "title": "Read, mark up and find every PDF in one place.",
+    "lead": "Highlight, comment and sign with your team in real time. Keep files in folders, and search the words inside them, not just their names.",
+    "createAccount": "Create a free account",
+    "limits": "Free: 5 MB of storage, PDFs up to 1 MB. English and Tiếng Việt, light and dark.",
+    "demo": {
+      "label": "Try it:",
+      "notSaved": "Nothing here is saved.",
+      "tools": {
+        "highlight": "Highlight",
+        "note": "Note",
+        "draw": "Draw",
+        "sign": "Sign"
+      },
+      "hints": {
+        "highlight": "Highlight text, then underline, strike out or squiggle it.",
+        "note": "Notes show up for everyone on the file as they are added.",
+        "draw": "Shapes, arrows and freehand pen, with undo.",
+        "sign": "Draw, type or upload a signature, or add an Approved stamp."
+      }
+    },
+    "sharedLink": {
+      "label": "Someone sent you a link?",
+      "placeholder": "Paste the link to a shared PDF",
+      "open": "Open",
+      "invalid": "This isn't a DI-PDF file link."
+    },
+    "search": {
+      "title": "Find the PDF from one sentence you remember",
+      "body": "Press {{shortcut}} and type. Search looks through file names, the text inside each PDF and your team’s notes, then opens the file at the matching page. It ignores accents, so “hop dong” finds “hợp đồng”.",
+      "pictureLabel": "Example: searching “payment due” finds a file by its name and a shared contract by a sentence on page 2."
+    },
+    "features": {
+      "title": "What you get with an account",
+      "annotate": {
+        "title": "Annotate and sign",
+        "body": "Highlight, underline, shapes, pen, text boxes, notes, signatures and stamps such as Approved or Draft.",
+        "where": "In the viewer"
+      },
+      "share": {
+        "title": "Share and work together",
+        "body": "Owner, Can edit or Can view for each person, or anyone with the link. Changes appear live.",
+        "where": "Share button"
+      },
+      "search": {
+        "title": "Search inside every PDF",
+        "body": "File names, page text and notes, with the matching page highlighted.",
+        "where": "Ctrl K, from any page"
+      },
+      "folders": {
+        "title": "Folders",
+        "body": "Nest folders two levels deep, colour them, and drag files in.",
+        "where": "Sidebar › My documents"
+      },
+      "starred": {
+        "title": "Starred",
+        "body": "Star the files you keep coming back to and open them in one click.",
+        "where": "Sidebar › Starred"
+      },
+      "trash": {
+        "title": "Trash that forgives",
+        "body": "Deleted files stay 30 days, with Undo right after and Restore any time.",
+        "where": "Sidebar › Trash"
+      }
+    },
+    "cta": {
+      "title": "Upload your first PDF in under a minute.",
+      "body": "Sign up with email or with Google."
+    },
+    "explore": "See what you get",
+    "footer": {
+      "tagline": "Read, mark up and find your PDFs with your team, in English and Tiếng Việt.",
+      "product": "Product",
+      "account": "Account",
+      "links": {
+        "demo": "Try the demo",
+        "search": "Search inside PDFs",
+        "features": "Features",
+        "createAccount": "Create a free account",
+        "signIn": "Sign in",
+        "sharedLink": "Open a shared link",
+        "portfolio": "Portfolio",
+        "github": "GitHub",
+        "source": "Source code"
+      },
+      "copyright": "© {{year}} DI-PDF",
+      "madeBy": "Made by",
+      "newTab": "(opens in a new tab)",
+      "builtWith": "Built by Vu Le with Next.js and NestJS"
+    }
+  },
+  "onboarding": {
+    "welcome": "Welcome, {{name}}",
+    "title": "Get set up",
+    "progress": "{{done}} of {{total}} done",
+    "progressLabel": "Setup progress",
+    "hide": "Hide",
+    "done": "done",
+    "allSet": "You're all set. Everything here is in the sidebar and the search box.",
+    "steps": {
+      "upload": {
+        "title": "Upload your first PDF",
+        "description": "From your computer or Google Drive, or drop it on this page.",
+        "action": "Upload file"
+      },
+      "markup": {
+        "title": "Mark up a page",
+        "description": "Open a PDF, then highlight a line, leave a note or place a signature.",
+        "action": "Open latest file"
+      },
+      "folder": {
+        "title": "Make a folder",
+        "description": "Group files by client or project. Drag files onto it.",
+        "action": "New folder"
+      },
+      "search": {
+        "title": "Search inside your files",
+        "description": "Ctrl K finds words in the text and notes, not just names.",
+        "action": "Try search"
+      },
+      "share": {
+        "title": "Share a file",
+        "description": "Invite people to edit or view, or turn on a link.",
+        "action": "Share latest file"
+      }
+    },
+    "drop": {
+      "title": "Drop a PDF anywhere on this page",
+      "description": "Up to 1 MB, no password. It goes to the top of My documents."
+    }
   },
   "dashboard": {
     "dropToUpload": "Drag and drop PDF files here to upload",
     "recentDocuments": "Recent Document",
     "total": "Total {{count}}",
     "defaultUpload": "Default Upload",
-    "uploadDocument": "Upload Document",
+    "uploadDocument": "Upload a document",
     "fromLocalFile": "From local file",
     "fromGoogleDrive": "From Google Drive",
     "fileName": "File name",
@@ -118,8 +246,6 @@
       "count_one": "{{count}} selected",
       "count_other": "{{count}} selected",
       "clear": "Clear selection",
-      "delete_one": "Delete {{count}} file",
-      "delete_other": "Delete {{count}} files",
       "remove_one": "Remove {{count}} from list",
       "remove_other": "Remove {{count}} from list"
     },
@@ -129,25 +255,15 @@
       "success": "File renamed",
       "failed": "Could not rename the file. Please try again."
     },
-    "delete": {
-      "title": "Delete this file?",
-      "description": "\"{{name}}\" and its annotations will be deleted for you and everyone it is shared with. This can't be undone.",
-      "success": "File deleted",
-      "failed": "Could not delete the file. Please try again.",
-      "titleMany_one": "Delete {{count}} file?",
-      "titleMany_other": "Delete {{count}} files?",
-      "descriptionMany": "These files and their annotations will be deleted for you and everyone they are shared with. This can't be undone.",
-      "successMany_one": "{{count}} file deleted",
-      "successMany_other": "{{count}} files deleted",
-      "partial": "Deleted {{done}} of {{count}} files. The rest could not be deleted, please try again."
-    },
     "removeFromRecent": {
       "success": "Removed from your list. Opening the file again brings it back.",
       "failed": "Could not remove the file from your list. Please try again.",
       "successMany_one": "Removed {{count}} file from your list.",
       "successMany_other": "Removed {{count}} files from your list.",
       "partial": "Removed {{done}} of {{count}} files from your list. Please try again for the rest."
-    }
+    },
+    "dragHint": "Drag onto a folder to move it, or press M to choose a folder.",
+    "dropToUploadHere": "Drop a PDF to upload it to {{name}}"
   },
   "viewer": {
     "annotationTools": "Annotation tools",
@@ -194,7 +310,9 @@
       "pageLabel": "Page actions",
       "addNoteHere": "Add note here",
       "addSignatureHere": "Add signature here",
-      "openNote": "Open note"
+      "openNote": "Open note",
+      "noMarkupText": "There's no text under this markup",
+      "textCopied": "Text copied"
     },
     "sheet": {
       "description": "{{type}} · page {{page}}"
@@ -222,6 +340,84 @@
       "hintText": "Click or drag to add a text box",
       "hintNote": "Click where the note goes",
       "hintPick": "Pick one in the panel"
+    },
+    "redo": "Redo",
+    "review": {
+      "title": "Review",
+      "description": "Every annotation on this file, and its history.",
+      "close": "Close the Review panel",
+      "toggle": "Annotations and history",
+      "annotations": "Annotations",
+      "history": "History"
+    },
+    "annotationsPanel": {
+      "search": "Search",
+      "filter": "Filter",
+      "filtersOn_one": "{{count}} filter on",
+      "filtersOn_other": "{{count}} filters on",
+      "filterType": "Type",
+      "filterAuthor": "Author",
+      "allTypes": "All types",
+      "everyone": "Everyone",
+      "you": "You",
+      "kinds": {
+        "markup": "Highlights and underlines",
+        "note": "Notes",
+        "shape": "Shapes",
+        "drawing": "Drawings",
+        "text": "Text boxes",
+        "stamp": "Stamps and signatures"
+      },
+      "kindNames": {
+        "ink": "Drawing",
+        "image": "Stamp",
+        "other": "Annotation"
+      },
+      "page": "Page {{page}}",
+      "new": "New",
+      "actions": "Actions for {{name}}",
+      "shown_one": "{{count}} annotation shown",
+      "shown_other": "{{count}} annotations shown",
+      "empty": "No annotations yet",
+      "emptyEditor": "Use the tools on the left to highlight text, draw or add a note. Everything you add shows up here.",
+      "emptyViewer": "When someone adds a highlight or a note, it shows up here.",
+      "noMatch": "No annotations match",
+      "noMatchHint": "Try another word, or clear the filters.",
+      "clearFilters": "Clear filters"
+    },
+    "history": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "you": "You",
+      "someone": "Someone with the link",
+      "current": "Current",
+      "summary_one": "{{count}} change",
+      "summary_other": "{{count}} changes",
+      "changesLabel": "Changes in this version",
+      "change": {
+        "created": "Added {{kind}} on page {{page}}",
+        "updated": "Changed {{kind}} on page {{page}}",
+        "deleted": "Deleted {{kind}} on page {{page}}",
+        "restored": "Restored {{kind}} on page {{page}}"
+      },
+      "restoreOne": "Restore",
+      "restoredOne": "Annotation restored",
+      "loadMore": "Load more",
+      "empty": "No changes yet",
+      "emptyHint": "Each save shows up here, so you can look back at an earlier version or bring back something deleted.",
+      "loadFailed": "Couldn't load the history.",
+      "retry": "Try again",
+      "viewing": "Viewing the version from {{date}}",
+      "viewingHint": "Saved by {{name}} · read-only · outlined marks show what changed",
+      "backToCurrent": "Back to current",
+      "restoreVersion": "Restore this version",
+      "confirmTitle": "Restore the version from {{date}}?",
+      "confirmBody": "Annotations go back to how they were then, for everyone with the file open. This is saved as a new step in History, so you can undo it.",
+      "keepCurrent": "Keep current",
+      "confirmRestore": "Restore version",
+      "restored": "Version from {{date}} restored",
+      "restoreFailed": "Couldn't restore. Check your connection and try again.",
+      "previewFailed": "Couldn't open that version. Try again."
     }
   },
   "sharing": {
@@ -338,7 +534,9 @@
       "meta": "Just now · page {{page}}",
       "pageMeta": "Page {{page}}",
       "more": "More note actions",
-      "save": "Save note"
+      "save": "Save note",
+      "mentionList": "People to mention",
+      "placeholderMention": "Add a note. Type @ to mention someone"
     },
     "sign": {
       "saved": "Saved signatures",
@@ -362,7 +560,9 @@
         "draft": "Draft",
         "rejected": "Rejected",
         "confidential": "Confidential"
-      }
+      },
+      "addDate": "Add date",
+      "dateStamp": "Date stamp, {{date}}"
     },
     "imageTooLarge": "The image must be a PNG or JPG of at most 1 MB"
   },
@@ -408,7 +608,8 @@
     "fileName": "Service agreement Q3.pdf",
     "page": "Page {{current}} of {{total}}",
     "comment": "Can we move this to 30 days?",
-    "shared": "Shared with {{count}} people · Can edit"
+    "shared": "Shared with {{count}} people · Can edit",
+    "signature": "Signature"
   },
   "activate": {
     "expiredTitle": "This activation link has expired",
@@ -504,7 +705,8 @@
       "delete": "Delete",
       "duplicate": "Duplicate",
       "copy": "Copy",
-      "paste": "Paste"
+      "paste": "Paste",
+      "review": "Open or close the Review panel"
     }
   },
   "signature": {
@@ -524,5 +726,433 @@
     "ink": "Ink colour",
     "font": "Style",
     "choose": "Choose image"
+  },
+  "nav": {
+    "label": "Library",
+    "toggleSidebar": "Show or hide the sidebar",
+    "openMenu": "Open menu",
+    "new": "New",
+    "recent": "Recent",
+    "myFiles": "My documents",
+    "sharedWithMe": "Shared with me",
+    "starred": "Starred",
+    "trash": "Trash",
+    "folders": "Folders",
+    "uploadFile": "Upload file",
+    "importFromDrive": "Import from Google Drive",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items"
+  },
+  "files": {
+    "upload": "Upload",
+    "heading": "Documents",
+    "error": "Couldn't load your documents.",
+    "empty": {
+      "title": "No documents yet",
+      "description": "Upload a PDF or create a folder to get started."
+    }
+  },
+  "folder": {
+    "new": "New folder",
+    "create": "Create",
+    "rename": "Rename folder",
+    "name": "Folder name",
+    "untitled": "Untitled folder",
+    "created": "Created {{name}}",
+    "failed": "Couldn't save the folder. Try again.",
+    "nameTaken": "A folder named “{{name}}” is already here",
+    "nameInvalid": "Use a name without “/”",
+    "tooDeep": "Folders can be nested up to {{max}} levels",
+    "limit": "You have reached the limit of 500 folders.",
+    "notFound": "This folder doesn't exist or was moved to Trash.",
+    "backToMyFiles": "Back to My documents",
+    "showPath": "Show the full path",
+    "menu": "Actions for {{name}}",
+    "viewAllFiles": "View all {{count}} files",
+    "filesFailed": "Couldn't load the files",
+    "count": "{{folders}} · {{files}}",
+    "files_one": "{{count}} file",
+    "files_other": "{{count}} files",
+    "folders_one": "{{count}} folder",
+    "folders_other": "{{count}} folders",
+    "empty": {
+      "title": "This folder is empty",
+      "description": "Upload a PDF here, drag files onto it, or create a folder inside."
+    },
+    "color": "Colour",
+    "colorFailed": "Couldn't change the folder's colour. Try again.",
+    "colors": {
+      "default": "Default",
+      "teal": "Teal",
+      "amber": "Amber",
+      "rose": "Rose",
+      "grey": "Grey"
+    }
+  },
+  "move": {
+    "action": "Move to…",
+    "title_one": "Move {{count}} item",
+    "title_other": "Move {{count}} items",
+    "titleOne": "Move \"{{name}}\"",
+    "andMore": "and {{count}} more",
+    "tree": "Folders",
+    "here": "Move here",
+    "current": "(current)",
+    "newFolderHere": "New folder here",
+    "done": "Moved to “{{folder}}”",
+    "openFolder": "Open folder",
+    "failed": "Couldn't move. Try again.",
+    "nameTaken": "A folder with the same name is already there.",
+    "undoFailed": "Couldn't undo the move.",
+    "reason": {
+      "current": "It's already here",
+      "self": "A folder can't go inside itself",
+      "tooDeep": "That would go past 5 levels of folders"
+    }
+  },
+  "star": {
+    "star": "Star",
+    "unstar": "Remove star",
+    "add": "Star {{name}}",
+    "remove": "Remove star from {{name}}",
+    "failed": "Couldn't update the star. Try again."
+  },
+  "starred": {
+    "empty": {
+      "title": "No starred files",
+      "description": "Star the files you use most to find them here."
+    }
+  },
+  "shared": {
+    "empty": {
+      "title": "Nothing shared with you yet",
+      "description": "Files other people share with you show up here."
+    }
+  },
+  "sort": {
+    "label": "Sort by",
+    "name": "Name",
+    "opened": "Last opened",
+    "modified": "Last modified",
+    "size": "Size",
+    "added": "Date added",
+    "best": "Best match",
+    "ascending": "Sort ascending",
+    "descending": "Sort descending"
+  },
+  "filters": {
+    "modified": "Modified",
+    "owner": "Owner",
+    "location": "Location",
+    "searchIn": "Search in",
+    "inNames": "File and folder names",
+    "inText": "Text inside PDFs",
+    "inNotes": "Annotations and notes",
+    "anyone": "Anyone",
+    "ownedByMe": "Owned by me",
+    "sharedWithMe": "Shared with me",
+    "anyTime": "Any time",
+    "last7Days": "Last 7 days",
+    "last30Days": "Last 30 days",
+    "lastYear": "Last year",
+    "thisYear": "This year",
+    "everywhere": "Everywhere",
+    "starredOnly": "Starred only",
+    "clear": "Clear filters",
+    "clearOne": "Clear {{name}}",
+    "active_one": "{{count}} filter on.",
+    "active_other": "{{count}} filters on.",
+    "button_one": "Filters ({{count}})",
+    "button_other": "Filters ({{count}})"
+  },
+  "search": {
+    "placeholder": "Search file names, text and notes",
+    "open": "Search",
+    "recent": "Recent searches",
+    "files": "Files",
+    "inText": "Search “{{q}}” in file text and notes",
+    "sharedBy": "Shared by {{name}}",
+    "suggestionCount_one": "{{count}} suggestion",
+    "suggestionCount_other": "{{count}} suggestions",
+    "suggestError": "Suggestions aren’t available right now",
+    "filters": "Filters",
+    "results_one": "{{count}} result for \"{{q}}\"",
+    "results_other": "{{count}} results for \"{{q}}\"",
+    "resultsCapped_one": "{{max}}+ results",
+    "resultsCapped_other": "{{max}}+ results",
+    "refine": "Showing the first 1,000. Add a filter to narrow it down.",
+    "loadingMore": "Loading more results…",
+    "showResults_one": "Show {{count}} result",
+    "showResults_other": "Show {{count}} results",
+    "error": "Search didn’t work. Try again.",
+    "degraded": "Only file names were searched. Full-text search is temporarily unavailable.",
+    "didYouMeanPrefix": "Did you mean",
+    "noResults": {
+      "title": "No results for \"{{q}}\""
+    },
+    "start": {
+      "title": "Search your library",
+      "description": "Find files by name, by the text in them, or by their notes."
+    },
+    "page": "Page {{page}}",
+    "note": "Note by {{author}} · page {{page}}",
+    "someone": "someone",
+    "scanned": "Only the name was searched: this PDF is a scan",
+    "sharedOwnedBy": "Shared · owned by {{name}}",
+    "tabs": {
+      "all": "All",
+      "names": "Names",
+      "text": "Text",
+      "notes": "Notes"
+    },
+    "clear": "Clear search"
+  },
+  "trash": {
+    "moveTo": "Move to Trash",
+    "moveMany_one": "Move {{count}} to Trash",
+    "moveMany_other": "Move {{count}} to Trash",
+    "moved": "“{{name}}” moved to Trash",
+    "movedMany_one": "Moved {{count}} item to Trash",
+    "movedMany_other": "Moved {{count}} items to Trash",
+    "partial": "Moved {{done}} of {{count}} to Trash. Some could not be moved.",
+    "failed": "Couldn't move to Trash. Try again.",
+    "undoFailed": "Couldn't undo. Restore it from Trash.",
+    "notice": "Items are deleted for good {{days}} days after you move them here. Files in Trash still count toward your storage, and nobody you shared them with can open them.",
+    "error": "Couldn't load Trash.",
+    "emptyState": "Trash is empty",
+    "wasIn": "Was in",
+    "deletedAt": "Deleted",
+    "deletedIn": "Deleted for good in",
+    "daysLeft_one": "{{count}} day",
+    "daysLeft_other": "{{count}} days",
+    "folderWith_one": "(folder, {{count}} file)",
+    "folderWith_other": "(folder, {{count}} files)",
+    "restore": "Restore",
+    "restored": "“{{name}}” restored",
+    "restoredToRoot": "“{{name}}” restored to My documents because its folder is gone",
+    "restoredMany_one": "Restored {{count}} item",
+    "restoredMany_other": "Restored {{count}} items",
+    "someToRoot": "Some items went to My documents because their folder is gone.",
+    "restoreFailed": "Couldn't restore. Try again.",
+    "openFolder": "Open folder",
+    "deleteForever": {
+      "action": "Delete forever",
+      "title_one": "Delete {{count}} item forever?",
+      "title_other": "Delete {{count}} items forever?",
+      "description": "You can't undo this. Shared people lose access too."
+    },
+    "empty": {
+      "action": "Empty trash",
+      "title": "Empty trash?"
+    },
+    "deleted": "Deleted forever",
+    "emptied": "Trash emptied",
+    "deleteFailed": "Couldn't delete. Try again.",
+    "trashedByOwner": "This file was moved to Trash by its owner."
+  },
+  "merge": {
+    "title": "Merge PDFs",
+    "description": "Files are combined top to bottom. The originals don't change.",
+    "listLabel": "Files to merge, in order",
+    "needTwo": "Add at least 2 files to merge.",
+    "addFiles": "Add files",
+    "fromDocuments": "From your documents",
+    "fromComputer": "From your computer",
+    "fromYourComputer": "From your computer",
+    "pageCount_one": "{{count}} page",
+    "pageCount_other": "{{count}} pages",
+    "pagesOf": "Pages of {{name}}",
+    "allPages": "All pages",
+    "customRange": "Custom range…",
+    "rangePlaceholder": "e.g. 1-3, 5",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "remove": "Remove {{name}}",
+    "moved": "{{name}} moved to position {{position}} of {{total}}",
+    "name": "File name",
+    "defaultName": "Merged – {{name}}.pdf",
+    "summaryFiles_one": "{{count}} file",
+    "summaryFiles_other": "{{count}} files",
+    "summarySize": "about {{size}}",
+    "summaryLeft": "{{size}} of storage left",
+    "annotationsNote": "Annotations aren't included. Download a file from the viewer first if you need them written in.",
+    "merge": "Merge",
+    "merging": "Merging…",
+    "merged_one": "Merged {{count}} file into {{name}}",
+    "merged_other": "Merged {{count}} files into {{name}}",
+    "manageFiles": "Manage files",
+    "pickerHint_one": "You can add {{count}} more file.",
+    "pickerHint_other": "You can add {{count}} more files.",
+    "searchPlaceholder": "Search your documents",
+    "noMatches": "No documents match.",
+    "alreadyAdded": "Already in the merge",
+    "addN_one": "Add {{count}} file",
+    "addN_other": "Add {{count}} files",
+    "errors": {
+      "range_one": "Those pages don't exist. This file has {{count}} page.",
+      "range_other": "Those pages don't exist. This file has {{count}} pages.",
+      "rangeForm": "Use page numbers in order, like 1-3, 5, 8-.",
+      "access": "You no longer have access to this file.",
+      "tooLarge": "This file is over 1 MB.",
+      "notPdf": "This isn't a PDF.",
+      "storage": "This merge needs about {{needed}} but you have {{left}} left.",
+      "locked": "This file is password-protected.",
+      "damaged": "This file can't be read.",
+      "network": "Couldn't merge the files. Check your connection and try again.",
+      "tooMany": "You can merge up to {{count}} files at once.",
+      "tooManyPages": "The merged file would have more than 500 pages. Choose fewer pages.",
+      "pickerFailed": "Couldn't load your documents."
+    },
+    "toolbar": {
+      "merge_one": "Merge {{count}} file",
+      "merge_other": "Merge {{count}} files",
+      "tooMany": "Merge up to {{count}} files at once"
+    },
+    "uploadMenu": {
+      "merge": "Merge PDFs…"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bellLabel": "Notifications, {{count}} unread",
+    "markAllRead": "Mark all as read",
+    "viewAll": "View all notifications",
+    "unreadLabel": "Unread:",
+    "formerUser": "A former user",
+    "untitledFile": "Untitled file",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread",
+      "mentions": "Mentions",
+      "sharing": "Sharing",
+      "activity": "File activity"
+    },
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "thisWeek": "Earlier this week",
+      "earlier": "Earlier"
+    },
+    "access": {
+      "edit": "can edit",
+      "view": "can view"
+    },
+    "types": {
+      "mention": "<b>{{actor}}</b> mentioned you in <b>{{file}}</b>",
+      "shared": "<b>{{actor}}</b> shared <b>{{file}}</b> with you ({{access}})",
+      "accessChanged": "<b>{{actor}}</b> changed your access to {{access}} on <b>{{file}}</b>",
+      "accessRemoved": "<b>{{actor}}</b> removed your access to <b>{{file}}</b>",
+      "activity_one": "<b>{{actor}}</b> added an annotation to <b>{{file}}</b>",
+      "activity_other": "<b>{{actor}}</b> added {{count}} annotations to <b>{{file}}</b>",
+      "andOthers_one": "{{actor}} and {{count}} other",
+      "andOthers_other": "{{actor}} and {{count}} others",
+      "firstOpen": "<b>{{actor}}</b> opened <b>{{file}}</b>",
+      "trashExpiring_one": "{{count}} file in Trash will be deleted permanently in {{days}} days",
+      "trashExpiring_other": "{{count}} files in Trash will be deleted permanently in {{days}} days",
+      "signIn": "New sign-in to your account from {{device}}",
+      "passwordChanged": "Your password was changed"
+    },
+    "empty": {
+      "title": "No notifications yet",
+      "description": "When someone shares a file with you, mentions you or edits a file you own, you'll see it here."
+    },
+    "caughtUp": {
+      "title": "You're all caught up",
+      "description": "New activity on your files will show up here."
+    },
+    "error": {
+      "title": "Couldn't load notifications",
+      "description": "Check your connection and try again."
+    },
+    "retry": "Try again",
+    "page": {
+      "description": "Activity on your files and files shared with you, kept for 90 days.",
+      "showing": "Showing {{shown}} of {{total}}",
+      "loadMore": "Load more",
+      "file": "File",
+      "allFiles": "All files"
+    },
+    "menu": {
+      "label": "More actions",
+      "markRead": "Mark as read",
+      "markUnread": "Mark as unread",
+      "remove": "Remove notification",
+      "mute": "Mute this file",
+      "unmute": "Unmute this file",
+      "muted": "File muted. You won't hear about its notes or activity.",
+      "unmuted": "File unmuted",
+      "muteFailed": "Couldn't change it. Try again."
+    },
+    "toast": {
+      "view": "View"
+    }
+  },
+  "notificationSettings": {
+    "menu": "Notifications",
+    "short": "Settings",
+    "title": "Notification settings",
+    "description": "Choose what you hear about, in the app and by email.",
+    "loadFailed": "Couldn't load your notification settings",
+    "whatTitle": "What to notify me about",
+    "whatDescription": "In app shows it under the bell. Email sends it to your inbox.",
+    "inApp": "In app",
+    "email": "Email",
+    "inAppFor": "In app: {{type}}",
+    "emailFor": "Email: {{type}}",
+    "locked": "Always on, to keep your account safe",
+    "sections": {
+      "sharing": "Sharing",
+      "annotations": "Mentions and annotations",
+      "files": "Files",
+      "security": "Account and security"
+    },
+    "types": {
+      "shared": "Someone shares a file with me",
+      "accessChanged": "My access to a file changes",
+      "accessRemoved": "My access to a file is removed",
+      "mention": "Someone mentions me in a note",
+      "activity": "Someone annotates a file I own",
+      "firstOpen": "Someone opens a file I shared, for the first time",
+      "trashExpiring": "Files in Trash are about to be deleted",
+      "signIn": "New sign-in to my account",
+      "passwordChanged": "My password is changed"
+    },
+    "deliveryTitle": "Email delivery",
+    "emailsGoTo": "Emails go to {{email}}",
+    "frequencyLabel": "How often to email me",
+    "frequency": {
+      "instant": "As it happens",
+      "instantHint": "One email for each notification whose email is on.",
+      "daily": "Daily summary",
+      "dailyHint": "Annotations and first opens come in one email a day. Shares, mentions and security still come right away.",
+      "weekly": "Weekly summary",
+      "weeklyHint": "Annotations and first opens come in one email on Mondays. Shares, mentions and security still come right away.",
+      "urgentOnly": "Only urgent emails",
+      "urgentOnlyHint": "No email about annotations or first opens. Shares, mentions and security still come right away."
+    },
+    "summaryAt": "Send the summary at",
+    "timeZone": "Time zone",
+    "skipWhenOpen": "Don't email me about a file I have open",
+    "save": "Save changes",
+    "saved": "Notification settings saved",
+    "saveFailed": "Couldn't save your settings. Try again.",
+    "leaveTitle": "Leave without saving?",
+    "leaveDescription": "Your changes to notification settings will be lost.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard changes"
+  },
+  "unsubscribe": {
+    "title": "Unsubscribe from these emails?",
+    "description": "You'll still see these notifications in DI-PDF. Security emails can't be turned off.",
+    "confirm": "Unsubscribe",
+    "settings": "Manage notification settings",
+    "invalidTitle": "This link doesn't work",
+    "invalid": "The unsubscribe link is incomplete or was changed. Use the link in the latest email, or change your settings in DI-PDF.",
+    "doneTitle": "You're unsubscribed",
+    "done": {
+      "type": "You won't get these emails any more.",
+      "summary": "You won't get the summary email any more. Urgent emails still come.",
+      "all": "You won't get notification emails any more, except security emails."
+    }
   }
 }

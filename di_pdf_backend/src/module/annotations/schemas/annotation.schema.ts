@@ -32,6 +32,13 @@ export class Annotation {
   @Prop({ required: true, default: 0 })
   version: number;
 
+  /**
+   * Drawing order on its page, higher in front (known issue 13). The client sends it; rows saved before it existed
+   * read as their creation time (`toStored`), which keeps their old stacking.
+   */
+  @Prop({ type: Number })
+  order?: number;
+
   @Prop({ type: String, default: null })
   updatedBy: string | null;
 

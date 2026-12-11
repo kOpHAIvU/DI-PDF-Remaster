@@ -5,6 +5,9 @@ import bcrypt from 'bcrypt';
 
 import { hashTokenHelper } from '@/common/helpers/util';
 import { mockProvider } from '@/common/testing/mock-providers';
+import { EmailQueue } from '@/mail/email-queue.service';
+import { EMAIL_PATTERN } from '@/mail/email.constants';
+import { SecurityNotifier } from '@/module/notifications/security-notifier.service';
 import { User } from '@/module/user/schemas/user.schema';
 import { UserService } from '@/module/user/user.service';
 
@@ -24,11 +27,13 @@ const NEXT = 'Another2@';
 describe('AuthService (passwords)', () => {
   let service: AuthService;
   let userModel: { findById: jest.Mock; findOneAndUpdate: jest.Mock };
-  let client: { emit: jest.Mock };
+  let client: { send: jest.Mock };
+  let security: { signedIn: jest.Mock; passwordChanged: jest.Mock };
 
   beforeEach(async () => {
     userModel = { findById: jest.fn(), findOneAndUpdate: jest.fn() };
-    client = { emit: jest.fn() };
+    client = { send: jest.fn() };
+    security = { signedIn: jest.fn(), passwordChanged: jest.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -36,7 +41,8 @@ describe('AuthService (passwords)', () => {
         mockProvider(UserService),
         mockProvider(JwtService),
         { provide: getModelToken(User.name), useValue: userModel },
-        { provide: 'EMAIL_SERVICE', useValue: client },
+        { provide: EmailQueue, useValue: client },
+        { provide: SecurityNotifier, useValue: security },
       ],
     }).compile();
 
@@ -63,6 +69,7 @@ describe('AuthService (passwords)', () => {
       expect(await bcrypt.compare(NEXT, user.password)).toBe(true);
       expect(user.resetTokenHash).toBeNull();
       expect(user.save).toHaveBeenCalled();
+      expect(security.passwordChanged).toHaveBeenCalledTimes(1);
     });
 
     it('refuses a wrong current password', async () => {
@@ -99,7 +106,8 @@ describe('AuthService (passwords)', () => {
           { provide: UserService, useValue: userService },
           { provide: JwtService, useValue: { sign: jest.fn().mockReturnValue('jwt') } },
           { provide: getModelToken(User.name), useValue: userModel },
-          { provide: 'EMAIL_SERVICE', useValue: client },
+          { provide: EmailQueue, useValue: client },
+          { provide: SecurityNotifier, useValue: security },
         ],
       }).compile();
       service = module.get<AuthService>(AuthService);
@@ -131,6 +139,14 @@ describe('AuthService (passwords)', () => {
         password: await bcrypt.hash(CURRENT, 4),
       });
       await expect(login()).resolves.toEqual({ access_token: 'jwt' });
+      expect(security.signedIn).toHaveBeenCalledTimes(1);
+      expect(security.signedIn).toHaveBeenCalledWith('u1', 'password', undefined);
+    });
+
+    it('checks for a new device only after a successful sign-in', async () => {
+      findByGmail(null);
+      await expect(login()).rejects.toThrow();
+      expect(security.signedIn).not.toHaveBeenCalled();
     });
   });
 
@@ -142,8 +158,8 @@ describe('AuthService (passwords)', () => {
 
       const [filter, update] = userModel.findOneAndUpdate.mock.calls[0];
       expect(filter).toMatchObject({ gmail: 'a@b.co', accountType: { $ne: 'GMAIL' }, isActive: true });
-      const { token } = client.emit.mock.calls[0][1];
-      expect(client.emit).toHaveBeenCalledWith('send_reset_password_email', expect.objectContaining({ to: 'a@b.co' }));
+      const { token } = client.send.mock.calls[0][1];
+      expect(client.send).toHaveBeenCalledWith(EMAIL_PATTERN.RESET_PASSWORD, expect.objectContaining({ to: 'a@b.co' }));
       expect(update.resetTokenHash).toBe(hashTokenHelper(token));
       expect(update.resetTokenHash).not.toBe(token);
     });
@@ -151,7 +167,7 @@ describe('AuthService (passwords)', () => {
     it('answers the same and sends nothing for an unknown, Google or cooling-down account', async () => {
       userModel.findOneAndUpdate.mockResolvedValue(null);
       await expect(service.forgotPassword({ gmail: 'nobody@b.co' })).resolves.toEqual({ sent: true });
-      expect(client.emit).not.toHaveBeenCalled();
+      expect(client.send).not.toHaveBeenCalled();
     });
   });
 
@@ -166,6 +182,7 @@ describe('AuthService (passwords)', () => {
       expect(filter.resetTokenExpired.$gt).toBeInstanceOf(Date);
       expect(update).toMatchObject({ resetTokenHash: null, resetTokenExpired: null });
       expect(await bcrypt.compare(NEXT, update.password)).toBe(true);
+      expect(security.passwordChanged).toHaveBeenCalledWith('u1');
     });
 
     it('refuses an unknown, used or expired token', async () => {

@@ -38,7 +38,9 @@ DI-PDF-Remaster/
 ├── di_pdf_viewer/    # Next.js web app (see its README)
 │   └── dsys/         # @vulh/dsys UI kit — git submodule, not an npm package
 ├── di_pdf_backend/   # NestJS API server (see its README)
-└── docs/             # Behaviour and scenario documentation
+├── docs/             # Behaviour and scenario documentation
+├── docker-compose.yml  # Local MongoDB, Redis, RabbitMQ, Elasticsearch
+└── package.json      # Root scripts: setup, dev, infra:*
 ```
 
 ---
@@ -48,7 +50,7 @@ DI-PDF-Remaster/
 **Local tools**
 
 - Node.js (a current LTS release) and npm
-- Docker (for MongoDB, Redis and RabbitMQ)
+- Docker with Compose v2 (for MongoDB, Redis, RabbitMQ and Elasticsearch)
 - Git with access to the `dsys` submodule (it uses an SSH URL — see [Troubleshooting](#-troubleshooting))
 
 **External accounts / keys**
@@ -76,25 +78,25 @@ Already cloned without it? From the repo root:
 git submodule update --init
 ```
 
-### 2. Start MongoDB, Redis and RabbitMQ
+### 2. Install dependencies and start the infrastructure
 
-**MongoDB** (compose file in the backend folder; user `root`, password `123456`):
-
-```bash
-cd di_pdf_backend && docker compose -p di_pdf up -d
-```
-
-**Redis** (download-URL cache):
+From the repo root:
 
 ```bash
-docker run -d --name lumin-redis -p 6379:6379 redis
+npm run setup
 ```
 
-**RabbitMQ** (email queue):
+This installs the root tools, both apps' dependencies (`npm run install:all`) and starts MongoDB, Redis, RabbitMQ and
+Elasticsearch from [`docker-compose.yml`](./docker-compose.yml), waiting until every container is healthy
+(`npm run infra:up`). MongoDB uses user `root`, password `123456`. Elasticsearch powers search when the backend has
+`SEARCH_ENABLED=true`; run `npm run search:reindex` in `di_pdf_backend` once to index existing files.
 
-```bash
-docker run -d --hostname lumin-rabbitmq --name lumin-rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management
-```
+| Script | Does |
+|---|---|
+| `npm run infra:up` | Start the containers and wait until they are healthy |
+| `npm run infra:down` | Stop and remove the containers (data is kept) |
+| `npm run infra:reset` | Remove the containers **and** their data volumes |
+| `npm run infra:ps` / `npm run infra:logs` | Status / follow the logs |
 
 > ⚠️ Redis and RabbitMQ must run on `localhost` with their default ports: the backend does not read their address from
 > `.env` yet.
@@ -111,6 +113,8 @@ For the local setup above, typical values are:
 
 ```dotenv
 MONGODB_URI=mongodb://root:123456@localhost:27017/di_pdf?authSource=admin
+ELASTICSEARCH_NODE=http://localhost:9200
+SEARCH_ENABLED=true
 FE_URI=http://localhost:3000
 PORT=8081
 GOOGLE_CALLBACK_URL=http://localhost:8081/api/auth/google/callback
@@ -132,21 +136,17 @@ NEXT_PUBLIC_BE_URI=http://localhost:8081/api
 NEXT_PUBLIC_SOCKET_URI=http://localhost:8081
 ```
 
-### 5. Install and run
+### 5. Run
 
-In one terminal:
-
-```bash
-cd di_pdf_backend && npm install && npm run dev
-```
-
-In another terminal:
+From the repo root, start the backend and the frontend together (logs are prefixed `[backend]` / `[viewer]`):
 
 ```bash
-cd di_pdf_viewer && npm install && npm run dev
+npm run dev
 ```
 
-`npm install` in the frontend also builds the `dsys` submodule. The PDF engine's WebAssembly ships with the build; there is no licence key.
+To run one of them alone: `npm run dev:backend` or `npm run dev:viewer`.
+
+Installing the frontend also builds the `dsys` submodule. The PDF engine's WebAssembly ships with the build; there is no licence key.
 
 Open **http://localhost:3000** and sign up — the activation email is sent from the Gmail account you configured.
 
@@ -162,6 +162,7 @@ Open **http://localhost:3000** and sign up — the activation email is sent from
 | MongoDB | `localhost:27017` |
 | Redis | `localhost:6379` |
 | RabbitMQ | `localhost:5672` (management UI: http://localhost:15672, `guest` / `guest`) |
+| Elasticsearch | http://localhost:9200 (security off, local only) |
 
 ---
 
@@ -177,7 +178,13 @@ Open **http://localhost:3000** and sign up — the activation email is sent from
   - PDF only, up to 1 MB (checked by the browser and the API), password-protected PDFs refused, 5 MB of storage per user
   - Recent documents as a grid of first-page previews or a list, with your access, sharing, size and last opened; infinite scroll, newest/oldest
   - Storage bar showing how much of the 5 MB is used
-  - Rename and delete your files; remove files shared with you from your list
+  - Rename your files; remove files shared with you from your Recent list
+  - Sidebar with Recent, My documents, Shared with me, Starred and Trash (bottom bar on phones)
+  - Folders: create, rename, nest up to 5 levels, move files and folders (drag and drop or Move to…), breadcrumbs
+  - Star files to find them on the Starred page
+  - Trash: deleting moves a file or folder to Trash for 30 days, with Undo; restore or delete forever
+  - Search (`Ctrl K`): file names, text inside PDFs and annotation notes, with suggestions, highlighted snippets that
+    open the right page, filters and accent-insensitive Vietnamese (Elasticsearch; names only when it's off)
 
 - 👁 **Viewer**
   - View PDFs online (EmbedPDF), page navigation, zoom (buttons, Ctrl + wheel, Ctrl +/-)
@@ -215,9 +222,12 @@ Each document lists every scenario and its result as the code behaves today, fol
 | [login-scenarios.md](./docs/login-scenarios.md) | Email/password login, Google OAuth, activation link, sessions, forgot / reset / change password |
 | [upload-and-dashboard.md](./docs/upload-and-dashboard.md) | Recent documents, local / drag-and-drop / Google Drive upload, limits and quota |
 | [recent-documents-redesign.md](./docs/recent-documents-redesign.md) | Grid/list Recent documents with previews, access, sharing, last opened, size |
+| [find-and-organize-documents.md](./docs/find-and-organize-documents.md) | Folders, Starred, Trash and Elasticsearch search (behaviour spec; design spec in `docs/design`) |
 | [viewer-and-annotations.md](./docs/viewer-and-annotations.md) | Opening a file, navigation, zoom, download, annotation tools, autosave |
 | [file-roles-scenarios.md](./docs/file-roles-scenarios.md) | Roles, sharing, share links, permission endpoints |
 | [collaboration-and-caching.md](./docs/collaboration-and-caching.md) | Socket.io protocol, caches, Redis and RabbitMQ |
+| [first-visit-experience.md](./docs/first-visit-experience.md) | Guest home, onboarding checklist, Continue card and tips on Recent: plan, behaviour and API (proposed) |
+| [notifications-and-email.md](./docs/notifications-and-email.md) | In-app notifications, action emails, preferences and email pipeline fixes: plan, behaviour and API (proposed) |
 
 Design specs (the agreed look and states of a screen, for people and coding agents):
 
@@ -226,6 +236,8 @@ Design specs (the agreed look and states of a screen, for people and coding agen
 | [design/signin-redesign-spec.md](./docs/design/signin-redesign-spec.md) | Sign in, sign up, password and activation screens |
 | [design/viewer-redesign-spec.md](./docs/design/viewer-redesign-spec.md) | PDF viewer: full-page layout and account menu, share dialog, annotation tools (highlight, draw, note, sign, stamp), right-click menus, anchored style editor, save status (proposed) |
 | [design/pdf-engine-decision.md](./docs/design/pdf-engine-decision.md) | Replacing Apryse WebViewer: options compared, EmbedPDF behind an in-house facade, per-annotation storage (decided) |
+| [design/first-visit-design-spec.md](./docs/design/first-visit-design-spec.md) | Guest home with demo, empty Recent with the setup checklist, returning Recent with Continue card, Starred and tips (proposed) |
+| [design/notifications-design-spec.md](./docs/design/notifications-design-spec.md) | Bell and dropdown, Notifications page, notification settings, phone sheet and the action emails (proposed) |
 
 ---
 
@@ -251,9 +263,10 @@ the class can be created, the e2e test is the Nest scaffold, and the frontend ha
 | `di_pdf_viewer/dsys` is empty, or `npm install` fails building dsys | Run `git submodule update --init` from the repo root. |
 | Submodule clone fails with `Permission denied (publickey)` | Add an SSH key to GitHub, or run `git config --global url."https://github.com/".insteadOf git@github.com:` and retry. |
 | Backend exits with `PORT configuration is not set` | `di_pdf_backend/.env` is missing or has no `PORT`. |
-| Backend hangs or fails at startup with Redis / AMQP connection errors | Redis or RabbitMQ is not running on `localhost` — see step 2. |
+| Backend hangs or fails at startup with Redis / AMQP connection errors | Redis or RabbitMQ is not running on `localhost` — run `npm run infra:up`. |
 | Browser shows CORS errors | `FE_URI` in the backend `.env` must match the frontend origin exactly (e.g. `http://localhost:3000`). |
 | PDF viewer stays blank | Check the browser console: the engine needs WebAssembly and Web Workers, and `.wasm` files must be served as `application/wasm`. |
+| `infra:up` fails with `port is already allocated` | Another container or local install uses the port (27017, 6379, 5672, 15672 or 9200). Stop it, e.g. `docker stop <name>`. |
 | No activation email arrives | `MAIL_USER` / `MAIL_PASSWORD` must be a Gmail address and an app password, not the account password. |
 
 ---

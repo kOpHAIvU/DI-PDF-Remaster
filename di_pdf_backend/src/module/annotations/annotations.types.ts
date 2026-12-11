@@ -5,6 +5,8 @@ export interface StoredAnnotation {
   data: unknown;
   resources: Record<string, string>;
   version: number;
+  /** Drawing order on its page, higher in front. */
+  order: number;
 }
 
 /** One op's outcome: saved with its new version, or refused as stale (409) with the row as it is now. */

@@ -13,5 +13,20 @@ export const ROUTES = {
   },
   FILE: {
     detail: (id: string) => `/file/${id}`,
+    /** Opens the viewer on a page with every match of `q` highlighted. */
+    atPage: (id: string, page: number, q?: string) =>
+      `/file/${id}?${new URLSearchParams(q ? { page: String(page), q } : { page: String(page) }).toString()}`,
   },
+  FILES: '/files',
+  FOLDER: (id: string) => `/files/${id}`,
+  SHARED: '/shared',
+  STARRED: '/starred',
+  TRASH: '/trash',
+  SEARCH: '/search',
+  NOTIFICATIONS: '/notifications',
+  NOTIFICATION_SETTINGS: '/settings/notifications',
+  UNSUBSCRIBE: '/unsubscribe',
+  /** Home with the change-password dialog open (from a security notification). */
+  // eslint-disable-next-line sonarjs/no-hardcoded-passwords
+  CHANGE_PASSWORD: '/?account=password',
 } as const;
