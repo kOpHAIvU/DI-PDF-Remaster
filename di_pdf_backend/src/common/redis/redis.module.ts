@@ -1,17 +1,18 @@
 import { Global, Logger, Module } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
+
+import { redisOptions } from './redis.config';
 
 @Global()
 @Module({
   providers: [
     {
       provide: 'REDIS_CLIENT',
-      useFactory: () => {
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
         const logger = new Logger('Redis');
-        const client = new Redis({
-          host: 'localhost',
-          port: 6379,
-        });
+        const client = new Redis(redisOptions(config));
 
         client.on('connect', () => {
           logger.log('Redis connected');

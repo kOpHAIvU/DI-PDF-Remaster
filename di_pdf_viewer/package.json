@@ -2,6 +2,9 @@
   "name": "di_pdf_viewer",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "dependencies": {
     "@embedpdf/engine": "3.6.0",
     "@embedpdf/react": "3.6.0",
