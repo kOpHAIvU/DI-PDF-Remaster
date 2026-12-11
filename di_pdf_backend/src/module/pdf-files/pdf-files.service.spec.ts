@@ -33,6 +33,8 @@ import { Annotation } from '../annotations/schemas/annotation.schema';
 import { DocumentItemsService } from '../library/document-items.service';
 import { FoldersService } from '../library/folders.service';
 import { StarsService } from '../library/stars.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NotificationType } from '../notifications/schemas/notification.schema';
 import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
 import { SearchIndexQueue } from '../search/search-queue.service';
 import { User } from '../user/schemas/user.schema';
@@ -77,6 +79,7 @@ describe('PdfFilesService', () => {
   let gateway: Record<string, jest.Mock>;
   let stars: Record<string, jest.Mock>;
   let searchQueue: Record<string, jest.Mock>;
+  let notifications: { notify: jest.Mock };
 
   beforeEach(async () => {
     userModel = {
@@ -99,6 +102,7 @@ describe('PdfFilesService', () => {
       removeAllExcept: jest.fn().mockResolvedValue(undefined),
     };
     searchQueue = { publish: jest.fn() };
+    notifications = { notify: jest.fn().mockResolvedValue(undefined) };
     aws = { uploadFile: jest.fn().mockResolvedValue({}), deleteFile: jest.fn().mockResolvedValue({}) };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -109,7 +113,7 @@ describe('PdfFilesService', () => {
         { provide: getModelToken(Annotation.name), useValue: annotationModel },
         { provide: getModelToken(RecentDocument.name), useValue: recentModel },
         { provide: 'REDIS_CLIENT', useValue: redis },
-        mockProvider('EMAIL_SERVICE'),
+        { provide: NotificationsService, useValue: notifications },
         { provide: AwsService, useValue: aws },
         { provide: PdfCollabGateway, useValue: gateway },
         { provide: FoldersService, useValue: { resolveTarget: jest.fn().mockResolvedValue(null) } },
@@ -272,6 +276,88 @@ describe('PdfFilesService', () => {
       await service.renameFile(file as never, 'new.pdf');
       expect(file.fileName).toBe('new.pdf');
       expect(file.save).toHaveBeenCalled();
+    });
+  });
+
+  describe('sharing notifications', () => {
+    const friend = new Types.ObjectId();
+    const sharedFile = (sharedWith: { userId: Types.ObjectId; access: string }[] = []) => ({
+      _id: pdfId,
+      fileName: 'a.pdf',
+      ownerId: new Types.ObjectId(userId),
+      isPublic: true,
+      sharedWith,
+      sharedLink: [],
+      markModified: jest.fn(),
+      save: jest.fn().mockResolvedValue(undefined),
+    });
+    const request = (access: string) => ({ fileId: pdfId, userId: friend, access }) as never;
+
+    beforeEach(() => {
+      userModel.findById = jest.fn().mockResolvedValue({ _id: friend });
+      recentModel.updateOne = jest.fn().mockResolvedValue({});
+    });
+
+    it('tells the person a file was shared with them, after saving, with the owner as actor', async () => {
+      const file = sharedFile();
+      await service.addUserPermission(file as never, userId, request('Edit'));
+
+      expect(notifications.notify).toHaveBeenCalledWith({
+        type: NotificationType.FILE_SHARED,
+        actorId: userId,
+        recipients: [friend],
+        fileId: pdfId,
+        payload: { access: 'Edit' },
+      });
+      expect(file.save.mock.invocationCallOrder[0]).toBeLessThan(notifications.notify.mock.invocationCallOrder[0]);
+    });
+
+    it('tells them their access changed, with the old and new access', async () => {
+      await service.addUserPermission(
+        sharedFile([{ userId: friend, access: 'View' }]) as never,
+        userId,
+        request('Edit'),
+      );
+      expect(notifications.notify).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: NotificationType.FILE_ACCESS_CHANGED,
+          payload: { access: 'Edit', previousAccess: 'View' },
+        }),
+      );
+    });
+
+    it('says nothing when the access is set to what it already was', async () => {
+      await service.addUserPermission(
+        sharedFile([{ userId: friend, access: 'View' }]) as never,
+        userId,
+        request('View'),
+      );
+      expect(notifications.notify).not.toHaveBeenCalled();
+    });
+
+    it('tells them their access was removed', async () => {
+      await service.addUserPermission(
+        sharedFile([{ userId: friend, access: 'View' }]) as never,
+        userId,
+        request('Remove'),
+      );
+      expect(notifications.notify).toHaveBeenCalledWith(
+        expect.objectContaining({ type: NotificationType.FILE_ACCESS_REMOVED, recipients: [friend] }),
+      );
+    });
+
+    it('tells everyone who was invited when the file is made private', async () => {
+      const other = new Types.ObjectId();
+      await service.setIsPublic(
+        sharedFile([
+          { userId: friend, access: 'View' },
+          { userId: other, access: 'Edit' },
+        ]) as never,
+        false,
+      );
+      expect(notifications.notify).toHaveBeenCalledWith(
+        expect.objectContaining({ type: NotificationType.FILE_ACCESS_REMOVED, recipients: [friend, other] }),
+      );
     });
   });
 

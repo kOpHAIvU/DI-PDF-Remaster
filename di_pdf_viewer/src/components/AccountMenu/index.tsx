@@ -1,4 +1,4 @@
-import { faHouse, faKey, faKeyboard, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
+import { faBell, faHouse, faKey, faKeyboard, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import {
   Avatar,
   AvatarFallback,
@@ -19,10 +19,12 @@ import {
   Kbd,
   Text,
 } from '@vulh/dsys';
-import { useState } from 'react';
+import Link from 'next/link';
+import { Suspense, useCallback, useState } from 'react';
 
 import { ChangePasswordDialog } from '~/components/ChangePasswordDialog';
 import { LANGUAGE_OPTIONS, LANGUAGES } from '~/constants/language';
+import { ROUTES } from '~/constants/routes';
 import { useAuth } from '~/contexts/AuthContext';
 import { useTheme } from '~/contexts/ThemeContext';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
@@ -30,12 +32,14 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { changeLanguage } from '~/localization';
 import { getAvatarUrl } from '~/utils/user';
 
+import { AccountParamWatcher } from './AccountParamWatcher';
 import { ACCOUNT_THEME_OPTIONS, SHORTCUTS_KEY_LABEL } from './constants';
 import { AccountMenuProps } from './types';
 
 /**
  * The avatar button and its menu (spec 6.4), shared by the app header and the viewer header: account, dashboard,
- * keyboard shortcuts, theme, language, change password and log out. Theme and language choices keep the menu open so
+ * keyboard shortcuts, theme, language, notification settings, change password and log out. `?account=password`
+ * opens the change-password dialog (security notifications link there). Theme and language choices keep the menu open so
  * the change can be seen.
  */
 export function AccountMenu({ onShowShortcuts, onBeforeLogout }: AccountMenuProps) {
@@ -48,6 +52,9 @@ export function AccountMenu({ onShowShortcuts, onBeforeLogout }: AccountMenuProp
   const canChangePassword = !!profile && profile.accountType !== 'GMAIL';
   const language = LANGUAGE_OPTIONS.find((option) => option.code === i18n.language)?.code ?? LANGUAGE_OPTIONS[0].code;
   const avatarUrl = getAvatarUrl(profile?.avatar);
+  const openChangePassword = useCallback(() => {
+    if (canChangePassword) setIsChangingPassword(true);
+  }, [canChangePassword]);
 
   const handleLogout = async () => {
     try {
@@ -145,6 +152,12 @@ export function AccountMenu({ onShowShortcuts, onBeforeLogout }: AccountMenuProp
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
 
+          <DropdownMenuItem asChild>
+            <Link href={ROUTES.NOTIFICATION_SETTINGS}>
+              <Icon icon={faBell} />
+              {t('notificationSettings.menu')}
+            </Link>
+          </DropdownMenuItem>
           {canChangePassword && (
             <DropdownMenuItem onSelect={() => setIsChangingPassword(true)}>
               <Icon icon={faKey} />
@@ -159,6 +172,12 @@ export function AccountMenu({ onShowShortcuts, onBeforeLogout }: AccountMenuProp
       </DropdownMenu>
 
       <ChangePasswordDialog open={isChangingPassword} onClose={() => setIsChangingPassword(false)} />
+      {/* Waits for the profile, which says whether the account has a password to change. */}
+      {profile && (
+        <Suspense fallback={null}>
+          <AccountParamWatcher onChangePassword={openChangePassword} />
+        </Suspense>
+      )}
     </>
   );
 }

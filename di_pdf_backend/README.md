@@ -57,7 +57,7 @@ Redis is hard-coded to `localhost:6379`; RabbitMQ and Elasticsearch come from `.
 | Service | Address | Used for |
 | --- | --- | --- |
 | Redis | `localhost:6379` | Presigned S3 download URL cache, Nest microservice transport |
-| RabbitMQ | `RABBITMQ_URL`, queues `send_email` and `search_index` (durable) | Activation and invitation emails (`mail/email.consumer.ts`); search indexing jobs (`module/search/search-index.consumer.ts`) |
+| RabbitMQ | `RABBITMQ_URL`, durable queues `email_jobs` (+ `email_jobs.dead`) and `search_index` | Emails, sent through `EmailQueue` and `mail/email.consumer.ts` with retries and a dead-letter queue; search indexing jobs (`module/search/search-index.consumer.ts`). The old non-durable `send_email` queue is no longer used and can be deleted |
 | Elasticsearch | `ELASTICSEARCH_NODE`, alias `ELASTICSEARCH_INDEX` | Full-text search over names, PDF text and notes (`module/search`) |
 
 ### 🔎 Search index

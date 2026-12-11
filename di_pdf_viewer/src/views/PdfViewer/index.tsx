@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccountMenu } from '~/components/AccountMenu';
 import { Loading } from '~/components/Loading';
 import { NoPermission } from '~/components/NoPermission';
+import { NotificationBell } from '~/components/NotificationBell';
 import { ShareDialog } from '~/components/ShareDialog';
 import { ShortcutsDialog } from '~/components/ShortcutsDialog';
 import { THEMES } from '~/constants/theme';
@@ -242,11 +243,14 @@ function PdfViewer() {
         previewing={!!previewEntry}
         account={
           isAuthenticated ? (
-            <AccountMenu
-              onShowShortcuts={() => setShortcutsOpen(true)}
-              // Logging out saves unsaved annotations first (spec 6.4).
-              onBeforeLogout={canEdit && autosave.hasPendingWork ? () => autosave.save() : undefined}
-            />
+            <>
+              <NotificationBell />
+              <AccountMenu
+                onShowShortcuts={() => setShortcutsOpen(true)}
+                // Logging out saves unsaved annotations first (spec 6.4).
+                onBeforeLogout={canEdit && autosave.hasPendingWork ? () => autosave.save() : undefined}
+              />
+            </>
           ) : (
             <Button variant="outline" size="sm" onClick={() => goSignIn()}>
               {t('common.signIn')}
@@ -379,6 +383,7 @@ function PdfViewer() {
           note={(editingNote ?? viewedNote.note)!}
           readOnly={!canEdit}
           authorName={profile?.fullName ?? ''}
+          pdfId={isAuthenticated ? id : undefined}
           onClose={editingNote ? menus.editor.close : viewedNote.close}
         />
       )}

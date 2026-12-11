@@ -534,7 +534,9 @@
       "meta": "Vừa xong · trang {{page}}",
       "pageMeta": "Trang {{page}}",
       "more": "Thao tác khác",
-      "save": "Lưu ghi chú"
+      "save": "Lưu ghi chú",
+      "mentionList": "Người có thể nhắc tên",
+      "placeholderMention": "Thêm ghi chú. Gõ @ để nhắc tên ai đó"
     },
     "sign": {
       "saved": "Chữ ký đã lưu",
@@ -1001,6 +1003,149 @@
     },
     "uploadMenu": {
       "merge": "Gộp PDF…"
+    }
+  },
+  "notifications": {
+    "title": "Thông báo",
+    "bellLabel": "Thông báo, {{count}} chưa đọc",
+    "markAllRead": "Đánh dấu tất cả là đã đọc",
+    "viewAll": "Xem tất cả thông báo",
+    "unreadLabel": "Chưa đọc:",
+    "formerUser": "Một người dùng cũ",
+    "untitledFile": "Tệp không tên",
+    "tabs": {
+      "all": "Tất cả",
+      "unread": "Chưa đọc",
+      "mentions": "Lượt nhắc",
+      "sharing": "Chia sẻ",
+      "activity": "Hoạt động tệp"
+    },
+    "groups": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "thisWeek": "Đầu tuần này",
+      "earlier": "Trước đó"
+    },
+    "access": {
+      "edit": "có thể chỉnh sửa",
+      "view": "có thể xem"
+    },
+    "types": {
+      "mention": "<b>{{actor}}</b> đã nhắc đến bạn trong <b>{{file}}</b>",
+      "shared": "<b>{{actor}}</b> đã chia sẻ <b>{{file}}</b> với bạn ({{access}})",
+      "accessChanged": "<b>{{actor}}</b> đã đổi quyền của bạn thành {{access}} trên <b>{{file}}</b>",
+      "accessRemoved": "<b>{{actor}}</b> đã xoá quyền truy cập của bạn vào <b>{{file}}</b>",
+      "activity_one": "<b>{{actor}}</b> đã thêm một chú thích vào <b>{{file}}</b>",
+      "activity_other": "<b>{{actor}}</b> đã thêm {{count}} chú thích vào <b>{{file}}</b>",
+      "andOthers_one": "{{actor}} và {{count}} người khác",
+      "andOthers_other": "{{actor}} và {{count}} người khác",
+      "firstOpen": "<b>{{actor}}</b> đã mở <b>{{file}}</b>",
+      "trashExpiring_one": "{{count}} tệp trong Thùng rác sẽ bị xoá vĩnh viễn sau {{days}} ngày",
+      "trashExpiring_other": "{{count}} tệp trong Thùng rác sẽ bị xoá vĩnh viễn sau {{days}} ngày",
+      "signIn": "Đăng nhập mới vào tài khoản của bạn từ {{device}}",
+      "passwordChanged": "Mật khẩu của bạn đã được đổi"
+    },
+    "empty": {
+      "title": "Chưa có thông báo nào",
+      "description": "Khi ai đó chia sẻ tệp với bạn, nhắc đến bạn hoặc chỉnh sửa tệp của bạn, bạn sẽ thấy ở đây."
+    },
+    "caughtUp": {
+      "title": "Bạn đã xem hết",
+      "description": "Hoạt động mới trên tệp của bạn sẽ hiện ở đây."
+    },
+    "error": {
+      "title": "Không tải được thông báo",
+      "description": "Kiểm tra kết nối rồi thử lại."
+    },
+    "retry": "Thử lại",
+    "page": {
+      "description": "Hoạt động trên tệp của bạn và tệp được chia sẻ với bạn, lưu trong 90 ngày.",
+      "showing": "Đang hiển thị {{shown}} / {{total}}",
+      "loadMore": "Tải thêm",
+      "file": "Tệp",
+      "allFiles": "Tất cả tệp"
+    },
+    "menu": {
+      "label": "Thao tác khác",
+      "markRead": "Đánh dấu là đã đọc",
+      "markUnread": "Đánh dấu là chưa đọc",
+      "remove": "Xoá thông báo",
+      "mute": "Tắt thông báo tệp này",
+      "unmute": "Bật lại thông báo tệp này",
+      "muted": "Đã tắt thông báo. Bạn sẽ không được báo về ghi chú hay hoạt động của tệp.",
+      "unmuted": "Đã bật lại thông báo tệp",
+      "muteFailed": "Không đổi được. Hãy thử lại."
+    },
+    "toast": {
+      "view": "Xem"
+    }
+  },
+  "notificationSettings": {
+    "menu": "Thông báo",
+    "short": "Cài đặt",
+    "title": "Cài đặt thông báo",
+    "description": "Chọn những gì bạn muốn được báo, trong ứng dụng và qua email.",
+    "loadFailed": "Không tải được cài đặt thông báo",
+    "whatTitle": "Báo cho tôi khi",
+    "whatDescription": "Trong ứng dụng hiện dưới biểu tượng chuông. Email gửi vào hộp thư của bạn.",
+    "inApp": "Trong ứng dụng",
+    "email": "Email",
+    "inAppFor": "Trong ứng dụng: {{type}}",
+    "emailFor": "Email: {{type}}",
+    "locked": "Luôn bật để giữ an toàn cho tài khoản",
+    "sections": {
+      "sharing": "Chia sẻ",
+      "annotations": "Nhắc tên và chú thích",
+      "files": "Tệp",
+      "security": "Tài khoản và bảo mật"
+    },
+    "types": {
+      "shared": "Có người chia sẻ tệp với tôi",
+      "accessChanged": "Quyền của tôi với một tệp thay đổi",
+      "accessRemoved": "Tôi bị gỡ quyền truy cập một tệp",
+      "mention": "Có người nhắc tên tôi trong ghi chú",
+      "activity": "Có người chú thích tệp của tôi",
+      "firstOpen": "Có người mở tệp tôi chia sẻ lần đầu",
+      "trashExpiring": "Tệp trong Thùng rác sắp bị xóa",
+      "signIn": "Có lượt đăng nhập mới vào tài khoản",
+      "passwordChanged": "Mật khẩu của tôi được đổi"
+    },
+    "deliveryTitle": "Gửi email",
+    "emailsGoTo": "Email được gửi tới {{email}}",
+    "frequencyLabel": "Tần suất gửi email",
+    "frequency": {
+      "instant": "Ngay khi có",
+      "instantHint": "Mỗi thông báo bật email sẽ có một email.",
+      "daily": "Tóm tắt hằng ngày",
+      "dailyHint": "Chú thích và lượt mở đầu tiên gộp trong một email mỗi ngày. Chia sẻ, nhắc tên và bảo mật vẫn gửi ngay.",
+      "weekly": "Tóm tắt hằng tuần",
+      "weeklyHint": "Chú thích và lượt mở đầu tiên gộp trong một email vào thứ Hai. Chia sẻ, nhắc tên và bảo mật vẫn gửi ngay.",
+      "urgentOnly": "Chỉ email khẩn",
+      "urgentOnlyHint": "Không gửi email về chú thích hay lượt mở đầu tiên. Chia sẻ, nhắc tên và bảo mật vẫn gửi ngay."
+    },
+    "summaryAt": "Gửi bản tóm tắt lúc",
+    "timeZone": "Múi giờ",
+    "skipWhenOpen": "Không gửi email về tệp tôi đang mở",
+    "save": "Lưu thay đổi",
+    "saved": "Đã lưu cài đặt thông báo",
+    "saveFailed": "Không lưu được cài đặt. Hãy thử lại.",
+    "leaveTitle": "Rời đi mà không lưu?",
+    "leaveDescription": "Các thay đổi trong cài đặt thông báo sẽ mất.",
+    "keepEditing": "Tiếp tục sửa",
+    "discard": "Bỏ thay đổi"
+  },
+  "unsubscribe": {
+    "title": "Hủy đăng ký những email này?",
+    "description": "Bạn vẫn thấy các thông báo này trong DI-PDF. Không thể tắt email bảo mật.",
+    "confirm": "Hủy đăng ký",
+    "settings": "Quản lý cài đặt thông báo",
+    "invalidTitle": "Liên kết này không dùng được",
+    "invalid": "Liên kết hủy đăng ký bị thiếu hoặc đã bị sửa. Hãy dùng liên kết trong email mới nhất, hoặc đổi cài đặt trong DI-PDF.",
+    "doneTitle": "Đã hủy đăng ký",
+    "done": {
+      "type": "Bạn sẽ không nhận những email này nữa.",
+      "summary": "Bạn sẽ không nhận email tóm tắt nữa. Email khẩn vẫn được gửi.",
+      "all": "Bạn sẽ không nhận email thông báo nữa, trừ email bảo mật."
     }
   }
 }

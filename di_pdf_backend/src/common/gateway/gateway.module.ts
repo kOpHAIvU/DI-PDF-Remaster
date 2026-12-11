@@ -19,7 +19,7 @@ import { AnnotationsChangedEvent } from '@/module/annotations/annotations.types'
 import { resolveFileAccess } from '@/module/pdf-files/file-access';
 import { PdfFile, PdfFileSchema } from '@/module/pdf-files/schemas/pdf-file.schema';
 
-import { FILE_TRASHED_EVENT } from './gateway.constants';
+import { FILE_TRASHED_EVENT, userRoom } from './gateway.constants';
 import { ClientData, JoinPayload } from './gateway.types';
 
 /**
@@ -53,6 +53,8 @@ export class PdfCollabGateway implements OnGatewayConnection, OnGatewayDisconnec
       }
     }
     client.data = data;
+    // Personal room for notifications (docs/notifications-and-email.md, R3).
+    if (data.userId) void client.join(userRoom(data.userId));
   }
 
   private async resolveAccess(pdfId: string, userId: string | undefined, shared: string | null) {
@@ -90,6 +92,18 @@ export class PdfCollabGateway implements OnGatewayConnection, OnGatewayDisconnec
   /** Tells a file's room its annotation history grew (a save or a restore), so an open History tab reloads. */
   emitHistoryChanged(pdfId: string) {
     this.server?.to(pdfId).emit(HISTORY_CHANGED_EVENT, { pdfId });
+  }
+
+  /** Sends an event to every signed-in socket of one person (all their tabs and devices). */
+  emitToUser(userId: string, event: string, payload: unknown) {
+    this.server?.to(userRoom(userId)).emit(event, payload);
+  }
+
+  /** Whether any socket of this person has the file open (joined its room): "don't email me about a file I have open". */
+  async isViewingFile(userId: string, fileId: string) {
+    if (!this.server) return false;
+    const sockets = await this.server.in(userRoom(userId)).fetchSockets();
+    return sockets.some((socket) => socket.rooms.has(fileId));
   }
 
   /** Tells everyone who has the file open that its owner moved it to Trash, instead of a silent 404 on their next save. */

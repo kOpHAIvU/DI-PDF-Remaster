@@ -2,7 +2,7 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { ReactNode, RefObject } from 'react';
 
 import type { AnnotationInfo, PdfEngine, Point, ToolId } from '~/lib/pdf-engine';
-import type { HistoryEntry } from '~/services/types';
+import type { FilePerson, HistoryEntry } from '~/services/types';
 
 import { FitMode, MenuItem, MenuState, SaveStatusValue } from '../types';
 
@@ -66,7 +66,20 @@ export interface NotePopoverProps {
   note: AnnotationInfo;
   readOnly: boolean;
   authorName: string;
+  /** The file, for the @mention picker; omitted when the reader isn't signed in. */
+  pdfId?: string;
   onClose: () => void;
+}
+
+export interface MentionTextareaProps {
+  value: string;
+  onChange: (value: string) => void;
+  /** People who can open the file; the picker shows while "@name" is typed. */
+  people: FilePerson[];
+  label: string;
+  placeholder: string;
+  /** Told when the list opens or closes, so Esc closes the list and not the note. */
+  onPickerOpenChange?: (open: boolean) => void;
 }
 
 export type SignatureTab = 'draw' | 'type' | 'upload';

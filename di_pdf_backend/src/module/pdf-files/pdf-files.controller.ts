@@ -124,6 +124,13 @@ export class PdfFilesController {
     return this.pdfFilesService.getSharing(file);
   }
 
+  /** Who can open the file (owner and invited people), for the note editor's @mention picker. */
+  @Get(':id/people')
+  @RequireFileRole(FileRole.READ)
+  getPeople(@CurrentFile() { file }: FileContext) {
+    return this.pdfFilesService.people(file);
+  }
+
   @Patch(':id')
   @RequireFileRole(FileRole.OWNER)
   async renameFile(@CurrentFile() { file }: FileContext, @Body() body: RenamePdfFileDto) {

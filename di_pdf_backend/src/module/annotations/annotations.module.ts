@@ -9,6 +9,7 @@ import { AnnotationsController } from './annotations.controller';
 import { AnnotationsService } from './annotations.service';
 import { AnnotationRevision, AnnotationRevisionSchema } from './schemas/annotation-revision.schema';
 import { Annotation, AnnotationSchema } from './schemas/annotation.schema';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { PdfFilesModule } from '../pdf-files/pdf-files.module';
 import { SearchQueueModule } from '../search/search-queue.module';
 import { User, UserSchema } from '../user/schemas/user.schema';
@@ -24,6 +25,7 @@ import { User, UserSchema } from '../user/schemas/user.schema';
     AwsModule,
     GateWayModule,
     SearchQueueModule,
+    NotificationsModule,
   ],
   controllers: [AnnotationsController],
   providers: [AnnotationsService, AnnotationHistoryService],

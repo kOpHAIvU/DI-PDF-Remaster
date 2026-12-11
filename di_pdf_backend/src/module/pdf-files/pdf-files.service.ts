@@ -1,5 +1,4 @@
 import { BadRequestException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
-import { ClientProxy } from '@nestjs/microservices';
 import { InjectModel } from '@nestjs/mongoose';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
@@ -24,6 +23,7 @@ import {
   sameId,
 } from './file-access';
 import { FileContext, PdfFileDocument } from './file-access.types';
+import { filePeople } from './file-people';
 import {
   DAMAGED_PDF,
   FILE_NOT_FOUND,
@@ -57,6 +57,9 @@ import { FoldersService } from '../library/folders.service';
 import { sharedWithMeMatch } from '../library/library-queries';
 import { ListQuery } from '../library/library.types';
 import { StarsService } from '../library/stars.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NotifyInput } from '../notifications/notifications.types';
+import { NotificationType } from '../notifications/schemas/notification.schema';
 import { openedNow } from '../recent-document/recent-document.dates';
 import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
 import { SearchIndexQueue } from '../search/search-queue.service';
@@ -76,13 +79,13 @@ export class PdfFilesService {
     @InjectModel(RecentDocument.name)
     private readonly recentDocumentModel: Model<RecentDocument>,
     @Inject('REDIS_CLIENT') private readonly redisClient: Redis,
-    @Inject('EMAIL_SERVICE') private client: ClientProxy,
     private readonly awsService: AwsService,
     private readonly gateway: PdfCollabGateway,
     private readonly folders: FoldersService,
     private readonly stars: StarsService,
     private readonly items: DocumentItemsService,
     private readonly searchQueue: SearchIndexQueue,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /**
@@ -460,7 +463,11 @@ export class PdfFilesService {
       await this.redisClient.set(cacheKey, presignedUrl, 'EX', PRESIGNED_URL_CACHE_SECONDS);
     }
 
-    if (userId) await this.updateRecent(file._id, userId);
+    if (userId) {
+      await this.updateRecent(file._id, userId);
+      // The owner hears about the first time each person opens a file they shared (R15).
+      await this.notifications.recordOpen(file, userId.toString());
+    }
 
     const ownerInformation = await this.userModel.findById(file.ownerId);
 
@@ -475,6 +482,11 @@ export class PdfFilesService {
       access,
       url: presignedUrl,
     };
+  }
+
+  /** Any signed-in access (checked by `FileAccessGuard`): the owner and invited people, for @mentions. */
+  people(file: PdfFileDocument) {
+    return filePeople(file, this.userModel);
   }
 
   /**
@@ -495,6 +507,7 @@ export class PdfFilesService {
   /** Owner only (checked by `FileAccessGuard`). */
   async setIsPublic(file: PdfFileDocument, isPublic: boolean) {
     file.isPublic = isPublic;
+    let removedUsers: Types.ObjectId[] = [];
 
     if (file.isPublic) {
       // Reuse existing links so turning sharing on again doesn't pile up tokens.
@@ -506,6 +519,7 @@ export class PdfFilesService {
       file.markModified('sharedLink');
     } else {
       // Private means owner only: every link and every invited user loses access.
+      removedUsers = file.sharedWith.map((entry) => entry.userId);
       await this.removeRecent(
         file._id,
         file.sharedWith.map((entry) => entry.userId),
@@ -518,11 +532,19 @@ export class PdfFilesService {
 
     await file.save();
     this.searchQueue.publish('file.upsert', [file._id]);
+    if (removedUsers.length) {
+      await this.notifications.notify({
+        type: NotificationType.FILE_ACCESS_REMOVED,
+        actorId: file.ownerId,
+        recipients: removedUsers,
+        fileId: file._id,
+      });
+    }
 
     return file;
   }
 
-  /** Owner only (checked by `FileAccessGuard`). `ownerId` is the caller, used for the invitation email. */
+  /** Owner only (checked by `FileAccessGuard`). `ownerId` is the caller: the actor of the notification and email. */
   async addUserPermission(
     file: PdfFileDocument,
     ownerId: Types.ObjectId | string,
@@ -533,14 +555,23 @@ export class PdfFilesService {
     if (isFileOwner(file, targetUserId)) throw new BadRequestException('The owner already has full access');
 
     const index = file.sharedWith.findIndex((entry) => sameId(entry.userId, targetUserId));
+    const previousAccess = index === -1 ? undefined : file.sharedWith[index].access;
+    let notification: Pick<NotifyInput, 'type' | 'payload'> | undefined;
 
     if (userPermission.access === AccessLevel.REMOVE) {
       if (index === -1) return file;
       file.sharedWith.splice(index, 1);
       await this.removeRecent(file._id, [targetUserId]);
       await this.forgetDownloadUrl(file);
+      notification = { type: NotificationType.FILE_ACCESS_REMOVED, payload: { previousAccess } };
     } else if (index !== -1) {
       file.sharedWith[index].access = userPermission.access;
+      if (previousAccess !== userPermission.access) {
+        notification = {
+          type: NotificationType.FILE_ACCESS_CHANGED,
+          payload: { access: userPermission.access, previousAccess },
+        };
+      }
     } else {
       // Invited users can only open a public file, so don't let an invite silently do nothing.
       if (!file.isPublic) throw new BadRequestException(MAKE_PUBLIC_FIRST);
@@ -550,14 +581,21 @@ export class PdfFilesService {
 
       file.sharedWith.push({ userId: targetUserId, access: userPermission.access });
       await this.updateRecent(file._id, targetUserId);
-
-      const owner = await this.userModel.findById(ownerId);
-      this.client.emit('send_invitation', { user, owner, userPermission, file });
+      notification = { type: NotificationType.FILE_SHARED, payload: { access: userPermission.access } };
     }
 
     file.markModified('sharedWith');
     await file.save();
     this.searchQueue.publish('file.upsert', [file._id]);
+    // After the save, so the recipient's new access is what `notify` checks. Sends the share email too.
+    if (notification) {
+      await this.notifications.notify({
+        ...notification,
+        actorId: ownerId,
+        recipients: [targetUserId],
+        fileId: file._id,
+      });
+    }
 
     return file;
   }
@@ -582,12 +620,20 @@ export class PdfFilesService {
     const index = file.sharedWith.findIndex((entry) => sameId(entry.userId, targetUserId));
     if (index === -1) throw new BadRequestException('User not found');
 
+    const previousAccess = file.sharedWith[index].access;
     file.sharedWith.splice(index, 1);
     file.markModified('sharedWith');
     await file.save();
     await this.removeRecent(file._id, [targetUserId]);
     await this.forgetDownloadUrl(file);
     this.searchQueue.publish('file.upsert', [file._id]);
+    await this.notifications.notify({
+      type: NotificationType.FILE_ACCESS_REMOVED,
+      actorId: file.ownerId,
+      recipients: [targetUserId],
+      fileId: file._id,
+      payload: { previousAccess },
+    });
 
     return { message: 'Permission removed successfully' };
   }

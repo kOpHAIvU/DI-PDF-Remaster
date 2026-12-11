@@ -23,4 +23,10 @@ export const ROUTES = {
   STARRED: '/starred',
   TRASH: '/trash',
   SEARCH: '/search',
+  NOTIFICATIONS: '/notifications',
+  NOTIFICATION_SETTINGS: '/settings/notifications',
+  UNSUBSCRIBE: '/unsubscribe',
+  /** Home with the change-password dialog open (from a security notification). */
+  // eslint-disable-next-line sonarjs/no-hardcoded-passwords
+  CHANGE_PASSWORD: '/?account=password',
 } as const;

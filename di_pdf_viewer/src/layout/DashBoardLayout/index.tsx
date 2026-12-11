@@ -5,6 +5,7 @@ import { SidebarInset, SidebarProvider } from '@vulh/dsys';
 import Header from '~/components/Header';
 import { useAuth } from '~/contexts/AuthContext';
 import { LibraryProvider } from '~/contexts/LibraryContext';
+import { NotificationsProvider } from '~/contexts/NotificationsContext';
 
 import { AppSidebar } from './AppSidebar';
 import { BottomBar } from './BottomBar';
@@ -32,13 +33,15 @@ function DashBoardLayout({ children }: DashBoardLayoutProps) {
 
   return (
     <LibraryProvider>
-      {/* The `b` shortcut stays off: Ctrl B is bold in the viewer's text tools and the browser's bookmarks. */}
-      <SidebarProvider keyboardShortcut={null} className="h-full min-h-0">
-        <Header withLibrary />
-        <AppSidebar />
-        <SidebarInset className="mt-[60px] min-h-0 overflow-auto pb-14 md:pb-0">{children}</SidebarInset>
-        <BottomBar />
-      </SidebarProvider>
+      <NotificationsProvider>
+        {/* The `b` shortcut stays off: Ctrl B is bold in the viewer's text tools and the browser's bookmarks. */}
+        <SidebarProvider keyboardShortcut={null} className="h-full min-h-0">
+          <Header withLibrary />
+          <AppSidebar />
+          <SidebarInset className="mt-[60px] min-h-0 overflow-auto pb-14 md:pb-0">{children}</SidebarInset>
+          <BottomBar />
+        </SidebarProvider>
+      </NotificationsProvider>
     </LibraryProvider>
   );
 }

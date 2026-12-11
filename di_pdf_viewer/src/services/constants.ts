@@ -64,3 +64,10 @@ export const FOLDER_ERROR = {
 
 /** `GET /folders/:id/contents` reads the top of "My documents" with this id. */
 export const ROOT_FOLDER_ID = 'root';
+
+/** Socket events on the signed-in user's own room (`di_pdf_backend` `NOTIFICATION_EVENTS`). */
+export const NOTIFICATION_EVENTS = {
+  NEW: 'notification:new',
+  READ: 'notification:read',
+  COUNT: 'notification:count',
+} as const;

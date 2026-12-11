@@ -1,5 +1,6 @@
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
+import { Types } from 'mongoose';
 
 import { AwsService } from '@/aws/aws.service';
 import { PdfCollabGateway } from '@/common/gateway/gateway.module';
@@ -7,11 +8,19 @@ import { PdfCollabGateway } from '@/common/gateway/gateway.module';
 import { AnnotationHistoryService } from './annotation-history.service';
 import { AnnotationsService } from './annotations.service';
 import { Annotation } from './schemas/annotation.schema';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NotificationType } from '../notifications/schemas/notification.schema';
 import { PdfFileDocument } from '../pdf-files/file-access.types';
 import { SearchIndexQueue } from '../search/search-queue.service';
 import { User } from '../user/schemas/user.schema';
 
-const file = { _id: { toString: () => 'pdf1' } } as unknown as PdfFileDocument;
+const owner = new Types.ObjectId();
+const linh = new Types.ObjectId();
+const file = {
+  _id: { toString: () => 'pdf1' },
+  ownerId: owner,
+  sharedWith: [{ userId: linh, access: 'Edit' }],
+} as unknown as PdfFileDocument;
 const lean = (value: unknown) => ({ lean: jest.fn().mockResolvedValue(value) });
 const row = (overrides: Partial<Annotation> = {}): Annotation => ({
   pdfId: 'pdf1',
@@ -31,6 +40,8 @@ describe('AnnotationsService', () => {
   let model: Record<string, jest.Mock>;
   let gateway: { emitAnnotationsChanged: jest.Mock; emitHistoryChanged: jest.Mock };
   let history: Record<string, jest.Mock>;
+  let notifications: { notify: jest.Mock };
+  let userModel: Record<string, jest.Mock>;
 
   beforeEach(async () => {
     model = { find: jest.fn(), findOneAndUpdate: jest.fn(), findOne: jest.fn(), exists: jest.fn() };
@@ -42,6 +53,17 @@ describe('AnnotationsService', () => {
       rowToRestore: jest.fn(),
       namesResource: jest.fn().mockResolvedValue(false),
     };
+    notifications = { notify: jest.fn().mockResolvedValue(undefined) };
+    userModel = {
+      findById: jest.fn().mockReturnValue(lean({ fullName: 'Vu Le' })),
+      find: jest.fn().mockReturnValue({
+        select: () =>
+          lean([
+            { _id: owner, fullName: 'Vu Le' },
+            { _id: linh, fullName: 'Linh Tran' },
+          ]),
+      }),
+    };
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AnnotationsService,
@@ -50,10 +72,8 @@ describe('AnnotationsService', () => {
         { provide: PdfCollabGateway, useValue: gateway },
         { provide: SearchIndexQueue, useValue: { notesChanged: jest.fn().mockResolvedValue(undefined) } },
         { provide: AnnotationHistoryService, useValue: history },
-        {
-          provide: getModelToken(User.name),
-          useValue: { findById: jest.fn().mockReturnValue(lean({ fullName: 'Vu Le' })) },
-        },
+        { provide: getModelToken(User.name), useValue: userModel },
+        { provide: NotificationsService, useValue: notifications },
       ],
     }).compile();
     service = module.get(AnnotationsService);
@@ -229,5 +249,53 @@ describe('AnnotationsService', () => {
   it('refuses a resource no row of the file names', async () => {
     model.exists.mockResolvedValue(null);
     await expect(service.readResource(file, 'a'.repeat(64))).rejects.toThrow('Resource not found');
+  });
+
+  describe('notifications', () => {
+    const upsert = (id: string, baseVersion: number, data: unknown) => ({
+      type: 'upsert' as const,
+      baseVersion,
+      annotation: { id, page: 2, data, resources: {} },
+    });
+    const savedAs = (id: string, data: unknown) =>
+      model.findOneAndUpdate.mockReturnValueOnce(lean(row({ annotationId: id, data, version: 1 })));
+
+    it('tells the owner about new annotations, grouped', async () => {
+      savedAs('a1', { subtype: 'square' });
+      savedAs('a2', { subtype: 'ink' });
+      await service.batch(file, { ops: [upsert('a1', 0, {}), upsert('a2', 0, {})] }, linh.toString(), null);
+      expect(notifications.notify).toHaveBeenCalledWith({
+        type: NotificationType.ANNOTATION_ACTIVITY,
+        actorId: linh.toString(),
+        recipients: [owner],
+        fileId: file._id,
+        payload: { count: 2 },
+        group: true,
+      });
+    });
+
+    it('tells people newly @mentioned in a note, with the page and a quote', async () => {
+      const data = { subtype: 'text', contents: 'Can you check this, @Linh Tran?' };
+      model.find.mockReturnValue({ select: () => lean([{ annotationId: 'n1', data: { contents: 'draft' } }]) });
+      savedAs('n1', data);
+      await service.batch(file, { ops: [upsert('n1', 1, data)] }, owner.toString(), null);
+      expect(notifications.notify).toHaveBeenCalledWith({
+        type: NotificationType.ANNOTATION_MENTION,
+        actorId: owner.toString(),
+        recipients: [linh.toString()],
+        fileId: file._id,
+        payload: { page: 2, annotationId: 'n1', quote: 'Can you check this, @Linh Tran?' },
+      });
+    });
+
+    it('does not tell someone again when a note that already mentioned them is edited', async () => {
+      const data = { subtype: 'text', contents: '@Linh Tran please check page 2 (edited)' };
+      model.find.mockReturnValue({
+        select: () => lean([{ annotationId: 'n1', data: { contents: '@Linh Tran please check' } }]),
+      });
+      savedAs('n1', data);
+      await service.batch(file, { ops: [upsert('n1', 3, data)] }, owner.toString(), null);
+      expect(notifications.notify).not.toHaveBeenCalled();
+    });
   });
 });

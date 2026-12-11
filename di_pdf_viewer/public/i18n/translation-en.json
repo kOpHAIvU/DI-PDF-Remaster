@@ -534,7 +534,9 @@
       "meta": "Just now · page {{page}}",
       "pageMeta": "Page {{page}}",
       "more": "More note actions",
-      "save": "Save note"
+      "save": "Save note",
+      "mentionList": "People to mention",
+      "placeholderMention": "Add a note. Type @ to mention someone"
     },
     "sign": {
       "saved": "Saved signatures",
@@ -1008,6 +1010,149 @@
     },
     "uploadMenu": {
       "merge": "Merge PDFs…"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "bellLabel": "Notifications, {{count}} unread",
+    "markAllRead": "Mark all as read",
+    "viewAll": "View all notifications",
+    "unreadLabel": "Unread:",
+    "formerUser": "A former user",
+    "untitledFile": "Untitled file",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread",
+      "mentions": "Mentions",
+      "sharing": "Sharing",
+      "activity": "File activity"
+    },
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "thisWeek": "Earlier this week",
+      "earlier": "Earlier"
+    },
+    "access": {
+      "edit": "can edit",
+      "view": "can view"
+    },
+    "types": {
+      "mention": "<b>{{actor}}</b> mentioned you in <b>{{file}}</b>",
+      "shared": "<b>{{actor}}</b> shared <b>{{file}}</b> with you ({{access}})",
+      "accessChanged": "<b>{{actor}}</b> changed your access to {{access}} on <b>{{file}}</b>",
+      "accessRemoved": "<b>{{actor}}</b> removed your access to <b>{{file}}</b>",
+      "activity_one": "<b>{{actor}}</b> added an annotation to <b>{{file}}</b>",
+      "activity_other": "<b>{{actor}}</b> added {{count}} annotations to <b>{{file}}</b>",
+      "andOthers_one": "{{actor}} and {{count}} other",
+      "andOthers_other": "{{actor}} and {{count}} others",
+      "firstOpen": "<b>{{actor}}</b> opened <b>{{file}}</b>",
+      "trashExpiring_one": "{{count}} file in Trash will be deleted permanently in {{days}} days",
+      "trashExpiring_other": "{{count}} files in Trash will be deleted permanently in {{days}} days",
+      "signIn": "New sign-in to your account from {{device}}",
+      "passwordChanged": "Your password was changed"
+    },
+    "empty": {
+      "title": "No notifications yet",
+      "description": "When someone shares a file with you, mentions you or edits a file you own, you'll see it here."
+    },
+    "caughtUp": {
+      "title": "You're all caught up",
+      "description": "New activity on your files will show up here."
+    },
+    "error": {
+      "title": "Couldn't load notifications",
+      "description": "Check your connection and try again."
+    },
+    "retry": "Try again",
+    "page": {
+      "description": "Activity on your files and files shared with you, kept for 90 days.",
+      "showing": "Showing {{shown}} of {{total}}",
+      "loadMore": "Load more",
+      "file": "File",
+      "allFiles": "All files"
+    },
+    "menu": {
+      "label": "More actions",
+      "markRead": "Mark as read",
+      "markUnread": "Mark as unread",
+      "remove": "Remove notification",
+      "mute": "Mute this file",
+      "unmute": "Unmute this file",
+      "muted": "File muted. You won't hear about its notes or activity.",
+      "unmuted": "File unmuted",
+      "muteFailed": "Couldn't change it. Try again."
+    },
+    "toast": {
+      "view": "View"
+    }
+  },
+  "notificationSettings": {
+    "menu": "Notifications",
+    "short": "Settings",
+    "title": "Notification settings",
+    "description": "Choose what you hear about, in the app and by email.",
+    "loadFailed": "Couldn't load your notification settings",
+    "whatTitle": "What to notify me about",
+    "whatDescription": "In app shows it under the bell. Email sends it to your inbox.",
+    "inApp": "In app",
+    "email": "Email",
+    "inAppFor": "In app: {{type}}",
+    "emailFor": "Email: {{type}}",
+    "locked": "Always on, to keep your account safe",
+    "sections": {
+      "sharing": "Sharing",
+      "annotations": "Mentions and annotations",
+      "files": "Files",
+      "security": "Account and security"
+    },
+    "types": {
+      "shared": "Someone shares a file with me",
+      "accessChanged": "My access to a file changes",
+      "accessRemoved": "My access to a file is removed",
+      "mention": "Someone mentions me in a note",
+      "activity": "Someone annotates a file I own",
+      "firstOpen": "Someone opens a file I shared, for the first time",
+      "trashExpiring": "Files in Trash are about to be deleted",
+      "signIn": "New sign-in to my account",
+      "passwordChanged": "My password is changed"
+    },
+    "deliveryTitle": "Email delivery",
+    "emailsGoTo": "Emails go to {{email}}",
+    "frequencyLabel": "How often to email me",
+    "frequency": {
+      "instant": "As it happens",
+      "instantHint": "One email for each notification whose email is on.",
+      "daily": "Daily summary",
+      "dailyHint": "Annotations and first opens come in one email a day. Shares, mentions and security still come right away.",
+      "weekly": "Weekly summary",
+      "weeklyHint": "Annotations and first opens come in one email on Mondays. Shares, mentions and security still come right away.",
+      "urgentOnly": "Only urgent emails",
+      "urgentOnlyHint": "No email about annotations or first opens. Shares, mentions and security still come right away."
+    },
+    "summaryAt": "Send the summary at",
+    "timeZone": "Time zone",
+    "skipWhenOpen": "Don't email me about a file I have open",
+    "save": "Save changes",
+    "saved": "Notification settings saved",
+    "saveFailed": "Couldn't save your settings. Try again.",
+    "leaveTitle": "Leave without saving?",
+    "leaveDescription": "Your changes to notification settings will be lost.",
+    "keepEditing": "Keep editing",
+    "discard": "Discard changes"
+  },
+  "unsubscribe": {
+    "title": "Unsubscribe from these emails?",
+    "description": "You'll still see these notifications in DI-PDF. Security emails can't be turned off.",
+    "confirm": "Unsubscribe",
+    "settings": "Manage notification settings",
+    "invalidTitle": "This link doesn't work",
+    "invalid": "The unsubscribe link is incomplete or was changed. Use the link in the latest email, or change your settings in DI-PDF.",
+    "doneTitle": "You're unsubscribed",
+    "done": {
+      "type": "You won't get these emails any more.",
+      "summary": "You won't get the summary email any more. Urgent emails still come.",
+      "all": "You won't get notification emails any more, except security emails."
     }
   }
 }
