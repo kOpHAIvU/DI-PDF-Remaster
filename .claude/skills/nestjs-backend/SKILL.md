@@ -19,7 +19,7 @@ All paths are under `di_pdf_backend/`. The `@/…` alias maps to `src/…` (`tsc
 | `src/module/<feature>/schemas/` | Mongoose `@Schema` classes and their enums |
 | `src/common/` | `decorator/customize.ts` (`@Public()`), `Interceptor/`, `gateway/`, `redis/`, `dto/` (pagination), `helpers/` |
 | `src/aws/` | `AwsService`: S3 upload, get, pre-signed URLs |
-| `src/mail/` | RabbitMQ consumer (`@EventPattern`) + Handlebars templates |
+| `src/mail/` | `EmailQueue` (publisher), `EmailConsumer` (RabbitMQ, retries + dead-letter), `EmailRenderer` + Handlebars templates (`templates/*.hbs`, `*.txt.hbs`, every file in `partials/`); `notification-email.ts` + `email-copy.ts` build the notification and summary emails in English or Vietnamese |
 
 A new feature module mirrors the existing ones:
 
@@ -97,8 +97,10 @@ match `di_pdf_viewer/src/views/PdfViewer/hooks/useAnnotationCollab.ts` and `src/
 - **Redis** (`common/redis/redis.module.ts`, ioredis client): cache with an explicit TTL,
   `set(key, value, 'EX', seconds)`. Annotations and pre-signed URLs are cached this way. Invalidate the key when
   the underlying data changes.
-- **RabbitMQ**: emails are queued with `client.emit('<pattern>', payload)` and handled in `mail/email.consumer.ts`
-  with `@EventPattern`. Never send mail inline in a request.
+- **RabbitMQ**: emails are queued with `EmailQueue.send(EMAIL_PATTERN.X, job)` (typed per pattern in `mail/email.types.ts`)
+  and handled in `mail/email.consumer.ts`. A job carries only what its template shows, never a user document.
+  Notifications go through `NotificationsService.notify()` (`module/notifications`), which also queues their emails.
+  Never send mail inline in a request.
 - **S3** via `AwsService`. Store the object key (`storagePath`), hand out pre-signed URLs, and never log the full
   pre-signed URL (the query string is the credential).
 - Config comes from `ConfigService` / `.env` (see `.env.example`). Add new keys to `.env.example` without values.

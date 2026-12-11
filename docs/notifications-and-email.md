@@ -6,7 +6,7 @@ Notifications page, settings) and an email for each action that matters. The loo
 
 | | |
 |---|---|
-| **Status** | Proposed. Nothing built |
+| **Status** | All three phases (R1–R18) built. Section 10 lists where each part lives and what differs from this plan |
 | **Wireframe** | "Notifications wireframe" design canvas (claude.ai artifact `M1D1hJQYCGKtSYqFwgiFMH`, owner's account), artboards 1–6 |
 | **Replaces** | The `send_invitation` email (`mail/templates/invite.hbs`), which becomes the "File shared with you" email |
 | **Builds on** | `mail/` (RabbitMQ `send_email` queue + `EmailConsumer`), `common/gateway` (Socket.io, JWT on connect), `@nestjs/schedule` (already used by Trash), file permissions in `module/pdf-files` |
@@ -223,6 +223,45 @@ Socket events on `user:<id>`: `notification:new`, `notification:read`, `notifica
 | 3 | R14–R18: grouping, first open, mentions (needs the note editor picker), summaries, mute | ~1.5 weeks |
 
 R1 ships first and alone: it fixes a data leak and lost emails regardless of the rest.
+
+### Phase 1 as built
+
+| Item | Where | Notes |
+|---|---|---|
+| R1 email pipeline | `di_pdf_backend/src/mail` | Durable queue `email_jobs` (new name: RabbitMQ refuses to redeclare the old non-durable `send_email`, which can be deleted), manual acks, 3 retries after 2 s, 10 s and 30 s, then `email_jobs.dead`. `EmailQueue.send()` is the one publisher, typed per pattern; `EmailRenderer` renders every template with a plain-text part (`*.txt.hbs`) |
+| R2–R4 | `di_pdf_backend/src/module/notifications` | `NotificationsService.notify()`; REST as in section 9, plus `GET /notifications/files` (files for the page's file filter) |
+| R3 | `common/gateway` | Sockets with a valid JWT join `user:<id>` on connect; `emitToUser()` |
+| R5, R6 | `di_pdf_viewer`: `NotificationBell`, `NotificationList`, `NotificationItem`, `views/Notifications`, `contexts/NotificationsContext` | One socket per signed-in session (dashboard and viewer) |
+| R7 | `PdfFilesService` | Shared, access changed (only when it really changed), access removed (including everyone removed when a file is made private) |
+| R8 | `mail/templates/notification.hbs` + `partials/layout.hbs`, `partials/avatar.hbs` | Avatar photo or initials (see phases 2 and 3 for the one generic template) |
+
+### Phases 2 and 3 as built
+
+| Item | Where | Notes |
+|---|---|---|
+| R9 preferences | `notifications/notification-preferences.service.ts`, `schemas/notification-preference.schema.ts` | One document per person, created with the defaults of section 6 on first read. `GET`/`PUT /notifications/preferences`. Security types are locked on and ignored on save |
+| R10 settings page | `di_pdf_viewer/src/views/NotificationSettings`, route `/settings/notifications` | Linked from the dropdown footer, the page header and the account menu. Unsaved changes: `AlertDialog` for the Back link, the browser's prompt on close |
+| R11 emails | `mail/notification-email.ts`, `mail/email-copy.ts`, `templates/notification.hbs`, `templates/summary.hbs` | Every notification type has an email, in English or Vietnamese |
+| R12 unsubscribe | `common/helpers/unsubscribe-token.ts`, `POST /notifications/unsubscribe` (public), viewer `/unsubscribe` | HMAC-signed token (user + type, or `summary`, or `all`) with `UNSUBSCRIBE_SECRET` (falls back to `JWT_SECRET`). `List-Unsubscribe` + one-click POST when `API_PUBLIC_URL` is set. The page changes nothing until its button is pressed, because mail scanners open links |
+| R13 Trash and security | `notification-jobs.service.ts` (daily 09:00 cron), `security-notifier.service.ts` | Trash: one notification per owner for files the purge deletes in 2 days. Sign-in: a hash of browser, OS and method is kept on the user (`knownDevices`, last 20); a new one is reported, the very first sign-in of an account isn't. Password changed: from Change password and the reset link |
+| R14 grouping | `NotificationsService.deliver` with `group: true` | Annotation activity adds to the recipient's unread row about the same file from the last hour (count added, latest actor first, up to 10 actors); the viewer moves the updated row to the top |
+| R15 first open | `PdfFilesService.getPdf` → `NotificationsService.recordOpen` | `FileOpen` collection, unique per file and person |
+| R16 mentions | `notifications/mentions.ts`, `AnnotationsService.notifyAnnotations`, `GET /pdf-files/:id/people`, viewer `MentionTextarea` | The note picker writes "@Full Name"; the server matches it against the owner and invited people, and tells only people newly mentioned (an edit doesn't repeat it) |
+| R17 summaries | `NotificationJobsService.sendSummaries` (hourly cron) | At the person's hour in their time zone (Mondays for weekly). Unread, not-emailed activity and first opens since the last summary, grouped by file (10 files, 5 lines each) |
+| R18 mute | `POST`/`DELETE /notifications/files/:id/mute`, row menu | Mutes mentions, activity and first opens about that file; sharing, Trash and security still come |
+
+**Different from this plan, on purpose:**
+
+- One `notification` email template, filled per type by `buildNotificationEmail`, instead of one file per email.
+  Same look and content, a single place to change it.
+- Email icon tiles (Trash, shield) are an emoji in a coloured cell, not an image, so they show without loading
+  remote images.
+- The email language and time zone live on the notification preferences, not the user: the viewer sends them with
+  `PUT /notifications/locale` on each session (the time zone only until one is picked in the settings).
+- Grouping (R14) is per file and hour across actors, as the dropdown sentence "Linh and 2 others added 5 annotations"
+  needs.
+- Rows with "In app" off but email on are saved with `inApp: false`, so the summary can still find them; the app never
+  lists or counts them.
 
 ## 11. Success metrics
 

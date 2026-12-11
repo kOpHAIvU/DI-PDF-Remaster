@@ -7,7 +7,7 @@ if the design changes.
 
 | | |
 |---|---|
-| **Status** | Proposed. Nothing built |
+| **Status** | Built: bell, dropdown, phone drawer, toast, `/notifications`, settings, unsubscribe page, @mention picker and every email. Section 13 lists what still differs |
 | **Wireframe** | "Notifications wireframe" design canvas (claude.ai artifact `M1D1hJQYCGKtSYqFwgiFMH`, owner's account): 1 · Bell + dropdown, 2 · Dropdown states, 3 · /notifications page, 4 · Notification settings, 5 · Phone, 6 · Emails. Boards 1–5 have a Dark tweak; 1, 3 and 4 are clickable in Play |
 | **Plan, behaviour and API** | [notifications-and-email.md](../notifications-and-email.md) (requirements R1–R18, events, data, phasing) |
 | **Builds on** | `components/Header`, `components/AccountMenu`, the Dashboard shell and sidebar, `mail/templates/invite.hbs` |
@@ -27,11 +27,12 @@ this spec, this spec wins (section 11 lists the known differences).
 | Bell button + badge | `src/components/NotificationBell/index.tsx` (new), mounted in `components/Header` before the greeting | 1 |
 | Dropdown | `src/components/NotificationBell/NotificationPopover.tsx` (new) | 1, 2 |
 | One notification row | `src/components/NotificationItem/index.tsx` (new), shared by the dropdown, the page and the phone sheet | 1, 3, 5 |
-| Toast on arrival | `src/hooks/useNotificationsSocket.ts` (new) + dsys `toaster` | 5 |
+| Toast on arrival | `src/contexts/NotificationsContext.tsx` (one socket for the session) + dsys `toaster`; body in `NotificationItem/NotificationToast.tsx` | 5 |
 | Notifications page | `src/views/Notifications/index.tsx` (new), route `/notifications` | 3 |
 | Settings page | `src/views/NotificationSettings/index.tsx` (new), route `/settings/notifications` | 4 |
 | Account menu entry | `components/AccountMenu`: "Notifications" item above Change password | 4 |
-| Data | `src/services/notifications.ts`, `src/hooks/useNotifications.ts` (new); types and constants in sibling files (`no-inline-definitions`) | – |
+| Data | `src/services/notificationService.ts`, `src/hooks/useNotificationList.ts`, `src/contexts/NotificationsContext.tsx`, `src/constants/notifications.ts`, `src/utils/notifications.ts` | – |
+| List body and states | `src/components/NotificationList/index.tsx`, shared by the dropdown, the drawer and the page | 2, 3 |
 | Emails | `di_pdf_backend/src/mail/templates/*.hbs`: `mention`, `invite` (rebuilt), `access-changed`, `summary`, `trash-expiring`, `security-sign-in`, plus a shared `partials/layout.hbs` | 6 |
 
 ## 2. Design principles
@@ -221,3 +222,18 @@ on the user, defaulting to the language of their last session).
 | Rows and controls are hand-drawn | dsys components as in section 3 |
 | Settings "Account menu › Notifications" entry is described, not drawn | Add the item to `AccountMenu` |
 | Email icon tiles are SVG | PNG attachments with `cid` |
+
+## 13. Differences from this spec
+
+What the build changes, and why.
+
+| Spec | Built | Why |
+|---|---|---|
+| Row menu "Mute this file" on every row | Only on mention, activity and first-open rows; the item says Unmute when the file is muted | Mute doesn't silence sharing, Trash or security, so offering it there would mislead |
+| Emails `mention.hbs`, `access-changed.hbs`, `trash-expiring.hbs`, `security-sign-in.hbs`, rebuilt `invite.hbs` | One `notification.hbs` (+ `summary.hbs`), filled per type by `mail/notification-email.ts` | One template to keep in step with the layout |
+| Trash and shield icon tiles | Emoji in a coloured cell | Shows without loading remote images |
+| Leaving settings with unsaved changes asks with `AlertDialog` | The Back link asks with `AlertDialog`; closing the tab uses the browser's prompt; sidebar links leave without asking | The App Router has no hook to stop a navigation |
+| Inline row action (Reply, Open, Review) | Left out | For sharing rows it would repeat the row's own click |
+| Row as `ItemMedia` / `ItemContent` inside the button | Spans with the same layout | A `<button>` may only hold phrasing content |
+| Email footer links to settings and unsubscribe | Links to `/notifications` | Settings and unsubscribe are phase 2 |
+| `notifications.types.andOthers` | `_one` / `_other` plural keys; also `formerUser`, `unreadLabel`, `untitledFile`, `access.*`, `groups.thisWeek`, `page.file`, `page.allFiles`, `menu.label` | Needed by the rows and the page |
