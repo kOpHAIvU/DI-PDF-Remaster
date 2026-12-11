@@ -31,7 +31,8 @@ export function GuestDemo() {
           aria-labelledby="guest-demo-label"
         >
           {DEMO_TOOLS.map(({ id, icon }) => (
-            <ToggleGroupItem key={id} value={id} className="gap-1.5 px-3">
+            // flex-none: dsys items share the row equally, which cut off the longest label ("Highlight").
+            <ToggleGroupItem key={id} value={id} className="flex-none gap-1.5 px-3">
               <Icon icon={icon} />
               {t(`guestHome.demo.tools.${id}`)}
             </ToggleGroupItem>

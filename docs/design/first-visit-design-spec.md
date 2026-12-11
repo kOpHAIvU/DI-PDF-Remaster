@@ -85,7 +85,7 @@ sections 64 px (`py-16`), 40 px below the hero.
 | Highlight | Clause 4.2 highlighted | Highlight text, then underline, strike out or squiggle it. |
 | Note | Clause 4.2 highlighted + Vu Le's comment ("Can we make this 30 days?") | Notes show up for everyone on the file as they are added. |
 | Draw | Red ellipse around clause 4.3 | Shapes, arrows and freehand pen, with undo. |
-| Sign | "Minh Tran" signature on the signature line | Draw, type or upload a signature, or add an Approved stamp. |
+| Sign | "Vu Le" signature on the signature line | Draw, type or upload a signature, or add an Approved stamp. |
 
 Every hint ends with " Nothing here is saved." Changing tool swaps the overlay with a 150 ms opacity fade
 (`motion-reduce:transition-none`).

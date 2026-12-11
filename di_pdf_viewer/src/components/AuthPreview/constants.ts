@@ -35,4 +35,4 @@ export const PREVIEW_TERM: PreviewSection = {
 };
 
 /** Name signed on the page when the guest home's demo shows the Sign tool. */
-export const PREVIEW_SIGNER = 'Minh Tran';
+export const PREVIEW_SIGNER = 'Vu Le';
