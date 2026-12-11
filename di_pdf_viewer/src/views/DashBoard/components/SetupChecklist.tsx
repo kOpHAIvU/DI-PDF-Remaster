@@ -49,7 +49,7 @@ export function SetupChecklist({ steps, doneCount, allDone, onHide }: SetupCheck
           {t('onboarding.allSet')}
         </Text>
       ) : (
-        <ol className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-2.5">
+        <ol className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-2.5">
           {steps.map((step, index) => (
             <li key={step.id} className="flex">
               <Item variant="outline" size="sm" className="w-full flex-nowrap items-start">
