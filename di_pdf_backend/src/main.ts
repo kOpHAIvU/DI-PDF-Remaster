@@ -6,6 +6,7 @@ import { useContainer } from 'class-validator';
 
 import { AppModule } from './app.module';
 import { ResponseInterceptor } from './common/Interceptor/response.interceptor';
+import { redisOptions } from './common/redis/redis.config';
 import { EMAIL_PREFETCH, EMAIL_QUEUE } from './mail/email.constants';
 import { SEARCH_INDEX_QUEUE } from './module/search/search-queue.constants';
 import { isSearchEnabled, rabbitMqUrl } from './module/search/search.config';
@@ -27,10 +28,7 @@ async function bootstrap() {
 
   app.connectMicroservice<MicroserviceOptions>({
     transport: Transport.REDIS,
-    options: {
-      host: 'localhost',
-      port: 6379,
-    },
+    options: redisOptions(configService),
   });
 
   // Emails: a durable queue, acknowledged only once the mail server took the email (retries in EmailConsumer).
