@@ -1,5 +1,13 @@
 import { THEMES } from '~/constants/theme';
-import type { FolderColor, FolderNode, LibraryCounts, LibraryItem, StorageUsage } from '~/services/types';
+import type {
+  AppNotification,
+  FolderColor,
+  FolderNode,
+  LibraryCounts,
+  LibraryItem,
+  NotificationReadEvent,
+  StorageUsage,
+} from '~/services/types';
 
 /** The theme actually on screen: `system` resolved against the OS setting. */
 export type ResolvedTheme = THEMES.LIGHT | THEMES.DARK;
@@ -57,4 +65,21 @@ export interface LibraryContextValue {
   toggleStar: (row: Pick<LibraryItem, 'fileId' | 'starred'>) => Promise<void>;
   /** Whether a file is starred, including changes made on this page before the list reloads. */
   isStarred: (row: Pick<LibraryItem, 'fileId' | 'starred'>) => boolean;
+}
+
+/** What the notification socket tells the lists that are open. */
+export type NotificationEvent =
+  { kind: 'new'; notification: AppNotification } | ({ kind: 'read' } & NotificationReadEvent) | { kind: 'reconnected' };
+
+export type NotificationListener = (event: NotificationEvent) => void;
+
+/** Unread count and live events for the bell, the dropdown and the Notifications page (one socket for all). */
+export interface NotificationsContextValue {
+  unreadCount: number;
+  /** Listens to new and read notifications; returns the unsubscribe function. */
+  subscribe: (listener: NotificationListener) => () => void;
+  /** Whether the dropdown (or the phone drawer) is open: new ones then show there, without a toast. */
+  setPanelOpen: (open: boolean) => void;
+  /** Marks it read (if unread) and goes where it points. */
+  open: (notification: AppNotification) => void;
 }

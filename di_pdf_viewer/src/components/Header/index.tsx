@@ -16,6 +16,7 @@ import Image from 'next/image';
 import logo from '~/assets/svg/di-pdf-logo-v2.svg';
 import { AccountMenu } from '~/components/AccountMenu';
 import { GlobalSearch } from '~/components/GlobalSearch';
+import { NotificationBell } from '~/components/NotificationBell';
 import { LANGUAGE_OPTIONS, LANGUAGES } from '~/constants/language';
 import { THEME_OPTIONS, THEMES } from '~/constants/theme';
 import { useAuth } from '~/contexts/AuthContext';
@@ -111,7 +112,8 @@ function Header({ withLibrary = false }: HeaderProps) {
         )}
 
         {isAuthenticated ? (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <NotificationBell />
             <Text weight="medium" className="hidden max-w-[200px] truncate sm:block">
               {t('header.greeting', { name: profile?.fullName ?? '' })}
             </Text>

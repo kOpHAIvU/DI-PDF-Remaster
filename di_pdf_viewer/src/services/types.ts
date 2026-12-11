@@ -421,3 +421,108 @@ export interface MergeErrorBody {
   part?: number;
   pageCount?: number;
 }
+
+/** Kinds of notification (`di_pdf_backend` `NotificationType`). */
+export type NotificationType =
+  | 'file.shared'
+  | 'file.access_changed'
+  | 'file.access_removed'
+  | 'annotation.mention'
+  | 'annotation.activity'
+  | 'file.first_open'
+  | 'trash.expiring'
+  | 'security.sign_in'
+  | 'security.password_changed';
+
+/** Tabs of the dropdown and the Notifications page. */
+export type NotificationFilter = 'all' | 'unread' | 'mentions' | 'sharing' | 'activity';
+
+export interface NotificationActor {
+  id: string;
+  /** `null` when the account was deleted: shown as "A former user". */
+  name: string | null;
+  avatar: string | null;
+}
+
+export interface NotificationPayload {
+  access?: string;
+  previousAccess?: string;
+  fileName?: string;
+  page?: number;
+  annotationId?: string;
+  count?: number;
+  days?: number;
+  device?: string;
+  /** Start of the note that mentions the reader. */
+  quote?: string;
+  /** Sign-in method of a new sign-in: `password` or `google`. */
+  method?: string;
+  fileNames?: string[];
+}
+
+/** One notification. The server sends facts; the text is built here, in the reader's language. */
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  actors: NotificationActor[];
+  file: { id: string; name: string } | null;
+  payload: NotificationPayload;
+  read: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NotificationPage {
+  items: AppNotification[];
+  nextCursor: string | null;
+  total: number;
+}
+
+export interface NotificationQuery {
+  filter?: NotificationFilter;
+  fileId?: string;
+  cursor?: string;
+}
+
+export interface NotificationFileOption {
+  id: string;
+  name: string;
+}
+
+/** `notification:read`: rows read or unread in another tab or device. */
+export interface NotificationReadEvent {
+  ids: string[];
+  read: boolean;
+}
+
+export interface NotificationChannel {
+  inApp: boolean;
+  email: boolean;
+}
+
+export type EmailFrequency = 'instant' | 'daily' | 'weekly' | 'urgent_only';
+
+/** `GET /notifications/preferences` (defaults filled in). */
+export interface NotificationPreferences {
+  channels: Record<NotificationType, NotificationChannel>;
+  /** Types that can't be turned off (security). */
+  locked: NotificationType[];
+  emailFrequency: EmailFrequency;
+  /** Local hour (0–23) of the daily or weekly summary. */
+  summaryHour: number;
+  timeZone: string;
+  skipEmailWhenOpen: boolean;
+  mutedFiles: string[];
+  language: string;
+}
+
+export type NotificationPreferencesUpdate = Partial<
+  Pick<NotificationPreferences, 'channels' | 'emailFrequency' | 'summaryHour' | 'timeZone' | 'skipEmailWhenOpen'>
+>;
+
+/** Someone who can open a file, for the @mention picker. */
+export interface FilePerson {
+  id: string;
+  fullName: string;
+  avatar: string | null;
+}
