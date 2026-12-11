@@ -1,0 +1,33 @@
+{{greeting}}
+
+{{headline}}
+{{#if quote}}
+
+"{{quote}}"
+{{/if}}
+{{#if file}}
+
+{{file.label}}: {{file.name}}{{#if file.badge}} ({{file.badge}}){{/if}}
+{{/if}}
+{{#each details}}
+{{label}}: {{value}}
+{{/each}}
+{{#each items}}
+- {{this}}
+{{/each}}
+{{#if note}}
+
+{{note}}
+{{/if}}
+{{#if button}}
+
+{{button.label}}: {{button.url}}
+{{/if}}
+
+--
+{{reason}}
+{{footerCopy.notifications}}: {{notificationsUrl}}
+{{footerCopy.settings}}: {{settingsUrl}}
+{{#if unsubscribeUrl}}
+{{footerCopy.unsubscribe}}: {{unsubscribeUrl}}
+{{/if}}

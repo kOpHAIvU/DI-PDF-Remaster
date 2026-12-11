@@ -20,12 +20,17 @@ import {
   RESTORE_TARGET_REQUIRED,
   SHA256_PATTERN,
 } from './annotations.constants';
-import { annotationSubtype, sameContent, toStored } from './annotations.mapper';
+import { annotationSubtype, noteText, sameContent, toStored } from './annotations.mapper';
 import { BatchResult, SavedOp, StoredAnnotation } from './annotations.types';
 import { PdfFileDocument } from '../pdf-files/file-access.types';
 import { AnnotationOpDto, BatchAnnotationsDto } from './dto/batch-annotations.dto';
 import { HistoryQueryDto, RestoreHistoryDto } from './dto/history.dto';
 import { Annotation } from './schemas/annotation.schema';
+import { findMentions } from '../notifications/mentions';
+import { MENTION_QUOTE_LENGTH } from '../notifications/notifications.constants';
+import { NotificationsService } from '../notifications/notifications.service';
+import { NotificationType } from '../notifications/schemas/notification.schema';
+import { filePeople } from '../pdf-files/file-people';
 import { SearchIndexQueue } from '../search/search-queue.service';
 import { User } from '../user/schemas/user.schema';
 
@@ -40,6 +45,7 @@ export class AnnotationsService {
     private readonly history: AnnotationHistoryService,
     @InjectModel(User.name)
     private readonly userModel: Model<User>,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Any access (checked by `FileAccessGuard`). The file's live annotations; old XFDF documents are skipped. */
@@ -55,7 +61,71 @@ export class AnnotationsService {
    * op is answered 409 with the row as it is now, and the others still apply. Saved ops go to collaborators.
    */
   async batch(file: PdfFileDocument, dto: BatchAnnotationsDto, userId: string | null, socketId: string | null) {
-    return await this.applyBatch(file._id.toString(), dto.ops, userId, socketId, false);
+    const previousNotes = await this.previousNotes(file._id.toString(), dto.ops);
+    const outcome = await this.applyBatch(file._id.toString(), dto.ops, userId, socketId, false);
+    if (userId) await this.notifyAnnotations(file, dto.ops, outcome.results, userId, previousNotes);
+    return outcome;
+  }
+
+  /**
+   * The note text, before this batch, of each annotation the batch writes a mention into, so only people newly
+   * mentioned are told (editing a note that already mentions someone doesn't tell them again).
+   */
+  private async previousNotes(pdfId: string, ops: AnnotationOpDto[]) {
+    const ids = ops
+      .filter((op) => op.type === 'upsert' && op.baseVersion > 0 && noteText(op.annotation?.data)?.includes('@'))
+      .map((op) => op.annotation!.id);
+    if (!ids.length) return new Map<string, string | null>();
+    const rows = await this.annotationModel
+      .find({ pdfId, annotationId: { $in: ids } })
+      .select('annotationId data')
+      .lean<Pick<Annotation, 'annotationId' | 'data'>[]>();
+    return new Map(rows.map((row) => [row.annotationId, noteText(row.data)]));
+  }
+
+  /**
+   * After a save: the owner hears about new annotations (grouped per file and hour, R14), and people newly
+   * @mentioned in a note who can open the file are told right away (R16).
+   */
+  private async notifyAnnotations(
+    file: PdfFileDocument,
+    ops: AnnotationOpDto[],
+    results: BatchResult[],
+    userId: string,
+    previousNotes: Map<string, string | null>,
+  ) {
+    const saved = new Set(results.filter((result) => result.status === 200).map((result) => result.annotationId));
+    const upserts = ops.filter((op) => op.type === 'upsert' && op.annotation && saved.has(op.annotation.id));
+
+    const created = upserts.filter((op) => op.baseVersion === 0).length;
+    if (created) {
+      await this.notifications.notify({
+        type: NotificationType.ANNOTATION_ACTIVITY,
+        actorId: userId,
+        recipients: [file.ownerId],
+        fileId: file._id,
+        payload: { count: created },
+        group: true,
+      });
+    }
+
+    const withMentions = upserts.filter((op) => noteText(op.annotation!.data)?.includes('@'));
+    if (!withMentions.length) return;
+    const people = await filePeople(file, this.userModel);
+    for (const op of withMentions) {
+      const annotation = op.annotation!;
+      const text = noteText(annotation.data) ?? '';
+      const before = new Set(findMentions(previousNotes.get(annotation.id), people));
+      const mentioned = findMentions(text, people).filter((id) => !before.has(id));
+      if (!mentioned.length) continue;
+      await this.notifications.notify({
+        type: NotificationType.ANNOTATION_MENTION,
+        actorId: userId,
+        recipients: mentioned,
+        fileId: file._id,
+        payload: { page: annotation.page, annotationId: annotation.id, quote: text.slice(0, MENTION_QUOTE_LENGTH) },
+      });
+    }
   }
 
   /**

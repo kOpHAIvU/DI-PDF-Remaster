@@ -1,0 +1,26 @@
+{{greeting}}
+
+{{headline}}
+{{#each files}}
+
+{{name}} ({{url}})
+{{#each lines}}
+- {{text}}
+{{/each}}
+{{#if more}}
+  {{more}}
+{{/if}}
+{{/each}}
+{{#if moreFiles}}
+
+{{moreFiles}}
+{{/if}}
+
+{{button.label}}: {{button.url}}
+
+--
+{{reason}}
+{{footerCopy.settings}}: {{settingsUrl}}
+{{#if unsubscribeUrl}}
+{{footerCopy.unsubscribe}}: {{unsubscribeUrl}}
+{{/if}}

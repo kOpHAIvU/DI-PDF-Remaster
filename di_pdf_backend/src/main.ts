@@ -6,6 +6,7 @@ import { useContainer } from 'class-validator';
 
 import { AppModule } from './app.module';
 import { ResponseInterceptor } from './common/Interceptor/response.interceptor';
+import { EMAIL_PREFETCH, EMAIL_QUEUE } from './mail/email.constants';
 import { SEARCH_INDEX_QUEUE } from './module/search/search-queue.constants';
 import { isSearchEnabled, rabbitMqUrl } from './module/search/search.config';
 
@@ -32,12 +33,15 @@ async function bootstrap() {
     },
   });
 
-  app.connectMicroservice({
+  // Emails: a durable queue, acknowledged only once the mail server took the email (retries in EmailConsumer).
+  app.connectMicroservice<MicroserviceOptions>({
     transport: Transport.RMQ,
     options: {
       urls: [rabbitMqUrl(configService)],
-      queue: 'send_email',
-      queueOptions: { durable: false },
+      queue: EMAIL_QUEUE,
+      queueOptions: { durable: true },
+      noAck: false,
+      prefetchCount: EMAIL_PREFETCH,
     },
   });
 

@@ -2,20 +2,22 @@ import {
   BadRequestException,
   HttpException,
   HttpStatus,
-  Inject,
   Injectable,
   InternalServerErrorException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { ClientProxy } from '@nestjs/microservices';
 import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcrypt';
 import { randomBytes } from 'crypto';
 import dayjs from 'dayjs';
-import { Model } from 'mongoose';
+import { Model, Types } from 'mongoose';
 
 import { comparePasswordHelper, hashPasswordHelper, hashTokenHelper } from '@/common/helpers/util';
+import { EmailQueue } from '@/mail/email-queue.service';
+import { EMAIL_PATTERN } from '@/mail/email.constants';
+import { SIGN_IN_METHOD } from '@/module/notifications/notifications.constants';
+import { SecurityNotifier } from '@/module/notifications/security-notifier.service';
 import { User } from '@/module/user/schemas/user.schema';
 import { UserService } from '@/module/user/user.service';
 import { ActivationResult } from '@/module/user/user.types';
@@ -47,7 +49,8 @@ export class AuthService {
     private userService: UserService,
     @InjectModel(User.name) private readonly userModel: Model<User>,
     private jwtService: JwtService,
-    @Inject('EMAIL_SERVICE') private client: ClientProxy,
+    private readonly emailQueue: EmailQueue,
+    private readonly security: SecurityNotifier,
   ) {}
 
   async validateUser(gmail: string, pass: string): Promise<User | null> {
@@ -62,7 +65,7 @@ export class AuthService {
    * Unknown email and wrong password get the same 401 (`INVALID_CREDENTIALS_MESSAGE`), and "not active yet" is only
    * told to someone who knows the password, so the answer never reveals whether an email is registered.
    */
-  async login(loginDto: LoginDto) {
+  async login(loginDto: LoginDto, userAgent?: string) {
     const { gmail, password } = loginDto;
 
     const user = await this.userService.findByGmail(gmail);
@@ -76,6 +79,7 @@ export class AuthService {
 
     if (user.isActive === false) throw new UnauthorizedException("Account isn't active yet.");
 
+    await this.security.signedIn(user._id, SIGN_IN_METHOD.PASSWORD, userAgent);
     const payload = { username: user.gmail, sub: user._id };
     return {
       access_token: this.jwtService.sign(payload),
@@ -146,10 +150,10 @@ export class AuthService {
       );
     }
 
-    this.client.emit('send_activation_email', {
+    this.emailQueue.send(EMAIL_PATTERN.ACTIVATION, {
       to: user.gmail,
       name: user.fullName ?? user.gmail,
-      code: user.codeId,
+      code: user.codeId ?? '',
     });
   }
 
@@ -172,6 +176,7 @@ export class AuthService {
     user.resetTokenHash = null;
     user.resetTokenExpired = null;
     await user.save();
+    await this.security.passwordChanged(user._id);
     return { changed: true };
   }
 
@@ -202,7 +207,7 @@ export class AuthService {
     );
 
     if (user) {
-      this.client.emit('send_reset_password_email', {
+      this.emailQueue.send(EMAIL_PATTERN.RESET_PASSWORD, {
         to: user.gmail,
         name: user.fullName ?? user.gmail,
         token,
@@ -220,6 +225,7 @@ export class AuthService {
       { password, resetTokenHash: null, resetTokenExpired: null },
     );
     if (!user) throw new BadRequestException(INVALID_RESET_LINK_MESSAGE);
+    await this.security.passwordChanged(user._id);
     return { reset: true };
   }
 
@@ -228,6 +234,11 @@ export class AuthService {
     const hash = await hashPasswordHelper(password);
     if (!hash) throw new InternalServerErrorException();
     return hash;
+  }
+
+  /** A Google sign-in finished (the callback): the new-device check, like `login` does for passwords. */
+  async googleSignedIn(userId: Types.ObjectId | string | undefined, userAgent: string | undefined) {
+    if (userId) await this.security.signedIn(userId, SIGN_IN_METHOD.GOOGLE, userAgent);
   }
 
   async validateGoogleUser(googleUser: GoogleUserDto) {

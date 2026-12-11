@@ -1,88 +1,122 @@
-import { Controller } from '@nestjs/common';
-import { EventPattern, Payload } from '@nestjs/microservices';
+import { Controller, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { Ctx, EventPattern, Payload, RmqContext } from '@nestjs/microservices';
 import { MailerService } from '@nestjs-modules/mailer';
 
-import { AddUserPermissionDto } from '@/module/pdf-files/dto/add-user-permission.dto';
-import { User } from '@/module/user/schemas/user.schema';
+import { createUnsubscribeToken, unsubscribeSecret } from '@/common/helpers/unsubscribe-token';
 
-interface Invite {
-  user: User;
-  owner: User;
-  userPermission: AddUserPermissionDto;
-  file: any;
-}
+import { EmailQueue } from './email-queue.service';
+import { EmailRenderer } from './email-renderer';
+import { EMAIL_LOGO_ATTACHMENT, EMAIL_PATTERN } from './email.constants';
+import {
+  ActivationEmailJob,
+  EmailJobBase,
+  EmailPattern,
+  NotificationEmailJob,
+  ResetPasswordEmailJob,
+  SummaryEmailJob,
+} from './email.types';
+import { BuiltEmail, buildNotificationEmail, buildSummaryEmail, EmailLinks } from './notification-email';
 
+/**
+ * Reads the durable email queue with manual acks. A job is acknowledged once the mail server took the email; a failed
+ * send is queued again with a growing pause, and after the last attempt it goes to the dead-letter queue.
+ */
 @Controller()
 export class EmailConsumer {
-  constructor(private readonly mailerService: MailerService) {}
+  private readonly logger = new Logger(EmailConsumer.name);
 
-  @EventPattern('send_activation_email')
-  async handleSendActivationEmail(@Payload() data: any) {
-    const { to, name, code } = data;
+  constructor(
+    private readonly mailerService: MailerService,
+    private readonly renderer: EmailRenderer,
+    private readonly queue: EmailQueue,
+    private readonly config: ConfigService,
+  ) {}
 
-    await this.mailerService.sendMail({
-      to,
-      subject: 'Activate your DI-PDF account',
-      template: 'register',
-      context: {
-        url: process.env.FE_URI,
-        name,
-        activationCode: code,
-      },
-      attachments: [
-        {
-          filename: 'logo.png',
-          path: process.cwd() + '/src/mail/assets/logo.png',
-          cid: 'logo',
-        },
-      ],
-    });
+  @EventPattern(EMAIL_PATTERN.ACTIVATION)
+  async handleSendActivationEmail(@Payload() job: ActivationEmailJob, @Ctx() context: RmqContext) {
+    await this.run(EMAIL_PATTERN.ACTIVATION, job, context, () =>
+      this.sendTemplate(job.to, 'Activate your DI-PDF account', 'register', {
+        url: this.frontendUrl(),
+        name: job.name,
+        activationCode: job.code,
+      }),
+    );
   }
 
-  @EventPattern('send_reset_password_email')
-  async handleSendResetPasswordEmail(@Payload() data: { to: string; name: string; token: string; minutes: number }) {
-    const { to, name, token, minutes } = data;
-
-    await this.mailerService.sendMail({
-      to,
-      subject: 'Reset your DI-PDF password',
-      template: 'reset-password',
-      context: {
-        name,
-        minutes,
-        resetUrl: `${process.env.FE_URI}/auth/reset-password?token=${token}`,
-      },
-      attachments: [
-        {
-          filename: 'logo.png',
-          path: process.cwd() + '/src/mail/assets/logo.png',
-          cid: 'logo',
-        },
-      ],
-    });
+  @EventPattern(EMAIL_PATTERN.RESET_PASSWORD)
+  async handleSendResetPasswordEmail(@Payload() job: ResetPasswordEmailJob, @Ctx() context: RmqContext) {
+    await this.run(EMAIL_PATTERN.RESET_PASSWORD, job, context, () =>
+      this.sendTemplate(job.to, 'Reset your DI-PDF password', 'reset-password', {
+        name: job.name,
+        minutes: job.minutes,
+        resetUrl: `${this.frontendUrl()}/auth/reset-password?token=${job.token}`,
+      }),
+    );
   }
 
-  @EventPattern('send_invitation')
-  async handleSendInvitation(@Payload() data: Invite) {
-    const { user, owner, userPermission, file } = data;
-    await this.mailerService.sendMail({
-      to: user?.gmail,
-      subject: `${owner?.fullName ?? 'Someone'} shared "${file.fileName}" with you on DI-PDF`,
-      template: 'invite',
-      context: {
-        owner: owner?.fullName,
-        permission: userPermission.access,
-        fileName: file.fileName,
-        inviteName: user?.fullName,
-        url: `${process.env.FE_URI}/file/${file._id}`,
-      },
-      attachments: [
-        {
-          filename: 'logo.png',
-          path: process.cwd() + '/src/mail/assets/logo.png',
-          cid: 'logo',
-        },
-      ],
-    });
+  @EventPattern(EMAIL_PATTERN.NOTIFICATION)
+  async handleSendNotification(@Payload() job: NotificationEmailJob, @Ctx() context: RmqContext) {
+    await this.run(EMAIL_PATTERN.NOTIFICATION, job, context, () =>
+      this.sendBuilt(job.to, buildNotificationEmail(job, this.links())),
+    );
+  }
+
+  @EventPattern(EMAIL_PATTERN.SUMMARY)
+  async handleSendSummary(@Payload() job: SummaryEmailJob, @Ctx() context: RmqContext) {
+    await this.run(EMAIL_PATTERN.SUMMARY, job, context, () =>
+      this.sendBuilt(job.to, buildSummaryEmail(job, this.links())),
+    );
+  }
+
+  private sendBuilt(to: string, email: BuiltEmail) {
+    return this.sendTemplate(to, email.subject, email.template, email.context, email.headers);
+  }
+
+  /** Renders the HTML and plain-text parts and sends them with the logo attached. */
+  private async sendTemplate(
+    to: string,
+    subject: string,
+    template: string,
+    context: object,
+    headers: Record<string, string> = {},
+  ) {
+    const { html, text } = this.renderer.render(template, context);
+    await this.mailerService.sendMail({ to, subject, html, text, headers, attachments: [EMAIL_LOGO_ATTACHMENT] });
+  }
+
+  private links(): EmailLinks {
+    const secret = unsubscribeSecret(this.config);
+    return {
+      app: this.frontendUrl(),
+      api: this.config.get<string>('API_PUBLIC_URL') || null,
+      unsubscribeToken: (userId, type) => createUnsubscribeToken(userId, type, secret),
+    };
+  }
+
+  private async run(pattern: EmailPattern, job: EmailJobBase, context: RmqContext, send: () => Promise<unknown>) {
+    const channel = context.getChannelRef() as {
+      ack: (msg: unknown) => void;
+      nack: (msg: unknown, allUpTo: boolean, requeue: boolean) => void;
+    };
+    const raw = context.getMessage();
+    try {
+      await send();
+      channel.ack(raw);
+      return;
+    } catch (error) {
+      try {
+        await this.queue.retryOrPark(pattern, job, error);
+        channel.ack(raw);
+      } catch (queueError) {
+        // Couldn't queue the retry: leave the original on the queue rather than lose it.
+        this.logger.warn(`Could not retry ${pattern}, requeueing: ${String(queueError)}`);
+        channel.nack(raw, false, true);
+      }
+    }
+  }
+
+  private frontendUrl() {
+    return this.config.get<string>('FE_URI') ?? '';
   }
 }

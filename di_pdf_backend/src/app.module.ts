@@ -5,7 +5,6 @@ import { APP_GUARD } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
 import { ScheduleModule } from '@nestjs/schedule';
 import { MailerModule } from '@nestjs-modules/mailer';
-import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -17,6 +16,7 @@ import { RedisModule } from './common/redis/redis.module';
 import { EmailModule } from './mail/email.module';
 import { AnnotationsModule } from './module/annotations/annotations.module';
 import { LibraryModule } from './module/library/library.module';
+import { NotificationsModule } from './module/notifications/notifications.module';
 import { PdfFilesModule } from './module/pdf-files/pdf-files.module';
 import { RecentDocumentModule } from './module/recent-document/recent-document.module';
 import { SearchModule } from './module/search/search.module';
@@ -49,13 +49,7 @@ import { UserModule } from './module/user/user.module';
         defaults: {
           from: '"No Reply" <no-reply@localhost>',
         },
-        template: {
-          dir: process.cwd() + '/src/mail/templates/',
-          adapter: new HandlebarsAdapter(),
-          options: {
-            strict: true,
-          },
-        },
+        // Emails are rendered by EmailRenderer (src/mail), which also builds the plain-text part.
       }),
       inject: [ConfigService],
     }),
@@ -73,6 +67,7 @@ import { UserModule } from './module/user/user.module';
     LibraryModule,
     TrashModule,
     SearchModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [

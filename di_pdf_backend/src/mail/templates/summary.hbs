@@ -1,0 +1,42 @@
+{{#> layout}}
+{{!-- Daily or weekly summary (design spec section 9, board 6 email 4). Context: mail/notification-email.ts. --}}
+<p style="margin: 0 0 16px; color: #fafafa">{{greeting}}</p>
+<h1 style="margin: 0 0 24px; font-size: 20px; font-weight: 600; line-height: 1.4; color: #fafafa">{{headline}}</h1>
+
+{{#each files}}
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 16px; background-color: #262626; border-radius: 10px">
+    <tr>
+      <td style="padding: 14px 16px 6px">
+        <a href="{{url}}" target="_blank" style="font-weight: 600; color: #fafafa; text-decoration: none; word-break: break-word">{{name}}</a>
+      </td>
+    </tr>
+    {{#each lines}}
+      <tr>
+        <td style="padding: 4px 16px">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td width="24" valign="middle" style="width: 24px; padding-right: 8px">{{> avatar avatar=avatar size=24}}</td>
+              <td valign="middle" style="font-size: 14px; color: #fafafa">{{text}}</td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    {{/each}}
+    <tr>
+      <td style="padding: 2px 16px 12px; font-size: 13px; color: #a1a1a1">{{#if more}}{{more}}{{/if}}</td>
+    </tr>
+  </table>
+{{/each}}
+
+{{#if moreFiles}}
+  <p style="margin: 0 0 24px; font-size: 13px; color: #a1a1a1">{{moreFiles}}</p>
+{{/if}}
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 8px auto 0">
+  <tr>
+    <td align="center" style="background-color: #7c86ff; border-radius: 10px">
+      <a href="{{button.url}}" target="_blank" style="display: inline-block; padding: 12px 28px; font-size: 15px; font-weight: 600; color: #0a0a0a; text-decoration: none; border-radius: 10px">{{button.label}}</a>
+    </td>
+  </tr>
+</table>
+{{/layout}}
