@@ -103,10 +103,6 @@ export class UserService {
 
     const excludedUserIds = [file.ownerId, ...file.sharedWith.map((u) => u.userId)];
 
-    const filter = {
-      $and: [{ _id: { $nin: excludedUserIds } }, { $text: { $search: search.searchInput } }],
-    };
-
     const regex = new RegExp(search.searchInput, 'i');
 
     const user = await this.userModel
@@ -151,7 +147,7 @@ export class UserService {
       accountType: 'DEFAULT',
       isActive: false,
       codeId: codeId,
-      codeExpired: dayjs().add(ACTIVATION_CODE_TTL_MINUTES, 'minute'),
+      codeExpired: dayjs().add(ACTIVATION_CODE_TTL_MINUTES, 'minute').toDate(),
       lastEmailSentAt: new Date(),
       usedStorage: 0,
     });

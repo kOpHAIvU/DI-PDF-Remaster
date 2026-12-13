@@ -181,7 +181,7 @@ describe('PdfFilesService', () => {
 
       await expect(service.uploadPdf(pdfFile(), userId, dto)).rejects.toThrow('db down');
       expect(pdfFileModel.deleteOne).toHaveBeenCalledWith({ _id: pdfId });
-      expect(annotationModel.deleteMany).toHaveBeenCalledWith({ pdfId });
+      expect(annotationModel.deleteMany).toHaveBeenCalledWith({ pdfId: pdfId.toString() });
       expect(userModel.updateOne).toHaveBeenCalled();
     });
 
@@ -368,11 +368,11 @@ describe('PdfFilesService', () => {
       await expect(service.deleteFile(file as never)).resolves.toEqual({ _id: pdfId });
 
       expect(pdfFileModel.deleteOne).toHaveBeenCalledWith({ _id: pdfId });
-      expect(annotationModel.deleteMany).toHaveBeenCalledWith({ pdfId });
+      expect(annotationModel.deleteMany).toHaveBeenCalledWith({ pdfId: pdfId.toString() });
       expect(recentModel.deleteMany).toHaveBeenCalledWith({ fileId: pdfId });
       expect(redis.del).toHaveBeenCalledWith(pdfId.toString());
       expect(aws.deleteFile).toHaveBeenCalledWith('pdfs/x.pdf');
-      expect(userModel.updateOne).toHaveBeenCalledWith({ _id: userId }, expect.any(Array));
+      expect(userModel.updateOne).toHaveBeenCalledWith({ _id: userId }, expect.any(Array), { updatePipeline: true });
     });
 
     it('still finishes the clean-up when one step fails', async () => {
