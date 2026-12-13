@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { FilterQuery, Model, PipelineStage, Types } from 'mongoose';
+import { QueryFilter, Model, PipelineStage, Types } from 'mongoose';
 
 import { AwsService } from '@/aws/aws.service';
 
@@ -36,7 +36,7 @@ export class DocumentItemsService {
    * One page of the files matching `match`, sorted in MongoDB. "Last opened" is the caller's own Recent entry, joined
    * in so it can be sorted on. Files the caller can't open (or could only open as a Guest) are dropped.
    */
-  async listFiles(match: FilterQuery<PdfFile>, query: ListQuery, userId: string): Promise<LibraryList> {
+  async listFiles(match: QueryFilter<PdfFile>, query: ListQuery, userId: string): Promise<LibraryList> {
     const me = new Types.ObjectId(userId);
     const direction = query.order === 'asc' ? 1 : -1;
     const sortField = {
@@ -46,7 +46,7 @@ export class DocumentItemsService {
       added: 'createdAt',
       modified: 'updatedAt',
     }[query.sort];
-    const filter: FilterQuery<PdfFile> = { ...match, trashedAt: null, ...this.modifiedFilter(query) };
+    const filter: QueryFilter<PdfFile> = { ...match, trashedAt: null, ...this.modifiedFilter(query) };
 
     const pipeline: PipelineStage[] = [
       { $match: filter },
@@ -88,7 +88,7 @@ export class DocumentItemsService {
     };
   }
 
-  private modifiedFilter(query: ListQuery): FilterQuery<PdfFile> {
+  private modifiedFilter(query: ListQuery): QueryFilter<PdfFile> {
     const days = query.modified ? MODIFIED_WINDOW_DAYS[query.modified] : undefined;
     return days ? { updatedAt: { $gte: new Date(Date.now() - days * 86_400_000) } } : {};
   }

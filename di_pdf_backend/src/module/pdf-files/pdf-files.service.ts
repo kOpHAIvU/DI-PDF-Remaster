@@ -313,7 +313,7 @@ export class PdfFilesService {
       steps.push(
         this.pdfFileModel.deleteOne({ _id: pdfId }),
         this.recentDocumentModel.deleteMany({ fileId: pdfId.toString() }),
-        this.annotationModel.deleteMany({ pdfId }),
+        this.annotationModel.deleteMany({ pdfId: pdfId.toString() }),
       );
     }
     const results = await Promise.allSettled(steps);
@@ -376,7 +376,7 @@ export class PdfFilesService {
 
     const size = Number(file.fileSize) || 0;
     const results = await Promise.allSettled([
-      this.annotationModel.deleteMany({ pdfId: file._id }),
+      this.annotationModel.deleteMany({ pdfId: file._id.toString() }),
       this.recentDocumentModel.deleteMany({ fileId: file._id }),
       this.stars.removeForFile(file._id),
       this.forgetDownloadUrl(file),
@@ -395,9 +395,12 @@ export class PdfFilesService {
   /** Gives storage back, never going below zero (older files may have recorded a wrong size). */
   private async releaseStorage(userId: Types.ObjectId | string, size: number) {
     if (size <= 0) return;
-    await this.userModel.updateOne({ _id: userId }, [
-      { $set: { usedStorage: { $max: [0, { $subtract: [{ $ifNull: ['$usedStorage', 0] }, size] }] } } },
-    ]);
+    // An update pipeline (array): Mongoose 9 runs one only when asked to.
+    await this.userModel.updateOne(
+      { _id: userId },
+      [{ $set: { usedStorage: { $max: [0, { $subtract: [{ $ifNull: ['$usedStorage', 0] }, size] }] } } }],
+      { updatePipeline: true },
+    );
   }
 
   /**
