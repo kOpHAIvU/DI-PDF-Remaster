@@ -1,282 +1,237 @@
-# 📘 DI-PDF (Document Interface)
+# DI-PDF
 
-A web app to **view, annotate and share PDF files**, with real-time collaboration. Started as a Lumin 2025 internship project.
+**View, annotate and share PDF files in the browser, with real-time collaboration.**
 
----
+[![Viewer CI](https://github.com/kOpHAIvU/DI-PDF-Remaster/actions/workflows/viewer-ci.yml/badge.svg?branch=production)](https://github.com/kOpHAIvU/DI-PDF-Remaster/actions/workflows/viewer-ci.yml)
+[![Backend CI](https://github.com/kOpHAIvU/DI-PDF-Remaster/actions/workflows/backend-ci.yml/badge.svg?branch=production)](https://github.com/kOpHAIvU/DI-PDF-Remaster/actions/workflows/backend-ci.yml)
+[![Dependency audit](https://github.com/kOpHAIvU/DI-PDF-Remaster/actions/workflows/audit.yml/badge.svg?branch=production)](https://github.com/kOpHAIvU/DI-PDF-Remaster/actions/workflows/audit.yml)
+[![Viewer deploy](https://github.com/kOpHAIvU/DI-PDF-Remaster/actions/workflows/viewer-deploy.yml/badge.svg)](https://github.com/kOpHAIvU/DI-PDF-Remaster/actions/workflows/viewer-deploy.yml)
 
-## 📑 Contents
+**Live:** https://d2zstczxep4jh2.cloudfront.net
 
-- [Overview](#-overview)
-- [Repository layout](#-repository-layout)
-- [Prerequisites](#-prerequisites)
-- [Quick start](#-quick-start)
-- [Ports and URLs](#-ports-and-urls)
-- [Features](#-features)
-- [Documentation](#-documentation)
-- [Checks](#-checks)
-- [Troubleshooting](#-troubleshooting)
-- [Not built yet](#️-not-built-yet)
+Started as a Lumin 2025 internship project, then rebuilt end to end: a new PDF engine, a Next.js frontend, a NestJS
+backend with queues and search, and an automated pipeline from pull request to production.
 
 ---
 
-## 🧭 Overview
+## Highlights
+
+- **PDF engine in the browser.** EmbedPDF (PDFium compiled to WebAssembly) behind an in-house facade, replacing a
+  licensed SDK. Annotations are stored one by one, so two people editing the same file don't overwrite each other.
+- **Real-time collaboration.** Annotation changes reach everyone who has the file open, over Socket.io.
+- **Search inside documents.** Elasticsearch indexes file names, the text of each PDF and annotation notes, with
+  accent-insensitive Vietnamese, highlighted snippets and jump-to-page.
+- **Reliable background work.** Emails and search indexing go through durable RabbitMQ queues and are acknowledged
+  only once done; download URLs are cached in Redis.
+- **Sharing model.** Owner / Editor / Viewer roles, invitation emails, editor and viewer links, read-only guest access.
+- **Static frontend on a CDN.** The Next.js app is exported as static files to S3 behind CloudFront. A CloudFront
+  Function maps `/file/<id>` to one pre-built page, so links already sent by email keep working.
+- **CI/CD with GitHub Actions.** Lint, type checks, 370+ unit tests and builds on every pull request; deploy to
+  S3 + CloudFront on merge; a dependency audit that blocks critical vulnerabilities.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  Browser["Browser<br/>Next.js static app"]
+  CF["CloudFront<br/>+ URL mapping function"]
+  S3web[("S3<br/>frontend files")]
+  API["NestJS API<br/>REST + Socket.io"]
+  Mongo[("MongoDB")]
+  Redis[("Redis")]
+  MQ[["RabbitMQ<br/>email + search queues"]]
+  ES[("Elasticsearch")]
+  S3pdf[("S3<br/>PDF files")]
+
+  Browser --> CF --> S3web
+  Browser -- "REST /api, Socket.io" --> API
+  Browser -- "presigned URLs" --> S3pdf
+  API --> Mongo
+  API --> Redis
+  API --> MQ --> ES
+  API --> S3pdf
+```
 
 | Part | Stack |
 |---|---|
-| Frontend — [`di_pdf_viewer`](./di_pdf_viewer/README.md) | Next.js 16 (App Router), React 19, TypeScript, EmbedPDF (PDFium/WebAssembly), i18next, [`@vulh/dsys`](https://github.com/kOpHAIvU/dsys) UI kit |
-| Backend — [`di_pdf_backend`](./di_pdf_backend/README.md) | NestJS 11, MongoDB (Mongoose), Redis, RabbitMQ, AWS S3, Socket.io |
-
-The browser talks to the backend over REST (`/api/...`) and Socket.io. The backend stores files in S3, metadata in
-MongoDB, caches download URLs in Redis and sends emails through a RabbitMQ queue.
-
----
-
-## 📁 Repository layout
-
-```text
-DI-PDF-Remaster/
-├── di_pdf_viewer/    # Next.js web app (see its README)
-│   └── dsys/         # @vulh/dsys UI kit — git submodule, not an npm package
-├── di_pdf_backend/   # NestJS API server (see its README)
-├── docs/             # Behaviour and scenario documentation
-├── docker-compose.yml  # Local MongoDB, Redis, RabbitMQ, Elasticsearch
-└── package.json      # Root scripts: setup, dev, infra:*
-```
+| Frontend: [`di_pdf_viewer`](./di_pdf_viewer/README.md) | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, EmbedPDF (PDFium / WebAssembly), Socket.io client, i18next, IndexedDB, [`@vulh/dsys`](https://github.com/kOpHAIvU/dsys) UI kit |
+| Backend: [`di_pdf_backend`](./di_pdf_backend/README.md) | NestJS 11, MongoDB (Mongoose 9), Redis, RabbitMQ, Elasticsearch 8, AWS S3, Socket.io, JWT + Google OAuth, Nodemailer |
+| Testing | Vitest + Testing Library (frontend), Jest (backend), Node test runner (CloudFront function) |
+| Infrastructure | AWS S3 + CloudFront (frontend), Render (backend), MongoDB Atlas, Docker Compose (local) |
+| CI/CD | GitHub Actions, ESLint 9, Prettier, npm audit gate |
 
 ---
 
-## 🧰 Prerequisites
+## Features
 
-**Local tools**
-
-- Node.js (a current LTS release) and npm
-- Docker with Compose v2 (for MongoDB, Redis, RabbitMQ and Elasticsearch)
-- Git with access to the `dsys` submodule (it uses an SSH URL — see [Troubleshooting](#-troubleshooting))
-
-**External accounts / keys**
-
-| You need | Used for | Goes in |
-|---|---|---|
-| AWS S3 bucket + access key | Storing uploaded PDFs | backend `.env` |
-| Gmail address + [app password](https://support.google.com/accounts/answer/185833) | Activation, invitation and reset emails | backend `.env` |
-| Google OAuth client ID + secret | "Sign in with Google" | backend `.env` |
-| Google client ID + API key | Google Drive import | frontend `.env` |
-
----
-
-## 🚀 Quick start
-
-### 1. Clone with the submodule
-
-```bash
-git clone --recurse-submodules git@github.com:kOpHAIvU/DI-PDF-Remaster.git
-```
-
-Already cloned without it? From the repo root:
-
-```bash
-git submodule update --init
-```
-
-### 2. Install dependencies and start the infrastructure
-
-From the repo root:
-
-```bash
-npm run setup
-```
-
-This installs the root tools, both apps' dependencies (`npm run install:all`) and starts MongoDB, Redis, RabbitMQ and
-Elasticsearch from [`docker-compose.yml`](./docker-compose.yml), waiting until every container is healthy
-(`npm run infra:up`). MongoDB uses user `root`, password `123456`. Elasticsearch powers search when the backend has
-`SEARCH_ENABLED=true`; run `npm run search:reindex` in `di_pdf_backend` once to index existing files.
-
-| Script | Does |
+| Area | What you can do |
 |---|---|
-| `npm run infra:up` | Start the containers and wait until they are healthy |
-| `npm run infra:down` | Stop and remove the containers (data is kept) |
-| `npm run infra:reset` | Remove the containers **and** their data volumes |
-| `npm run infra:ps` / `npm run infra:logs` | Status / follow the logs |
+| **Accounts** | Sign up with email activation (resend with a 60 s cooldown), sign in with a password or Google, forgot / change password |
+| **Documents** | Upload from your computer (drag and drop) or Google Drive; PDF up to 1 MB, 5 MB of storage per user; Recent as a grid of page previews or a list; rename |
+| **Organize** | Folders up to 5 levels with drag and drop and breadcrumbs, Starred, Trash kept 30 days with Undo and restore |
+| **Search** | `Ctrl K` across file names, PDF text and annotation notes, with suggestions, filters and snippets that open the right page |
+| **Viewer** | Page navigation, zoom (buttons, `Ctrl` + wheel, `Ctrl +/-`), download with annotations |
+| **Annotations** | Rectangle, ellipse, polygon, line, arrow and free text; fill, stroke, colour, width, opacity, font; autosave every 10 s |
+| **Sharing** | Owner / Editor / Viewer, invite by email, editor and viewer links, public / private switch, read-only guest access |
+| **Collaboration** | Live annotation updates for everyone with the file open |
+| **Notifications** | In-app bell and page, action emails, per-type preferences, one-click unsubscribe |
+| **Everywhere** | English and Vietnamese, phones and tablets |
 
-> ⚠️ Redis and RabbitMQ must run on `localhost` with their default ports: the backend does not read their address from
-> `.env` yet.
+---
 
-### 3. Configure the backend
+## CI/CD
+
+| Workflow | Runs on | Does |
+|---|---|---|
+| [Viewer CI](./.github/workflows/viewer-ci.yml) | Pull requests and pushes that change the frontend | Lint, type check, unit tests, CloudFront function tests, static export build |
+| [Backend CI](./.github/workflows/backend-ci.yml) | Pull requests and pushes that change the backend | Lint, unit tests, build, checks the `dist/main.js` entry point |
+| [Dependency audit](./.github/workflows/audit.yml) | Dependency changes, and every Monday | `npm audit` for both apps: a critical advisory fails the job, a high one warns ([details](./.github/scripts/npm-audit-gate.mjs)) |
+| [Viewer deploy](./.github/workflows/viewer-deploy.yml) | Merge to `production`, or by hand | Static export → S3 (hashed assets cached a year, pages revalidated) → publish the CloudFront function → invalidate the cache |
+
+Branches: feature branch → pull request into `develop` → release pull request into `production`.
+Frontend hosting setup: [deploy/README.md](./deploy/README.md).
+
+---
+
+## Run it locally
+
+**You need:** Node.js 24, Docker with Compose v2, and Git.
+For the full app you also need an AWS S3 bucket, a Gmail address with an
+[app password](https://support.google.com/accounts/answer/185833), and a Google OAuth client.
 
 ```bash
-cd di_pdf_backend
-cp .env.example .env
+# 1. Clone with the UI kit submodule
+git clone --recurse-submodules git@github.com:kOpHAIvU/DI-PDF-Remaster.git
+cd DI-PDF-Remaster
+
+# 2. Install both apps and start MongoDB, Redis, RabbitMQ and Elasticsearch
+npm run setup
+
+# 3. Create the env files, then fill them in (see below)
+cp di_pdf_backend/.env.example di_pdf_backend/.env
+cp di_pdf_viewer/.env.example di_pdf_viewer/.env
+
+# 4. Start the backend and the frontend together
+npm run dev
 ```
 
-Fill in `.env` — every variable is described in the [backend README](./di_pdf_backend/README.md#-environment-variables-description).
-For the local setup above, typical values are:
+Open **http://localhost:3000** and sign up: the activation email comes from the Gmail account you configured.
+
+<details>
+<summary><b>Environment values for local development</b></summary>
+
+`di_pdf_backend/.env` (every variable: [backend README](./di_pdf_backend/README.md#-environment-variables-description))
 
 ```dotenv
+PORT=8081
+FE_URI=http://localhost:3000
 MONGODB_URI=mongodb://root:123456@localhost:27017/di_pdf?authSource=admin
+REDIS_URL=redis://localhost:6379
+RABBITMQ_URL=amqp://localhost:5672
 ELASTICSEARCH_NODE=http://localhost:9200
 SEARCH_ENABLED=true
-FE_URI=http://localhost:3000
-PORT=8081
 GOOGLE_CALLBACK_URL=http://localhost:8081/api/auth/google/callback
+# plus JWT_SECRET, MAIL_USER / MAIL_PASSWORD, GOOGLE_CLIENT_ID / GOOGLE_SECRET, AWS_*
 ```
 
 Add `http://localhost:8081/api/auth/google/callback` as an authorised redirect URI on your Google OAuth client.
+To index files that existed before search was on: `npm run search:reindex` in `di_pdf_backend`.
 
-### 4. Configure the frontend
-
-```bash
-cd di_pdf_viewer
-cp .env.example .env
-```
-
-Fill in `.env` — see the [frontend README](./di_pdf_viewer/README.md#-environment-variables-description). Local values:
+`di_pdf_viewer/.env` (every variable: [frontend README](./di_pdf_viewer/README.md#-environment-variables-description))
 
 ```dotenv
 NEXT_PUBLIC_BE_URI=http://localhost:8081/api
 NEXT_PUBLIC_SOCKET_URI=http://localhost:8081
+# plus NEXT_PUBLIC_GOOGLE_CLIENT_ID / NEXT_PUBLIC_GOOGLE_API_KEY for Google Drive import
 ```
 
-### 5. Run
+</details>
 
-From the repo root, start the backend and the frontend together (logs are prefixed `[backend]` / `[viewer]`):
+<details>
+<summary><b>Scripts and local addresses</b></summary>
 
-```bash
-npm run dev
-```
-
-To run one of them alone: `npm run dev:backend` or `npm run dev:viewer`.
-
-Installing the frontend also builds the `dsys` submodule. The PDF engine's WebAssembly ships with the build; there is no licence key.
-
-Open **http://localhost:3000** and sign up — the activation email is sent from the Gmail account you configured.
-
----
-
-## 🔌 Ports and URLs
+| From the repo root | Does |
+|---|---|
+| `npm run dev` | Backend and frontend together (`dev:backend` / `dev:viewer` for one) |
+| `npm run infra:up` / `infra:down` | Start / stop the containers (data is kept) |
+| `npm run infra:reset` | Remove the containers **and** their data |
+| `npm run infra:ps` / `infra:logs` | Status / follow the logs |
 
 | Service | Address |
 |---|---|
 | Frontend | http://localhost:3000 |
-| Backend API | http://localhost:8081/api |
-| Socket.io | http://localhost:8081 |
-| MongoDB | `localhost:27017` |
+| Backend API / Socket.io | http://localhost:8081/api / http://localhost:8081 |
+| MongoDB | `localhost:27017` (`root` / `123456`) |
 | Redis | `localhost:6379` |
-| RabbitMQ | `localhost:5672` (management UI: http://localhost:15672, `guest` / `guest`) |
-| Elasticsearch | http://localhost:9200 (security off, local only) |
+| RabbitMQ | `localhost:5672`, UI http://localhost:15672 (`guest` / `guest`) |
+| Elasticsearch | http://localhost:9200 (no security, local only) |
 
----
+</details>
 
-## ✨ Features
-
-- 🔐 **Accounts**
-  - Sign up with email and password, verified by an activation email (resend with a 60 s cooldown)
-  - Sign in with email and password, or Google OAuth
-  - Forgot password (single-use emailed link, 30 min) and change password from the user menu
-
-- 📂 **Documents**
-  - Upload from your computer (file picker or drag and drop) or import from Google Drive
-  - PDF only, up to 1 MB (checked by the browser and the API), password-protected PDFs refused, 5 MB of storage per user
-  - Recent documents as a grid of first-page previews or a list, with your access, sharing, size and last opened; infinite scroll, newest/oldest
-  - Storage bar showing how much of the 5 MB is used
-  - Rename your files; remove files shared with you from your Recent list
-  - Sidebar with Recent, My documents, Shared with me, Starred and Trash (bottom bar on phones)
-  - Folders: create, rename, nest up to 5 levels, move files and folders (drag and drop or Move to…), breadcrumbs
-  - Star files to find them on the Starred page
-  - Trash: deleting moves a file or folder to Trash for 30 days, with Undo; restore or delete forever
-  - Search (`Ctrl K`): file names, text inside PDFs and annotation notes, with suggestions, highlighted snippets that
-    open the right page, filters and accent-insensitive Vietnamese (Elasticsearch; names only when it's off)
-
-- 👁 **Viewer**
-  - View PDFs online (EmbedPDF), page navigation, zoom (buttons, Ctrl + wheel, Ctrl +/-)
-  - Download with annotations
-
-- ✏️ **Annotations**
-  - Shapes (rectangle, ellipse, polygon, line, arrow) and free text
-  - Fill, stroke, colours, width, opacity, font family and size
-  - Autosave every 10 s when something changed, plus a Save button
-
-- 🛡 **Sharing and permissions**
-  - Owner / Edit / View, and read-only Guest access for signed-out visitors with a link
-  - Invite users by email (with an invitation email) or share Editor / Viewer links
-  - Public / private switch
-
-- 👥 **Real-time collaboration**
-  - Annotation changes appear live for everyone with the file open (Socket.io)
-
-- ⚡ **Performance**
-  - PDFs cached in IndexedDB, API responses cached in memory, download URLs cached in Redis
-
-- 🌐 **Multilingual** — English 🇺🇸 / Vietnamese 🇻🇳
-
-- 📱 **Responsive** — works on phones and tablets
-
----
-
-## 📚 Documentation
-
-Each document lists every scenario and its result as the code behaves today, followed by known issues.
-
-| Document | Covers |
-|---|---|
-| [signup-scenarios.md](./docs/signup-scenarios.md) | Sign-up form, activation email, resend cooldown |
-| [login-scenarios.md](./docs/login-scenarios.md) | Email/password login, Google OAuth, activation link, sessions, forgot / reset / change password |
-| [upload-and-dashboard.md](./docs/upload-and-dashboard.md) | Recent documents, local / drag-and-drop / Google Drive upload, limits and quota |
-| [recent-documents-redesign.md](./docs/recent-documents-redesign.md) | Grid/list Recent documents with previews, access, sharing, last opened, size |
-| [find-and-organize-documents.md](./docs/find-and-organize-documents.md) | Folders, Starred, Trash and Elasticsearch search (behaviour spec; design spec in `docs/design`) |
-| [viewer-and-annotations.md](./docs/viewer-and-annotations.md) | Opening a file, navigation, zoom, download, annotation tools, autosave |
-| [file-roles-scenarios.md](./docs/file-roles-scenarios.md) | Roles, sharing, share links, permission endpoints |
-| [collaboration-and-caching.md](./docs/collaboration-and-caching.md) | Socket.io protocol, caches, Redis and RabbitMQ |
-| [first-visit-experience.md](./docs/first-visit-experience.md) | Guest home, onboarding checklist, Continue card and tips on Recent: plan, behaviour and API (proposed) |
-| [notifications-and-email.md](./docs/notifications-and-email.md) | In-app notifications, action emails, preferences and email pipeline fixes: plan, behaviour and API (proposed) |
-
-Design specs (the agreed look and states of a screen, for people and coding agents):
-
-| Spec | Covers |
-|---|---|
-| [design/signin-redesign-spec.md](./docs/design/signin-redesign-spec.md) | Sign in, sign up, password and activation screens |
-| [design/viewer-redesign-spec.md](./docs/design/viewer-redesign-spec.md) | PDF viewer: full-page layout and account menu, share dialog, annotation tools (highlight, draw, note, sign, stamp), right-click menus, anchored style editor, save status (proposed) |
-| [design/pdf-engine-decision.md](./docs/design/pdf-engine-decision.md) | Replacing Apryse WebViewer: options compared, EmbedPDF behind an in-house facade, per-annotation storage (decided) |
-| [design/first-visit-design-spec.md](./docs/design/first-visit-design-spec.md) | Guest home with demo, empty Recent with the setup checklist, returning Recent with Continue card, Starred and tips (proposed) |
-| [design/notifications-design-spec.md](./docs/design/notifications-design-spec.md) | Bell and dropdown, Notifications page, notification settings, phone sheet and the action emails (proposed) |
-
----
-
-## 🧪 Checks
-
-Run these inside each app folder before opening a pull request.
+<details>
+<summary><b>Checks to run before a pull request</b></summary>
 
 | App | Lint | Types | Tests |
 |---|---|---|---|
-| `di_pdf_backend` | `npm run lint` | — | `npm test` (Jest), `npm run test:cov`, `npm run test:e2e` |
+| `di_pdf_backend` | `npm run lint` | `npm run build` | `npm test` (Jest) |
 | `di_pdf_viewer` | `npm run lint` | `npm run typecheck` | `npm test` (Vitest) |
 
-Test coverage is still thin: the backend's main suite is `file-access.guard.spec.ts`, most other specs only check that
-the class can be created, the e2e test is the Nest scaffold, and the frontend has one test file
-(`utils/breakpoints.test.ts`).
+CI runs the same commands on every pull request.
 
----
+</details>
 
-## 🩺 Troubleshooting
+<details>
+<summary><b>Troubleshooting</b></summary>
 
 | Symptom | Fix |
 |---|---|
-| `di_pdf_viewer/dsys` is empty, or `npm install` fails building dsys | Run `git submodule update --init` from the repo root. |
-| Submodule clone fails with `Permission denied (publickey)` | Add an SSH key to GitHub, or run `git config --global url."https://github.com/".insteadOf git@github.com:` and retry. |
-| Backend exits with `PORT configuration is not set` | `di_pdf_backend/.env` is missing or has no `PORT`. |
-| Backend hangs or fails at startup with Redis / AMQP connection errors | Redis or RabbitMQ is not running on `localhost` — run `npm run infra:up`. |
-| Browser shows CORS errors | `FE_URI` in the backend `.env` must match the frontend origin exactly (e.g. `http://localhost:3000`). |
-| PDF viewer stays blank | Check the browser console: the engine needs WebAssembly and Web Workers, and `.wasm` files must be served as `application/wasm`. |
-| `infra:up` fails with `port is already allocated` | Another container or local install uses the port (27017, 6379, 5672, 15672 or 9200). Stop it, e.g. `docker stop <name>`. |
-| No activation email arrives | `MAIL_USER` / `MAIL_PASSWORD` must be a Gmail address and an app password, not the account password. |
+| `di_pdf_viewer/dsys` is empty, or installing the frontend fails building dsys | `git submodule update --init` from the repo root |
+| Submodule clone fails with `Permission denied (publickey)` | Add an SSH key to GitHub, or `git config --global url."https://github.com/".insteadOf git@github.com:` |
+| Backend exits with `PORT configuration is not set` | `di_pdf_backend/.env` is missing or has no `PORT` |
+| Backend fails at startup with Redis or AMQP errors | The containers are not running: `npm run infra:up` |
+| CORS errors in the browser | Backend `FE_URI` must match the frontend origin exactly, e.g. `http://localhost:3000` |
+| PDF viewer stays blank | The engine needs WebAssembly and Web Workers; `.wasm` must be served as `application/wasm` |
+| `infra:up` fails with `port is already allocated` | Something else uses 27017, 6379, 5672, 15672 or 9200: stop it |
+| No activation email | `MAIL_USER` / `MAIL_PASSWORD` must be a Gmail address and an app password |
+
+</details>
 
 ---
 
-## 🗺️ Not built yet
+## Repository layout
 
-- Dark mode for the app and viewer
-
-See the **Known issues** section of each document for details.
+```text
+DI-PDF-Remaster/
+├── di_pdf_viewer/        Next.js frontend
+│   └── dsys/             @vulh/dsys UI kit (git submodule)
+├── di_pdf_backend/       NestJS API
+├── deploy/               CloudFront function, AWS policies, hosting guide
+├── docs/                 Behaviour specs and design specs
+├── .github/workflows/    CI, deploy and audit pipelines
+└── docker-compose.yml    Local MongoDB, Redis, RabbitMQ, Elasticsearch
+```
 
 ---
 
-Feel free to contribute or open issues. Thanks for checking out the project! 💡
+## Documentation
+
+Each behaviour spec lists every scenario and its result as the code behaves today, then its known issues.
+
+| Behaviour | Design |
+|---|---|
+| [Sign up](./docs/signup-scenarios.md) · [Login](./docs/login-scenarios.md) | [Sign in and sign up screens](./docs/design/signin-redesign-spec.md) |
+| [Upload and dashboard](./docs/upload-and-dashboard.md) · [Recent documents](./docs/recent-documents-redesign.md) | [First visit](./docs/design/first-visit-design-spec.md) |
+| [Find and organize](./docs/find-and-organize-documents.md) | |
+| [Viewer and annotations](./docs/viewer-and-annotations.md) | [Viewer](./docs/design/viewer-redesign-spec.md) · [PDF engine decision](./docs/design/pdf-engine-decision.md) |
+| [Roles and sharing](./docs/file-roles-scenarios.md) · [Collaboration and caching](./docs/collaboration-and-caching.md) | |
+| [First visit](./docs/first-visit-experience.md) · [Notifications and email](./docs/notifications-and-email.md) | [Notifications](./docs/design/notifications-design-spec.md) |
+
+---
+
+## Roadmap
+
+- Move the backend from Render to an always-on VM (Docker Compose, Caddy for HTTPS) with its own deploy pipeline
+- App version shown in the browser console, `GET /api/version`, and the version in CI job names
+- Dark mode for the app and the viewer
