@@ -11,7 +11,6 @@ import { FileContext } from '../pdf-files/file-access.types';
 
 describe('UserController', () => {
   let userController: UserController;
-  let userService: UserService;
 
   const mockUserService = {
     create: jest.fn(),
@@ -30,7 +29,6 @@ describe('UserController', () => {
       .compile();
 
     userController = module.get<UserController>(UserController);
-    userService = module.get<UserService>(UserService);
   });
 
   it('should be defined', () => {

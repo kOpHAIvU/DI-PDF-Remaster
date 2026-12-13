@@ -8,7 +8,6 @@ import { PdfFilesService } from './pdf-files.service';
 describe('PdfFilesController', () => {
   let controller: PdfFilesController;
   let pdfFilesService: Partial<Record<keyof PdfFilesService, jest.Mock>>;
-  let cacheManager: Partial<Cache>;
   let mailerService: Partial<MailerService>;
 
   const mockPdfFilesService = {
@@ -60,20 +59,11 @@ describe('PdfFilesController', () => {
     expect(controller).toBeDefined();
   });
 
-  describe('uploadPdf', () => {});
-
   describe('getPdf', () => {
     it('should call pdfFiesService.getPdf and return file,owner,annotation,access permission data', async () => {
       const fileId = '1';
       const ownerId = '1';
-      const annotationId = '1';
       const access = 'Owner';
-      const req = {
-        file: { _id: fileId },
-        owner: { _id: ownerId },
-        annotation: { _id: annotationId },
-        access,
-      };
       const mockPdfFile = {
         file: { _id: fileId, fileName: '123.pdf' },
         owner: { _id: ownerId, gmail: 'test@gmail.com' },
@@ -81,8 +71,6 @@ describe('PdfFilesController', () => {
         access,
       };
       mockPdfFilesService.getPdf.mockRejectedValue(mockPdfFile);
-
-      // const result = await controller.getPdf(req)
     });
   });
 });
