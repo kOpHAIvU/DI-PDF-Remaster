@@ -126,6 +126,7 @@ jobs:
       # Fails the deploy if the site still serves another build after the invalidation has had time to spread.
       - name: Check the live version
         run: |
+          SITE="${SITE%/}"
           if [ -z "$SITE" ]; then echo "::warning::NEXT_PUBLIC_FE_URI is not set: live version not checked"; exit 0; fi
           for attempt in $(seq 1 12); do
             live=$(curl -fsS "$SITE/version.json" | node -p "JSON.parse(require('fs').readFileSync(0)).label" || true)
