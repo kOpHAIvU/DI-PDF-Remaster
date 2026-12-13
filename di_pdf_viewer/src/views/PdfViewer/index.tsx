@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, toast } from '@vulh/dsys';
-import { useParams, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { AccountMenu } from '~/components/AccountMenu';
@@ -15,6 +15,7 @@ import { useAuth } from '~/contexts/AuthContext';
 import { useTheme } from '~/contexts/ThemeContext';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
 import { useBreakpoint } from '~/hooks/useBreakpoint';
+import { useRouteId } from '~/hooks/useRouteId';
 import { useTranslation } from '~/hooks/useTranslation';
 import { useUserInfo } from '~/hooks/useUserInfo';
 import NotFoundLayout from '~/layout/NotFoundLayout';
@@ -67,7 +68,7 @@ function PdfViewer() {
   const { goBack, goHome, goSignIn } = useAppNavigate();
   const { isAuthenticated, profile } = useAuth();
   const { resolvedTheme } = useTheme();
-  const { id } = useParams<{ id: string }>();
+  const id = useRouteId();
   const searchParams = useSearchParams();
   const shared = searchParams.get('shared');
 

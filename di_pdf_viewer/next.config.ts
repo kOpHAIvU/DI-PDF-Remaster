@@ -21,6 +21,9 @@ const relativeAliases: Record<string, string> = {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // STATIC_EXPORT=true writes plain files to out/ for S3 + CloudFront (.github/workflows/viewer-deploy.yml).
+  // Without it this stays a regular Next.js server build (next dev, next start, Netlify).
+  ...(process.env.STATIC_EXPORT === 'true' && { output: 'export', trailingSlash: true }),
   turbopack: {
     resolveAlias: relativeAliases,
   },

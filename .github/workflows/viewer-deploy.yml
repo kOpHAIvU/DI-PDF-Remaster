@@ -1,0 +1,93 @@
+# Deploys di_pdf_viewer to S3 + CloudFront when production changes (or by hand: Actions > Viewer deploy > Run).
+# Setup and the secrets and variables it reads: deploy/README.md.
+name: Viewer deploy
+
+on:
+  push:
+    branches: [production]
+    paths:
+      - di_pdf_viewer/**
+      - deploy/cloudfront/**
+      - .github/workflows/viewer-deploy.yml
+  workflow_dispatch:
+
+# One deploy at a time, and a running deploy is never cancelled halfway through an upload.
+concurrency:
+  group: viewer-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ vars.NEXT_PUBLIC_FE_URI }}
+    env:
+      BUCKET: ${{ vars.VIEWER_S3_BUCKET }}
+      DISTRIBUTION_ID: ${{ vars.VIEWER_CLOUDFRONT_DISTRIBUTION_ID }}
+      FUNCTION_NAME: ${{ vars.VIEWER_CLOUDFRONT_FUNCTION }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            di_pdf_viewer/package-lock.json
+            di_pdf_viewer/dsys/package-lock.json
+
+      - name: Install (also builds dsys)
+        working-directory: di_pdf_viewer
+        run: npm ci
+
+      - name: Build the static export
+        working-directory: di_pdf_viewer
+        run: npm run build
+        env:
+          STATIC_EXPORT: 'true'
+          # NEXT_PUBLIC_* values are built into the JavaScript: anyone can read them in the browser.
+          NEXT_PUBLIC_FE_URI: ${{ vars.NEXT_PUBLIC_FE_URI }}
+          NEXT_PUBLIC_BE_URI: ${{ vars.NEXT_PUBLIC_BE_URI }}
+          NEXT_PUBLIC_SOCKET_URI: ${{ vars.NEXT_PUBLIC_SOCKET_URI }}
+          NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+          NEXT_PUBLIC_GOOGLE_API_KEY: ${{ vars.NEXT_PUBLIC_GOOGLE_API_KEY }}
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      # Hashed bundles first, so no page that is about to go up points at a missing file. Old bundles stay:
+      # pages already open in a browser still load them.
+      - name: Upload hashed assets (cached for a year)
+        working-directory: di_pdf_viewer/out
+        run: >
+          aws s3 sync _next/static "s3://$BUCKET/_next/static"
+          --cache-control "public, max-age=31536000, immutable"
+
+      - name: Upload pages (always revalidated)
+        working-directory: di_pdf_viewer/out
+        run: >
+          aws s3 sync . "s3://$BUCKET" --delete
+          --exclude "_next/static/*"
+          --cache-control "public, max-age=0, must-revalidate"
+
+      - name: Publish the URL mapping function
+        run: |
+          etag=$(aws cloudfront describe-function --name "$FUNCTION_NAME" --query ETag --output text)
+          etag=$(aws cloudfront update-function --name "$FUNCTION_NAME" --if-match "$etag" \
+            --function-config 'Comment=di_pdf_viewer clean URLs,Runtime=cloudfront-js-2.0' \
+            --function-code fileb://deploy/cloudfront/viewer-request.js \
+            --query ETag --output text)
+          aws cloudfront publish-function --name "$FUNCTION_NAME" --if-match "$etag" > /dev/null
+
+      - name: Invalidate the CloudFront cache
+        run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*" --query Invalidation.Id --output text
