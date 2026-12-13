@@ -1,0 +1,29 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListViewerBucket",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::VIEWER_BUCKET"
+    },
+    {
+      "Sid": "WriteViewerFiles",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:DeleteObject"],
+      "Resource": "arn:aws:s3:::VIEWER_BUCKET/*"
+    },
+    {
+      "Sid": "InvalidateViewerCache",
+      "Effect": "Allow",
+      "Action": "cloudfront:CreateInvalidation",
+      "Resource": "arn:aws:cloudfront::ACCOUNT_ID:distribution/DISTRIBUTION_ID"
+    },
+    {
+      "Sid": "PublishUrlMappingFunction",
+      "Effect": "Allow",
+      "Action": ["cloudfront:DescribeFunction", "cloudfront:UpdateFunction", "cloudfront:PublishFunction"],
+      "Resource": "arn:aws:cloudfront::ACCOUNT_ID:function/FUNCTION_NAME"
+    }
+  ]
+}

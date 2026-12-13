@@ -1,0 +1,61 @@
+# Checks di_pdf_viewer on every pull request and on pushes to develop and production:
+# lint, typecheck, unit tests, the CloudFront URL mapping, and the static export build the deploy ships.
+name: Viewer CI
+
+on:
+  pull_request:
+    paths:
+      - di_pdf_viewer/**
+      - deploy/cloudfront/**
+      - .github/workflows/viewer-*.yml
+  push:
+    branches: [develop, production]
+    paths:
+      - di_pdf_viewer/**
+      - deploy/cloudfront/**
+      - .github/workflows/viewer-*.yml
+
+concurrency:
+  group: viewer-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: di_pdf_viewer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true # dsys (the @vulh/dsys design system)
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            di_pdf_viewer/package-lock.json
+            di_pdf_viewer/dsys/package-lock.json
+
+      - name: Install (also builds dsys)
+        run: npm ci
+
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+      - name: CloudFront URL mapping
+        run: node --test ../deploy/cloudfront/viewer-request.test.mjs
+
+      - name: Build the static export
+        run: npm run build
+        env:
+          STATIC_EXPORT: 'true'
+          NEXT_PUBLIC_FE_URI: https://app.example.com
+          NEXT_PUBLIC_BE_URI: https://api.example.com/api
+          NEXT_PUBLIC_SOCKET_URI: https://api.example.com
