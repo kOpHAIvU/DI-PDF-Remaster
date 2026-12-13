@@ -1,15 +1,11 @@
-'use client';
+import { STATIC_ROUTE_ID } from '~/constants/routes';
+import { FolderRoute } from '~/views/Files/FolderRoute';
 
-import { useParams } from 'next/navigation';
-
-import { LibraryRoute } from '~/components/LibraryRoute';
-import { FilesView } from '~/views/Files';
+/** The static export builds one folder page; CloudFront serves it for every folder id (see `STATIC_ROUTE_ID`). */
+export function generateStaticParams() {
+  return [{ id: STATIC_ROUTE_ID }];
+}
 
 export default function FolderPage() {
-  const { id } = useParams<{ id: string }>();
-  return (
-    <LibraryRoute>
-      <FilesView key={id} folderId={id} />
-    </LibraryRoute>
-  );
+  return <FolderRoute />;
 }

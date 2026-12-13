@@ -1,3 +1,9 @@
+/**
+ * The one id the static export (STATIC_EXPORT=true) builds for `/file/[id]` and `/files/[id]`. CloudFront serves that
+ * page for every real id (deploy/cloudfront/viewer-request.js), and `useRouteId` reads the real id from the URL.
+ */
+export const STATIC_ROUTE_ID = '_';
+
 export const ROUTES = {
   HOME: '/',
   AUTH: {
