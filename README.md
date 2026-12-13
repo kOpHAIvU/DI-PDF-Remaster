@@ -93,6 +93,19 @@ flowchart LR
 Branches: feature branch → pull request into `develop` → release pull request into `production`.
 Frontend hosting setup: [deploy/README.md](./deploy/README.md).
 
+### Versions
+
+Every build is labelled `version+commit`, for example `0.1.0+5e0c520`: the version from the app's `package.json` and
+the commit it was built from. CI job names carry the label (`Deploy viewer 0.1.0+5e0c520`).
+
+| Where | How to see it |
+|---|---|
+| Frontend | DevTools console on any page (`DI-PDF viewer 0.1.0+5e0c520 · built …`), or `window.__APP_VERSION__` |
+| Frontend, deployed | `https://<site>/version.json`; the deploy fails if the site does not serve the new label |
+| Backend | `GET /api/version` (no sign-in): version, commit, build and start time |
+
+Release a new version with `npm version patch` (or `minor` / `major`) in the app folder, then commit.
+
 ---
 
 ## Run it locally
@@ -233,5 +246,4 @@ Each behaviour spec lists every scenario and its result as the code behaves toda
 ## Roadmap
 
 - Move the backend from Render to an always-on VM (Docker Compose, Caddy for HTTPS) with its own deploy pipeline
-- App version shown in the browser console, `GET /api/version`, and the version in CI job names
 - Dark mode for the app and the viewer
