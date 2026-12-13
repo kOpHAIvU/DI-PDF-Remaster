@@ -7,6 +7,7 @@ import { AuthProvider } from '~/contexts/AuthContext';
 import { ThemeProvider, useTheme } from '~/contexts/ThemeContext';
 import { useNavigationTracker } from '~/hooks/useNavigationTracker';
 import { initI18n } from '~/localization';
+import { logAppVersion } from '~/utils/appVersion';
 
 /**
  * Client-side app shell: theme, auth state, translations and the dsys toaster.
@@ -16,6 +17,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const [i18nReady, setI18nReady] = useState(false);
 
   useEffect(() => {
+    logAppVersion();
     void initI18n().finally(() => setI18nReady(true));
   }, []);
 

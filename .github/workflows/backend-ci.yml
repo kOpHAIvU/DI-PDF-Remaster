@@ -21,7 +21,28 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      commit: ${{ steps.version.outputs.commit }}
+      label: ${{ steps.version.outputs.label }}
+      built_at: ${{ steps.version.outputs.built_at }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            di_pdf_backend/package.json
+            .github/scripts
+      - id: version
+        run: node .github/scripts/app-version.mjs di_pdf_backend
+        env:
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
   check:
+    name: Check backend ${{ needs.version.outputs.label }}
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
