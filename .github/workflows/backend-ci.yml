@@ -1,0 +1,48 @@
+# Checks di_pdf_backend on every pull request and on pushes to develop and production:
+# lint, unit tests, and the build Render (and later the VM image) starts from, dist/main.js.
+name: Backend CI
+
+on:
+  pull_request:
+    paths:
+      - di_pdf_backend/**
+      - .github/workflows/backend-ci.yml
+  push:
+    branches: [develop, production]
+    paths:
+      - di_pdf_backend/**
+      - .github/workflows/backend-ci.yml
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: di_pdf_backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: di_pdf_backend/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # Render starts `node dist/main`: a build that writes it anywhere else deploys nothing.
+      - name: Entry point exists
+        run: test -f dist/main.js

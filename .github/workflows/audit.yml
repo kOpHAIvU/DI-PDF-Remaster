@@ -1,0 +1,59 @@
+# npm audit for both apps (.github/scripts/npm-audit-gate.mjs):
+# a critical advisory fails the job unless .github/audit-allowlist.json allows it until a date; high ones warn.
+# Runs when dependencies change, and every Monday because new advisories appear without any change here.
+name: Dependency audit
+
+on:
+  pull_request:
+    paths:
+      - di_pdf_backend/package.json
+      - di_pdf_backend/package-lock.json
+      - di_pdf_viewer/package.json
+      - di_pdf_viewer/package-lock.json
+      - .github/audit-allowlist.json
+      - .github/scripts/npm-audit-gate.mjs
+      - .github/workflows/audit.yml
+  push:
+    branches: [develop, production]
+    paths:
+      - di_pdf_backend/package.json
+      - di_pdf_backend/package-lock.json
+      - di_pdf_viewer/package.json
+      - di_pdf_viewer/package-lock.json
+      - .github/audit-allowlist.json
+      - .github/scripts/npm-audit-gate.mjs
+      - .github/workflows/audit.yml
+  schedule:
+    - cron: '0 1 * * 1' # Monday 08:00 in Vietnam
+  workflow_dispatch:
+
+concurrency:
+  group: audit-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [di_pdf_backend, di_pdf_viewer]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: ${{ matrix.app == 'di_pdf_viewer' }} # the viewer's lockfile links the dsys submodule
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # npm audit reads package-lock.json: nothing needs installing.
+      - name: npm audit
+        run: node ../.github/scripts/npm-audit-gate.mjs ${{ matrix.app }}

@@ -1,6 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { FilterQuery, Model, Types } from 'mongoose';
+import { QueryFilter, Model, Types } from 'mongoose';
 
 import { PdfCollabGateway } from '@/common/gateway/gateway.module';
 import { EmailQueue } from '@/mail/email-queue.service';
@@ -282,9 +282,9 @@ export class NotificationsService {
     return { removed: true };
   }
 
-  private filterQuery(userId: string, { filter = 'all', fileId }: NotificationQuery): FilterQuery<Notification> {
+  private filterQuery(userId: string, { filter = 'all', fileId }: NotificationQuery): QueryFilter<Notification> {
     // Rows kept only for the email summary (in-app switched off) never show in the app.
-    const match: FilterQuery<Notification> = { recipient: new Types.ObjectId(userId), inApp: { $ne: false } };
+    const match: QueryFilter<Notification> = { recipient: new Types.ObjectId(userId), inApp: { $ne: false } };
     const types = NOTIFICATION_FILTER_TYPES[filter];
     if (types) match.type = { $in: types };
     if (filter === 'unread') match.readAt = null;
