@@ -20,7 +20,28 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      commit: ${{ steps.version.outputs.commit }}
+      label: ${{ steps.version.outputs.label }}
+      built_at: ${{ steps.version.outputs.built_at }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            di_pdf_viewer/package.json
+            .github/scripts
+      - id: version
+        run: node .github/scripts/app-version.mjs di_pdf_viewer
+        env:
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
   deploy:
+    name: Deploy viewer ${{ needs.version.outputs.label }}
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment:
@@ -52,12 +73,22 @@ jobs:
         run: npm run build
         env:
           STATIC_EXPORT: 'true'
+          APP_COMMIT: ${{ needs.version.outputs.commit }}
+          APP_BUILT_AT: ${{ needs.version.outputs.built_at }}
           # NEXT_PUBLIC_* values are built into the JavaScript: anyone can read them in the browser.
           NEXT_PUBLIC_FE_URI: ${{ vars.NEXT_PUBLIC_FE_URI }}
           NEXT_PUBLIC_BE_URI: ${{ vars.NEXT_PUBLIC_BE_URI }}
           NEXT_PUBLIC_SOCKET_URI: ${{ vars.NEXT_PUBLIC_SOCKET_URI }}
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
           NEXT_PUBLIC_GOOGLE_API_KEY: ${{ vars.NEXT_PUBLIC_GOOGLE_API_KEY }}
+
+      # The same values the bundle logs in the console: https://<site>/version.json tells which build is live.
+      - name: Write version.json
+        working-directory: di_pdf_viewer/out
+        run: >
+          node -e "require('fs').writeFileSync('version.json', JSON.stringify(process.env.INFO ? JSON.parse(process.env.INFO) : {}, null, 2))"
+        env:
+          INFO: ${{ toJSON(needs.version.outputs) }}
 
       - uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -91,3 +122,19 @@ jobs:
 
       - name: Invalidate the CloudFront cache
         run: aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*" --query Invalidation.Id --output text
+
+      # Fails the deploy if the site still serves another build after the invalidation has had time to spread.
+      - name: Check the live version
+        run: |
+          if [ -z "$SITE" ]; then echo "::warning::NEXT_PUBLIC_FE_URI is not set: live version not checked"; exit 0; fi
+          for attempt in $(seq 1 12); do
+            live=$(curl -fsS "$SITE/version.json" | node -p "JSON.parse(require('fs').readFileSync(0)).label" || true)
+            echo "Live: ${live:-none}, expected: $EXPECTED"
+            [ "$live" = "$EXPECTED" ] && exit 0
+            sleep 10
+          done
+          echo "::error::$SITE still serves ${live:-no version.json}, expected $EXPECTED"
+          exit 1
+        env:
+          SITE: ${{ vars.NEXT_PUBLIC_FE_URI }}
+          EXPECTED: ${{ needs.version.outputs.label }}

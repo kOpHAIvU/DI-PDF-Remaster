@@ -23,7 +23,28 @@ permissions:
   contents: read
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      commit: ${{ steps.version.outputs.commit }}
+      label: ${{ steps.version.outputs.label }}
+      built_at: ${{ steps.version.outputs.built_at }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            di_pdf_viewer/package.json
+            .github/scripts
+      - id: version
+        run: node .github/scripts/app-version.mjs di_pdf_viewer
+        env:
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+
   check:
+    name: Check viewer ${{ needs.version.outputs.label }}
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -56,6 +77,8 @@ jobs:
         run: npm run build
         env:
           STATIC_EXPORT: 'true'
+          APP_COMMIT: ${{ needs.version.outputs.commit }}
+          APP_BUILT_AT: ${{ needs.version.outputs.built_at }}
           NEXT_PUBLIC_FE_URI: https://app.example.com
           NEXT_PUBLIC_BE_URI: https://api.example.com/api
           NEXT_PUBLIC_SOCKET_URI: https://api.example.com
