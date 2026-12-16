@@ -1,8 +1,5 @@
 import { faHouse, faKey, faKeyboard, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   Button,
   cn,
   DropdownMenu,
@@ -22,13 +19,13 @@ import {
 import { useState } from 'react';
 
 import { ChangePasswordDialog } from '~/components/ChangePasswordDialog';
+import { UserAvatar } from '~/components/UserAvatar';
 import { LANGUAGE_OPTIONS, LANGUAGES } from '~/constants/language';
 import { useAuth } from '~/contexts/AuthContext';
 import { useTheme } from '~/contexts/ThemeContext';
 import { useAppNavigate } from '~/hooks/useAppNavigate';
 import { useTranslation } from '~/hooks/useTranslation';
 import { changeLanguage } from '~/localization';
-import { getAvatarUrl } from '~/utils/user';
 
 import { ACCOUNT_THEME_OPTIONS, SHORTCUTS_KEY_LABEL } from './constants';
 import { AccountMenuProps } from './types';
@@ -47,7 +44,7 @@ export function AccountMenu({ onShowShortcuts, onBeforeLogout }: AccountMenuProp
   // Google accounts have no password to change.
   const canChangePassword = !!profile && profile.accountType !== 'GMAIL';
   const language = LANGUAGE_OPTIONS.find((option) => option.code === i18n.language)?.code ?? LANGUAGE_OPTIONS[0].code;
-  const avatarUrl = getAvatarUrl(profile?.avatar);
+  const displayName = profile?.fullName?.trim() || profile?.gmail;
 
   const handleLogout = async () => {
     try {
@@ -63,19 +60,13 @@ export function AccountMenu({ onShowShortcuts, onBeforeLogout }: AccountMenuProp
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label={t('account.menu')}>
-            <Avatar className="size-8">
-              <AvatarImage src={avatarUrl} alt="" />
-              <AvatarFallback />
-            </Avatar>
+            <UserAvatar name={displayName} avatar={profile?.avatar} className="size-8" fallbackClassName="text-xs" />
           </Button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align="end" className="w-[280px]">
           <DropdownMenuLabel className="flex items-center gap-3 py-2 font-normal">
-            <Avatar className="size-9">
-              <AvatarImage src={avatarUrl} alt="" />
-              <AvatarFallback />
-            </Avatar>
+            <UserAvatar name={displayName} avatar={profile?.avatar} className="size-9" fallbackClassName="text-sm" />
             <span className="flex min-w-0 flex-col">
               <Text weight="medium" className="truncate">
                 {profile?.fullName}

@@ -1,8 +1,5 @@
 import { faUserPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   Command,
   CommandItem,
   CommandList,
@@ -16,11 +13,12 @@ import {
 } from '@vulh/dsys';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { UserAvatar } from '~/components/UserAvatar';
 import { useDebouncedValue } from '~/hooks/useDebouncedValue';
 import { useTranslation } from '~/hooks/useTranslation';
 import { UserSummary } from '~/services/types';
 import { userService } from '~/services/userService';
-import { getAvatarUrl, orFallback } from '~/utils/user';
+import { orFallback } from '~/utils/user';
 
 import { MAX_SEARCH_RESULTS, SEARCH_DEBOUNCE_MS } from './constants';
 import { PeopleSearchProps } from './types';
@@ -93,10 +91,7 @@ export function PeopleSearch({ fileId, ownerId, people, chips, onAdd, onRemoveCh
                   key={chip._id}
                   className="flex h-6 max-w-full items-center gap-1 rounded-full bg-muted py-0.5 pr-0.5 pl-0.5 text-xs"
                 >
-                  <Avatar className="size-5">
-                    <AvatarImage src={getAvatarUrl(chip.avatar)} alt="" />
-                    <AvatarFallback />
-                  </Avatar>
+                  <UserAvatar name={name} avatar={chip.avatar} className="size-5" fallbackClassName="text-[0.5rem]" />
                   <span className="truncate font-medium">{name}</span>
                   <button
                     type="button"
@@ -156,10 +151,12 @@ export function PeopleSearch({ fileId, ownerId, people, chips, onAdd, onRemoveCh
                   onSelect={() => pick(user)}
                   className="group gap-2.5 py-1.5"
                 >
-                  <Avatar className="size-7">
-                    <AvatarImage src={getAvatarUrl(user.avatar)} alt="" />
-                    <AvatarFallback />
-                  </Avatar>
+                  <UserAvatar
+                    name={user.fullName || user.gmail}
+                    avatar={user.avatar}
+                    className="size-7"
+                    fallbackClassName="text-[11px]"
+                  />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-medium">{orFallback(user.fullName, t('common.noName'))}</span>
                     <span className="truncate text-xs text-muted-foreground">{user.gmail}</span>

@@ -1,8 +1,8 @@
 import { faLink, faLock } from '@fortawesome/free-solid-svg-icons';
-import { Avatar, AvatarFallback, AvatarImage, cn, Icon, Text } from '@vulh/dsys';
+import { cn, Icon, Text } from '@vulh/dsys';
 
+import { UserAvatar } from '~/components/UserAvatar';
 import { useTranslation } from '~/hooks/useTranslation';
-import { getAvatarUrl } from '~/utils/user';
 
 import { SHARING_AVATARS } from './constants';
 import { SharingSummaryProps } from './types';
@@ -27,10 +27,13 @@ export function SharingSummary({ sharing, className }: SharingSummaryProps) {
         <div className={classes}>
           <span className="flex shrink-0 -space-x-1.5" aria-hidden="true">
             {sharing.people.slice(0, SHARING_AVATARS).map((person, index) => (
-              <Avatar key={`${person.fullName}-${index}`} className="size-5 border-2 border-card">
-                <AvatarImage src={getAvatarUrl(person.avatar)} alt="" />
-                <AvatarFallback className="text-[0.5rem]">{person.fullName.slice(0, 1)}</AvatarFallback>
-              </Avatar>
+              <UserAvatar
+                key={`${person.fullName}-${index}`}
+                name={person.fullName}
+                avatar={person.avatar}
+                className="size-5 border-2 border-card"
+                fallbackClassName="text-[0.5rem]"
+              />
             ))}
           </span>
           <span className="truncate">{t('dashboard.share.people', { count: sharing.peopleCount })}</span>

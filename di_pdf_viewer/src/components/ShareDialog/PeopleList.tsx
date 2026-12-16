@@ -1,8 +1,5 @@
 import { faChevronDown, faCircleInfo, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
   Button,
   DropdownMenu,
   DropdownMenuContent,
@@ -17,10 +14,11 @@ import {
 } from '@vulh/dsys';
 import { useRef } from 'react';
 
+import { UserAvatar } from '~/components/UserAvatar';
 import { useAuth } from '~/contexts/AuthContext';
 import { useTranslation } from '~/hooks/useTranslation';
 import { useUserInfo } from '~/hooks/useUserInfo';
-import { getAvatarUrl, orFallback } from '~/utils/user';
+import { orFallback } from '~/utils/user';
 
 import { AVATAR_STACK_SIZE, ROLE_OPTIONS } from './constants';
 import { InviteRole, PeopleListProps, PersonRowProps, RolePillProps } from './types';
@@ -32,10 +30,12 @@ function PersonRow({ userId, trailing }: PersonRowProps) {
 
   return (
     <li className="-mx-2 flex h-[52px] items-center gap-3 rounded-lg px-2 hover:bg-accent">
-      <Avatar className="size-8">
-        <AvatarImage src={getAvatarUrl(user?.avatar)} alt="" />
-        <AvatarFallback />
-      </Avatar>
+      <UserAvatar
+        name={user?.fullName || user?.gmail}
+        avatar={user?.avatar}
+        className="size-8"
+        fallbackClassName="text-xs"
+      />
       <div className="flex min-w-0 flex-1 flex-col">
         <Text weight="semibold" className="truncate">
           {orFallback(user?.fullName, t('common.noName'))}
@@ -135,10 +135,12 @@ function AvatarStack({ userIds }: { userIds: string[] }) {
 function StackAvatar({ userId }: { userId: string }) {
   const user = useUserInfo(userId);
   return (
-    <Avatar className="-ml-1.5 size-6 ring-2 ring-background first:ml-0">
-      <AvatarImage src={getAvatarUrl(user?.avatar)} alt="" />
-      <AvatarFallback />
-    </Avatar>
+    <UserAvatar
+      name={user?.fullName || user?.gmail}
+      avatar={user?.avatar}
+      className="-ml-1.5 size-6 ring-2 ring-background first:ml-0"
+      fallbackClassName="text-[10px]"
+    />
   );
 }
 

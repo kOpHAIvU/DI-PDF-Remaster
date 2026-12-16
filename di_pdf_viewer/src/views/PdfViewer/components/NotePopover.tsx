@@ -1,7 +1,5 @@
 import { faEllipsis, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import {
-  Avatar,
-  AvatarFallback,
   Button,
   DropdownMenu,
   DropdownMenuContent,
@@ -17,6 +15,7 @@ import {
 import { useCallback, useEffect, useState } from 'react';
 
 import { ColorSwatches } from '~/components/AnnotationControls';
+import { UserAvatar } from '~/components/UserAvatar';
 import { useTranslation } from '~/hooks/useTranslation';
 import { OPAQUE_COLORS } from '~/utils/annotationColor';
 
@@ -78,9 +77,7 @@ export function NotePopover({ engine, note, readOnly, authorName, onClose }: Not
         }}
       >
         <div className="flex items-center gap-2">
-          <Avatar className="size-6">
-            <AvatarFallback className="text-xs">{author.charAt(0).toUpperCase() || '?'}</AvatarFallback>
-          </Avatar>
+          <UserAvatar name={author} className="size-6" fallbackClassName="text-[10px]" />
           <div className="min-w-0 flex-1">
             <Text size="sm" className="truncate font-medium">
               {author}
