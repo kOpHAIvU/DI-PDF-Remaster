@@ -16,13 +16,11 @@ export const notificationService = {
 
   unreadCount: async () => (await apiRequest<{ count: number }>('/notifications/unread-count')).data.count,
 
-  /** Files the caller has notifications about, for the page's file filter. */
   files: async () => (await apiRequest<NotificationFileOption[]>('/notifications/files')).data,
 
   setRead: async (id: string, read: boolean) =>
     (await apiRequest<AppNotification>(`/notifications/${id}`, { method: 'PATCH', body: { read } })).data,
 
-  /** Marks every unread one in this tab and file filter as read. */
   readAll: async (query: Pick<NotificationQuery, 'filter' | 'fileId'>) => {
     await apiRequest<unknown>('/notifications/read-all', { method: 'POST', body: query });
   },
@@ -49,6 +47,5 @@ export const notificationService = {
   unsubscribe: async (token: string) =>
     (await apiRequest<{ type: string }>('/notifications/unsubscribe', { method: 'POST', body: { token } })).data,
 
-  /** Who can open the file, for the @mention picker. */
   filePeople: async (fileId: string) => (await apiRequest<FilePerson[]>(`/pdf-files/${fileId}/people`)).data,
 };

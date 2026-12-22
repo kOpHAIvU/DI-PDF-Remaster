@@ -19,7 +19,6 @@ export const isValidPassword = (password: string) =>
   /\d/.test(password) &&
   /[!@#$%^&*(),.?":{}|<>]/.test(password);
 
-/** Returns an i18n key for the email error, or null when valid. */
 export const getEmailError = (email: string): string | null => {
   if (!email) return 'validation.required';
   if (!isValidEmail(email)) return 'validation.invalidEmail';

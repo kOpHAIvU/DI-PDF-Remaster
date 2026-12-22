@@ -97,14 +97,12 @@ export function createAnnotationSync(pdfId: string, shared: string | null, engin
       held ??= [];
     },
 
-    /** Applies what was queued since `hold`, in order, and goes back to applying changes as they come. */
     async release() {
       const queued = held ?? [];
       held = null;
       for (const event of queued) await this.applyRemote(event);
     },
 
-    /** A collaborator's saved changes. */
     async applyRemote(event: AnnotationsChangedEvent) {
       if (event.pdfId !== pdfId) return;
       if (held) {

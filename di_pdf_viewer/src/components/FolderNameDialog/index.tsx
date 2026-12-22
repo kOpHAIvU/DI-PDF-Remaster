@@ -17,7 +17,6 @@ import { useTranslation } from '~/hooks/useTranslation';
 
 import { FolderNameDialogProps } from './types';
 
-/** New folder and Rename folder: one field, errors under it (name taken, invalid, too deep). */
 export function FolderNameDialog({
   open,
   mode,

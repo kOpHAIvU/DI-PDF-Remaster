@@ -8,7 +8,6 @@ export interface FormFieldProps extends Omit<InputProps, 'id'> {
   label: ReactNode;
   /** Already-translated error message; field is highlighted when set. */
   error?: string | null;
-  /** Renders a show/hide toggle and switches the input type. */
   isPassword?: boolean;
   /**
    * Controlled show/hide state, for forms with two password fields (password + confirm) whose toggles must stay
@@ -21,7 +20,6 @@ export interface FormFieldProps extends Omit<InputProps, 'id'> {
 }
 
 export interface GoogleAuthButtonProps {
-  /** Blocks the button while the email form is submitting. */
   disabled?: boolean;
 }
 

@@ -24,7 +24,6 @@ export function cachedRequest<T>(key: string, fetcher: () => Promise<T>, ttlMs: 
   return promise;
 }
 
-/** Drops every cached entry whose key starts with `prefix`. */
 export function invalidateCache(prefix: string) {
   Array.from(cache.keys())
     .filter((key) => key.startsWith(prefix))

@@ -11,7 +11,6 @@ import { getPasswordError } from '~/utils/validation';
 import { EMPTY_FORM } from './constants';
 import { ChangePasswordDialogProps, ChangePasswordErrors, ChangePasswordForm } from './types';
 
-/** Change password for a signed-in email/password account (opened from the header's user menu). */
 export function ChangePasswordDialog({ open, onClose }: ChangePasswordDialogProps) {
   const { t } = useTranslation();
 

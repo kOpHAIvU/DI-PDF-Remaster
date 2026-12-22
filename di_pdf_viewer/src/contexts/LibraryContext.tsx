@@ -37,7 +37,6 @@ import { LibraryContextValue, MoveRequest } from './types';
 
 const LibraryContext = createContext<LibraryContextValue | null>(null);
 
-/** Folder API error → i18n key of the message under the name field. */
 const folderErrorKey = (error: unknown) => {
   const message = error instanceof ApiError ? error.message : '';
   if (message === FOLDER_ERROR.NAME_TAKEN) return 'folder.nameTaken';
@@ -55,7 +54,6 @@ const moveErrorKey = (error: unknown) => {
   return 'move.failed';
 };
 
-/** Shared parts of the "a.pdf, b.pdf and 3 more" line. */
 const describeNames = (names: string[], more: (count: number) => string) =>
   names.length <= 2 ? names.join(', ') : `${names.slice(0, 2).join(', ')} ${more(names.length - 2)}`;
 
@@ -121,7 +119,6 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const upload = useCallback((file: File) => void uploadFile(file, currentFolderId), [uploadFile, currentFolderId]);
   const openDrivePicker = useGoogleDrivePicker({ onPicked: upload, onError: showWarning });
 
-  // --- New / rename folder dialog ---
   const [nameDialog, setNameDialog] = useState<
     { mode: 'create'; parentId: string | null } | { mode: 'rename'; folder: FolderNode } | null
   >(null);
@@ -162,7 +159,6 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // --- Move ---
   const [moveRequest, setMoveRequest] = useState<MoveRequest | null>(null);
   const [mergeFiles, setMergeFiles] = useState<LibraryItem[] | null>(null);
   const openMerge = useCallback((files: LibraryItem[] = []) => setMergeFiles(files), []);
@@ -245,7 +241,6 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  // --- Trash ---
   const trashFiles = useCallback(
     async (rows: { fileId: string; fileName: string }[]) => {
       if (rows.length === 0) return;
@@ -302,7 +297,6 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     [currentFolderId, navigate, notifyChanged, t],
   );
 
-  // --- Stars ---
   const isStarred = useCallback(
     (row: { fileId: string; starred?: boolean }) => starOverrides[row.fileId] ?? !!row.starred,
     [starOverrides],

@@ -12,7 +12,6 @@ import { folderPath } from '~/utils/folderTree';
 import { FolderFiles } from './FolderFiles';
 import { FolderTreeItemProps } from './types';
 
-/** One folder of the sidebar tree, its sub-folders and files in a `Collapsible`. Cards can be dropped on it. */
 export function FolderTreeItem({ folder, index, activeFolderId, dropTarget, onDropTargetChange }: FolderTreeItemProps) {
   const { moveTo } = useLibrary();
   const children = index.children.get(folder.id) ?? [];

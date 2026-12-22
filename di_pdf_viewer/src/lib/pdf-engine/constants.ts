@@ -84,9 +84,7 @@ export const PAGE_END_INDEX = 1_000_000;
 /** The engine's tool while an image is armed for placement. */
 export const ARMED_IMAGE_TOOL = 'stamp';
 
-/** A note's icon box, in PDF points (a 24 px icon). */
 export const NOTE_SIZE = { width: 24, height: 24 };
 
-/** The format tag of an annotation bundle the engine imports. */
 export const BUNDLE_FORMAT = 'embedpdf/annotations';
 export const BUNDLE_VERSION = 1;

@@ -2,9 +2,7 @@ import { FolderNode } from '~/services/types';
 
 export interface MoveDialogProps {
   open: boolean;
-  /** Dialog title, already translated ("Move 2 files", "Move “Finance”"). */
   title: string;
-  /** The names being moved, already shortened ("a.pdf, b.pdf and 3 more"). */
   description: string;
   folders: FolderNode[];
   /** Folders being moved (they and their sub-folders can't be targets). */

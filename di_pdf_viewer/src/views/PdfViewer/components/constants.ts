@@ -25,16 +25,13 @@ import type { ToolId } from '~/lib/pdf-engine';
 import { FitMode } from '../types';
 import { RailGroup, RailItem } from './types';
 
-/** Fit items at the top of the zoom menu. */
 export const FIT_MODE_OPTIONS: readonly { value: FitMode; icon: typeof faExpand; labelKey: string }[] = [
   { value: 'fitWidth', icon: faArrowsLeftRight, labelKey: 'viewer.fitWidth' },
   { value: 'fitPage', icon: faExpand, labelKey: 'viewer.fitPage' },
 ];
 
-/** Keyboard shortcut shown in the "Save now" tooltip, after the Ctrl / ⌘ label. */
 export const SAVE_SHORTCUT_KEY = 'S';
 
-/** Shape tools offered in the Shape panel, with their Font Awesome icon and i18n label key. */
 export const SHAPE_TOOLS: readonly { tool: ToolId; icon: IconDefinition; labelKey: string; iconClass?: string }[] = [
   { tool: 'rectangle', icon: faSquare, labelKey: 'annotation.shapes.rectangle' },
   { tool: 'ellipse', icon: faCircle, labelKey: 'annotation.shapes.ellipse' },
@@ -43,7 +40,6 @@ export const SHAPE_TOOLS: readonly { tool: ToolId; icon: IconDefinition; labelKe
   { tool: 'arrow', icon: faArrowRight, labelKey: 'annotation.shapes.arrow', iconClass: '-rotate-45' },
 ];
 
-/** Markup tools in the Highlight panel. */
 export const MARKUP_TOOLS: readonly { tool: ToolId; icon: IconDefinition; labelKey: string }[] = [
   { tool: 'highlight', icon: faHighlighter, labelKey: 'shortcuts.items.highlight' },
   { tool: 'underline', icon: faUnderline, labelKey: 'shortcuts.items.underline' },
@@ -51,7 +47,6 @@ export const MARKUP_TOOLS: readonly { tool: ToolId; icon: IconDefinition; labelK
   { tool: 'squiggly', icon: faWaveSquare, labelKey: 'shortcuts.items.squiggly' },
 ];
 
-/** Pens in the Draw panel. */
 export const DRAW_TOOLS: readonly { tool: ToolId; icon: IconDefinition; labelKey: string }[] = [
   { tool: 'pen', icon: faPen, labelKey: 'annotation.pens.pen' },
   { tool: 'highlighterPen', icon: faHighlighter, labelKey: 'annotation.pens.highlighter' },
@@ -123,16 +118,13 @@ export const RAIL_GROUPS: readonly (readonly RailGroup[])[] = [
 
 export const RAIL_ITEMS = RAIL_GROUPS.flat();
 
-/** The rail's last group: undo and redo, with the key shown after Ctrl / ⌘. */
 export const HISTORY_BUTTONS = [
   { id: 'undo', labelKey: 'viewer.undo', key: 'Z' },
   { id: 'redo', labelKey: 'viewer.redo', key: 'Y' },
 ] as const;
 
-/** Rail items without an options panel. */
 export const NO_PANEL: ReadonlySet<RailItem> = new Set<RailItem>(['select', 'note']);
 
-/** The pill's step while a picture follows the pointer. */
 export const PLACE_HINT_KEYS: Partial<Record<ToolId, string>> = {
   signature: 'viewer.tools.hintPlace',
   stamp: 'viewer.tools.hintStamp',

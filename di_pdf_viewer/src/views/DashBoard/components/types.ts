@@ -14,7 +14,6 @@ import { OnboardingStep } from '~/utils/onboarding';
 
 export type DocumentView = 'grid' | 'list';
 
-/** Row actions shared by the grid and the list. */
 export interface DocumentRowActions {
   onOpen: (fileId: string) => void;
   /** Owner only. */
@@ -82,7 +81,6 @@ export interface StarButtonProps {
 
 export interface FolderCardProps {
   folder: FolderNode;
-  /** Card being dragged over it. */
   isDropTarget: boolean;
   onDropTargetChange: (folderId: string | null) => void;
 }
@@ -113,13 +111,11 @@ export interface DocumentBrowserProps {
   /** Recent only: the "Last opened" order the table header reports. */
   isDesc?: boolean;
   view: DocumentView;
-  /** Toolbar shown when nothing is selected. */
   toolbar: ReactNode;
   /** Shown instead of the list when it is loaded and empty. */
   empty: ReactNode;
   /** Recent only: files shared with you can be removed from your list. */
   allowRemoveFromRecent?: boolean;
-  /** Reload the list (after a rename or a sharing change). */
   onChanged: () => void;
 }
 

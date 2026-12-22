@@ -11,7 +11,6 @@ import { ROUTES } from '~/constants/routes';
 
 import { NavItem } from './types';
 
-/** Sidebar group 1. `match` decides the active item from the path. */
 export const NAV_ITEMS: NavItem[] = [
   { key: 'recent', href: ROUTES.HOME, icon: faClock, labelKey: 'nav.recent', match: (path) => path === ROUTES.HOME },
   {
@@ -48,7 +47,6 @@ export const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-/** Phone bottom bar: Recent, My documents, Search, Trash (Shared and Starred stay in the sidebar sheet). */
 export const BOTTOM_BAR_ITEMS: NavItem[] = [
   NAV_ITEMS[0],
   NAV_ITEMS[1],

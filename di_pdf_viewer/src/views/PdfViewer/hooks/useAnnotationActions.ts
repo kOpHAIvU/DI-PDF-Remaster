@@ -48,7 +48,6 @@ export function useAnnotationActions(engine: PdfEngine | null) {
   const sendToBack = useCallback((id: string) => void engine?.reorder(id, 'back'), [engine]);
   const addTextAt = useCallback((page: number, point: Point) => void engine?.createText(page, point), [engine]);
 
-  /** Copy text on a markup's menu: the document text under it. */
   const copyMarkupText = useCallback(
     async (id: string) => {
       if (!engine) return;

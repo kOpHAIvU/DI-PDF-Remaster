@@ -6,6 +6,5 @@ export interface AccountMenuProps {
 }
 
 export interface AccountParamWatcherProps {
-  /** Called when the URL asks for the change-password dialog (`?account=password`). */
   onChangePassword: () => void;
 }

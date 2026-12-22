@@ -1,7 +1,5 @@
-/** A palette swatch: a CSS hex colour, or `null` for "no colour". */
 export interface Swatch {
   value: string | null;
-  /** i18n key of its accessible name. */
   labelKey: string;
 }
 

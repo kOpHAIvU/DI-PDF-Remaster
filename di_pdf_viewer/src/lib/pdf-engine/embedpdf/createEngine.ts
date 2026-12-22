@@ -45,7 +45,6 @@ type DocumentsApi = ReturnType<typeof useDocuments>;
 type TextSelectionApi = ReturnType<typeof useSelection>;
 type SearchApi = ReturnType<typeof useSearch>;
 
-/** The engine's refs, as far as this adapter reads them. */
 interface PageRef {
   kind: 'objectNumber';
   objectNumber: number;
@@ -54,7 +53,6 @@ type AnnotationRef =
   | { kind: 'objectNumber'; page: PageRef; objectNumber: number }
   | { kind: 'baseIndex'; page: PageRef; baseIndex: number };
 
-/** The fields of an engine annotation record this adapter reads. */
 interface EngineAnnotation {
   ref: AnnotationRef;
   page: PageRef;
@@ -76,7 +74,6 @@ interface EngineAnnotation {
   quadPoints?: { upperLeft: Point; upperRight: Point; lowerLeft: Point; lowerRight: Point }[];
 }
 
-/** A character position in a page's text, as the selection plugin addresses it. */
 interface TextPosition {
   page: PageRef;
   index: number;
@@ -224,7 +221,6 @@ export function createEngine({
 
   const orderOf = (id: string | null) => (id ? (orderById.get(id) ?? 0) : 0);
   const annotationsOnPage = (page: PageRef) => list().filter((other) => other.page.objectNumber === page.objectNumber);
-  /** A new annotation goes in front of everything on its page. */
   const frontOrder = (page: PageRef, except?: string) =>
     Math.max(
       Date.now(),
@@ -363,7 +359,6 @@ export function createEngine({
     return named;
   }
 
-  /** Puts a just-imported row where its `order` says among its page's annotations. */
   const placeByOrder = async (row: StoredAnnotation) => {
     if (row.order === undefined) return;
     const item = findById(row.id);

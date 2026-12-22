@@ -66,7 +66,6 @@ export function useMergePlan(open: boolean, initialFiles: LibraryItem[], storage
     urlsRef.current.clear();
   };
 
-  // Each opening starts from the files it was given.
   useEffect(() => {
     if (!open) return undefined;
     setItems(initialFiles.slice(0, MERGE_MAX_FILES).map(fromRow));

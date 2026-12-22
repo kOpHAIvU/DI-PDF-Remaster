@@ -88,7 +88,6 @@ function useFiltersFromUrl() {
   return { filters, update, key: params.toString() };
 }
 
-/** Search results (`/search`): filters on the left (a drawer on phones), tabs, results. */
 export function SearchView() {
   const { t, i18n } = useTranslation();
   const { md } = useBreakpoint();

@@ -12,7 +12,6 @@ export const STAMP_WIDTH_PT = 150;
 export const MARK_WIDTH_PT = 28;
 export const IMAGE_STAMP_WIDTH_PT = 200;
 
-/** Saved signatures kept per user in this browser. */
 export const MAX_SAVED_SIGNATURES = 4;
 export const SIGNATURES_STORAGE_KEY = 'di-pdf:signatures:';
 
@@ -33,13 +32,11 @@ export const DATE_STAMP_MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL
 export const DATE_STAMP_SEPARATOR = ' · ';
 export const DATE_STAMP = { id: 'date', text: 'DATE', color: '#1565c0' } as const;
 
-/** The check and cross marks, placed small. */
 export const MARK_PRESETS = [
   { id: 'check', glyph: '✓', color: '#2e7d32', labelKey: 'annotation.stamp.check' },
   { id: 'cross', glyph: '✗', color: '#c62828', labelKey: 'annotation.stamp.cross' },
 ] as const;
 
-/** Handwriting-style fonts for typed signatures, with fallbacks that exist on most systems. */
 export const SIGNATURE_FONTS = [
   '"Segoe Script", "Brush Script MT", cursive',
   '"Lucida Handwriting", "Apple Chancery", cursive',

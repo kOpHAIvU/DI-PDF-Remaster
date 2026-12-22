@@ -24,7 +24,6 @@ import { formatBytes } from '~/utils/file';
 
 import { DocumentPickerProps } from './types';
 
-/** "From your documents": your Recent files with a search box and checkboxes, "Add N files". */
 export function DocumentPicker({ open, excludeIds, room, onOpenChange, onAdd }: DocumentPickerProps) {
   const { t, i18n } = useTranslation();
   const [rows, setRows] = useState<LibraryItem[] | null>(null);

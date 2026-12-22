@@ -80,7 +80,6 @@ function ThemeMenu() {
   );
 }
 
-/** `withLibrary`: inside the signed-in Dashboard shell, with the sidebar toggle (phones) and the search box. */
 function Header({ withLibrary = false }: HeaderProps) {
   const { t } = useTranslation();
   const { isAuthenticated, profile } = useAuth();

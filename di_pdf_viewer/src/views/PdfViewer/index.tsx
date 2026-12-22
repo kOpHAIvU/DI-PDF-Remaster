@@ -173,7 +173,7 @@ function PdfViewer() {
 
   const toggleReview = useCallback(() => {
     setReviewOpen((open) => {
-      // On phones the drawer is a floating surface: it closes the others (principle 2).
+      // On phones the drawer is a floating surface: it closes the others.
       if (!open && !md) menus.closeMenu();
       return !open;
     });

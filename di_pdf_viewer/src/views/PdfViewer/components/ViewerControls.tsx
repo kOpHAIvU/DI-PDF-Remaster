@@ -50,7 +50,6 @@ function IconButton({
   );
 }
 
-/** Zoom and page bar floating over the bottom of the document. */
 export function ViewerControls({
   zoomLevel,
   fitMode,

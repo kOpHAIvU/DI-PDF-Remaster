@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 
 import type { PdfEngine, ToolId, ToolStyle } from '~/lib/pdf-engine';
 
-/** The style `tool` draws with next, and a setter that applies a change to it. */
 export function useToolStyle(engine: PdfEngine, tool: ToolId) {
   const [style, setStyle] = useState<Partial<ToolStyle>>(() => engine.getToolStyle(tool));
   useEffect(() => setStyle(engine.getToolStyle(tool)), [engine, tool]);

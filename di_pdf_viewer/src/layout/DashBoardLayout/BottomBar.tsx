@@ -6,7 +6,6 @@ import { useTranslation } from '~/hooks/useTranslation';
 
 import { BOTTOM_BAR_ITEMS } from './constants';
 
-/** Phone navigation below `md`: 56 px, four destinations. */
 export function BottomBar() {
   const { t } = useTranslation();
   const pathname = usePathname();

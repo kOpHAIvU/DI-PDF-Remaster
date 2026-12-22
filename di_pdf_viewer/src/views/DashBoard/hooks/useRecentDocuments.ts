@@ -6,7 +6,6 @@ import { RecentDocument } from '~/services/types';
 /** 12 fills the 2, 3 and 4 column grids. */
 const PAGE_SIZE = 12;
 
-/** Paginated "recent documents" list with sort toggle and append-on-scroll. */
 export function useRecentDocuments(enabled: boolean) {
   const [rows, setRows] = useState<RecentDocument[]>([]);
   const [page, setPage] = useState(1);
@@ -49,7 +48,6 @@ export function useRecentDocuments(enabled: boolean) {
     setIsDesc((prev) => !prev);
   }, []);
 
-  /** Re-fetch from page 1 (e.g. after an upload). */
   const reload = useCallback(() => {
     documentService.invalidateRecentDocuments();
     resetToFirstPage();

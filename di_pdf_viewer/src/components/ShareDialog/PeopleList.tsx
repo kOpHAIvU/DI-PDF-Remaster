@@ -142,7 +142,6 @@ function StackAvatar({ userId }: { userId: string }) {
   );
 }
 
-/** Owner and invited people in one plain list. */
 export function PeopleList({ ownerId, isPublic, people, pending, onRoleChange, onRemove }: PeopleListProps) {
   const { t } = useTranslation();
   const listRef = useRef<HTMLUListElement>(null);

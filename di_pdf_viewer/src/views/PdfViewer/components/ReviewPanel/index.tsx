@@ -25,7 +25,6 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { REVIEW_PANEL_WIDTH_PX, TAB_LIST_CLASS, TAB_TRIGGER_CLASS } from './constants';
 import { ReviewPanelProps, ReviewTab } from './types';
 
-/** The tabs and their content, the same in every layout. */
 function ReviewTabs({
   tab,
   onTabChange,

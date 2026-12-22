@@ -3,7 +3,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { StorageUsage } from '~/services/types';
 import { userService } from '~/services/userService';
 
-/** The signed-in user's upload quota. `reload` re-reads it (after an upload). */
 export function useStorageUsage(enabled: boolean) {
   const [usage, setUsage] = useState<StorageUsage | null>(null);
   const [reloadKey, setReloadKey] = useState(0);

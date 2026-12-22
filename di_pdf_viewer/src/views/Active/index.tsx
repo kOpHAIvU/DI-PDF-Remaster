@@ -51,7 +51,7 @@ function Active() {
   });
 
   useEffect(() => {
-    // Run once: the old effect had no dependency array and re-ran on every render.
+    // Run once: a link must not be verified twice.
     if (handled.current) return;
     handled.current = true;
 

@@ -18,7 +18,6 @@ import { MARK_CLOSE, MARK_OPEN } from '~/constants/organize';
 
 import { DemoTool, Feature, FooterColumn, ShowcaseFile } from './types';
 
-/** The guest home's demo: tools in toolbar order, and the one shown first. */
 export const DEMO_TOOLS: DemoTool[] = [
   { id: 'highlight', icon: faHighlighter },
   { id: 'note', icon: faNoteSticky },
@@ -28,7 +27,6 @@ export const DEMO_TOOLS: DemoTool[] = [
 
 export const DEFAULT_DEMO_TOOL: PreviewTool = 'note';
 
-/** Feature tiles, in order. Each says where the feature lives in the app. */
 export const FEATURES: Feature[] = [
   { key: 'annotate', icon: faHighlighter },
   { key: 'share', icon: faUserGroup },
@@ -48,7 +46,6 @@ export const SHOWCASE_FILES: ShowcaseFile[] = [
 
 export const SHOWCASE_SNIPPET = `4.2 ${MARK_OPEN}Payment${MARK_CLOSE} is ${MARK_OPEN}due${MARK_CLOSE} within 15 days of the invoice date.`;
 
-/** Ids of the guest home's sections, for in-page links (the footer, the hero's "See what you get"). */
 export const GUEST_SECTION = {
   hero: 'guest-title',
   sharedLink: 'guest-shared-link',
@@ -56,14 +53,12 @@ export const GUEST_SECTION = {
   features: 'guest-features-title',
 } as const;
 
-/** The author's pages, linked from the guest footer's "Made by" column. */
 export const CREATOR_LINKS = {
   portfolio: 'https://lehoangvu.netlify.app/',
   github: 'https://github.com/kOpHAIvU',
   source: 'https://github.com/kOpHAIvU/DI-PDF-Remaster',
 } as const;
 
-/** The guest footer's columns, in order. */
 export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     key: 'product',
@@ -91,6 +86,5 @@ export const FOOTER_COLUMNS: FooterColumn[] = [
   },
 ];
 
-/** Footer links: quiet text that darkens on hover, with the app's focus ring. */
 export const FOOTER_LINK_CLASS =
   'rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none';

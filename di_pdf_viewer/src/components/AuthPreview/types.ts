@@ -14,7 +14,6 @@ export interface AuthPreviewProps {
 
 export interface PreviewCollaborator {
   initials: string;
-  /** Avatar fill + text classes (dsys tokens). */
   className: string;
 }
 

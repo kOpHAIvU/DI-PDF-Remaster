@@ -19,7 +19,6 @@ import { KIND_LABEL_KEYS } from '../constants';
 import { MenuItem } from '../types';
 import { ViewerMenuProps } from './types';
 
-/** The phone long-press sheet: the same rows as the right-click menu, as 44 px buttons. */
 export function ActionSheet({ menu, items, onClose }: ViewerMenuProps) {
   const { t } = useTranslation();
   const { target } = menu;

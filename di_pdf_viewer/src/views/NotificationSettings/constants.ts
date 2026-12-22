@@ -2,7 +2,6 @@ import type { EmailFrequency, NotificationType } from '~/services/types';
 
 import type { SettingsSection } from './types';
 
-/** Rows of "What to notify me about", by section. */
 export const SETTINGS_SECTIONS: SettingsSection[] = [
   {
     titleKey: 'notificationSettings.sections.sharing',
@@ -15,7 +14,6 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
   { titleKey: 'notificationSettings.sections.security', types: ['security.sign_in', 'security.password_changed'] },
 ];
 
-/** Label of each row. */
 export const SETTINGS_TYPE_LABEL: Record<NotificationType, string> = {
   'file.shared': 'notificationSettings.types.shared',
   'file.access_changed': 'notificationSettings.types.accessChanged',

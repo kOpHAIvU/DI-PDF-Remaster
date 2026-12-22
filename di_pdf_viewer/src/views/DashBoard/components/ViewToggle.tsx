@@ -5,7 +5,6 @@ import { useTranslation } from '~/hooks/useTranslation';
 
 import { DocumentView, ViewToggleProps } from './types';
 
-/** Grid / list switch, at the right of each list page's title (it changes the whole page, folders included). */
 export function ViewToggle({ view, onViewChange }: ViewToggleProps) {
   const { t } = useTranslation();
   return (

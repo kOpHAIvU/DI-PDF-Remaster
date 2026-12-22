@@ -28,7 +28,6 @@ const invalidateLists = () => {
   invalidateCache(LIBRARY_CACHE_KEY);
 };
 
-/** Folders, the My documents / Shared with me / Starred lists, stars and moves. */
 export const libraryService = {
   invalidateLists,
 

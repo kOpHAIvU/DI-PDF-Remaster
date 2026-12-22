@@ -7,7 +7,6 @@ import { MAX_ZOOM, MIN_ZOOM, ZOOM_LEVELS } from '../constants';
 const nextLevel = (current: number) => ZOOM_LEVELS.find((level) => level > current) ?? MAX_ZOOM;
 const previousLevel = (current: number) => [...ZOOM_LEVELS].reverse().find((level) => level < current) ?? MIN_ZOOM;
 
-/** Zoom state synced with the engine, fit width / fit page, plus Ctrl+wheel and Ctrl +/- shortcuts. */
 export function usePdfZoom(engine: PdfEngine | null, viewerRef: RefObject<HTMLElement | null>) {
   const [zoomLevel, setZoomLevel] = useState(100);
   const [fitMode, setFitModeState] = useState<FitMode | null>(null);

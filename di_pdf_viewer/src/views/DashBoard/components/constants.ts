@@ -6,10 +6,8 @@ import { AccessBadgeStyle, DocumentView } from './types';
 
 export const SKELETON_ROWS = 5;
 
-/** Skeleton cards while the first grid page loads. */
 export const SKELETON_CARDS = 8;
 
-/** Where the chosen grid/list view is remembered on this browser. */
 export const VIEW_STORAGE_KEY = 'dashboard.view';
 
 export const DEFAULT_VIEW: DocumentView = 'grid';
@@ -25,7 +23,6 @@ export const ACCESS_BADGE: Record<ACCESS.OWNER | ACCESS.EDIT | ACCESS.VIEW, Acce
   [ACCESS.VIEW]: { icon: faEye, variant: 'outline', labelKey: 'dashboard.access.view' },
 };
 
-/** Sort options of the My documents, Shared with me and Starred toolbars. */
 export const LIST_SORT_OPTIONS: { value: ListSort; labelKey: string }[] = [
   { value: 'name', labelKey: 'sort.name' },
   { value: 'opened', labelKey: 'sort.opened' },
@@ -45,5 +42,4 @@ export const OWNER_OPTIONS: { value: OwnerFilter; labelKey: string }[] = [
   { value: 'others', labelKey: 'filters.sharedWithMe' },
 ];
 
-/** Folder skeletons while My documents loads. */
 export const SKELETON_FOLDERS = 3;

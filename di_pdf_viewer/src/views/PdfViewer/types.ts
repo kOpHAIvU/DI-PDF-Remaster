@@ -2,7 +2,6 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
 import type { AnnotationInfo, Point, ToolId } from '~/lib/pdf-engine';
 
-/** What the header's save status line shows. */
 export type SaveState = 'saved' | 'unsaved' | 'saving' | 'failed';
 
 /**
@@ -49,7 +48,6 @@ export type MenuTarget =
 
 export interface MenuState {
   target: MenuTarget;
-  /** Window coordinates of the pointer. */
   x: number;
   y: number;
   /** A long-press on a phone shows the bottom sheet instead of the menu. */
@@ -64,7 +62,6 @@ export interface MenuItem {
   shortcut?: string;
   disabled?: boolean;
   destructive?: boolean;
-  /** Draws a separator above this row. */
   separated?: boolean;
   onSelect?: () => void;
   /** A submenu (desktop) or extra rows (sheet). */

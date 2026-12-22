@@ -2,7 +2,6 @@ import { ONBOARDING_KEY, ONBOARDING_STEPS } from '~/constants/onboarding';
 
 export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];
 
-/** What this browser remembers about one user's checklist. */
 export interface OnboardingState {
   /** Hidden with "Hide" or closed after "You're all set": never shown again. */
   hidden: boolean;

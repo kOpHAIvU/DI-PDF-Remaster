@@ -23,7 +23,6 @@ export const getSystemTheme = (): ResolvedTheme =>
 
 export const resolveTheme = (theme: THEMES): ResolvedTheme => (theme === THEMES.SYSTEM ? getSystemTheme() : theme);
 
-/** Toggles the dsys `.dark` class and the native color scheme (scrollbars, form controls) on <html>. */
 export const applyTheme = (resolved: ResolvedTheme): void => {
   const root = document.documentElement;
   root.classList.toggle(DARK_CLASS, resolved === THEMES.DARK);

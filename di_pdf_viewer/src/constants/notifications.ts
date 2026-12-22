@@ -9,14 +9,12 @@ export const NOTIFICATION_FILTER_TYPES: Record<NotificationFilter, NotificationT
   activity: ['annotation.activity', 'file.first_open'],
 };
 
-/** Tabs of the dropdown and of the Notifications page. */
 export const DROPDOWN_TABS: NotificationFilter[] = ['all', 'unread', 'mentions'];
 export const PAGE_TABS: NotificationFilter[] = ['all', 'unread', 'mentions', 'sharing', 'activity'];
 
 /** Types a person can mute per file (the others are about access, Trash or the account). */
 export const MUTABLE_TYPES: NotificationType[] = ['annotation.mention', 'annotation.activity', 'file.first_open'];
 
-/** Translation key of each tab. */
 export const NOTIFICATION_TAB_LABEL: Record<NotificationFilter, string> = {
   all: 'notifications.tabs.all',
   unread: 'notifications.tabs.unread',
@@ -30,7 +28,6 @@ export const UNREAD_BADGE_MAX = 9;
 
 export const NOTIFICATION_TOAST_MS = 6000;
 
-/** Day groups of the list, newest first. */
 export type NotificationGroupKey = 'today' | 'yesterday' | 'thisWeek' | 'earlier' | 'date';
 
 /** How a row's sentence is worded, per type (`<b>` marks the actor and file names). */
@@ -48,7 +45,6 @@ export const NOTIFICATION_TEXT_KEY: Record<NotificationType, string> = {
   'security.password_changed': 'notifications.types.passwordChanged',
 };
 
-/** Access levels as worded inside a sentence ("can edit"). */
 export const NOTIFICATION_ACCESS_KEY: Record<string, string> = {
   Edit: 'notifications.access.edit',
   View: 'notifications.access.view',

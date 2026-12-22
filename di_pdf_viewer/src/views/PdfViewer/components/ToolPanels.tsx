@@ -29,7 +29,6 @@ import { DRAW_TOOLS, MARKUP_TOOLS, SHAPE_TOOLS } from './constants';
 import { SignPanelProps, StampPanelProps, ToolPanelProps } from './types';
 import { useToolStyle } from '../hooks/useToolStyle';
 
-/** The style form for the active tool, under an optional picker of the tools in its group. */
 function StylePanel({
   engine,
   tool,
@@ -102,7 +101,6 @@ export function TextPanel(props: ToolPanelProps) {
   return <StylePanel {...props} />;
 }
 
-/** Saved signatures and "Add signature". Clicking one arms placement. */
 export function SignPanel({ engine, signatures, onAdd, onRemove }: SignPanelProps) {
   const { t } = useTranslation();
 

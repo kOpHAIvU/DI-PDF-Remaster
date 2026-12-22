@@ -33,7 +33,6 @@ import { FolderColor } from '~/services/types';
 
 import { FolderActionsMenuProps } from './types';
 
-/** A folder's ⋮ menu: Open, Rename, Move to…, Move to Trash. Used by the card, the list row and the sidebar tree. */
 export function FolderActionsMenu({ folder, trigger = 'button', className }: FolderActionsMenuProps) {
   const { t } = useTranslation();
   const { navigate } = useAppNavigate();
