@@ -2,6 +2,9 @@ import { Controller, Get, Post, Body, Param, Request, Query } from '@nestjs/comm
 
 import { Public } from '@/common/decorator/customize';
 import { PaginationDto } from '@/common/dto/pagination.dto';
+import { AuthenticatedRequest } from '@/common/types/request.types';
+import { AllowAccessToken } from '@/module/access-tokens/access-token.decorator';
+import { AccessTokenScope } from '@/module/access-tokens/access-tokens.types';
 
 import { CurrentFile, RequireFileRole } from '../pdf-files/file-access.decorator';
 import { FileContext, FileRole } from '../pdf-files/file-access.types';
@@ -20,12 +23,14 @@ export class UserController {
   }
 
   @Get('profile')
-  async getProfile(@Request() req) {
+  @AllowAccessToken(AccessTokenScope.READ)
+  async getProfile(@Request() req: AuthenticatedRequest) {
     return await this.userService.getProfile(req.user._id);
   }
 
   @Get('storage')
-  async getStorageUsage(@Request() req) {
+  @AllowAccessToken(AccessTokenScope.READ)
+  async getStorageUsage(@Request() req: AuthenticatedRequest) {
     return await this.userService.getStorageUsage(req.user._id);
   }
 

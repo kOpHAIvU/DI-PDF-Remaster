@@ -17,7 +17,7 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { ViewerMenuProps } from './types';
 
 /**
- * The right-click menu (spec 7.1–7.4): a dsys dropdown whose trigger is a zero-size box at the pointer, so Radix keeps
+ * The right-click menu: a dsys dropdown whose trigger is a zero-size box at the pointer, so Radix keeps
  * it on screen and handles focus, arrow keys, type-ahead and Esc.
  */
 export function ViewerContextMenu({ menu, items, onClose }: ViewerMenuProps) {

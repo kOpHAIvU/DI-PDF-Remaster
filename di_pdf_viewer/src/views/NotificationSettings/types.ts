@@ -5,7 +5,6 @@ export interface SettingsSection {
   types: NotificationType[];
 }
 
-/** The part of the settings this page edits. */
 export type SettingsForm = Pick<
   NotificationPreferences,
   'channels' | 'emailFrequency' | 'summaryHour' | 'timeZone' | 'skipEmailWhenOpen'

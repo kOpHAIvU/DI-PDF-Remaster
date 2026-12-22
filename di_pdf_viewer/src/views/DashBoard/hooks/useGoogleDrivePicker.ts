@@ -10,7 +10,6 @@ interface Options {
   onError: (messageKey: string) => void;
 }
 
-/** Opens the Google Drive picker and downloads the chosen PDF as a `File`. */
 export function useGoogleDrivePicker({ onPicked, onError }: Options) {
   const [openPicker, authResponse] = useDrivePicker();
 

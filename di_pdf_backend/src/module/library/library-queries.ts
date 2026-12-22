@@ -3,7 +3,6 @@ import { QueryFilter, Types } from 'mongoose';
 import { GRANTABLE_ACCESS } from '../pdf-files/file-access';
 import { PdfFile } from '../pdf-files/schemas/pdf-file.schema';
 
-/** "Shared with me": other people's files shared with the caller by name. Used by the list and its badge. */
 export const sharedWithMeMatch = (userId: string): QueryFilter<PdfFile> => ({
   isPublic: true,
   'sharedWith.userId': new Types.ObjectId(userId),

@@ -6,7 +6,7 @@ import { LONG_PRESS_MS, LONG_PRESS_SLOP_PX } from '../constants';
 import { MenuState, MenuTarget } from '../types';
 
 /**
- * Right-click menus and the phone long-press sheet (spec 7.1, 7.5). Only a press over a page opens one; elsewhere the
+ * Right-click menus and the phone long-press sheet. Only a press over a page opens one; elsewhere the
  * browser keeps its own menu. Opening one leaves the drawing tool and closes the style editor (`onOpen`); scrolling or
  * zooming closes it.
  */
@@ -40,7 +40,7 @@ export function useViewerContextMenu({
       const hit = engine.hitTest(x, y);
       if (!hit.page || !hit.point) return null;
       const annotation = hit.annotationId ? engine.get(hit.annotationId) : null;
-      // View / Guest get the page menu on an annotation too (spec 7.1.5).
+      // View / Guest get the page menu on an annotation too.
       if (annotation && options.current.canEdit) return { kind: 'annotation', annotation };
       return { kind: 'page', page: hit.page, point: hit.point };
     };

@@ -4,7 +4,6 @@ import { useTranslation } from '~/hooks/useTranslation';
 
 import { FileCardProps } from './types';
 
-/** The dialog's header: what is being shared (spec 6.6, item 1). The title names the file for screen readers too. */
 export function FileCard({ fileName, preview, inDrawer }: FileCardProps) {
   const Title = inDrawer ? DrawerTitle : DialogTitle;
   const { t } = useTranslation();

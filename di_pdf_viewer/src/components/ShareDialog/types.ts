@@ -9,7 +9,6 @@ export type GeneralAccess = 'restricted' | 'anyone';
 export interface ShareFilePreview {
   /** First-page image; a placeholder shows while it is missing. */
   thumbnailUrl?: string | null;
-  /** Shown as "{{count}} pages" when known. */
   pageCount?: number;
 }
 
@@ -17,7 +16,6 @@ export interface ShareDialogProps {
   file: PdfData;
   preview?: ShareFilePreview;
   onClose: () => void;
-  /** Called after any change saved on the server (sharing settings, people), to refresh what the page shows. */
   onChanged: () => void;
 }
 
@@ -25,7 +23,6 @@ export interface ShareState {
   isPublic: boolean;
   links: SharedLink[];
   people: SharedUser[];
-  /** People whose role change is in flight. */
   pending: ReadonlySet<string>;
 }
 

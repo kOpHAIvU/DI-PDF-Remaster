@@ -45,13 +45,13 @@ function Active() {
   const codeId = searchParams.get('codeId');
   const { goHome } = useAppNavigate();
   const handled = useRef(false);
-  // No token or code at all (C4): nothing to verify, so show the invalid-link screen instead of a spinner.
+  // No token or code at all: nothing to verify, so show the invalid-link screen instead of a spinner.
   const [view, setView] = useState<ActivationView>(() => {
     return token || codeId ? { status: 'verifying' } : { status: 'invalid' };
   });
 
   useEffect(() => {
-    // Run once: the old effect had no dependency array and re-ran on every render.
+    // Run once: a link must not be verified twice.
     if (handled.current) return;
     handled.current = true;
 

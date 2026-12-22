@@ -1,6 +1,5 @@
 import { EmailLanguage } from './email.types';
 
-/** Words for one access level, inside a sentence ("edit") and on a badge ("Can edit"). */
 interface AccessWords {
   verb: string;
   label: string;

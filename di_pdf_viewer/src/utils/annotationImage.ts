@@ -32,7 +32,6 @@ function downsized(source: CanvasImageSource, width: number, height: number) {
   return canvas;
 }
 
-/** A canvas as an image to place, downsized, `widthPt` wide on the page. */
 export async function canvasToPlacedImage(canvas: HTMLCanvasElement, name: string, widthPt: number) {
   const small = downsized(canvas, canvas.width, canvas.height);
   const image: PlacedImage = {
@@ -45,13 +44,11 @@ export async function canvasToPlacedImage(canvas: HTMLCanvasElement, name: strin
   return image;
 }
 
-/** A data URL (a saved signature) as an image to place. */
 export async function dataUrlToPlacedImage(dataUrl: string, name: string, widthPt: number) {
   const image = await loadImage(dataUrl);
   return canvasToPlacedImage(downsized(image, image.naturalWidth, image.naturalHeight), name, widthPt);
 }
 
-/** True for a PNG or JPEG within the upload limit. */
 export const isAcceptedImage = (file: File) => IMAGE_TYPES.includes(file.type) && file.size <= MAX_IMAGE_UPLOAD_BYTES;
 
 /** An uploaded file as a data URL, downsized and re-encoded as PNG (the background is kept as is). */
@@ -148,7 +145,6 @@ export function renderStampCanvas(text: string, color: string, bordered: boolean
   return canvas;
 }
 
-/** Typed signature text drawn in `font` and `color` on a transparent canvas, trimmed. */
 export function renderTypedSignature(name: string, font: string, color: string) {
   const canvas = document.createElement('canvas');
   canvas.width = 900;

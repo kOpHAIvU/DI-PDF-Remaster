@@ -3,7 +3,6 @@ import { IsInt, IsMongoId, IsOptional, IsString, Max, MaxLength, Min } from 'cla
 
 import { HISTORY_MAX_LIMIT } from '../annotations.constants';
 
-/** `GET /annotations/:id/history?cursor=&limit=`. */
 export class HistoryQueryDto {
   @IsOptional()
   @IsString()

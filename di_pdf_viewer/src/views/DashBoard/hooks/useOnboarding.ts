@@ -13,7 +13,7 @@ export interface OnboardingStepState {
 }
 
 /**
- * The "Get set up" checklist on Recent (first-visit plan R4, phase 1). Each step is worked out from what the page
+ * The "Get set up" checklist on Recent. Each step is worked out from what the page
  * already knows, so nothing new is sent to the server:
  * - upload: you own a file; folder: you have a folder; share: one of your files in Recent is shared;
  * - search: this browser has a recent search; markup: the viewer saved an annotation of yours in this browser.

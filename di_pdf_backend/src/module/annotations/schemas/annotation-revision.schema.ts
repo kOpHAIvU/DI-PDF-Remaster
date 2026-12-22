@@ -5,7 +5,7 @@ import { REVISION_TYPES, RevisionType } from '../annotation-history.types';
 import { HISTORY_RETENTION_SECONDS } from '../annotations.constants';
 
 /**
- * One applied op on one annotation (plan 7.3): the row as it was right after it, so any earlier state of a file's
+ * One applied op on one annotation: the row as it was right after it, so any earlier state of a file's
  * annotations can be rebuilt. Append-only; written in the same request as the save, never for a 409. A `base`
  * revision is the row as it was before its first recorded change (it predates the history), and is not an entry.
  */
@@ -17,7 +17,6 @@ export class AnnotationRevision {
   @Prop({ required: true })
   annotationId: string;
 
-  /** The row's version after this op. */
   @Prop({ required: true })
   version: number;
 

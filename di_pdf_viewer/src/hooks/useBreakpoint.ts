@@ -18,7 +18,6 @@ export function useMediaQuery(query: string): boolean {
   );
 }
 
-/** `true` at `breakpoint` and wider: the JS twin of Tailwind's `md:` / `lg:` … variants. */
 export function useBreakpointUp(breakpoint: Breakpoint): boolean {
   return useMediaQuery(mediaUp(breakpoint));
 }

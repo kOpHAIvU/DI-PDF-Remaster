@@ -41,7 +41,6 @@ export function splitHighlight(value: string): HighlightPart[] {
   return parts.filter((part) => part.text.length > 0);
 }
 
-/** The text without marks, for `aria-label`s and titles. */
 export const plainHighlight = (value: string) =>
   splitHighlight(value)
     .map((part) => part.text)

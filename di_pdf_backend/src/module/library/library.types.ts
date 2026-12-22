@@ -8,7 +8,6 @@ export type SortOrder = 'asc' | 'desc';
 export type ModifiedWindow = '7d' | '30d' | '1y';
 export type OwnerFilter = 'any' | 'me' | 'others';
 
-/** One file of any Dashboard list: the Recent row plus where it is and whether the caller starred it. */
 export interface LibraryItem extends RecentDocumentItem {
   folderId: string | null;
   starred: boolean;
@@ -20,14 +19,12 @@ export interface LibraryList {
   totalPages: number;
 }
 
-/** A file as the lists read it (`LIST_FILE_FIELDS`). */
 export type ListFile = RecentFile & {
   folderId?: Types.ObjectId | null;
   createdAt?: Date;
   updatedAt?: Date;
 };
 
-/** A file the caller may open, with what the list shows about it. */
 export interface ListRow {
   file: ListFile;
   access: RecentAccess;
@@ -39,7 +36,6 @@ export interface FolderRef {
   name: string;
 }
 
-/** One folder in the sidebar tree and the Move dialog. */
 export interface FolderNode extends FolderRef {
   parentId: string | null;
   fileCount: number;

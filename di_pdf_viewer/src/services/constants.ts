@@ -4,7 +4,6 @@ export const RECENT_DOCUMENTS_CACHE_KEY = 'documents:recent:';
 
 export const UPLOAD_TYPE = 'Default';
 
-/** Multipart field of the first-page preview (upload and `PUT /pdf-files/:id/thumbnail`). */
 export const THUMBNAIL_FIELD = 'thumbnail';
 
 export const PDF_ERROR = {
@@ -27,7 +26,6 @@ export const MERGE_ERROR = {
   TOO_MANY_PAGES: 'Too many pages',
 } as const;
 
-/** Multipart fields of `POST /pdf-files/merge`. */
 export const MERGE_PLAN_FIELD = 'plan';
 export const MERGE_FILES_FIELD = 'files';
 
@@ -44,7 +42,6 @@ export const USER_CACHE_KEY = {
   SEARCH: 'user:search:',
 } as const;
 
-/** Multipart field of `POST /annotations/:pdfId/resources`. */
 export const ANNOTATION_RESOURCE_FIELD = 'file';
 
 /** Header that carries our socket id on saves, so the server leaves us out of the broadcast. */
@@ -71,3 +68,6 @@ export const NOTIFICATION_EVENTS = {
   READ: 'notification:read',
   COUNT: 'notification:count',
 } as const;
+
+/** `POST /auth/tokens` refusal when 10 tokens are active (`di_pdf_backend` `TOO_MANY_ACCESS_TOKENS_MESSAGE`). */
+export const ACCESS_TOKEN_LIMIT_ERROR = 'You can have at most 10 active access tokens. Revoke one first.';

@@ -9,6 +9,7 @@ import { PdfCollabGateway } from '@/common/gateway/gateway.module';
 import { mockProvider } from '@/common/testing/mock-providers';
 
 import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
+import { FileContext } from './file-access.types';
 import {
   DAMAGED_PDF,
   FILE_NOT_FOUND,
@@ -35,6 +36,7 @@ import { FoldersService } from '../library/folders.service';
 import { StarsService } from '../library/stars.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationType } from '../notifications/schemas/notification.schema';
+import { OcrJobs } from '../ocr/ocr-jobs.service';
 import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
 import { SearchIndexQueue } from '../search/search-queue.service';
 import { User } from '../user/schemas/user.schema';
@@ -79,7 +81,8 @@ describe('PdfFilesService', () => {
   let gateway: Record<string, jest.Mock>;
   let stars: Record<string, jest.Mock>;
   let searchQueue: Record<string, jest.Mock>;
-  let notifications: { notify: jest.Mock };
+  let ocrJobs: Record<string, jest.Mock>;
+  let notifications: { notify: jest.Mock; recordOpen?: jest.Mock };
 
   beforeEach(async () => {
     userModel = {
@@ -102,6 +105,7 @@ describe('PdfFilesService', () => {
       removeAllExcept: jest.fn().mockResolvedValue(undefined),
     };
     searchQueue = { publish: jest.fn() };
+    ocrJobs = { request: jest.fn(), remove: jest.fn().mockResolvedValue(undefined) };
     notifications = { notify: jest.fn().mockResolvedValue(undefined) };
     aws = { uploadFile: jest.fn().mockResolvedValue({}), deleteFile: jest.fn().mockResolvedValue({}) };
 
@@ -120,6 +124,7 @@ describe('PdfFilesService', () => {
         { provide: StarsService, useValue: stars },
         mockProvider(DocumentItemsService),
         { provide: SearchIndexQueue, useValue: searchQueue },
+        { provide: OcrJobs, useValue: ocrJobs },
       ],
     }).compile();
 
@@ -185,6 +190,11 @@ describe('PdfFilesService', () => {
       expect(userModel.updateOne).toHaveBeenCalled();
     });
 
+    it('queues the stored file for OCR', async () => {
+      await service.uploadPdf(pdfFile(), userId, dto);
+      expect(ocrJobs.request).toHaveBeenCalledWith(pdfId, expect.stringMatching(/^pdfs\//));
+    });
+
     it('writes openedAt on the Recent entry', async () => {
       await service.uploadPdf(pdfFile(), userId, dto);
       expect(recentModel.create).toHaveBeenCalledWith(expect.objectContaining({ openedAt: expect.any(Date) }));
@@ -244,6 +254,39 @@ describe('PdfFilesService', () => {
       await expect(service.setThumbnail(file as never, image(Buffer.from('GIF89a'), 'image/gif'))).rejects.toThrow(
         INVALID_THUMBNAIL,
       );
+    });
+  });
+
+  describe('getContent', () => {
+    it('signs a download URL without touching Recent or notifying the owner', async () => {
+      redis.get = jest.fn().mockResolvedValue(null);
+      redis.set = jest.fn().mockResolvedValue('OK');
+      aws.getPresignedUrl = jest.fn().mockResolvedValue('https://s3.example/file?sig');
+      notifications.recordOpen = jest.fn();
+      recentModel.updateOne = jest.fn();
+      const file = { _id: pdfId, fileName: 'Contract.pdf', fileSize: 812345, storagePath: 'u/contract.pdf' };
+
+      await expect(service.getContent({ file, access: 'View' } as unknown as FileContext)).resolves.toEqual({
+        fileId: pdfId.toString(),
+        fileName: 'Contract.pdf',
+        fileSize: 812345,
+        access: 'View',
+        url: 'https://s3.example/file?sig',
+      });
+      expect(redis.set).toHaveBeenCalledWith(pdfId.toString(), 'https://s3.example/file?sig', 'EX', expect.any(Number));
+      expect(recentModel.updateOne).not.toHaveBeenCalled();
+      expect(notifications.recordOpen).not.toHaveBeenCalled();
+    });
+
+    it('reuses the cached URL', async () => {
+      redis.get = jest.fn().mockResolvedValue('https://s3.example/cached');
+      aws.getPresignedUrl = jest.fn();
+      const file = { _id: pdfId, fileName: 'a.pdf', fileSize: 1, storagePath: 'x' };
+
+      await expect(service.getContent({ file, access: 'Owner' } as unknown as FileContext)).resolves.toMatchObject({
+        url: 'https://s3.example/cached',
+      });
+      expect(aws.getPresignedUrl).not.toHaveBeenCalled();
     });
   });
 
@@ -372,6 +415,7 @@ describe('PdfFilesService', () => {
       expect(recentModel.deleteMany).toHaveBeenCalledWith({ fileId: pdfId });
       expect(redis.del).toHaveBeenCalledWith(pdfId.toString());
       expect(aws.deleteFile).toHaveBeenCalledWith('pdfs/x.pdf');
+      expect(ocrJobs.remove).toHaveBeenCalledWith(pdfId);
       expect(userModel.updateOne).toHaveBeenCalledWith({ _id: userId }, expect.any(Array), { updatePipeline: true });
     });
 

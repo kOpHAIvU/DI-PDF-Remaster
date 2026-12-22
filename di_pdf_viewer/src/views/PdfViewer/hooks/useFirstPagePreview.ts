@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 
 import { renderPdfThumbnail } from '~/utils/thumbnail';
 
-/** Object URL of the first page, rendered once `enabled` turns on (the share dialog's file card). */
 export function useFirstPagePreview(blob: Blob | undefined, enabled: boolean) {
   const [url, setUrl] = useState<string | null>(null);
 

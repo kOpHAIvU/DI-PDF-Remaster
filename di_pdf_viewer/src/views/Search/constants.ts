@@ -30,7 +30,6 @@ export const TABS: { value: SearchTab; labelKey: string }[] = [
   { value: 'notes', labelKey: 'search.tabs.notes' },
 ];
 
-/** Select value of "Everywhere" in the Location filter. */
 export const EVERYWHERE = 'everywhere';
 
 export const SKELETON_RESULTS = 5;

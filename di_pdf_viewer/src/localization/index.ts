@@ -41,7 +41,6 @@ async function initI18nOnce() {
   return i18n;
 }
 
-/** Switches language at runtime and remembers the choice. */
 export async function changeLanguage(language: LANGUAGES) {
   await ensureLanguageLoaded(language);
   setStoredLanguage(language);

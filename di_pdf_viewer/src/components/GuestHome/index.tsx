@@ -12,7 +12,7 @@ import { SearchShowcase } from './SearchShowcase';
 import { SharedLinkField } from './SharedLinkField';
 
 /**
- * What signed-out visitors see at `/` and on the library routes (first-visit plan R1, design spec 4): what the app does,
+ * What signed-out visitors see at `/` and on the library routes: what the app does,
  * a demo to try, a way to open a shared link, the search, the features and where they live, and a footer. The hero
  * fills the first screen under the 60 px header. One primary action: Create a free account.
  */

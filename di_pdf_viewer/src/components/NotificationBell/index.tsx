@@ -24,7 +24,7 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { NotificationPanel } from './NotificationPanel';
 
 /**
- * The header bell with the unread count (design spec, section 4). Opens a dropdown, or a drawer from the bottom on
+ * The header bell with the unread count. Opens a dropdown, or a drawer from the bottom on
  * phones. Renders nothing for signed-out visitors (no `NotificationsProvider`).
  */
 export function NotificationBell() {

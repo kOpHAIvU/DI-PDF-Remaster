@@ -42,7 +42,7 @@ function ShortcutSection({ title, items }: { title: string; items: readonly Shor
   );
 }
 
-/** Lists the viewer's keyboard shortcuts (spec 6.5). Viewers see only the document keys they can use. */
+/** Lists the viewer's keyboard shortcuts. Viewers see only the document keys they can use. */
 export function ShortcutsDialog({ open, onOpenChange, canEdit }: ShortcutsDialogProps) {
   const { t } = useTranslation();
   const documentItems = DOCUMENT_SHORTCUTS.filter((item) => canEdit || !item.editOnly);

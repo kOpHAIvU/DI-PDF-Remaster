@@ -1,6 +1,5 @@
 import { ArrayMaxSize, IsArray, IsMongoId, IsOptional } from 'class-validator';
 
-/** Files and top-level folders to restore or delete forever. */
 export class TrashItemsDto {
   @IsOptional()
   @IsArray()

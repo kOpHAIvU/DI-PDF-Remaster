@@ -31,7 +31,7 @@ import { FILE_PARAM, TAB_PARAM } from './constants';
 import { NotificationRowMenu } from './NotificationRowMenu';
 
 /**
- * Notifications (`/notifications`, design spec section 6): every notification from the last 90 days, by tab and by
+ * Notifications (`/notifications`): every notification from the last 90 days, by tab and by
  * file, grouped by day, 20 at a time. The tab and file are kept in the URL.
  */
 export function NotificationsView() {

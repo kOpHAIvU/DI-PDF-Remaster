@@ -13,13 +13,11 @@ import type {
 export type ResolvedTheme = THEMES.LIGHT | THEMES.DARK;
 
 export interface ThemeContextValue {
-  /** The user's choice, including `system`. */
   theme: THEMES;
   resolvedTheme: ResolvedTheme;
   setTheme: (theme: THEMES) => void;
 }
 
-/** What a Move dialog is moving. */
 export interface MoveRequest {
   files: Pick<LibraryItem, 'fileId' | 'fileName' | 'folderId'>[];
   folders: FolderNode[];
@@ -58,7 +56,6 @@ export interface LibraryContextValue {
   openMove: (request: MoveRequest) => void;
   /** Opens Merge PDFs with these files (the selection), or empty. */
   openMerge: (files?: LibraryItem[]) => void;
-  /** Moves without the dialog (drag and drop). */
   moveTo: (request: MoveRequest, targetFolderId: string | null) => Promise<void>;
   trashFiles: (rows: Pick<LibraryItem, 'fileId' | 'fileName'>[]) => Promise<void>;
   trashFolder: (folder: FolderNode) => Promise<void>;
@@ -67,7 +64,6 @@ export interface LibraryContextValue {
   isStarred: (row: Pick<LibraryItem, 'fileId' | 'starred'>) => boolean;
 }
 
-/** What the notification socket tells the lists that are open. */
 export type NotificationEvent =
   { kind: 'new'; notification: AppNotification } | ({ kind: 'read' } & NotificationReadEvent) | { kind: 'reconnected' };
 

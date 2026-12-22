@@ -25,7 +25,6 @@ import { SEARCH_ALL_VALUE } from './constants';
 import { SearchPaletteProps } from './types';
 import { useSuggestions } from './useSuggestions';
 
-/** The search palette (design spec 6.2): name suggestions while typing, recent searches, and a full search. */
 export function SearchPalette({ onClose, initialQuery }: SearchPaletteProps) {
   const { t } = useTranslation();
   const { profile } = useAuth();

@@ -44,7 +44,6 @@ export function BrandLink() {
   );
 }
 
-/** Page title (the only h1) and optional subtitle. */
 export function AuthHeading({ title, subtitle }: AuthHeadingProps) {
   return (
     <div className="flex flex-col gap-2">

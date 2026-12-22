@@ -10,7 +10,7 @@ import { DocumentPreview } from '~/views/DashBoard/components/DocumentPreview';
 import { SearchResultRowProps } from './types';
 
 /**
- * One result (design spec 6.3): preview, highlighted name, access, where it is, and up to two matches. A match opens
+ * One result: preview, highlighted name, access, where it is, and up to two matches. A match opens
  * the viewer on its page.
  */
 export function SearchResultRow({ item, q, meId }: SearchResultRowProps) {
@@ -37,6 +37,7 @@ export function SearchResultRow({ item, q, meId }: SearchResultRowProps) {
         <Text size="xs" variant="muted" className="truncate">
           {location}
           {item.textStatus === 'empty' && ` · ${t('search.scanned')}`}
+          {item.textStatus === 'ocr' && ` · ${t('search.recognised')}`}
         </Text>
         {item.matches.length > 0 && (
           <ul className="mt-1 flex flex-col gap-1.5">

@@ -19,7 +19,6 @@ import { buildShareLink } from '~/utils/file';
 import { LINK_OPTIONS, SHARE_TOAST_MS } from './constants';
 import { LinkCardProps } from './types';
 
-/** One card for both links: pick Viewer or Editor, see the link, copy it (spec 6.6, item 5). */
 export function LinkCard({ fileId, links }: LinkCardProps) {
   const { t } = useTranslation();
   const [linkAccess, setLinkAccess] = useState<ACCESS.VIEW | ACCESS.EDIT>(ACCESS.VIEW);

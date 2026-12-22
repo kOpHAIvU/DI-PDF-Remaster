@@ -90,10 +90,8 @@ export const WEEKLY_SUMMARY_DAY = 'Mon';
 /** A summary is never sent twice within this long (a slow run, or two servers). */
 export const SUMMARY_MIN_GAP_MS = 50 * 60 * 1000;
 
-/** The first summary looks back this far. */
 export const SUMMARY_FIRST_LOOKBACK_MS = 7 * 24 * 60 * 60 * 1000;
 
-/** Files and lines per file in a summary email. */
 export const SUMMARY_MAX_FILES = 10;
 export const SUMMARY_MAX_LINES = 5;
 
@@ -102,10 +100,8 @@ export const TRASH_WARNING_CRON = '0 9 * * *';
 export const TRASH_WARNING_DAYS = 2;
 export const TRASH_WARNING_MAX_NAMES = 10;
 
-/** A note quote in a mention notification is cut to this many characters. */
 export const MENTION_QUOTE_LENGTH = 200;
 
-/** Known devices kept per account for the "new sign-in" check. */
 export const MAX_KNOWN_DEVICES = 20;
 
 export const SIGN_IN_METHOD = { PASSWORD: 'password', GOOGLE: 'google' } as const;

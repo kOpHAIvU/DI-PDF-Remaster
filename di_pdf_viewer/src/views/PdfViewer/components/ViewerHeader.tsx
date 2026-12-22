@@ -53,7 +53,7 @@ function HeaderAction({
 }
 
 /**
- * The viewer's only bar (spec 6.2): Back, file name with the save status or owner under it, Save now, Download,
+ * The viewer's only bar: Back, file name with the save status or owner under it, Save now, Download,
  * Share, then the account menu.
  */
 export function ViewerHeader({

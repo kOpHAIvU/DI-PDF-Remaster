@@ -1,0 +1,9 @@
+{
+  "pattern": "ocr.requested",
+  "data": {
+    "jobId": "6f1c2b9e-4a7d-4c1e-9b8a-0d2f3e4a5b6c",
+    "fileId": "65f0c0ffee0000000000abcd",
+    "url": "https://bucket.s3.ap-southeast-1.amazonaws.com/pdfs/scan.pdf?X-Amz-Signature=sample",
+    "attempt": 1
+  }
+}

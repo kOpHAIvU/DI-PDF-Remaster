@@ -11,7 +11,6 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { FolderListProps, FolderListRowProps } from './types';
 import { useFolderDropTarget } from '../hooks/useFolderDropTarget';
 
-/** List view's folders: one compact row each (icon, name, file count, ⋮), in their own card above the documents. */
 export function FolderList({ folders }: FolderListProps) {
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   return (

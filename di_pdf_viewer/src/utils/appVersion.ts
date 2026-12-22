@@ -1,11 +1,10 @@
 import { ENV } from '~/config/env';
 
-/** This build: the `package.json` version, the commit it was built from and when (next.config.ts). */
 export const appVersion = () => ({
   version: ENV.APP_VERSION,
   commit: ENV.APP_COMMIT,
   builtAt: ENV.APP_BUILT_AT,
-  label: `${ENV.APP_VERSION}+${ENV.APP_COMMIT}`,
+  label: ENV.APP_VERSION === 'dev' ? `dev+${ENV.APP_COMMIT}` : ENV.APP_VERSION,
 });
 
 /**

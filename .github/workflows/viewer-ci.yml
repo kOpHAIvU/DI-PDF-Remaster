@@ -34,9 +34,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: |
-            di_pdf_viewer/package.json
-            .github/scripts
+          fetch-depth: 0 # the release number counts merges into production
+          sparse-checkout: .github/scripts
       - id: version
         run: node .github/scripts/app-version.mjs di_pdf_viewer
         env:
@@ -77,6 +76,7 @@ jobs:
         run: npm run build
         env:
           STATIC_EXPORT: 'true'
+          APP_VERSION: ${{ needs.version.outputs.version }}
           APP_COMMIT: ${{ needs.version.outputs.commit }}
           APP_BUILT_AT: ${{ needs.version.outputs.built_at }}
           NEXT_PUBLIC_FE_URI: https://app.example.com

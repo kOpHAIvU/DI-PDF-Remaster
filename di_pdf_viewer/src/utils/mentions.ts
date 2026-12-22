@@ -31,7 +31,6 @@ export function matchPeople(people: FilePerson[], query: string, limit = 6): Fil
     .map(({ person }) => person);
 }
 
-/** Replaces "@query" with "@Full Name " and returns the new text and caret. */
 export function insertMention(text: string, start: number, caret: number, person: FilePerson) {
   const mention = `@${person.fullName} `;
   return { text: text.slice(0, start) + mention + text.slice(caret), caret: start + mention.length };

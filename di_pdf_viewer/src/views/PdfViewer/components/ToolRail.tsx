@@ -27,7 +27,7 @@ import { railItemOf as itemOf } from '../toolRail';
 import { RailItem, ToolRailProps } from './types';
 
 /**
- * The tool rail (spec 11.2): a vertical card at the top left on tablets and up, a strip above the zoom bar on phones.
+ * The tool rail: a vertical card at the top left on tablets and up, a strip above the zoom bar on phones.
  * Choosing a tool opens its options panel; clicking the active tool again toggles it. The tool stays on until Esc,
  * Select or another tool.
  */
@@ -141,7 +141,7 @@ export function ToolRail({
             </Fragment>
           ))}
         </ToggleGroup>
-        {/* Undo and redo (plan 4.1): the same steps as Ctrl Z / Ctrl Y, the user's own actions only. */}
+        {/* Undo and redo: the same steps as Ctrl Z / Ctrl Y, the user's own actions only. */}
         <Separator orientation={sm ? 'horizontal' : 'vertical'} className="my-0.5" />
         <div className={cn('flex gap-0.5', sm ? 'flex-col' : 'flex-row')}>
           {HISTORY_BUTTONS.map((item) => (

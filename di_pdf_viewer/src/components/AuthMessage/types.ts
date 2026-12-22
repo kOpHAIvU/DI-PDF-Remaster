@@ -5,6 +5,5 @@ export interface AuthMessageProps {
   icon: IconDefinition;
   title: string;
   description: ReactNode;
-  /** Actions under the message: buttons, alerts, links. */
   children: ReactNode;
 }

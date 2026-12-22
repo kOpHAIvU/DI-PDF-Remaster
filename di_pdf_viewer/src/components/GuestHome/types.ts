@@ -7,7 +7,6 @@ export interface DemoTool {
   icon: IconDefinition;
 }
 
-/** A feature tile: copy comes from `guestHome.features.<key>.*`. */
 export interface Feature {
   key: string;
   icon: IconDefinition;
@@ -27,7 +26,6 @@ export type FooterLink =
   | { key: string; action: 'signUp' | 'signIn' }
   | { key: string; url: string; icon: IconDefinition };
 
-/** A footer column: its heading key and links, copy from `guestHome.footer.*`. */
 export interface FooterColumn {
   key: string;
   links: FooterLink[];

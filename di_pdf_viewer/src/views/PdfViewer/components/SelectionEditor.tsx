@@ -11,7 +11,7 @@ import { KIND_LABEL_KEYS } from '../constants';
 import { SelectionEditorProps } from './types';
 
 /**
- * Style editor for the selected annotation (spec 8): below it on larger screens (flipping above when there is no
+ * Style editor for the selected annotation: below it on larger screens (flipping above when there is no
  * room), following it as the page scrolls or zooms, and docked to the bottom edge on phones. Changes apply as they
  * are made, each one an undo step. The close button and Esc close it and deselect.
  */
@@ -63,7 +63,7 @@ export function SelectionEditor({ engine, annotation, onClose, onDelete }: Selec
     );
   }
 
-  // Off screen: nothing to point at (spec 8.2). It comes back when the annotation scrolls into view.
+  // Off screen: nothing to point at. It comes back when the annotation scrolls into view.
   const visible =
     rect && rect.bottom > 0 && rect.right > 0 && rect.top < window.innerHeight && rect.left < window.innerWidth;
   if (!visible) return null;

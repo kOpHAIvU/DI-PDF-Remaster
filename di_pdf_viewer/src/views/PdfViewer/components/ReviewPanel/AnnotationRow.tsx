@@ -17,7 +17,7 @@ import { KIND_GROUP_BY_KIND, KIND_GROUPS, KIND_LABEL_KEYS } from './constants';
 import { AnnotationRowProps } from './types';
 
 /**
- * One annotation in the list (plan 5.4): a tile with its kind's icon in its colour, the excerpt, then
+ * One annotation in the list: a tile with its kind's icon in its colour, the excerpt, then
  * "Highlight · Gia Bao · 2 h ago". Clicking or Enter goes to it on the page; editors get a ⋯ menu.
  */
 export function AnnotationRow({

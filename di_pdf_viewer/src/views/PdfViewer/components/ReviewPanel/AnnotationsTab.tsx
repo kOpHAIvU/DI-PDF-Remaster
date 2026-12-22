@@ -19,7 +19,7 @@ import { AnnotationRow } from './AnnotationRow';
 import { AnnotationsTabProps } from './types';
 
 /**
- * The Annotations tab (plan 5.4): search, Filter, then the list under "Page n" headings. ↑ ↓ move between rows, Enter
+ * The Annotations tab: search, Filter, then the list under "Page n" headings. ↑ ↓ move between rows, Enter
  * goes to one, Delete deletes it (editors), Esc returns to the Review button.
  */
 export function AnnotationsTab({
@@ -49,7 +49,7 @@ export function AnnotationsTab({
       ?.scrollIntoView({ block: 'nearest' });
   }, [firstSelected]);
 
-  // Announced after the user filters, not on every collaborator's change (plan 5.5).
+  // Announced after the user filters, not on every collaborator's change.
   const { filters, shownCount } = list;
   const shownRef = useRef(shownCount);
   shownRef.current = shownCount;

@@ -18,7 +18,7 @@ import { folderPath, indexFolders } from '~/utils/folderTree';
 import { EVERYWHERE, MODIFIED_SELECT_OPTIONS, SEARCH_IN_OPTIONS } from './constants';
 import { SearchFiltersPanelProps } from './types';
 
-/** The filter groups (design spec 6.3). Every change updates the URL and searches again; there's no Apply. */
+/** The filter groups. Every change updates the URL and searches again; there's no Apply. */
 export function SearchFiltersPanel({ filters, ownerCounts, folders, onChange }: SearchFiltersPanelProps) {
   const { t } = useTranslation();
   const index = useMemo(() => indexFolders(folders), [folders]);

@@ -30,7 +30,6 @@ export function formatRelative(value: Date | string, lang?: string, now: Date = 
   }).format(date);
 }
 
-/** Exact date and time, for the `title` of a relative time. */
 export const formatDateTime = (value: Date | string, lang?: string) =>
   new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' }).format(
     typeof value === 'string' ? new Date(value) : value,

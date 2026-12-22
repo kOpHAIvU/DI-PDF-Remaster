@@ -35,7 +35,7 @@ describe('RecentDocumentController', () => {
   describe('create', () => {
     it('should call service.create with fileId and userId', async () => {
       const dto: CreateRecentDocumentDto = { fileId: 'abc123' };
-      const req = { user: { _id: 'user123' } };
+      const req = { user: { _id: 'user123', username: 'u' } };
       const mockResult = { fileId: dto.fileId, userId: req.user._id };
 
       mockService.create.mockResolvedValue(mockResult);
@@ -50,7 +50,7 @@ describe('RecentDocumentController', () => {
   describe('findAll', () => {
     it('should return paginated recent documents', async () => {
       const pagination: PaginationDto2 = { page: 1, limit: 10, isDesc: 'true' };
-      const req = { user: { _id: 'user123' } };
+      const req = { user: { _id: 'user123', username: 'u' } };
       const mockResult = {
         returnData: [],
         totalRecords: 0,
@@ -68,7 +68,7 @@ describe('RecentDocumentController', () => {
 
   describe('remove', () => {
     it("removes the file from the caller's Recent list", async () => {
-      const req = { user: { _id: 'user123' } };
+      const req = { user: { _id: 'user123', username: 'u' } };
       mockService.remove.mockResolvedValue({ removed: true });
 
       await expect(controller.remove('file123', req)).resolves.toEqual({ removed: true });

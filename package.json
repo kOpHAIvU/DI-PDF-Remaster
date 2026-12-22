@@ -9,8 +9,9 @@
     "dev:backend": "npm --prefix di_pdf_backend run dev",
     "dev:viewer": "npm --prefix di_pdf_viewer run dev",
     "infra:up": "docker compose up -d --wait",
-    "infra:down": "docker compose down",
-    "infra:reset": "docker compose down -v",
+    "infra:down": "docker compose --profile ocr down",
+    "infra:ocr": "docker compose --profile ocr up -d --build --wait",
+    "infra:reset": "docker compose --profile ocr down -v",
     "infra:ps": "docker compose ps",
     "infra:logs": "docker compose logs -f"
   },

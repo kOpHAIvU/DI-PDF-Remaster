@@ -25,7 +25,7 @@ import { MARKUP_KINDS } from '../constants';
 import { MenuItem, MenuState } from '../types';
 import { AnnotationActions } from './useAnnotationActions';
 
-/** The rows of the annotation menu (7.2) or the page menu (7.3, 7.4) for what was right-clicked or long-pressed. */
+/** The rows of the annotation menu or the page menu for what was right-clicked or long-pressed. */
 export function useMenuItems(
   menu: MenuState | null,
   {

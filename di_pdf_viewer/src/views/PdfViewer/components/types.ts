@@ -6,7 +6,6 @@ import type { FilePerson, HistoryEntry } from '~/services/types';
 
 import { FitMode, MenuItem, MenuState, SaveStatusValue } from '../types';
 
-/** One button of the tool rail. */
 export type RailItem = 'select' | 'highlight' | 'draw' | 'shape' | 'text' | 'note' | 'sign' | 'stamp';
 
 export interface RailGroup {
@@ -27,9 +26,8 @@ export interface PlaceTarget {
 export interface ToolRailProps {
   engine: PdfEngine;
   signatures: string[];
-  /** The signed-in user's name, written on the date stamp. */
   authorName: string;
-  /** Another floating surface (menu, style editor, note) is open: the panel hides (spec 11.2, principle 2). */
+  /** Another floating surface (menu, style editor, note) is open: the panel hides. */
   suppressed: boolean;
   /** A panel opened: the page closes menus and the style editor. */
   onPanelOpen: () => void;
@@ -39,9 +37,8 @@ export interface ToolRailProps {
 
 export interface ToolStatusPillProps {
   tool: ToolId;
-  /** A picture is armed and follows the pointer. */
   placing: boolean;
-  /** A text markup tool is on and the page under the pointer has no text (known issue 14). */
+  /** A text markup tool is on and the page under the pointer has no text. */
   noText?: boolean;
 }
 
@@ -93,7 +90,6 @@ export interface SignaturePadProps {
 export interface SignatureDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The drawn, typed or uploaded signature as a PNG data URL, and whether to keep it. */
   onPlace: (dataUrl: string, save: boolean) => void;
 }
 
@@ -113,7 +109,6 @@ export interface ViewerHeaderProps {
   fileName: string;
   canEdit: boolean;
   canShare: boolean;
-  /** Owner / Edit: the save status line (spec 9.1). */
   saveStatus: SaveStatusValue;
   /** View / Guest: "Owned by {{name}}" under the file name; empty while loading. */
   ownerName: string;
@@ -121,7 +116,6 @@ export interface ViewerHeaderProps {
   onSave: () => void;
   onDownload: () => void;
   onShare: () => void;
-  /** Right end of the header: the account menu, or Sign in for signed-out guests. */
   account: ReactNode;
   /** Signed in: the viewer sits in the library shell, and the header gets the sidebar toggle. */
   withSidebar?: boolean;
@@ -129,7 +123,7 @@ export interface ViewerHeaderProps {
   onToggleReview: () => void;
   /** Focus returns here from the Review panel's list (Esc). */
   reviewButtonRef: RefObject<HTMLButtonElement | null>;
-  /** A History version is previewed: its bar holds the one filled button, so Share drops to outline (plan 5.4). */
+  /** A History version is previewed: its bar holds the one filled button, so Share drops to outline. */
   previewing?: boolean;
 }
 
@@ -142,9 +136,7 @@ export interface SaveStatusProps {
 export interface SelectionEditorProps {
   engine: PdfEngine;
   annotation: AnnotationInfo;
-  /** Closes and deselects. */
   onClose: () => void;
-  /** Deletes with the Undo toast. */
   onDelete: () => void;
 }
 
@@ -165,6 +157,5 @@ export interface PreviewBarProps {
 
 export interface PreviewOutlinesProps {
   engine: PdfEngine;
-  /** Annotations the previewed entry added or changed. */
   ids: string[];
 }

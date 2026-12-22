@@ -1,7 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Schema as MongooseSchema, Types } from 'mongoose';
 
-/** Someone other than the owner opened a file, at least once: the owner is told the first time only (R15). */
+/** Someone other than the owner opened a file, at least once: the owner is told the first time only. */
 @Schema({ timestamps: { createdAt: true, updatedAt: false } })
 export class FileOpen {
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'PdfFile', required: true })

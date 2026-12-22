@@ -2,6 +2,7 @@
 #   npm run infra:up      start everything and wait until it is healthy
 #   npm run infra:down    stop and remove the containers (data volumes are kept)
 #   npm run infra:reset   remove the containers AND their data volumes
+# The OCR worker is optional (docs/design/ocr-worker-spec.md): docker compose --profile ocr up -d --build
 name: di_pdf
 
 services:
@@ -44,6 +45,9 @@ services:
     ports:
       - 5672:5672
       - 15672:15672 # management UI, guest / guest
+    environment:
+      # Lets the OCR worker container use guest / guest. Local development only: production has its own users.
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: -rabbit loopback_users []
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     healthcheck:
@@ -69,6 +73,29 @@ services:
       interval: 10s
       timeout: 5s
       retries: 20
+
+  # Reads scanned PDFs for search. Holds no database or S3 credentials: jobs carry a presigned URL to one file.
+  ocr:
+    profiles: [ocr]
+    build: ./di_pdf_ocr
+    image: di_pdf_ocr
+    container_name: di_pdf-ocr
+    restart: unless-stopped
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
+      OCR_LANGUAGES: vie+eng
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    cpus: 1
+    mem_limit: 1g
+    pids_limit: 64
 
 volumes:
   mongodb_data:

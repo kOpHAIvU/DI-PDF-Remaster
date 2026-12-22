@@ -20,7 +20,7 @@ const emptyEntry = (revision: RevisionRecord): HistoryEntry => ({
 });
 
 /**
- * Builds timeline entries from revisions read newest first (plan 7.3). A batch (one save) is never split; consecutive
+ * Builds timeline entries from revisions read newest first. A batch (one save) is never split; consecutive
  * batches by the same person join one entry while each starts within `groupMs` of the previous one's end. `base`
  * revisions are left out: they are history from before the log began. Each entry lists the newest change of each
  * annotation it touched.

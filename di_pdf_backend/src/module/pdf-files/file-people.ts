@@ -4,7 +4,6 @@ import { PdfFile } from './schemas/pdf-file.schema';
 import { FilePerson } from '../notifications/notifications.types';
 import { User } from '../user/schemas/user.schema';
 
-/** The owner and everyone the file is shared with, with names and avatars (for the mention picker and check). */
 export async function filePeople(
   file: Pick<PdfFile, 'ownerId' | 'sharedWith'>,
   userModel: Model<User>,

@@ -6,7 +6,6 @@ import { useTranslation } from '~/hooks/useTranslation';
 
 import { StarButtonProps } from './types';
 
-/** Star toggle on cards and rows (design spec 5.4). Per person: nobody else sees your stars. */
 export function StarButton({ fileName, starred, onToggle, className }: StarButtonProps) {
   const { t } = useTranslation();
   return (

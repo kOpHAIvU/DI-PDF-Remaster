@@ -26,9 +26,8 @@ import { ShareDialogProps } from './types';
 import { useShareDialog } from './useShareDialog';
 
 /**
- * Share a file (spec 6.6): file card, invite panel, people with access, general access and the link card. Every
+ * Share a file: file card, invite panel, people with access, general access and the link card. Every
  * change saves at once, so the footer only has Done. A dialog from `sm` up, a bottom sheet on phones.
- * Replaces `PermissionBox`; server rules are unchanged (file-roles B–E).
  */
 export function ShareDialog({ file, preview, onClose, onChanged }: ShareDialogProps) {
   const { t } = useTranslation();

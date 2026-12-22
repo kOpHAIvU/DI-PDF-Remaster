@@ -56,7 +56,6 @@ export const annotationService = {
     return data;
   },
 
-  /** A resource's bytes, by hash. */
   getResource: (pdfId: string, hash: string, shared?: string | null) =>
     apiRequestBytes(`/annotations/${pdfId}/resources/${hash}`, { query: { shared } }),
 };

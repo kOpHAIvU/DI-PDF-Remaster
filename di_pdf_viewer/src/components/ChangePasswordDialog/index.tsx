@@ -1,4 +1,13 @@
-import { Button, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, toast } from '@vulh/dsys';
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  toast,
+} from '@vulh/dsys';
 import { FormEvent, useState } from 'react';
 
 import { FormField } from '~/components/AuthForm';
@@ -11,7 +20,6 @@ import { getPasswordError } from '~/utils/validation';
 import { EMPTY_FORM } from './constants';
 import { ChangePasswordDialogProps, ChangePasswordErrors, ChangePasswordForm } from './types';
 
-/** Change password for a signed-in email/password account (opened from the header's user menu). */
 export function ChangePasswordDialog({ open, onClose }: ChangePasswordDialogProps) {
   const { t } = useTranslation();
 
@@ -20,6 +28,7 @@ export function ChangePasswordDialog({ open, onClose }: ChangePasswordDialogProp
       <DialogContent closeLabel={t('common.close')}>
         <DialogHeader>
           <DialogTitle>{t('changePassword.title')}</DialogTitle>
+          <DialogDescription>{t('changePassword.revokesTokens')}</DialogDescription>
         </DialogHeader>
         {/* Mounted only while open, so the fields start empty every time. */}
         {open && <ChangePasswordFields onDone={onClose} />}

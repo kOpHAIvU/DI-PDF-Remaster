@@ -50,7 +50,7 @@ describe('UserController', () => {
   describe('getProfile', () => {
     it('should call userService.getProfile and return user profile', async () => {
       const userId = '1';
-      const req = { user: { _id: userId } };
+      const req = { user: { _id: userId, username: 'u' } };
       const mockUser = { _id: userId, gmail: 'user@gmail.com' };
       mockUserService.getProfile.mockResolvedValue(mockUser);
 

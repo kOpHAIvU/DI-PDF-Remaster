@@ -16,6 +16,8 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { Readable } from 'stream';
 
 import { Public } from '@/common/decorator/customize';
+import { AllowAccessToken } from '@/module/access-tokens/access-token.decorator';
+import { AccessTokenScope } from '@/module/access-tokens/access-tokens.types';
 
 import { RESOURCE_FIELD, RESOURCE_UPLOAD_OPTIONS, SOCKET_ID_HEADER } from './annotations.constants';
 import { AnnotationsService } from './annotations.service';
@@ -34,6 +36,7 @@ export class AnnotationsController {
 
   @Get(':id')
   @Public()
+  @AllowAccessToken(AccessTokenScope.READ)
   @RequireFileRole(FileRole.READ, { allowShareLink: true })
   async list(@CurrentFile() { file }: FileContext) {
     return await this.annotationsService.list(file);
@@ -51,7 +54,7 @@ export class AnnotationsController {
     return await this.annotationsService.batch(file, dto, req.user?._id?.toString() ?? null, socketId || null);
   }
 
-  /** Owner and Edit only: history shows deleted annotations (plan 7.3). */
+  /** Owner and Edit only: history shows deleted annotations. */
   @Get(':id/history')
   @Public()
   @RequireFileRole(FileRole.EDIT, { allowShareLink: true })

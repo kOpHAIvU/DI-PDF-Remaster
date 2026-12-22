@@ -74,7 +74,7 @@ export class NotificationsService {
   }
 
   /**
-   * Someone other than the owner opened the file: the owner hears about it the first time only (R15). Never throws.
+   * Someone other than the owner opened the file: the owner hears about it the first time only. Never throws.
    */
   async recordOpen(file: Pick<PdfFile, 'ownerId'> & { _id: Types.ObjectId }, userId: string) {
     if (sameId(file.ownerId, userId) || !Types.ObjectId.isValid(userId)) return;
@@ -237,7 +237,6 @@ export class NotificationsService {
     return { count: await this.countUnread(userId) };
   }
 
-  /** Files the caller has notifications about, for the page's file filter. */
   async files(userId: string): Promise<NotificationFileOption[]> {
     const rows = await this.notificationModel.aggregate<{ _id: Types.ObjectId; name: string | null }>([
       { $match: { recipient: new Types.ObjectId(userId), inApp: { $ne: false }, fileId: { $ne: null } } },
@@ -261,7 +260,6 @@ export class NotificationsService {
     return this.toView(row, actors);
   }
 
-  /** Marks every unread notification in the current tab and file filter as read. */
   async readAll(userId: string, query: NotificationQuery) {
     const match = { ...this.filterQuery(userId, query), readAt: null };
     const ids = (await this.notificationModel.find(match).select('_id').lean()).map((row) => row._id);

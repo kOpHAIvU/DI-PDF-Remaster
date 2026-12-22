@@ -14,7 +14,7 @@ import { useTranslation } from '~/hooks/useTranslation';
 
 import { RestrictDialogProps } from './types';
 
-/** Asks before turning sharing off, which removes every invited person and both links (spec 6.6, file-roles B4). */
+/** Asks before turning sharing off, which removes every invited person and both links. */
 export function RestrictDialog({ open, peopleCount, onCancel, onConfirm }: RestrictDialogProps) {
   const { t } = useTranslation();
 

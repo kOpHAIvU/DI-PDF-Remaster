@@ -1,6 +1,7 @@
 import { FolderRef, LibraryItem } from '../library/library.types';
 
-export type TextStatus = 'ok' | 'empty' | 'failed';
+/** `ocr`: some pages are searchable only thanks to the OCR worker. */
+export type TextStatus = 'ok' | 'empty' | 'failed' | 'ocr';
 export type SearchIn = 'name' | 'text' | 'notes';
 export type SearchSort = 'best' | 'modified' | 'name';
 export type SearchOwner = 'any' | 'me' | 'others';
@@ -35,7 +36,6 @@ export interface SearchMetadata {
   notes: NoteText[];
 }
 
-/** One Elasticsearch document: one file. */
 export interface SearchDocument extends SearchMetadata {
   textStatus: TextStatus;
   pages: PageText[];
@@ -57,7 +57,7 @@ export interface SearchResultItem extends LibraryItem {
   nameHighlight: string | null;
   /** At most 2. */
   matches: SearchMatch[];
-  /** `empty`: a scan, only its name and notes were searched. */
+  /** `empty`: a scan, only its name and notes were searched. `ocr`: text recognised from a scan. */
   textStatus: TextStatus | null;
 }
 
@@ -101,13 +101,11 @@ export interface SuggestResponse {
   degraded: boolean;
 }
 
-/** What the paging cursor carries: the last hit's sort values and how many were already returned. */
 export interface SearchCursor {
   after: (string | number)[];
   seen: number;
 }
 
-/** Search options after validation. */
 export interface SearchOptions {
   q: string;
   in: SearchIn[];
@@ -119,7 +117,6 @@ export interface SearchOptions {
   cursor: SearchCursor | null;
 }
 
-/** The parts of an Elasticsearch hit the service reads. */
 export interface EsInnerHit {
   highlight?: Record<string, string[]>;
   fields?: Record<string, unknown[]>;

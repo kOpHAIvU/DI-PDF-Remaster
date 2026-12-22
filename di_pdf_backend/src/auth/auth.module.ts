@@ -5,6 +5,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { PassportModule } from '@nestjs/passport';
 
 import { EmailModule } from '@/mail/email.module';
+import { AccessTokensModule } from '@/module/access-tokens/access-tokens.module';
 import { NotificationsModule } from '@/module/notifications/notifications.module';
 import { User, UserSchema } from '@/module/user/schemas/user.schema';
 import { UserModule } from '@/module/user/user.module';
@@ -32,6 +33,7 @@ import { LocalStrategy } from './passport/local.strategy';
     }),
     EmailModule,
     NotificationsModule,
+    AccessTokensModule,
     PassportModule,
     ConfigModule.forFeature(googleOauthConfig),
   ],

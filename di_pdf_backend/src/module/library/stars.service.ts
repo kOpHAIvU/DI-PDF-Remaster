@@ -40,7 +40,6 @@ export class StarsService {
     return { starred: false };
   }
 
-  /** These people lost access to the file: their stars go, like their Recent entries. */
   async removeForUsers(fileId: Types.ObjectId | string, userIds: (Types.ObjectId | string)[]) {
     if (userIds.length === 0) return;
     await this.starModel.deleteMany({
@@ -57,12 +56,10 @@ export class StarsService {
     });
   }
 
-  /** The file was deleted forever. */
   async removeForFile(fileId: Types.ObjectId | string) {
     await this.starModel.deleteMany({ fileId: new Types.ObjectId(fileId.toString()) });
   }
 
-  /** Who starred the file, for the search index. */
   /** Starred files the caller can still open (not in Trash, still shared): the Starred total and its badge. */
   async countVisible(userId: string): Promise<number> {
     const stars = await this.starModel

@@ -13,9 +13,8 @@ import { FILE_NOT_FOUND } from '../pdf-files/pdf-files.constants';
 import { AccessLevel, PdfFile } from '../pdf-files/schemas/pdf-file.schema';
 import { User } from '../user/schemas/user.schema';
 
-/** A chainable stand-in for a Mongoose query that resolves to `value`. */
 const query = <T>(value: T) => {
-  const chain = {
+  const chain: Record<string, jest.Mock> = {
     sort: jest.fn(() => chain),
     skip: jest.fn(() => chain),
     limit: jest.fn(() => chain),

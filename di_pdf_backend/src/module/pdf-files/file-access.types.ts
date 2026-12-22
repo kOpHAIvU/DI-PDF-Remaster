@@ -1,5 +1,7 @@
 import { HydratedDocument } from 'mongoose';
 
+import { AccessTokenIdentity } from '@/module/access-tokens/access-tokens.types';
+
 import { PdfFile } from './schemas/pdf-file.schema';
 
 import type { ResolvedAccess } from './file-access';
@@ -10,7 +12,6 @@ export enum FileRole {
   READ = 'read',
   /** Owner or Edit. */
   EDIT = 'edit',
-  /** The owner only. */
   OWNER = 'owner',
 }
 
@@ -40,11 +41,10 @@ export interface FileContext extends ResolvedAccess {
   file: PdfFileDocument;
 }
 
-/** The parts of the HTTP request `FileAccessGuard` reads and writes. */
 export interface FileAccessRequest {
   params: Record<string, unknown>;
   body?: Record<string, unknown>;
   query: Record<string, unknown>;
-  user?: { _id: string; username: string };
+  user?: { _id: string; username: string; accessToken?: AccessTokenIdentity };
   fileContext?: FileContext;
 }

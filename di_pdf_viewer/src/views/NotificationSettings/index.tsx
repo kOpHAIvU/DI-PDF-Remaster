@@ -61,7 +61,7 @@ const toForm = ({ channels, emailFrequency, summaryHour, timeZone, skipEmailWhen
 });
 
 /**
- * Notification settings (`/settings/notifications`, design spec section 7): In app and Email switches per event type,
+ * Notification settings (`/settings/notifications`): In app and Email switches per event type,
  * how often emails come, when the summary is sent, and whether to skip emails about a file that is open. Nothing is
  * saved until Save changes; leaving with changes asks first.
  */

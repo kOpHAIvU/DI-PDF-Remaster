@@ -72,7 +72,6 @@ export function matchClauses(q: string): Record<SearchIn, object[]> {
   };
 }
 
-/** Owner, location, date and starred filters (they narrow the counts too). */
 export function optionFilters(userId: string, options: SearchOptions) {
   const filters: object[] = [];
   if (options.folderId) filters.push({ term: { folderPath: options.folderId } });
@@ -195,10 +194,10 @@ export const encodeCursor = (cursor: SearchCursor) => Buffer.from(JSON.stringify
 export function decodeCursor(value: string | undefined): SearchCursor | null {
   if (!value) return null;
   try {
-    const parsed = JSON.parse(Buffer.from(value, 'base64url').toString('utf8')) as SearchCursor;
-    if (!Array.isArray(parsed.after) || typeof parsed.seen !== 'number') return null;
+    const parsed = JSON.parse(Buffer.from(value, 'base64url').toString('utf8')) as Partial<SearchCursor> | null;
+    if (!Array.isArray(parsed?.after) || typeof parsed.seen !== 'number') return null;
     if (!parsed.after.every((part) => typeof part === 'string' || typeof part === 'number')) return null;
-    return parsed;
+    return { after: parsed.after, seen: parsed.seen };
   } catch {
     return null;
   }

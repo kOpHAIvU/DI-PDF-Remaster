@@ -60,6 +60,7 @@ import { StarsService } from '../library/stars.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotifyInput } from '../notifications/notifications.types';
 import { NotificationType } from '../notifications/schemas/notification.schema';
+import { OcrJobs } from '../ocr/ocr-jobs.service';
 import { openedNow } from '../recent-document/recent-document.dates';
 import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
 import { SearchIndexQueue } from '../search/search-queue.service';
@@ -86,6 +87,7 @@ export class PdfFilesService {
     private readonly items: DocumentItemsService,
     private readonly searchQueue: SearchIndexQueue,
     private readonly notifications: NotificationsService,
+    private readonly ocrJobs: OcrJobs,
   ) {}
 
   /**
@@ -249,6 +251,7 @@ export class PdfFilesService {
       }
 
       this.searchQueue.publish('file.content', [newPdfFile._id]);
+      this.ocrJobs.request(newPdfFile._id, storagePath);
       return { newRecent, newPdfFile };
     } catch (error) {
       await this.rollbackUpload(userId, size, storagePath, pdfId, thumbnailPath);
@@ -368,7 +371,7 @@ export class PdfFilesService {
 
   /**
    * Deletes the file forever (from Trash, or the 30-day purge). Deletes the file for everyone: the document first, so nobody can open
-   * it any more, then its annotations, every Recent entry, the cached download URL, the S3 object and its preview,
+   * it any more, then its annotations, recognised text, every Recent entry, the cached download URL, the S3 object and its preview,
    * and gives the owner's storage back. The clean-up steps are best effort and logged, so one failure doesn't leave the rest.
    */
   async deleteFile(file: PdfFileDocument) {
@@ -379,6 +382,7 @@ export class PdfFilesService {
       this.annotationModel.deleteMany({ pdfId: file._id.toString() }),
       this.recentDocumentModel.deleteMany({ fileId: file._id }),
       this.stars.removeForFile(file._id),
+      this.ocrJobs.remove(file._id),
       this.forgetDownloadUrl(file),
       this.awsService.deleteFile(file.storagePath),
       ...(file.thumbnailPath ? [this.awsService.deleteFile(file.thumbnailPath)] : []),
@@ -423,7 +427,6 @@ export class PdfFilesService {
     await this.redisClient.del(file._id.toString());
   }
 
-  /** These people lost access: the file leaves their Recent list and their Starred page. */
   private async removeRecent(fileId: Types.ObjectId | string, userIds: (Types.ObjectId | string)[]) {
     if (userIds.length === 0) return;
     await Promise.all([
@@ -457,18 +460,11 @@ export class PdfFilesService {
         .lean<Annotation[]>()
     ).map(toStored);
 
-    const cacheKey = file._id.toString();
-    let presignedUrl: string | null = await this.redisClient.get(cacheKey);
-    if (!presignedUrl) {
-      presignedUrl = await this.awsService.getPresignedUrl(file.storagePath, PRESIGNED_URL_TTL_SECONDS);
-      if (!presignedUrl) throw new BadRequestException('File could not be loaded');
-      // Cache for less than the URL lives, so a cached URL never hands out one that is about to expire.
-      await this.redisClient.set(cacheKey, presignedUrl, 'EX', PRESIGNED_URL_CACHE_SECONDS);
-    }
+    const presignedUrl = await this.downloadUrl(file);
 
     if (userId) {
       await this.updateRecent(file._id, userId);
-      // The owner hears about the first time each person opens a file they shared (R15).
+      // The owner hears about the first time each person opens a file they shared.
       await this.notifications.recordOpen(file, userId.toString());
     }
 
@@ -485,6 +481,33 @@ export class PdfFilesService {
       access,
       url: presignedUrl,
     };
+  }
+
+  /**
+   * Any signed-in access, without a share link (checked by `FileAccessGuard`). What the MCP server needs to read a
+   * file: no annotations, no Recent entry and no "opened" notification for the owner, unlike `getPdf`.
+   */
+  async getContent({ file, access }: FileContext) {
+    return {
+      fileId: file._id.toString(),
+      fileName: file.fileName,
+      fileSize: file.fileSize,
+      access,
+      url: await this.downloadUrl(file),
+    };
+  }
+
+  /** The file's presigned S3 URL, shared through Redis by everyone who opens it. */
+  private async downloadUrl(file: PdfFileDocument): Promise<string> {
+    const cacheKey = file._id.toString();
+    let presignedUrl: string | null = await this.redisClient.get(cacheKey);
+    if (!presignedUrl) {
+      presignedUrl = await this.awsService.getPresignedUrl(file.storagePath, PRESIGNED_URL_TTL_SECONDS);
+      if (!presignedUrl) throw new BadRequestException('File could not be loaded');
+      // Cache for less than the URL lives, so a cached URL never hands out one that is about to expire.
+      await this.redisClient.set(cacheKey, presignedUrl, 'EX', PRESIGNED_URL_CACHE_SECONDS);
+    }
+    return presignedUrl;
   }
 
   /** Any signed-in access (checked by `FileAccessGuard`): the owner and invited people, for @mentions. */

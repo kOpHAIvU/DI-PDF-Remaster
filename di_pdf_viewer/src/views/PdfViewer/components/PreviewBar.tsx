@@ -21,7 +21,7 @@ import { formatDateTime } from '~/utils/date';
 import { PreviewBarProps } from './types';
 
 /**
- * Over the document while a History version is previewed (plan 7.5): what is shown, Back to current, and Restore
+ * Over the document while a History version is previewed: what is shown, Back to current, and Restore
  * this version, which asks first.
  */
 export function PreviewBar({ entry, savedBy, busy, onBack, onRestore }: PreviewBarProps) {

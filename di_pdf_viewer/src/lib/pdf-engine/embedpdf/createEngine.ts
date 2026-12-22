@@ -1,7 +1,13 @@
-import type { useAnnotation } from '@embedpdf/react/annotation';
+import type {
+  Annotation,
+  AnnotationBundle,
+  AnnotationDraft,
+  AnnotationRef,
+  useAnnotation,
+} from '@embedpdf/react/annotation';
 import type { useHistory } from '@embedpdf/react/history';
 import type { useInteraction } from '@embedpdf/react/interaction';
-import type { useDocuments } from '@embedpdf/react/runtime';
+import type { PageRef, useDocuments } from '@embedpdf/react/runtime';
 import type { useSearch } from '@embedpdf/react/search';
 import type { useSelection } from '@embedpdf/react/selection';
 import type { useStage } from '@embedpdf/react/stage';
@@ -45,23 +51,8 @@ type DocumentsApi = ReturnType<typeof useDocuments>;
 type TextSelectionApi = ReturnType<typeof useSelection>;
 type SearchApi = ReturnType<typeof useSearch>;
 
-/** The engine's refs, as far as this adapter reads them. */
-interface PageRef {
-  kind: 'objectNumber';
-  objectNumber: number;
-}
-type AnnotationRef =
-  | { kind: 'objectNumber'; page: PageRef; objectNumber: number }
-  | { kind: 'baseIndex'; page: PageRef; baseIndex: number };
-
-/** The fields of an engine annotation record this adapter reads. */
-interface EngineAnnotation {
-  ref: AnnotationRef;
-  page: PageRef;
-  subtype: string;
-  nm: string | null;
-  contents: string | null;
-  author: string | null;
+/** The annotation fields the app shows. Only some subtypes have each one, so all but `Annotation`'s own are optional. */
+interface ReadableAnnotation extends Pick<Annotation, 'ref' | 'page' | 'subtype' | 'nm' | 'contents' | 'author'> {
   color?: string | null;
   interiorColor?: string | null;
   strokeWidth?: number;
@@ -73,26 +64,11 @@ interface EngineAnnotation {
   rect?: { x: number; y: number; width: number; height: number };
   createdAt?: string | null;
   modifiedAt?: string | null;
-  quadPoints?: { upperLeft: Point; upperRight: Point; lowerLeft: Point; lowerRight: Point }[];
 }
 
-/** A character position in a page's text, as the selection plugin addresses it. */
 interface TextPosition {
   page: PageRef;
   index: number;
-}
-
-interface BundleItem {
-  data: EngineAnnotation;
-  resources: Record<string, string>;
-}
-
-interface Bundle {
-  format: typeof BUNDLE_FORMAT;
-  version: typeof BUNDLE_VERSION;
-  pages: { page: PageRef; position: number; size: { width: number; height: number } }[];
-  items: BundleItem[];
-  resources: Record<string, Uint8Array>;
 }
 
 const IMAGE_TOOLS = new Set<ToolId>(['signature', 'stamp', 'imageStamp']);
@@ -124,8 +100,7 @@ const refKey = (ref: AnnotationRef) => {
 const toHex = (bytes: ArrayBuffer) =>
   Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, '0')).join('');
 
-const sha256 = async (bytes: Uint8Array) =>
-  toHex(await crypto.subtle.digest('SHA-256', bytes as unknown as ArrayBuffer));
+const sha256 = async (bytes: Uint8Array) => toHex(await crypto.subtle.digest('SHA-256', new Uint8Array(bytes)));
 
 /** The patch fields the engine knows, from our style names. Undefined values are left out. */
 function toEnginePatch(patch: Partial<ToolStyle> & { contents?: string }) {
@@ -167,11 +142,11 @@ export function createEngine({
   // is compared against this. Off until the saved rows are loaded, so the PDF's own annotations aren't saved as rows.
   let knownIds = new Set<string>();
   let tracking = false;
-  // Drawing order per annotation id (known issue 13): higher is in front. Saved with each row.
+  // Drawing order per annotation id: higher is in front. Saved with each row.
   const orderById = new Map<string, number>();
   const textByPage = new Map<number, Promise<boolean>>();
   let historyState: HistoryState = { canUndo: false, canRedo: false };
-  // The rows the document had when a preview began, put back by `endPreview` (phase 4 history).
+  // The rows the document had when a preview began, put back by `endPreview`.
   let previewSnapshot: SerializedAnnotation[] | null = null;
   let readOnlyWanted = false;
 
@@ -180,14 +155,14 @@ export function createEngine({
   // While rows are being applied the list is told once, at the end.
   const annotationsChanged = () => applyingDepth === 0 && emit('annotations', undefined);
 
-  const list = () => annotation.list() as unknown as EngineAnnotation[];
-  const pageNumberOf = (page: PageRef) => documents.getPageIndex(page as never) + 1;
+  const list = () => annotation.list();
+  const pageNumberOf = (page: PageRef) => documents.getPageIndex(page) + 1;
   const findById = (id: string) => list().find((item) => item.nm === id) ?? null;
-  const remember = (item: EngineAnnotation) => {
+  const remember = (item: Annotation) => {
     if (item.nm) idByRef.set(refKey(item.ref), item.nm);
   };
 
-  const toInfo = (item: EngineAnnotation): AnnotationInfo => {
+  const toInfo = (item: ReadableAnnotation): AnnotationInfo => {
     let kind = KIND_BY_SUBTYPE[item.subtype] ?? 'other';
     if (kind === 'line' && item.lineEndings && item.lineEndings.end !== 'none') kind = 'arrow';
     return {
@@ -210,7 +185,7 @@ export function createEngine({
     };
   };
 
-  const getSelection = () => (annotation.selection.getSelected() as unknown as EngineAnnotation[]).map(toInfo);
+  const getSelection = () => annotation.selection.getSelected().map(toInfo);
 
   const withoutEvents = async <T>(work: () => Promise<T>) => {
     applyingDepth += 1;
@@ -224,7 +199,6 @@ export function createEngine({
 
   const orderOf = (id: string | null) => (id ? (orderById.get(id) ?? 0) : 0);
   const annotationsOnPage = (page: PageRef) => list().filter((other) => other.page.objectNumber === page.objectNumber);
-  /** A new annotation goes in front of everything on its page. */
   const frontOrder = (page: PageRef, except?: string) =>
     Math.max(
       Date.now(),
@@ -232,25 +206,29 @@ export function createEngine({
         .filter((other) => other.nm && other.nm !== except)
         .map((other) => orderOf(other.nm) + 1),
     );
-  const pageRefOf = (page: number) => (documents.listPages() as unknown as { ref: PageRef }[])[page - 1]?.ref ?? null;
+  const pageRefOf = (page: number) => documents.listPages()[page - 1]?.ref ?? null;
 
-  const toBundle = async (rows: StoredAnnotation[], loadResource: ResourceLoader): Promise<Bundle> => {
-    const pages = documents.listPages() as unknown as { ref: PageRef; size: { width: number; height: number } }[];
-    const bundle: Bundle = { format: BUNDLE_FORMAT, version: BUNDLE_VERSION, pages: [], items: [], resources: {} };
+  const toBundle = async (rows: StoredAnnotation[], loadResource: ResourceLoader): Promise<AnnotationBundle> => {
+    const pages = documents.listPages();
+    const bundlePages: AnnotationBundle['pages'][number][] = [];
+    const items: AnnotationBundle['items'][number][] = [];
+    const resources: Record<string, Uint8Array> = {};
     const usedPages = new Set<number>();
     for (const row of rows) {
       const page = pages[row.page - 1];
       if (!page) continue;
+      // Saved by `serialize`; the engine checks the whole bundle again on import.
+      const data = row.data as Annotation;
       if (!usedPages.has(row.page)) {
         usedPages.add(row.page);
-        bundle.pages.push({ page: (row.data as EngineAnnotation).page, position: row.page - 1, size: page.size });
+        bundlePages.push({ page: data.page, position: row.page - 1, size: page.size });
       }
       for (const hash of Object.values(row.resources)) {
-        bundle.resources[hash] ??= await loadResource(hash);
+        resources[hash] ??= await loadResource(hash);
       }
-      bundle.items.push({ data: row.data as EngineAnnotation, resources: row.resources });
+      items.push({ data, resources: row.resources });
     }
-    return bundle;
+    return { format: BUNDLE_FORMAT, version: BUNDLE_VERSION, pages: bundlePages, items, resources };
   };
 
   const importRows = async (rows: StoredAnnotation[], loadResource: ResourceLoader) => {
@@ -259,18 +237,18 @@ export function createEngine({
     const sorted = [...rows].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     sorted.forEach((row) => row.order !== undefined && orderById.set(row.id, row.order));
     const bundle = await toBundle(sorted, loadResource);
-    const result = await annotation.import(bundle as never, {
+    const result = await annotation.import(bundle, {
       history: false,
       attribution: 'restore',
       pages: 'by-position',
     });
-    (result.annotations as unknown as EngineAnnotation[]).forEach(remember);
+    result.annotations.forEach(remember);
   };
 
   // Local changes: the user's own adds, changes and deletes (undo and redo included).
   cleanups.push(
     annotation.onCreated(({ annotation: created, origin }) => {
-      const item = created as unknown as EngineAnnotation;
+      const item = created;
       remember(item);
       if (item.nm) knownIds.add(item.nm);
       if (applyingDepth === 0 && origin.kind === 'local' && item.nm) {
@@ -280,13 +258,13 @@ export function createEngine({
       annotationsChanged();
     }),
     annotation.onUpdated(({ annotation: updated, origin }) => {
-      const item = updated as unknown as EngineAnnotation;
+      const item = updated;
       remember(item);
       if (applyingDepth === 0 && origin.kind === 'local' && item.nm) emit('change', { type: 'upsert', id: item.nm });
       annotationsChanged();
     }),
     annotation.onDeleted(({ refs, origin }) => {
-      for (const ref of refs as unknown as AnnotationRef[]) {
+      for (const ref of refs) {
         const id = idByRef.get(refKey(ref));
         idByRef.delete(refKey(ref));
         if (id) knownIds.delete(id);
@@ -296,7 +274,7 @@ export function createEngine({
     }),
     annotation.onReordered(({ order, origin }) => {
       if (applyingDepth > 0 || origin.kind !== 'local') return;
-      const ids = (order as unknown as AnnotationRef[]).map((ref) => idByRef.get(refKey(ref)) ?? null);
+      const ids = order.map((ref) => idByRef.get(refKey(ref)) ?? null);
       reorderedTo(ids).forEach((id) => emit('change', { type: 'upsert', id }));
       annotationsChanged();
     }),
@@ -363,7 +341,6 @@ export function createEngine({
     return named;
   }
 
-  /** Puts a just-imported row where its `order` says among its page's annotations. */
   const placeByOrder = async (row: StoredAnnotation) => {
     if (row.order === undefined) return;
     const item = findById(row.id);
@@ -371,23 +348,23 @@ export function createEngine({
     const above = annotationsOnPage(item.page)
       .filter((other) => other.nm && other.nm !== row.id && orderOf(other.nm) > (row.order ?? 0))
       .sort((a, b) => orderOf(a.nm) - orderOf(b.nm))[0];
-    if (above) await annotation.reorder([item.ref] as never, { before: above.ref } as never);
+    if (above) await annotation.reorder([item.ref], { before: above.ref });
   };
 
   /** Text between two character positions, without touching what the user selected. */
-  const readText = (start: TextPosition, end: TextPosition) => textSelection.readTextInRange({ start, end } as never);
+  const readText = (start: TextPosition, end: TextPosition) => textSelection.readTextInRange({ start, end });
 
   /** Where a page point's word starts and ends, read through a programmatic selection that is put back after. */
   const wordRangeAt = (page: PageRef, point: Point) => {
-    if (!textSelection.selectWordAt(page as never, point)) return null;
-    return textSelection.getRange() as unknown as { start: TextPosition; end: TextPosition } | null;
+    if (!textSelection.selectWordAt(page, point)) return null;
+    return textSelection.getRange();
   };
 
   const allRows = () => list().flatMap((item) => (item.nm && KIND_BY_SUBTYPE[item.subtype] ? [item.nm] : []));
 
   const removeAll = async () => {
     for (const item of list()) {
-      if (item.nm && KIND_BY_SUBTYPE[item.subtype]) await annotation.delete(item.ref as never);
+      if (item.nm && KIND_BY_SUBTYPE[item.subtype]) await annotation.delete(item.ref);
     }
   };
 
@@ -428,7 +405,7 @@ export function createEngine({
       readOnlyWanted = readOnly;
       // A preview stays read-only; the wanted mode comes back when it ends.
       const effective = readOnly || previewSnapshot !== null;
-      annotation.updateSettings({ editable: !effective } as never);
+      annotation.updateSettings({ editable: !effective });
       if (effective) engine.setTool('select');
     },
     setTool: (next: ToolId) => {
@@ -448,7 +425,7 @@ export function createEngine({
       const engineTool = ENGINE_TOOL_IDS[target];
       const defaults = (
         engineTool === 'pointer' ? {} : annotation.tools.getDefaults(engineTool)
-      ) as Partial<EngineAnnotation>;
+      ) as Partial<ReadableAnnotation>;
       const known: Partial<ToolStyle> = {
         color: defaults.color,
         fill: defaults.interiorColor,
@@ -465,9 +442,9 @@ export function createEngine({
       const box = container.getBoundingClientRect();
       const hit = stage.getPageAt({ x: clientX - box.left, y: clientY - box.top });
       if (!hit) return {};
-      const found = annotation.getAt(hit.ref, hit.point) as unknown as EngineAnnotation | null;
+      const found = annotation.getAt(hit.ref, hit.point);
       return {
-        page: pageNumberOf(hit.ref as unknown as PageRef),
+        page: pageNumberOf(hit.ref),
         point: hit.point,
         annotationId: found?.nm ?? undefined,
       };
@@ -475,9 +452,9 @@ export function createEngine({
     select: (ids: string[]) => {
       const refs = ids
         .map(findById)
-        .filter((item): item is EngineAnnotation => !!item)
+        .filter((item): item is Annotation => !!item)
         .map((item) => item.ref);
-      annotation.selection.select(refs as never);
+      annotation.selection.select(refs);
     },
     clearSelection: () => annotation.selection.clear(),
     getSelection,
@@ -493,20 +470,17 @@ export function createEngine({
     focus: (id: string, options?: { select?: boolean }) => {
       const item = findById(id);
       if (!item) return;
-      stage.reveal(
-        item.page as never,
-        {
-          behavior: 'smooth',
-          zoom: 'keep',
-          align: { x: 'center', y: 'center' },
-          ...(item.rect ? { rect: item.rect } : {}),
-        } as never,
-      );
-      if (options?.select !== false) annotation.selection.select([item.ref] as never);
+      stage.reveal(item.page, {
+        behavior: 'smooth',
+        zoom: 'keep',
+        align: { x: 'center', y: 'center' },
+        ...(item.rect ? { rect: item.rect } : {}),
+      });
+      if (options?.select !== false) annotation.selection.select([item.ref]);
     },
     getTextOf: async (id: string) => {
       const item = findById(id);
-      const quads = item?.quadPoints ?? [];
+      const quads = item && 'quadPoints' in item ? (item.quadPoints ?? []) : [];
       if (!item || !TEXT_MARKUP_SUBTYPES.has(item.subtype) || quads.length === 0) return '';
       const first = quads[0];
       const last = quads[quads.length - 1];
@@ -548,12 +522,7 @@ export function createEngine({
     rectOf: (id: string) => {
       const item = findById(id);
       if (!item?.rect) return null;
-      const rect = stage.pageRectToViewport(item.page as never, item.rect as never) as unknown as {
-        x: number;
-        y: number;
-        width: number;
-        height: number;
-      } | null;
+      const rect = stage.pageRectToViewport(item.page, item.rect);
       if (!rect) return null;
       const box = container.getBoundingClientRect();
       return new DOMRect(box.left + rect.x, box.top + rect.y, rect.width, rect.height);
@@ -567,7 +536,7 @@ export function createEngine({
       withoutEvents(async () => {
         const id = change.type === 'delete' ? change.id : change.annotation.id;
         const existing = findById(id);
-        if (existing) await annotation.delete(existing.ref as never);
+        if (existing) await annotation.delete(existing.ref);
         if (change.type === 'upsert') {
           await importRows([change.annotation], loadResource);
           await placeByOrder(change.annotation);
@@ -576,16 +545,16 @@ export function createEngine({
       }),
     update: async (id: string, patch: Partial<ToolStyle> & { contents?: string }) => {
       const item = findById(id);
-      if (item) await annotation.update(item.ref as never, toEnginePatch(patch) as never);
+      if (item) await annotation.update(item.ref, toEnginePatch(patch));
     },
     remove: async (ids: string[]) => {
       for (const id of ids) {
         const item = findById(id);
-        if (item) await annotation.delete(item.ref as never);
+        if (item) await annotation.delete(item.ref);
       }
     },
     duplicate: async (ids: string[], at?: { page: number; point: Point }) => {
-      const items = ids.map(findById).filter((item): item is EngineAnnotation => !!item);
+      const items = ids.map(findById).filter((item): item is Annotation => !!item);
       if (items.length === 0) return [];
       const first = items[0].rect;
       const offset =
@@ -593,20 +562,20 @@ export function createEngine({
           ? { x: at.point.x - first.x, y: at.point.y - first.y }
           : { x: DUPLICATE_OFFSET, y: DUPLICATE_OFFSET };
       const result = await annotation.duplicate(
-        items.map((item) => item.ref) as never,
-        { select: true, offset, ...(at ? { page: at.page - 1 } : {}) } as never,
+        items.map((item) => item.ref),
+        { select: true, offset, ...(at ? { page: at.page - 1 } : {}) },
       );
-      return (result.annotations as unknown as EngineAnnotation[]).map((item) => item.nm ?? refKey(item.ref));
+      return result.annotations.map((item) => item.nm ?? refKey(item.ref));
     },
     createText: async (page: number, point: Point) => {
-      const draft = { subtype: 'free-text', rect: { ...point, ...TEXT_BOX_SIZE } };
-      const { annotation: created } = await annotation.create(page - 1, draft as never, undefined, {
+      const draft: AnnotationDraft = { subtype: 'free-text', rect: { ...point, ...TEXT_BOX_SIZE } };
+      const { annotation: created } = await annotation.create(page - 1, draft, undefined, {
         tool: 'free-text',
         select: true,
       });
-      // Start typing in it, as a click with the Text tool does (spec 7.3).
+      // Start typing in it, as a click with the Text tool does.
       annotation.text.begin(created.ref);
-      return (created as unknown as EngineAnnotation).nm;
+      return created.nm;
     },
     armImage: async (target: ImageToolId, image: PlacedImage) => {
       tool = target;
@@ -621,23 +590,23 @@ export function createEngine({
         targetWidth: image.width,
         select: true,
       });
-      return (placed as unknown as EngineAnnotation).nm;
+      return placed.nm;
     },
     createNote: async (page: number, point: Point) => {
-      const draft = { subtype: 'text', rect: { ...point, ...NOTE_SIZE } };
-      const { annotation: created } = await annotation.create(page - 1, draft as never, undefined, {
+      const draft: AnnotationDraft = { subtype: 'text', rect: { ...point, ...NOTE_SIZE } };
+      const { annotation: created } = await annotation.create(page - 1, draft, undefined, {
         tool: 'note',
         select: true,
       });
-      return (created as unknown as EngineAnnotation).nm;
+      return created.nm;
     },
     eraseAt: async (clientX: number, clientY: number) => {
       const box = container.getBoundingClientRect();
       const hit = stage.getPageAt({ x: clientX - box.left, y: clientY - box.top });
       if (!hit) return false;
-      const found = annotation.getAt(hit.ref, hit.point) as unknown as EngineAnnotation | null;
+      const found = annotation.getAt(hit.ref, hit.point);
       if (!found || found.subtype !== 'ink') return false;
-      await annotation.delete(found.ref as never);
+      await annotation.delete(found.ref);
       return true;
     },
     hasTextSelection: () => textSelection.hasSelection(),
@@ -645,16 +614,16 @@ export function createEngine({
     // The new order is recorded and saved by the `onReordered` listener, so undo and redo of it are saved too.
     reorder: async (id: string, to: 'front' | 'back') => {
       const item = findById(id);
-      if (item) await annotation.reorder([item.ref] as never, to === 'front' ? 'end' : 'start');
+      if (item) await annotation.reorder([item.ref], to === 'front' ? 'end' : 'start');
     },
     undo: () => history.undo(),
     redo: () => history.redo(),
     canUndo: () => history.canUndo(),
     canRedo: () => history.canRedo(),
     serialize: async (ids: string[]) => {
-      const items = ids.map(findById).filter((item): item is EngineAnnotation => !!item);
+      const items = ids.map(findById).filter((item): item is Annotation => !!item);
       if (items.length === 0) return [];
-      const bundle = (await annotation.export({ refs: items.map((item) => item.ref) } as never)) as unknown as Bundle;
+      const bundle = await annotation.export({ refs: items.map((item) => item.ref) });
       const wanted = new Set(ids);
       const out: SerializedAnnotation[] = [];
       for (const item of bundle.items) {

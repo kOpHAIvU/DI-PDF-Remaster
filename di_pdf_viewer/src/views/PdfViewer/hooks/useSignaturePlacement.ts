@@ -8,7 +8,7 @@ import { useSignatures } from './useSignatures';
 import { PlaceTarget } from '../components/types';
 
 /**
- * Signatures end to end (spec 11.7): the saved list, the dialog, and placing one, with the pointer (armed) or at a
+ * Signatures end to end: the saved list, the dialog, and placing one, with the pointer (armed) or at a
  * point from the page menu ("Add signature here").
  */
 export function useSignaturePlacement(engine: PdfEngine | null, userId: string | undefined) {

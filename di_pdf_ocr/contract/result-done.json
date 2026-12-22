@@ -1,0 +1,13 @@
+{
+  "pattern": "ocr.finished",
+  "data": {
+    "jobId": "6f1c2b9e-4a7d-4c1e-9b8a-0d2f3e4a5b6c",
+    "fileId": "65f0c0ffee0000000000abcd",
+    "status": "done",
+    "pages": [
+      { "page": 1, "text": "HỢP ĐỒNG MUA BÁN\nSố 12/2026", "confidence": 87 },
+      { "page": 3, "text": "Điều 2. Giá trị hợp đồng", "confidence": 74.5 }
+    ],
+    "skippedPages": 0
+  }
+}
