@@ -14,11 +14,9 @@ export interface ChannelSetting {
   email: boolean;
 }
 
-/** Languages the emails are written in (the viewer's languages). */
 export const EMAIL_LANGUAGES = ['en', 'vi'] as const;
 export type EmailLanguage = (typeof EMAIL_LANGUAGES)[number];
 
-/** One person's notification settings. Created with the defaults the first time it is read. */
 @Schema({ timestamps: true })
 export class NotificationPreference {
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User', required: true, unique: true })

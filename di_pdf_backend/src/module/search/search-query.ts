@@ -72,7 +72,6 @@ export function matchClauses(q: string): Record<SearchIn, object[]> {
   };
 }
 
-/** Owner, location, date and starred filters (they narrow the counts too). */
 export function optionFilters(userId: string, options: SearchOptions) {
   const filters: object[] = [];
   if (options.folderId) filters.push({ term: { folderPath: options.folderId } });

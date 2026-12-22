@@ -8,7 +8,6 @@ export interface AppVersion {
   label: string;
   /** When the build was made (BUILT_AT), or null when the platform does not say. */
   builtAt: string | null;
-  /** When this process started. */
   startedAt: string;
   node: string;
 }

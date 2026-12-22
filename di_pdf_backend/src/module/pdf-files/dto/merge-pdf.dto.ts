@@ -44,7 +44,6 @@ export class MergePartDto {
   pages?: string;
 }
 
-/** The `plan` field of `POST /pdf-files/merge` (JSON). */
 export class MergePlanDto {
   @Transform(({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value))
   @IsString()
@@ -60,7 +59,6 @@ export class MergePlanDto {
   parts: MergePartDto[];
 }
 
-/** The multipart body of `POST /pdf-files/merge`: the plan as JSON text (the files ride as `files`). */
 export class MergeRequestDto {
   @IsString()
   @IsNotEmpty()

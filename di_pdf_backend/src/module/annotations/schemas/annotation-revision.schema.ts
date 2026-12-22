@@ -17,7 +17,6 @@ export class AnnotationRevision {
   @Prop({ required: true })
   annotationId: string;
 
-  /** The row's version after this op. */
   @Prop({ required: true })
   version: number;
 

@@ -29,18 +29,15 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
   }
 
   handleRequest<TUser = unknown>(err: unknown, user: TUser, _info: unknown, context: ExecutionContext): TUser {
-    // For public routes, we still want to set the user if available
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
     ]);
 
     if (isPublic) {
-      // No error is thrown for public routes, user might be undefined
       return user;
     }
 
-    // For protected routes, handle normally (throw error if no user)
     if (err || !user) {
       throw err instanceof Error ? err : new UnauthorizedException();
     }

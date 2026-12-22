@@ -18,17 +18,14 @@ export enum NotificationType {
 export interface NotificationPayload {
   access?: string;
   previousAccess?: string;
-  /** The file's name when this happened. */
   fileName?: string;
   page?: number;
   annotationId?: string;
   count?: number;
-  /** Start of the mentioning note. */
   quote?: string;
   /** Trash expiring: days left and the names of a few of the files. */
   days?: number;
   fileNames?: string[];
-  /** When the Trash files go (ISO date). */
   deleteOn?: string;
   /** Security: what signed in, how, and when. */
   device?: string;
@@ -38,7 +35,6 @@ export interface NotificationPayload {
 /** 90 days, like annotation history. */
 export const NOTIFICATION_TTL_SECONDS = 90 * 24 * 60 * 60;
 
-/** One notification for one person. */
 @Schema({ timestamps: true })
 export class Notification {
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User', required: true })

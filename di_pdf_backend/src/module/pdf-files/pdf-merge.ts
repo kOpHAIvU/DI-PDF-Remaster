@@ -45,7 +45,6 @@ export function parsePageRange(text: string | undefined, pageCount: number): num
   return pages;
 }
 
-/** An S3 body (stream or SDK v3 body) as bytes. */
 export async function bodyToBuffer(body: unknown): Promise<Buffer> {
   const sdkBody = body as { transformToByteArray?: () => Promise<Uint8Array> };
   if (typeof sdkBody?.transformToByteArray === 'function') return Buffer.from(await sdkBody.transformToByteArray());

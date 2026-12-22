@@ -123,7 +123,6 @@ export class AnnotationHistoryService {
     }
   }
 
-  /** The revision an entry or a single restore names, in this file. */
   async findRevision(pdfId: string, revisionId: string) {
     if (!Types.ObjectId.isValid(revisionId)) throw new NotFoundException(HISTORY_ENTRY_NOT_FOUND);
     const revision = await this.revisionModel

@@ -21,20 +21,17 @@ export const MAX_UPLOAD_SIZE_BYTES = 1_000_000;
 /** Storage each user may fill with uploads (5 MB, decimal), so five 1 MB files fit exactly. */
 export const STORAGE_LIMIT_BYTES = 5_000_000;
 
-/** Multipart field names of `POST /pdf-files/upload`. */
 export const PDF_FIELD = 'file';
 export const THUMBNAIL_FIELD = 'thumbnail';
 
 /** Largest first-page preview the API stores. Previews are not counted in `usedStorage`. */
 export const MAX_THUMBNAIL_SIZE_BYTES = 100_000;
 
-/** Accepted preview types and the file extension each is stored with. */
 export const THUMBNAIL_EXTENSIONS: Record<string, string> = {
   'image/webp': 'webp',
   'image/jpeg': 'jpg',
 };
 
-/** S3 folder of the previews: `thumbnails/<fileId>.<ext>`. */
 export const THUMBNAIL_PREFIX = 'thumbnails/';
 
 export const INVALID_THUMBNAIL = 'The preview must be a WebP or JPEG image of at most 100 KB';
@@ -61,11 +58,9 @@ export const MERGE_MIN_FILES = 2;
 export const MERGE_MAX_FILES = 10;
 export const MERGE_MAX_PAGES = 500;
 
-/** Multipart fields of `POST /pdf-files/merge`: the JSON plan, and the files from the computer it names by index. */
 export const MERGE_PLAN_FIELD = 'plan';
 export const MERGE_FILES_FIELD = 'files';
 
-/** Longest name a merged file may get, as rename allows. */
 export const MERGE_NAME_MAX_LENGTH = 255;
 
 export const INVALID_MERGE_PLAN = 'Invalid merge plan';

@@ -41,11 +41,9 @@ export type NotificationEmailKind =
 
 export type EmailLanguage = 'en' | 'vi';
 
-/** A line of a summary email: who did what to the file. */
 export interface SummaryLine {
   kind: 'activity' | 'firstOpen';
   actor: EmailPerson | null;
-  /** Annotations added (activity). */
   count: number;
   /** Others grouped with `actor`. */
   others: number;
@@ -82,7 +80,6 @@ export interface NotificationEmailJob extends EmailJobBase {
   /** Trash expiring: when, and some of the file names. */
   deleteOn?: string;
   fileNames?: string[];
-  /** Security sign-in. */
   device?: string;
   method?: string;
   at?: string;
@@ -101,7 +98,6 @@ export interface SummaryEmailJob extends EmailJobBase {
   moreFiles: number;
 }
 
-/** The job each pattern carries. */
 export interface EmailJobs {
   [EMAIL_PATTERN.ACTIVATION]: ActivationEmailJob;
   [EMAIL_PATTERN.RESET_PASSWORD]: ResetPasswordEmailJob;
@@ -116,7 +112,6 @@ export interface DeadLetterEmail {
   failedAt: string;
 }
 
-/** What a template draws for an avatar: the photo, or initials on a colour. */
 export interface EmailAvatar {
   url: string | null;
   initials: string;

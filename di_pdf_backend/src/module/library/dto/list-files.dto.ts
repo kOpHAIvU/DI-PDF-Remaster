@@ -4,7 +4,6 @@ import { IsIn, IsInt, IsOptional, Max, Min } from 'class-validator';
 import { LIST_PAGE_SIZE } from '../library.constants';
 import { ListSort, ModifiedWindow, OwnerFilter, SortOrder } from '../library.types';
 
-/** Paging, sort and filter chips of the My documents, Shared with me and Starred lists. */
 export class ListFilesDto {
   @IsOptional()
   @Type(() => Number)

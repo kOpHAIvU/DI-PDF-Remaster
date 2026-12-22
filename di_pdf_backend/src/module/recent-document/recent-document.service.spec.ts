@@ -13,7 +13,6 @@ import { FILE_NOT_FOUND } from '../pdf-files/pdf-files.constants';
 import { AccessLevel, PdfFile } from '../pdf-files/schemas/pdf-file.schema';
 import { User } from '../user/schemas/user.schema';
 
-/** A chainable stand-in for a Mongoose query that resolves to `value`. */
 const query = <T>(value: T) => {
   const chain = {
     sort: jest.fn(() => chain),

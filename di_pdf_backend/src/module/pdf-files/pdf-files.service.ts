@@ -423,7 +423,6 @@ export class PdfFilesService {
     await this.redisClient.del(file._id.toString());
   }
 
-  /** These people lost access: the file leaves their Recent list and their Starred page. */
   private async removeRecent(fileId: Types.ObjectId | string, userIds: (Types.ObjectId | string)[]) {
     if (userIds.length === 0) return;
     await Promise.all([

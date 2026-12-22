@@ -15,7 +15,6 @@ export interface RecentSharing {
   kind: SharingKind;
   /** `sharedWith.length`: the people the file is shared with, the owner not counted. */
   peopleCount: number;
-  /** The first few of them, for the avatar stack. */
   people: PublicPerson[];
 }
 
@@ -40,13 +39,11 @@ export interface RecentDocumentList {
   totalPages: number;
 }
 
-/** The parts of a `PdfFile` the Recent list reads (see `RECENT_FILE_FIELDS`). */
 export type RecentFile = Pick<
   PdfFile,
   'fileName' | 'fileSize' | 'ownerId' | 'isPublic' | 'sharedWith' | 'sharedLink' | 'thumbnailPath'
 > & { _id: Types.ObjectId };
 
-/** The parts of a `User` the Recent list reads (see `PUBLIC_USER_FIELDS`). */
 export interface RecentUser {
   _id: Types.ObjectId;
   fullName?: string | null;
@@ -58,12 +55,10 @@ export interface RecentItemSource {
   openedAt: Date | null | undefined;
   access: RecentAccess;
   owner: RecentUser | undefined;
-  /** The first `SHARING_PREVIEW_COUNT` shared users, in `sharedWith` order. */
   people: RecentUser[];
   thumbnailUrl: string | null;
 }
 
-/** One page of the caller's visible Recent entries and how many there are in all. */
 export interface RecentPage {
   entries: { fileId: Types.ObjectId; openedAt?: Date | null }[];
   total: { count: number }[];

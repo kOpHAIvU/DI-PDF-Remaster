@@ -72,7 +72,6 @@ export class UserService {
     return user;
   }
 
-  /** How much of the upload quota the caller has used. */
   async getStorageUsage(userId: string): Promise<StorageUsage> {
     const user = await this.userModel.findById(new Types.ObjectId(userId)).select('usedStorage');
 

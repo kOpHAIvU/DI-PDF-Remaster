@@ -237,7 +237,6 @@ export class NotificationsService {
     return { count: await this.countUnread(userId) };
   }
 
-  /** Files the caller has notifications about, for the page's file filter. */
   async files(userId: string): Promise<NotificationFileOption[]> {
     const rows = await this.notificationModel.aggregate<{ _id: Types.ObjectId; name: string | null }>([
       { $match: { recipient: new Types.ObjectId(userId), inApp: { $ne: false }, fileId: { $ne: null } } },
@@ -261,7 +260,6 @@ export class NotificationsService {
     return this.toView(row, actors);
   }
 
-  /** Marks every unread notification in the current tab and file filter as read. */
   async readAll(userId: string, query: NotificationQuery) {
     const match = { ...this.filterQuery(userId, query), readAt: null };
     const ids = (await this.notificationModel.find(match).select('_id').lean()).map((row) => row._id);

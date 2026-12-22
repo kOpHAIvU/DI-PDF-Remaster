@@ -59,7 +59,6 @@ const need = (
   from,
   allowShareLink: false,
 });
-/** A route that opts in to share links, like `GET /pdf-files/:id`. */
 const viaLink = (role: FileRole): FileRoleRequirement => ({ ...need(role), allowShareLink: true });
 
 describe('FileAccessGuard', () => {

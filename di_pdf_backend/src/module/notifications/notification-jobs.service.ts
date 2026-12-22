@@ -28,7 +28,6 @@ import { PdfFile } from '../pdf-files/schemas/pdf-file.schema';
 import { DAY_MS, TRASH_RETENTION_DAYS } from '../trash/trash.constants';
 import { User } from '../user/schemas/user.schema';
 
-/** Scheduled notifications: the daily and weekly summary emails and the Trash warning. */
 @Injectable()
 export class NotificationJobsService {
   private readonly logger = new Logger(NotificationJobsService.name);

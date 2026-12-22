@@ -5,7 +5,6 @@ import { StoredAnnotation } from './annotations.types';
 export const REVISION_TYPES = ['base', 'create', 'update', 'delete', 'restore'] as const;
 export type RevisionType = (typeof REVISION_TYPES)[number];
 
-/** A revision as read back, with its id and time. */
 export interface RevisionRecord {
   _id: Types.ObjectId;
   pdfId: string;
@@ -35,7 +34,6 @@ export interface RevisionDraft {
   subtype: string | null;
 }
 
-/** One annotation's change inside a history entry. */
 export interface HistoryChange {
   revisionId: string;
   annotationId: string;
@@ -70,7 +68,6 @@ export interface HistoryPage {
   nextCursor: string | null;
 }
 
-/** Every annotation right after an entry. */
 export interface HistoryState {
   rows: StoredAnnotation[];
 }

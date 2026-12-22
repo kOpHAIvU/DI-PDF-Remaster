@@ -2,7 +2,6 @@ import { FolderRef } from '../library/library.types';
 
 export type TrashKind = 'file' | 'folder';
 
-/** One row of the Trash page. */
 export interface TrashItem {
   kind: TrashKind;
   id: string;

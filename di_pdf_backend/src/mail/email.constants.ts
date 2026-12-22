@@ -1,6 +1,5 @@
 import { join } from 'path';
 
-/** Injection token of the RabbitMQ client that queues emails. */
 export const EMAIL_CLIENT = 'EMAIL_SERVICE';
 
 /** Injection token of the client that parks emails which failed every attempt. */
@@ -15,7 +14,6 @@ export const EMAIL_QUEUE = 'email_jobs';
 /** Emails that failed every attempt, kept for a person to inspect or replay. */
 export const EMAIL_DEAD_LETTER_QUEUE = 'email_jobs.dead';
 
-/** Event pattern of each email job. */
 export const EMAIL_PATTERN = {
   ACTIVATION: 'send_activation_email',
   RESET_PASSWORD: 'send_reset_password_email',
@@ -28,7 +26,6 @@ export const EMAIL_DEAD_LETTER_PATTERN = 'email.dead';
 /** Waits before attempt 2, 3 and 4. After the last attempt fails, the job goes to the dead-letter queue. */
 export const EMAIL_RETRY_DELAYS_MS = [2_000, 10_000, 30_000];
 
-/** Emails sent at the same time by one consumer. */
 export const EMAIL_PREFETCH = 5;
 
 export const EMAIL_TEMPLATE_DIR = join(process.cwd(), 'src', 'mail', 'templates');
@@ -44,7 +41,6 @@ export const EMAIL_LOGO_ATTACHMENT = {
 /** Initials avatars take one of the dsys chart colours (as hex), chosen from the person's id. */
 export const AVATAR_COLORS = ['#7c86ff', '#00bc7d', '#fcbb00', '#ff6467'];
 
-/** Icon tiles of system emails (Trash, security): a coloured circle with a symbol, drawn in the table. */
 export const ICON_TILE = {
   trash: { color: '#fcbb00', symbol: '&#128465;' },
   shield: { color: '#7c86ff', symbol: '&#128737;' },

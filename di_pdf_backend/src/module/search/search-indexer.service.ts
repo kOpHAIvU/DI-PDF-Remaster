@@ -60,7 +60,6 @@ export class SearchIndexer {
     } as never);
   }
 
-  /** `file.content`: metadata, notes and the PDF text. */
   async indexContent(fileId: string, index = this.alias) {
     const file = await this.load(fileId);
     if (!file) return this.remove(fileId, index);

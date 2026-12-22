@@ -6,10 +6,8 @@ export const MAX_FOLDER_DEPTH = 2;
 export const FOLDER_NAME_MAX = 100;
 export const MAX_FOLDERS_PER_USER = 500;
 
-/** Page size of the My documents, Shared with me and Starred lists (same as Recent). */
 export const LIST_PAGE_SIZE = 12;
 
-/** Error messages the folder dialogs match. */
 export const FOLDER_NAME_TAKEN = 'FOLDER_NAME_TAKEN';
 export const FOLDER_NAME_INVALID = 'FOLDER_NAME_INVALID';
 export const FOLDER_CYCLE = 'FOLDER_CYCLE';
@@ -35,7 +33,6 @@ export const LIST_FILE_FIELDS = {
   updatedAt: 1,
 };
 
-/** How long a "Modified" filter value reaches back, in days. */
 export const MODIFIED_WINDOW_DAYS: Record<string, number> = { '7d': 7, '30d': 30, '1y': 365 };
 
 /** Mongo duplicate key error code. */

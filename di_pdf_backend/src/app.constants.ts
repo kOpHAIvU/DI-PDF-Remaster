@@ -7,5 +7,4 @@ export const PACKAGE_JSON = JSON.parse(readFileSync(join(__dirname, '..', 'packa
   version: string;
 };
 
-/** When this process loaded, for `GET /api/version`. */
 export const STARTED_AT = new Date().toISOString();

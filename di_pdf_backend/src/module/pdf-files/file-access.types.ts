@@ -10,7 +10,6 @@ export enum FileRole {
   READ = 'read',
   /** Owner or Edit. */
   EDIT = 'edit',
-  /** The owner only. */
   OWNER = 'owner',
 }
 
@@ -40,7 +39,6 @@ export interface FileContext extends ResolvedAccess {
   file: PdfFileDocument;
 }
 
-/** The parts of the HTTP request `FileAccessGuard` reads and writes. */
 export interface FileAccessRequest {
   params: Record<string, unknown>;
   body?: Record<string, unknown>;

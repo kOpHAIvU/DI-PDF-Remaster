@@ -22,7 +22,6 @@ export class Folder {
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: 'User', required: true })
   ownerId: Types.ObjectId;
 
-  /** The icon's colour, picked from the folder's menu. */
   @Prop({ type: String, enum: FOLDER_COLORS, default: 'default' })
   color: FolderColor;
 
