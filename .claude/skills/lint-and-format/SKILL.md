@@ -45,6 +45,7 @@ Both apps:
 
 - `unused-imports/no-unused-imports` and `unused-imports/no-unused-vars` are **errors**. Prefix intentionally unused args with `_`.
 - `@typescript-eslint/no-shadow`: error.
+- `@typescript-eslint/no-explicit-any` and `[type-safety]` casts (`as unknown as`, `as never`): error. See the `type-safety` skill.
 - `import/no-extraneous-dependencies`: import only packages listed in that app's `package.json`.
 
 Frontend (`di_pdf_viewer`):
@@ -54,7 +55,6 @@ Frontend (`di_pdf_viewer`):
 - `no-console`: only `console.warn` / `console.error` are allowed.
 - `import/no-unresolved`: error. `@vulh/dsys` resolves through the `dsys` submodule alias, so run `git submodule update --init` if it fails.
 - `jsx-a11y/no-noninteractive-element-interactions`: error for keyboard/mouse-down handlers on non-interactive elements.
-- `@typescript-eslint/no-explicit-any`: warn (off in `*.d.ts`).
 - Un-awaited promises: write `void doThing()`. `sonarjs/void-use` is off for exactly this.
 
 Backend (`di_pdf_backend`, type-checked rules):
