@@ -35,7 +35,7 @@ This need is an assumption: there is no user research behind it yet. Phase 1 is 
 |---|---|
 | Any change to files, folders, notes or sharing | Prove reading is useful and safe first (section 5) |
 | A hosted (remote) server | Needs OAuth and a host that is always on |
-| OCR for scans | A server-side job with its own spec: [ocr-worker-spec.md](./ocr-worker-spec.md). Until it exists, scans are reported as having no text |
+| OCR for scans | A separate server-side feature. Until it exists, scans are reported as having no text |
 | Reading by share link, or as a guest | A link opened while signed in changes the user's stored access |
 | An assistant inside DI-PDF | Needs a paid AI API |
 
