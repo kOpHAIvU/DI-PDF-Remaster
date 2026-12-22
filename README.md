@@ -9,8 +9,8 @@
 
 **Live:** https://d2zstczxep4jh2.cloudfront.net
 
-Started as a Lumin 2025 internship project, then rebuilt end to end: a new PDF engine, a Next.js frontend, a NestJS
-backend with queues and search, and an automated pipeline from pull request to production.
+Built end to end in TypeScript: a WebAssembly PDF engine, a Next.js frontend, a NestJS backend with queues and search,
+and an automated pipeline from pull request to production.
 
 ---
 
