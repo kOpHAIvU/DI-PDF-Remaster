@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigType } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
-import { Strategy, VerifyCallBack } from 'passport-google-oauth20';
+import { Profile, Strategy, VerifyCallback } from 'passport-google-oauth20';
 
 import { AuthService } from '../auth.service';
 import googleOauthConfig from '../config/google-oauth.config';
@@ -22,10 +22,12 @@ export class GoogleStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(accessToken: string, refreshToken: string, profile: any, done: VerifyCallBack) {
+  async validate(accessToken: string, refreshToken: string, profile: Profile, done: VerifyCallback) {
     try {
+      const gmail = profile.emails?.[0]?.value;
+      if (!gmail) throw new Error('The Google account shared no email address');
       const user = await this.authService.validateGoogleUser({
-        gmail: profile.emails[0].value,
+        gmail,
         fullName: profile.name?.givenName || '',
       });
       done(null, user);

@@ -1,3 +1,5 @@
+import type { estypes } from '@elastic/elasticsearch';
+
 export const ELASTICSEARCH_CLIENT = 'ELASTICSEARCH_CLIENT';
 
 /** Default alias every query goes through; a mapping change is a new index + reindex + alias swap. */
@@ -36,7 +38,7 @@ export const MARK_OPEN = '<mark>';
 export const MARK_CLOSE = '</mark>';
 
 /** Elasticsearch index settings (docs/find-and-organize-documents.md, section 6). */
-export const INDEX_SETTINGS = {
+export const INDEX_SETTINGS: estypes.IndicesIndexSettings = {
   number_of_shards: 1,
   analysis: {
     analyzer: {
@@ -52,8 +54,8 @@ export const INDEX_SETTINGS = {
   },
 };
 
-export const INDEX_MAPPINGS = {
-  dynamic: 'strict' as const,
+export const INDEX_MAPPINGS: estypes.MappingTypeMapping = {
+  dynamic: 'strict',
   properties: {
     fileId: { type: 'keyword' },
     fileName: {

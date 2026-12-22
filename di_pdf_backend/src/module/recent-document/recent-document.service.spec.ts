@@ -14,7 +14,7 @@ import { AccessLevel, PdfFile } from '../pdf-files/schemas/pdf-file.schema';
 import { User } from '../user/schemas/user.schema';
 
 const query = <T>(value: T) => {
-  const chain = {
+  const chain: Record<string, jest.Mock> = {
     sort: jest.fn(() => chain),
     skip: jest.fn(() => chain),
     limit: jest.fn(() => chain),

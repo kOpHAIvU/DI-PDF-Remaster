@@ -1,6 +1,7 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Query, Request } from '@nestjs/common';
 
 import { Public } from '@/common/decorator/customize';
+import { AuthenticatedRequest } from '@/common/types/request.types';
 
 import { FileIdParamDto } from './dto/file-id-param.dto';
 import { ListNotificationsDto } from './dto/list-notifications.dto';
@@ -21,47 +22,47 @@ export class NotificationsController {
   ) {}
 
   @Get()
-  list(@Query() query: ListNotificationsDto, @Request() req) {
+  list(@Query() query: ListNotificationsDto, @Request() req: AuthenticatedRequest) {
     return this.notificationsService.list(req.user._id, query);
   }
 
   @Get('unread-count')
-  unreadCount(@Request() req) {
+  unreadCount(@Request() req: AuthenticatedRequest) {
     return this.notificationsService.unreadCount(req.user._id);
   }
 
   @Get('files')
-  files(@Request() req) {
+  files(@Request() req: AuthenticatedRequest) {
     return this.notificationsService.files(req.user._id);
   }
 
   @Post('read-all')
-  readAll(@Body() body: NotificationFilterDto, @Request() req) {
+  readAll(@Body() body: NotificationFilterDto, @Request() req: AuthenticatedRequest) {
     return this.notificationsService.readAll(req.user._id, body);
   }
 
   @Get('preferences')
-  getPreferences(@Request() req) {
+  getPreferences(@Request() req: AuthenticatedRequest) {
     return this.preferences.view(req.user._id);
   }
 
   @Put('preferences')
-  updatePreferences(@Body() body: UpdatePreferencesDto, @Request() req) {
+  updatePreferences(@Body() body: UpdatePreferencesDto, @Request() req: AuthenticatedRequest) {
     return this.preferences.update(req.user._id, body);
   }
 
   @Put('locale')
-  setLocale(@Body() body: UpdateLocaleDto, @Request() req) {
+  setLocale(@Body() body: UpdateLocaleDto, @Request() req: AuthenticatedRequest) {
     return this.preferences.setLocale(req.user._id, body);
   }
 
   @Post('files/:id/mute')
-  mute(@Param() { id }: FileIdParamDto, @Request() req) {
+  mute(@Param() { id }: FileIdParamDto, @Request() req: AuthenticatedRequest) {
     return this.preferences.setMuted(req.user._id, id, true);
   }
 
   @Delete('files/:id/mute')
-  unmute(@Param() { id }: FileIdParamDto, @Request() req) {
+  unmute(@Param() { id }: FileIdParamDto, @Request() req: AuthenticatedRequest) {
     return this.preferences.setMuted(req.user._id, id, false);
   }
 
@@ -74,12 +75,12 @@ export class NotificationsController {
   }
 
   @Patch(':id')
-  setRead(@Param('id') id: string, @Body() body: UpdateNotificationDto, @Request() req) {
+  setRead(@Param('id') id: string, @Body() body: UpdateNotificationDto, @Request() req: AuthenticatedRequest) {
     return this.notificationsService.setRead(req.user._id, id, body.read);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string, @Request() req) {
+  remove(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.notificationsService.remove(req.user._id, id);
   }
 }

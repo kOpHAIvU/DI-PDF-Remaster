@@ -57,7 +57,7 @@ export class SearchIndexer {
       settings: INDEX_SETTINGS,
       mappings: INDEX_MAPPINGS,
       ...(withAlias ? { aliases: { [this.alias]: {} } } : {}),
-    } as never);
+    });
   }
 
   async indexContent(fileId: string, index = this.alias) {

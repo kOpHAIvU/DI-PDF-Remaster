@@ -5,7 +5,7 @@ import { FoldersService } from './folders.service';
 import { FOLDER_NAME_TAKEN, FOLDER_TOO_DEEP } from './library.constants';
 
 const lean = <T>(value: T) => {
-  const chain = {
+  const chain: Record<string, jest.Mock> = {
     select: jest.fn(() => chain),
     sort: jest.fn(() => chain),
     lean: jest.fn(() => Promise.resolve(value)),

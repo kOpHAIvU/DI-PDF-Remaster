@@ -1,9 +1,10 @@
 import { ExecutionContext, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 
 import { FileAccessGuard } from './file-access.guard';
 import { FileAccessRequest, FileRole, FileRoleRequirement } from './file-access.types';
+import { PdfFile } from './schemas/pdf-file.schema';
 
 const owner = new Types.ObjectId();
 const editor = new Types.ObjectId();
@@ -47,7 +48,7 @@ function setup(
     switchToHttp: () => ({ getRequest: () => req }),
   } as unknown as ExecutionContext;
 
-  const guard = new FileAccessGuard(reflector, model as any);
+  const guard = new FileAccessGuard(reflector, model as unknown as Model<PdfFile>);
   return { run: () => guard.canActivate(context), req, model };
 }
 
