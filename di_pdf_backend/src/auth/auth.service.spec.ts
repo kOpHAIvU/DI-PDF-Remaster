@@ -7,6 +7,7 @@ import { hashTokenHelper } from '@/common/helpers/util';
 import { mockProvider } from '@/common/testing/mock-providers';
 import { EmailQueue } from '@/mail/email-queue.service';
 import { EMAIL_PATTERN } from '@/mail/email.constants';
+import { AccessTokensService } from '@/module/access-tokens/access-tokens.service';
 import { SecurityNotifier } from '@/module/notifications/security-notifier.service';
 import { User } from '@/module/user/schemas/user.schema';
 import { UserService } from '@/module/user/user.service';
@@ -29,11 +30,13 @@ describe('AuthService (passwords)', () => {
   let userModel: { findById: jest.Mock; findOneAndUpdate: jest.Mock };
   let client: { send: jest.Mock };
   let security: { signedIn: jest.Mock; passwordChanged: jest.Mock };
+  let accessTokens: { revokeAll: jest.Mock };
 
   beforeEach(async () => {
     userModel = { findById: jest.fn(), findOneAndUpdate: jest.fn() };
     client = { send: jest.fn() };
     security = { signedIn: jest.fn(), passwordChanged: jest.fn() };
+    accessTokens = { revokeAll: jest.fn().mockResolvedValue(undefined) };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -43,6 +46,7 @@ describe('AuthService (passwords)', () => {
         { provide: getModelToken(User.name), useValue: userModel },
         { provide: EmailQueue, useValue: client },
         { provide: SecurityNotifier, useValue: security },
+        { provide: AccessTokensService, useValue: accessTokens },
       ],
     }).compile();
 
@@ -70,6 +74,7 @@ describe('AuthService (passwords)', () => {
       expect(user.resetTokenHash).toBeNull();
       expect(user.save).toHaveBeenCalled();
       expect(security.passwordChanged).toHaveBeenCalledTimes(1);
+      expect(accessTokens.revokeAll).toHaveBeenCalledTimes(1);
     });
 
     it('refuses a wrong current password', async () => {
@@ -108,6 +113,7 @@ describe('AuthService (passwords)', () => {
           { provide: getModelToken(User.name), useValue: userModel },
           { provide: EmailQueue, useValue: client },
           { provide: SecurityNotifier, useValue: security },
+          { provide: AccessTokensService, useValue: accessTokens },
         ],
       }).compile();
       service = module.get<AuthService>(AuthService);
@@ -183,6 +189,7 @@ describe('AuthService (passwords)', () => {
       expect(update).toMatchObject({ resetTokenHash: null, resetTokenExpired: null });
       expect(await bcrypt.compare(NEXT, update.password)).toBe(true);
       expect(security.passwordChanged).toHaveBeenCalledWith('u1');
+      expect(accessTokens.revokeAll).toHaveBeenCalledWith('u1');
     });
 
     it('refuses an unknown, used or expired token', async () => {
@@ -190,6 +197,7 @@ describe('AuthService (passwords)', () => {
       await expect(service.resetPassword({ token: 'abc', newPassword: NEXT })).rejects.toThrow(
         INVALID_RESET_LINK_MESSAGE,
       );
+      expect(accessTokens.revokeAll).not.toHaveBeenCalled();
     });
   });
 

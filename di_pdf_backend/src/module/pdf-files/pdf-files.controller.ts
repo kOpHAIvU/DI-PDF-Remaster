@@ -17,6 +17,8 @@ import { FileFieldsInterceptor, FileInterceptor, FilesInterceptor } from '@nestj
 
 import { Public } from '@/common/decorator/customize';
 import { AuthenticatedRequest, PublicRequest } from '@/common/types/request.types';
+import { AllowAccessToken } from '@/module/access-tokens/access-token.decorator';
+import { AccessTokenScope } from '@/module/access-tokens/access-tokens.types';
 
 import { AddLinkPermissionDto } from './dto/add-link-permission.dto';
 import { AddUserPermissionDto } from './dto/add-user-permission.dto';
@@ -65,11 +67,13 @@ export class PdfFilesController {
 
   /** Files other people shared with the caller. Declared before `:id` so it isn't read as a file id. */
   @Get('shared')
+  @AllowAccessToken(AccessTokenScope.READ)
   listShared(@Query() query: ListFilesDto, @Request() req: AuthenticatedRequest) {
     return this.pdfFilesService.listShared(req.user._id, query);
   }
 
   @Get('starred')
+  @AllowAccessToken(AccessTokenScope.READ)
   listStarred(@Query() query: ListFilesDto, @Request() req: AuthenticatedRequest) {
     return this.pdfFilesService.listStarred(req.user._id, query);
   }
@@ -122,6 +126,17 @@ export class PdfFilesController {
   }
 
   // `:id` routes stay last so they never catch `public`, `delete-user-permission`, … above.
+  /**
+   * The file's name and a download URL, for the MCP server. Unlike `GET :id` it doesn't move the file up Recent or
+   * tell the owner it was opened, and it takes no share link (docs/design/mcp-server-design.md, section 4).
+   */
+  @Get(':id/content')
+  @AllowAccessToken(AccessTokenScope.READ)
+  @RequireFileRole(FileRole.READ)
+  getContent(@CurrentFile() fileContext: FileContext) {
+    return this.pdfFilesService.getContent(fileContext);
+  }
+
   /** The share dialog's data, for the Dashboard. Doesn't count as opening the file. */
   @Get(':id/sharing')
   @RequireFileRole(FileRole.OWNER)

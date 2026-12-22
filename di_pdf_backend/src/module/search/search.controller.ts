@@ -1,6 +1,8 @@
 import { Controller, Get, Query, Request } from '@nestjs/common';
 
 import { AuthenticatedRequest } from '@/common/types/request.types';
+import { AllowAccessToken } from '@/module/access-tokens/access-token.decorator';
+import { AccessTokenScope } from '@/module/access-tokens/access-tokens.types';
 
 import { SearchDto } from './dto/search.dto';
 import { SuggestDto } from './dto/suggest.dto';
@@ -14,6 +16,7 @@ export class SearchController {
   constructor(private readonly searchService: SearchService) {}
 
   @Get()
+  @AllowAccessToken(AccessTokenScope.READ)
   @RateLimit('search', SEARCH_RATE_LIMIT)
   search(@Query() query: SearchDto, @Request() req: AuthenticatedRequest) {
     return this.searchService.search(req.user._id, query);
