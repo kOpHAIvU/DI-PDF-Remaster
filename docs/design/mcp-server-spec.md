@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft, 2026-12-22. Nothing is built |
+| **Status** | Draft, 2026-12-22. Phase 1 is built (access tokens, `/content`, the dialog, `di_pdf_mcp/`); not released yet |
 | **How it is built** | [mcp-server-design.md](./mcp-server-design.md) |
 | **Wireframe** | "DI-PDF access tokens wireframe" design canvas (claude.ai artifact `2qR8j3NjRmDxPFrVXgyoKr`, owner's account): **Desktop**, **Phone** and **Tiếng Việt** pages. Each board has a Dark tweak; the account menu and list boards are clickable in Play |
 | **Builds on** | [../find-and-organize-documents.md](../find-and-organize-documents.md) (search, lists, folders), [../file-roles-scenarios.md](../file-roles-scenarios.md) (who may open what), [pdf-engine-decision.md](./pdf-engine-decision.md) (annotation rows) |
