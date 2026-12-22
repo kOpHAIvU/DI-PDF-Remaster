@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft, 2026-12-22. Nothing is built |
+| **Status** | Phase 1 built, 2026-12-22, off by default (`OCR_ENABLED`). The phase 0 trial has not been run: the worker's `read` command is ready for it ([di_pdf_ocr/README.md](../../di_pdf_ocr/README.md)) |
 | **How it is built** | [ocr-worker-design.md](./ocr-worker-design.md) |
 | **Builds on** | [../find-and-organize-documents.md](../find-and-organize-documents.md) (search), the planned MCP server (reads the text in phase 2) |
 
