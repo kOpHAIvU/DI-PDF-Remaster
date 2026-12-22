@@ -1,6 +1,7 @@
 import { FolderRef, LibraryItem } from '../library/library.types';
 
-export type TextStatus = 'ok' | 'empty' | 'failed';
+/** `ocr`: some pages are searchable only thanks to the OCR worker. */
+export type TextStatus = 'ok' | 'empty' | 'failed' | 'ocr';
 export type SearchIn = 'name' | 'text' | 'notes';
 export type SearchSort = 'best' | 'modified' | 'name';
 export type SearchOwner = 'any' | 'me' | 'others';
@@ -56,7 +57,7 @@ export interface SearchResultItem extends LibraryItem {
   nameHighlight: string | null;
   /** At most 2. */
   matches: SearchMatch[];
-  /** `empty`: a scan, only its name and notes were searched. */
+  /** `empty`: a scan, only its name and notes were searched. `ocr`: text recognised from a scan. */
   textStatus: TextStatus | null;
 }
 

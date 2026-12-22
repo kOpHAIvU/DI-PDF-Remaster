@@ -16,6 +16,7 @@ import { PdfFilesService } from './pdf-files.service';
 import { AnnotationsModule } from '../annotations/annotations.module';
 import { LibraryModule } from '../library/library.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { OcrQueueModule } from '../ocr/ocr-queue.module';
 import { SearchQueueModule } from '../search/search-queue.module';
 import { UserModule } from '../user/user.module';
 import { PdfFile, PdfFileSchema } from './schemas/pdf-file.schema';
@@ -35,6 +36,7 @@ import { RecentDocumentModule } from '../recent-document/recent-document.module'
     LibraryModule,
     SearchQueueModule,
     NotificationsModule,
+    OcrQueueModule,
   ],
   controllers: [PdfFilesController, AuthController],
   providers: [PdfFilesService, AuthService, JwtStrategy, LocalStrategy],

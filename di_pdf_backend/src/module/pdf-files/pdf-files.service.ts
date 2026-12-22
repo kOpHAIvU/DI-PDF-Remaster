@@ -60,6 +60,7 @@ import { StarsService } from '../library/stars.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotifyInput } from '../notifications/notifications.types';
 import { NotificationType } from '../notifications/schemas/notification.schema';
+import { OcrJobs } from '../ocr/ocr-jobs.service';
 import { openedNow } from '../recent-document/recent-document.dates';
 import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
 import { SearchIndexQueue } from '../search/search-queue.service';
@@ -86,6 +87,7 @@ export class PdfFilesService {
     private readonly items: DocumentItemsService,
     private readonly searchQueue: SearchIndexQueue,
     private readonly notifications: NotificationsService,
+    private readonly ocrJobs: OcrJobs,
   ) {}
 
   /**
@@ -249,6 +251,7 @@ export class PdfFilesService {
       }
 
       this.searchQueue.publish('file.content', [newPdfFile._id]);
+      this.ocrJobs.request(newPdfFile._id, storagePath);
       return { newRecent, newPdfFile };
     } catch (error) {
       await this.rollbackUpload(userId, size, storagePath, pdfId, thumbnailPath);
@@ -368,7 +371,7 @@ export class PdfFilesService {
 
   /**
    * Deletes the file forever (from Trash, or the 30-day purge). Deletes the file for everyone: the document first, so nobody can open
-   * it any more, then its annotations, every Recent entry, the cached download URL, the S3 object and its preview,
+   * it any more, then its annotations, recognised text, every Recent entry, the cached download URL, the S3 object and its preview,
    * and gives the owner's storage back. The clean-up steps are best effort and logged, so one failure doesn't leave the rest.
    */
   async deleteFile(file: PdfFileDocument) {
@@ -379,6 +382,7 @@ export class PdfFilesService {
       this.annotationModel.deleteMany({ pdfId: file._id.toString() }),
       this.recentDocumentModel.deleteMany({ fileId: file._id }),
       this.stars.removeForFile(file._id),
+      this.ocrJobs.remove(file._id),
       this.forgetDownloadUrl(file),
       this.awsService.deleteFile(file.storagePath),
       ...(file.thumbnailPath ? [this.awsService.deleteFile(file.thumbnailPath)] : []),

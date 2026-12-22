@@ -6,11 +6,13 @@ on:
   pull_request:
     paths:
       - di_pdf_backend/**
+      - di_pdf_ocr/contract/** # the OCR message samples (src/module/ocr/ocr-contract.spec.ts)
       - .github/workflows/backend-ci.yml
   push:
     branches: [develop, production]
     paths:
       - di_pdf_backend/**
+      - di_pdf_ocr/contract/**
       - .github/workflows/backend-ci.yml
 
 concurrency:

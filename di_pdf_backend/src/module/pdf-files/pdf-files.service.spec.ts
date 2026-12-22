@@ -35,6 +35,7 @@ import { FoldersService } from '../library/folders.service';
 import { StarsService } from '../library/stars.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotificationType } from '../notifications/schemas/notification.schema';
+import { OcrJobs } from '../ocr/ocr-jobs.service';
 import { RecentDocument } from '../recent-document/schemas/recent-document.schema';
 import { SearchIndexQueue } from '../search/search-queue.service';
 import { User } from '../user/schemas/user.schema';
@@ -79,6 +80,7 @@ describe('PdfFilesService', () => {
   let gateway: Record<string, jest.Mock>;
   let stars: Record<string, jest.Mock>;
   let searchQueue: Record<string, jest.Mock>;
+  let ocrJobs: Record<string, jest.Mock>;
   let notifications: { notify: jest.Mock };
 
   beforeEach(async () => {
@@ -102,6 +104,7 @@ describe('PdfFilesService', () => {
       removeAllExcept: jest.fn().mockResolvedValue(undefined),
     };
     searchQueue = { publish: jest.fn() };
+    ocrJobs = { request: jest.fn(), remove: jest.fn().mockResolvedValue(undefined) };
     notifications = { notify: jest.fn().mockResolvedValue(undefined) };
     aws = { uploadFile: jest.fn().mockResolvedValue({}), deleteFile: jest.fn().mockResolvedValue({}) };
 
@@ -120,6 +123,7 @@ describe('PdfFilesService', () => {
         { provide: StarsService, useValue: stars },
         mockProvider(DocumentItemsService),
         { provide: SearchIndexQueue, useValue: searchQueue },
+        { provide: OcrJobs, useValue: ocrJobs },
       ],
     }).compile();
 
@@ -183,6 +187,11 @@ describe('PdfFilesService', () => {
       expect(pdfFileModel.deleteOne).toHaveBeenCalledWith({ _id: pdfId });
       expect(annotationModel.deleteMany).toHaveBeenCalledWith({ pdfId: pdfId.toString() });
       expect(userModel.updateOne).toHaveBeenCalled();
+    });
+
+    it('queues the stored file for OCR', async () => {
+      await service.uploadPdf(pdfFile(), userId, dto);
+      expect(ocrJobs.request).toHaveBeenCalledWith(pdfId, expect.stringMatching(/^pdfs\//));
     });
 
     it('writes openedAt on the Recent entry', async () => {
@@ -372,6 +381,7 @@ describe('PdfFilesService', () => {
       expect(recentModel.deleteMany).toHaveBeenCalledWith({ fileId: pdfId });
       expect(redis.del).toHaveBeenCalledWith(pdfId.toString());
       expect(aws.deleteFile).toHaveBeenCalledWith('pdfs/x.pdf');
+      expect(ocrJobs.remove).toHaveBeenCalledWith(pdfId);
       expect(userModel.updateOne).toHaveBeenCalledWith({ _id: userId }, expect.any(Array), { updatePipeline: true });
     });
 
