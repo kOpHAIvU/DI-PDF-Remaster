@@ -73,7 +73,7 @@ export const TOOL_DEFAULTS = [
     ink: { groupStrokesMs: INK_JOIN_MS },
   },
   { id: 'note', defaults: { color: '#ffeb3b' } },
-];
+] as const;
 
 /** Subtypes whose text is the document's, under their quads (Copy text, the annotations list). */
 export const TEXT_MARKUP_SUBTYPES: ReadonlySet<string> = new Set(['highlight', 'underline', 'strikeout', 'squiggly']);

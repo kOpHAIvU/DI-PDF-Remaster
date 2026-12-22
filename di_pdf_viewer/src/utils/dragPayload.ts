@@ -10,9 +10,9 @@ export function writeDragPayload(dataTransfer: DataTransfer, request: MoveReques
 
 export function readDragPayload(dataTransfer: DataTransfer): MoveRequest | null {
   try {
-    const parsed = JSON.parse(dataTransfer.getData(DRAG_TYPE)) as MoveRequest;
+    const parsed = JSON.parse(dataTransfer.getData(DRAG_TYPE)) as Partial<MoveRequest> | null;
     if (!Array.isArray(parsed?.files) || !Array.isArray(parsed?.folders)) return null;
-    return parsed;
+    return { ...parsed, files: parsed.files, folders: parsed.folders };
   } catch {
     return null;
   }
