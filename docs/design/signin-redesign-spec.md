@@ -9,7 +9,7 @@ change one of these screens, follow this file, and update it in the same PR if t
 | **Status** | Implemented (PR #21) on `@vulh/dsys` 0.3.2 |
 | **Wireframe** | "DI-PDF Login Flow Wireframe" design canvas (claude.ai artifact `4ZDQjQ2SrMrXD7LdF2VnuW`, owner's account) |
 | **Behaviour and edge cases** | [login-scenarios.md](../login-scenarios.md), [signup-scenarios.md](../signup-scenarios.md) |
-| **Design rules** | `.claude/skills/ui-ux-design`, `unslop` (polish mode), `web-design-guidelines` |
+| **Design rules** | `.claude/skills/ui-ux-design` |
 
 **Which source wins.** Code is what ships, this spec is the agreed design, the canvas is the sketch it came from.
 If code and spec disagree, treat it as a bug in one of them and fix it in the same PR. If the canvas disagrees with
@@ -40,7 +40,7 @@ mirrored in the backend's `auth.constants.ts`):
 
 ## 2. Design principles
 
-These came out of the `unslop` review of the wireframe; keep them when adding or changing auth screens.
+These came out of the wireframe review; keep them when adding or changing auth screens.
 
 1. **One bright element.** The document preview is the only rich, colourful thing on the page. Everything else is
    quiet: dsys neutrals, one indigo accent.

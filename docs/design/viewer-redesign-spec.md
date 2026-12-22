@@ -10,7 +10,7 @@ change the viewer, follow this file, and update it in the same PR if the design 
 | **Wireframe** | "PDF Viewer & Annotations wireframe" design canvas (claude.ai artifact `3a8cv6ErSu6j342CLxsAXk`, owner's account): page **As built** and page **Proposed** |
 | **Behaviour and edge cases** | [viewer-and-annotations.md](../viewer-and-annotations.md), [file-roles-scenarios.md](../file-roles-scenarios.md), [collaboration-and-caching.md](../collaboration-and-caching.md) |
 | **PDF engine** | [pdf-engine-decision.md](./pdf-engine-decision.md): EmbedPDF behind our facade `@/lib/pdf-engine` replaces Apryse WebViewer. Sections 6–16 use the facade's names; section 5 (as built) keeps WebViewer's |
-| **Design rules** | `.claude/skills/ui-ux-design`, `unslop` (polish mode), `web-design-guidelines` |
+| **Design rules** | `.claude/skills/ui-ux-design` |
 
 **Which source wins.** Code is what ships, this spec is the agreed design, the canvas is the sketch it came from.
 If code and spec disagree, treat it as a bug in one of them and fix it in the same PR. If the canvas disagrees with

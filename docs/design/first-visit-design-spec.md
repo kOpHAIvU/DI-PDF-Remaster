@@ -10,7 +10,7 @@ build or change one of these screens, follow this file, and update it in the sam
 | **Wireframe** | "First visit: guest home and recent page wireframe" design canvas (claude.ai artifact `P94HZtYj3PQWVi84B7vhcX`, owner's account): 1 · Guest home, 2 · Recent is empty, 3 · Recent with files. Each has a Dark tweak and Play links between them |
 | **Plan, behaviour and API** | [first-visit-experience.md](../first-visit-experience.md) (requirements R1–R14, scenarios, phasing, metrics) |
 | **Builds on** | [find-and-organize-design-spec.md](./find-and-organize-design-spec.md) (shell, sidebar, cards, `NewMenu`), [signin-redesign-spec.md](./signin-redesign-spec.md) (`AuthPreview`) |
-| **Design rules** | `.claude/skills/ui-ux-design`, `unslop` (polish mode), `web-design-guidelines` |
+| **Design rules** | `.claude/skills/ui-ux-design` |
 
 **Which source wins.** Code is what ships, this spec is the agreed design, the canvas is the sketch it came from.
 If code and spec disagree, treat it as a bug in one of them and fix it in the same PR. If the canvas disagrees with

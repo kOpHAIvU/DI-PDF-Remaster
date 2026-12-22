@@ -1,6 +1,6 @@
 ---
 name: ui-ux-design
-description: Senior product-designer workflow for di_pdf_viewer — audit a screen or flow, find UX gaps, and ship polished UI built only from @vulh/dsys components and tokens. Use when the user asks to improve, redesign, polish, review or critique UI/UX, make a wireframe or mockup, fix a confusing flow, or add a screen. Works with the frontend-design, unslop, web-design-guidelines, i18n, composition-patterns and react-best-practices skills.
+description: Senior product-designer workflow for di_pdf_viewer — audit a screen or flow, find UX gaps, and ship polished UI built only from @vulh/dsys components and tokens. Use when the user asks to improve, redesign, polish, review or critique UI/UX, make a wireframe or mockup, fix a confusing flow, or add a screen. Works with the i18n and react-conventions skills.
 ---
 
 # UI/UX design (senior designer mode)
@@ -86,9 +86,7 @@ Before coding a non-trivial change, present:
    artifact (one artboard per state, linked for Play, light/dark Theme tweak, dsys tokens), and give the link.
 4. Trade-offs and anything that needs a backend change (new error code, rate limit, endpoint).
 
-Keep rationale in the reply, not in the UI. For copy, hierarchy and restraint, apply the `frontend-design`
-skill (dsys tokens and font stay fixed for in-app screens). When a screen looks generic or
-AI-generated, run the `unslop` skill's audit (`references/signs.md`) in polish mode.
+Keep rationale in the reply, not in the UI.
 
 ## 4. Build — dsys rules (non-negotiable)
 
@@ -105,14 +103,13 @@ AI-generated, run the `unslop` skill's audit (`references/signs.md`) in polish m
 - Feedback: inline `FieldError` for fields, `Alert` for page/form level, `toaster` for background results,
   `AlertDialog` to confirm, `Skeleton` for loading content, `Empty` for empty states.
 - All user-visible text through `t()` with keys in both translation files (`i18n` skill).
-- Project code rules still apply: `no-inline-definitions`, `composition-patterns`, `react-best-practices`.
+- Project code rules still apply: `no-inline-definitions`, `react-conventions`.
 
 ## 5. Verify
 
 - Walk every state from the audit list (force errors, slow network, empty data).
 - Check light **and** dark, en **and** vi (Vietnamese strings run longer), widths 375 / 768 / 1280.
 - Keyboard only: Tab order, Enter, Esc, focus after dialogs close.
-- Run the `web-design-guidelines` review on the changed files and fix its findings.
 - Run lint/format (`lint-and-format` skill) and tests.
 - Screenshot before/after only if the user asked to see it (use the `run` skill).
 
