@@ -1,6 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Request } from '@nestjs/common';
 
 import { AuthenticatedRequest } from '@/common/types/request.types';
+import { AllowAccessToken } from '@/module/access-tokens/access-token.decorator';
+import { AccessTokenScope } from '@/module/access-tokens/access-tokens.types';
 
 import { CreateFolderDto } from './dto/create-folder.dto';
 import { ListFilesDto } from './dto/list-files.dto';
@@ -24,6 +26,7 @@ export class FoldersController {
 
   /** `root` for the top of "My documents". */
   @Get(':id/contents')
+  @AllowAccessToken(AccessTokenScope.READ)
   contents(@Param('id') id: string, @Query() query: ListFilesDto, @Request() req: AuthenticatedRequest) {
     return this.foldersService.contents(id, req.user._id, query);
   }

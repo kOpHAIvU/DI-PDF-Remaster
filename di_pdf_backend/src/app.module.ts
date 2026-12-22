@@ -14,6 +14,7 @@ import { AwsModule } from './aws/aws.module';
 import { GateWayModule } from './common/gateway/gateway.module';
 import { RedisModule } from './common/redis/redis.module';
 import { EmailModule } from './mail/email.module';
+import { AccessTokensModule } from './module/access-tokens/access-tokens.module';
 import { AnnotationsModule } from './module/annotations/annotations.module';
 import { LibraryModule } from './module/library/library.module';
 import { NotificationsModule } from './module/notifications/notifications.module';
@@ -61,6 +62,7 @@ import { UserModule } from './module/user/user.module';
     GateWayModule,
     UserModule,
     AuthModule,
+    AccessTokensModule,
     RedisModule,
     PdfFilesModule,
     RecentDocumentModule,

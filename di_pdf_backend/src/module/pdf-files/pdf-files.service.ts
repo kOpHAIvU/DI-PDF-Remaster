@@ -460,14 +460,7 @@ export class PdfFilesService {
         .lean<Annotation[]>()
     ).map(toStored);
 
-    const cacheKey = file._id.toString();
-    let presignedUrl: string | null = await this.redisClient.get(cacheKey);
-    if (!presignedUrl) {
-      presignedUrl = await this.awsService.getPresignedUrl(file.storagePath, PRESIGNED_URL_TTL_SECONDS);
-      if (!presignedUrl) throw new BadRequestException('File could not be loaded');
-      // Cache for less than the URL lives, so a cached URL never hands out one that is about to expire.
-      await this.redisClient.set(cacheKey, presignedUrl, 'EX', PRESIGNED_URL_CACHE_SECONDS);
-    }
+    const presignedUrl = await this.downloadUrl(file);
 
     if (userId) {
       await this.updateRecent(file._id, userId);
@@ -488,6 +481,33 @@ export class PdfFilesService {
       access,
       url: presignedUrl,
     };
+  }
+
+  /**
+   * Any signed-in access, without a share link (checked by `FileAccessGuard`). What the MCP server needs to read a
+   * file: no annotations, no Recent entry and no "opened" notification for the owner, unlike `getPdf`.
+   */
+  async getContent({ file, access }: FileContext) {
+    return {
+      fileId: file._id.toString(),
+      fileName: file.fileName,
+      fileSize: file.fileSize,
+      access,
+      url: await this.downloadUrl(file),
+    };
+  }
+
+  /** The file's presigned S3 URL, shared through Redis by everyone who opens it. */
+  private async downloadUrl(file: PdfFileDocument): Promise<string> {
+    const cacheKey = file._id.toString();
+    let presignedUrl: string | null = await this.redisClient.get(cacheKey);
+    if (!presignedUrl) {
+      presignedUrl = await this.awsService.getPresignedUrl(file.storagePath, PRESIGNED_URL_TTL_SECONDS);
+      if (!presignedUrl) throw new BadRequestException('File could not be loaded');
+      // Cache for less than the URL lives, so a cached URL never hands out one that is about to expire.
+      await this.redisClient.set(cacheKey, presignedUrl, 'EX', PRESIGNED_URL_CACHE_SECONDS);
+    }
+    return presignedUrl;
   }
 
   /** Any signed-in access (checked by `FileAccessGuard`): the owner and invited people, for @mentions. */

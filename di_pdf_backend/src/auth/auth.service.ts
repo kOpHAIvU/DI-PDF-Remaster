@@ -16,6 +16,7 @@ import { Model, Types } from 'mongoose';
 import { comparePasswordHelper, hashPasswordHelper, hashTokenHelper } from '@/common/helpers/util';
 import { EmailQueue } from '@/mail/email-queue.service';
 import { EMAIL_PATTERN } from '@/mail/email.constants';
+import { AccessTokensService } from '@/module/access-tokens/access-tokens.service';
 import { SIGN_IN_METHOD } from '@/module/notifications/notifications.constants';
 import { SecurityNotifier } from '@/module/notifications/security-notifier.service';
 import { User } from '@/module/user/schemas/user.schema';
@@ -51,6 +52,7 @@ export class AuthService {
     private jwtService: JwtService,
     private readonly emailQueue: EmailQueue,
     private readonly security: SecurityNotifier,
+    private readonly accessTokens: AccessTokensService,
   ) {}
 
   async validateUser(gmail: string, pass: string): Promise<User | null> {
@@ -161,7 +163,10 @@ export class AuthService {
     return await this.userService.handleActiveAccount(codeId);
   }
 
-  /** Signed-in email/password users only. Also cancels any reset link that is still pending. */
+  /**
+   * Signed-in email/password users only. Also cancels any reset link that is still pending and revokes every access
+   * token, since people change a password when they fear a leak.
+   */
   async changePassword(userId: string, { currentPassword, newPassword }: ChangePasswordDto) {
     const user = await this.userModel.findById(userId);
     if (!user) throw new UnauthorizedException('Account does not exist.');
@@ -176,6 +181,7 @@ export class AuthService {
     user.resetTokenHash = null;
     user.resetTokenExpired = null;
     await user.save();
+    await this.accessTokens.revokeAll(user._id);
     await this.security.passwordChanged(user._id);
     return { changed: true };
   }
@@ -217,7 +223,10 @@ export class AuthService {
     return { sent: true };
   }
 
-  /** Sets a new password from a reset link. The token works once: it is cleared in the same update. */
+  /**
+   * Sets a new password from a reset link. The token works once: it is cleared in the same update. Access tokens are
+   * revoked, as on a password change.
+   */
   async resetPassword({ token, newPassword }: ResetPasswordDto) {
     const password = await this.hashNewPassword(newPassword);
     const user = await this.userModel.findOneAndUpdate(
@@ -225,6 +234,7 @@ export class AuthService {
       { password, resetTokenHash: null, resetTokenExpired: null },
     );
     if (!user) throw new BadRequestException(INVALID_RESET_LINK_MESSAGE);
+    await this.accessTokens.revokeAll(user._id);
     await this.security.passwordChanged(user._id);
     return { reset: true };
   }

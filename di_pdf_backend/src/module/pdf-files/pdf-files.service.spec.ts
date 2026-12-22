@@ -9,6 +9,7 @@ import { PdfCollabGateway } from '@/common/gateway/gateway.module';
 import { mockProvider } from '@/common/testing/mock-providers';
 
 import { CreatePdfFileDto } from './dto/create-pdf-file.dto';
+import { FileContext } from './file-access.types';
 import {
   DAMAGED_PDF,
   FILE_NOT_FOUND,
@@ -81,7 +82,7 @@ describe('PdfFilesService', () => {
   let stars: Record<string, jest.Mock>;
   let searchQueue: Record<string, jest.Mock>;
   let ocrJobs: Record<string, jest.Mock>;
-  let notifications: { notify: jest.Mock };
+  let notifications: { notify: jest.Mock; recordOpen?: jest.Mock };
 
   beforeEach(async () => {
     userModel = {
@@ -253,6 +254,39 @@ describe('PdfFilesService', () => {
       await expect(service.setThumbnail(file as never, image(Buffer.from('GIF89a'), 'image/gif'))).rejects.toThrow(
         INVALID_THUMBNAIL,
       );
+    });
+  });
+
+  describe('getContent', () => {
+    it('signs a download URL without touching Recent or notifying the owner', async () => {
+      redis.get = jest.fn().mockResolvedValue(null);
+      redis.set = jest.fn().mockResolvedValue('OK');
+      aws.getPresignedUrl = jest.fn().mockResolvedValue('https://s3.example/file?sig');
+      notifications.recordOpen = jest.fn();
+      recentModel.updateOne = jest.fn();
+      const file = { _id: pdfId, fileName: 'Contract.pdf', fileSize: 812345, storagePath: 'u/contract.pdf' };
+
+      await expect(service.getContent({ file, access: 'View' } as unknown as FileContext)).resolves.toEqual({
+        fileId: pdfId.toString(),
+        fileName: 'Contract.pdf',
+        fileSize: 812345,
+        access: 'View',
+        url: 'https://s3.example/file?sig',
+      });
+      expect(redis.set).toHaveBeenCalledWith(pdfId.toString(), 'https://s3.example/file?sig', 'EX', expect.any(Number));
+      expect(recentModel.updateOne).not.toHaveBeenCalled();
+      expect(notifications.recordOpen).not.toHaveBeenCalled();
+    });
+
+    it('reuses the cached URL', async () => {
+      redis.get = jest.fn().mockResolvedValue('https://s3.example/cached');
+      aws.getPresignedUrl = jest.fn();
+      const file = { _id: pdfId, fileName: 'a.pdf', fileSize: 1, storagePath: 'x' };
+
+      await expect(service.getContent({ file, access: 'Owner' } as unknown as FileContext)).resolves.toMatchObject({
+        url: 'https://s3.example/cached',
+      });
+      expect(aws.getPresignedUrl).not.toHaveBeenCalled();
     });
   });
 
