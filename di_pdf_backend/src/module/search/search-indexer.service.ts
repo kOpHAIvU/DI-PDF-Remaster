@@ -7,6 +7,7 @@ import { Readable } from 'stream';
 
 import { AwsService } from '@/aws/aws.service';
 
+import { withOcrPages } from './ocr-pages';
 import { extractPdfText } from './pdf-text';
 import {
   DEFAULT_INDEX_ALIAS,
@@ -20,6 +21,7 @@ import { noteText } from '../annotations/annotations.mapper';
 import { Annotation } from '../annotations/schemas/annotation.schema';
 import { Folder } from '../library/schemas/folder.schema';
 import { Star } from '../library/schemas/star.schema';
+import { OcrText } from '../ocr/schemas/ocr-text.schema';
 import { PdfFile } from '../pdf-files/schemas/pdf-file.schema';
 import { User } from '../user/schemas/user.schema';
 
@@ -39,6 +41,7 @@ export class SearchIndexer {
     @InjectModel(Star.name) private readonly starModel: Model<Star>,
     @InjectModel(User.name) private readonly userModel: Model<User>,
     @InjectModel(Annotation.name) private readonly annotationModel: Model<Annotation>,
+    @InjectModel(OcrText.name) private readonly ocrTextModel: Model<OcrText>,
     private readonly awsService: AwsService,
     configService: ConfigService,
   ) {
@@ -64,8 +67,12 @@ export class SearchIndexer {
     const file = await this.load(fileId);
     if (!file) return this.remove(fileId, index);
 
-    const metadata = await this.metadata(file);
-    const { pages, status } = await this.pageText(file);
+    const [metadata, extracted, ocrPages] = await Promise.all([
+      this.metadata(file),
+      this.pageText(file),
+      this.ocrPages(file._id),
+    ]);
+    const { pages, status } = withOcrPages(extracted, ocrPages);
     await this.es.index({
       index,
       id: fileId,
@@ -180,6 +187,12 @@ export class SearchIndexer {
       this.logger.warn(`Text extraction failed for ${file._id.toString()}: ${String(error)}`);
       return { pages: [], status: 'failed' };
     }
+  }
+
+  /** Pages the OCR worker recognised (`ocr_texts`), kept in MongoDB so a re-index doesn't lose them. */
+  private async ocrPages(fileId: Types.ObjectId): Promise<PageText[]> {
+    const row = await this.ocrTextModel.findOne({ fileId, status: 'done' }).select('pages').lean();
+    return row?.pages ?? [];
   }
 
   private async toBuffer(body: unknown): Promise<Buffer> {

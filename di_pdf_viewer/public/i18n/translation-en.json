@@ -951,6 +951,7 @@
     "note": "Note by {{author}} · page {{page}}",
     "someone": "someone",
     "scanned": "Only the name was searched: this PDF is a scan",
+    "recognised": "Text recognised from a scan, may contain mistakes",
     "sharedOwnedBy": "Shared · owned by {{name}}",
     "tabs": {
       "all": "All",

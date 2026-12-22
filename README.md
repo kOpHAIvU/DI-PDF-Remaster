@@ -173,6 +173,7 @@ NEXT_PUBLIC_SOCKET_URI=http://localhost:8081
 | `npm run dev` | Backend and frontend together (`dev:backend` / `dev:viewer` for one) |
 | `npm run infra:up` / `infra:down` | Start / stop the containers (data is kept) |
 | `npm run infra:reset` | Remove the containers **and** their data |
+| `npm run infra:ocr` | Also start the optional OCR worker ([di_pdf_ocr](./di_pdf_ocr/README.md)); set `OCR_ENABLED=true` in the backend |
 | `npm run infra:ps` / `infra:logs` | Status / follow the logs |
 
 | Service | Address |

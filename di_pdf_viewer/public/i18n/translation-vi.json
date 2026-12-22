@@ -951,6 +951,7 @@
     "note": "Ghi chú của {{author}} · trang {{page}}",
     "someone": "ai đó",
     "scanned": "Chỉ tìm theo tên: PDF này là bản quét",
+    "recognised": "Văn bản được nhận dạng từ bản quét, có thể có lỗi",
     "sharedOwnedBy": "Được chia sẻ · của {{name}}",
     "tabs": {
       "all": "Tất cả",

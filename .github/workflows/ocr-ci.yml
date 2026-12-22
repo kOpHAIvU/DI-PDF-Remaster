@@ -1,0 +1,46 @@
+# Checks di_pdf_ocr, the C# OCR worker (docs/design/ocr-worker-design.md): format, every test (the Tesseract ones
+# run in the Docker test stage), and the image build. The message samples in di_pdf_ocr/contract/ are also read by
+# the backend tests, so a change there runs Backend CI too.
+name: OCR CI
+
+on:
+  pull_request:
+    paths:
+      - di_pdf_ocr/**
+      - .github/workflows/ocr-ci.yml
+  push:
+    branches: [develop, production]
+    paths:
+      - di_pdf_ocr/**
+      - .github/workflows/ocr-ci.yml
+
+concurrency:
+  group: ocr-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: di_pdf_ocr
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: di_pdf_ocr/global.json
+
+      - run: dotnet restore
+      - name: Format
+        run: dotnet format --verify-no-changes --no-restore
+
+      - name: Test (with Tesseract)
+        run: docker build --target test .
+
+      - name: Image
+        run: docker build -t di_pdf_ocr .

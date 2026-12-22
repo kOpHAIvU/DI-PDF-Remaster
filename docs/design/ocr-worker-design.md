@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft, 2026-12-22. Nothing is built |
+| **Status** | Phase 1 built, 2026-12-22. Choices made while building it are in section 6 |
 | **What and why** | [ocr-worker-spec.md](./ocr-worker-spec.md): goals, why C#, hosting, phases, open questions |
 | **Builds on** | [../find-and-organize-documents.md](../find-and-organize-documents.md) (search index and its queue), [../notifications-and-email.md](../notifications-and-email.md) (retries and dead-letter queue) |
 | **New code** | `di_pdf_ocr/` (C#, .NET 10), one module and one collection in `di_pdf_backend`, one text in `di_pdf_viewer` |
@@ -109,12 +109,15 @@ reader. It is never logged.
 di_pdf_ocr/
 ├── DiPdf.Ocr.sln
 ├── Dockerfile
+├── contract/               JSON samples of section 2, read by both test suites
 ├── src/DiPdf.Ocr/
-│   ├── Program.cs          Host and settings
+│   ├── Program.cs          Host and settings; `read <file.pdf>` runs the phase 0 trial
 │   ├── JobConsumer.cs      Queue, acknowledgements, results
+│   ├── FileReader.cs       One PDF to one result: pages, limits, confidence
 │   ├── PdfPages.cs         Which pages need OCR; rendering
-│   ├── OcrEngine.cs        Runs Tesseract with a time limit
-│   └── Messages.cs         The JSON of section 2
+│   ├── OcrEngine.cs        Runs Tesseract with a time limit (TesseractTsv.cs reads its output)
+│   ├── Downloader.cs       The presigned URL, at most 5 MB
+│   └── Messages.cs         The JSON of section 2 (Queues.cs, Limits.cs: its options and limits)
 └── tests/DiPdf.Ocr.Tests/
 ```
 
@@ -141,3 +144,18 @@ Avoided: iText (AGPL or paid) and current MassTransit versions (commercial licen
 | Backend | O1, O3, O4 and O6; a re-index keeps the OCR text; deleting a file deletes its row; a malformed result is rejected |
 | Contract | The same JSON samples are read by both test suites, so the two languages can't drift apart |
 | CI | New `ocr-ci.yml` for changes in `di_pdf_ocr/`: format check, `dotnet test`, image build |
+
+## 6. Choices made while building it
+
+| Question the design left open | Answer |
+|---|---|
+| When is `textStatus` `ocr`? | When at least one recognised page was added to the index. A mixed PDF whose scanned page was read is `ocr` too, so its results say the text may contain mistakes |
+| Who retries? | The API: only it can make a new URL. The worker reports `failed` with a reason, and the API queues a new job with the next attempt or parks the old one in `ocr_jobs.dead` (without its URL) |
+| A job that comes back unanswered (the worker stopped or crashed on it) | The worker reports `failed`, `error` instead of reading it again, so a PDF that crashes PDFium can't loop forever. The API's 3 attempts bound it |
+| A result for a row that is no longer `pending` | Ignored, like one for an old `jobId`. A duplicate can't turn `done` into `failed` |
+| A page that runs over 60 s | Tesseract is killed, the page is counted in `skippedPages`, and the other pages are kept. Only the 15-minute file limit gives `timeout` |
+| The daily requeue | 03:30, files `pending` for over a day. It keeps the attempt number: a job that was never read is not a failed try |
+| Queue options | `ocr_jobs` has `x-message-ttl` 86 400 000 as a 32-bit int on both sides (amqplib sends that type, and RabbitMQ refuses a different one). `ocr_results` has none |
+| Local broker access | The worker container uses `guest`, which RabbitMQ allows only from localhost unless `loopback_users` is emptied. `docker-compose.yml` does that for development only |
+| Running tests | `dotnet test` skips the Tesseract tests when it isn't installed; `docker build --target test` runs them all, and CI does that |
+

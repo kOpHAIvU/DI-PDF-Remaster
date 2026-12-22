@@ -294,7 +294,8 @@ export interface RestoredItem {
 
 export type SearchIn = 'name' | 'text' | 'notes';
 export type SearchSort = 'best' | 'modified' | 'name';
-export type TextStatus = 'ok' | 'empty' | 'failed';
+/** `ocr`: some pages were read from a scan by the OCR worker. */
+export type TextStatus = 'ok' | 'empty' | 'failed' | 'ocr';
 
 export interface SearchMatch {
   kind: 'text' | 'note';

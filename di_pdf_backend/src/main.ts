@@ -8,6 +8,8 @@ import { AppModule } from './app.module';
 import { ResponseInterceptor } from './common/Interceptor/response.interceptor';
 import { redisOptions } from './common/redis/redis.config';
 import { EMAIL_PREFETCH, EMAIL_QUEUE } from './mail/email.constants';
+import { isOcrEnabled } from './module/ocr/ocr.config';
+import { OCR_RESULTS_QUEUE } from './module/ocr/ocr.constants';
 import { SEARCH_INDEX_QUEUE } from './module/search/search-queue.constants';
 import { isSearchEnabled, rabbitMqUrl } from './module/search/search.config';
 
@@ -50,6 +52,20 @@ async function bootstrap() {
       options: {
         urls: [rabbitMqUrl(configService)],
         queue: SEARCH_INDEX_QUEUE,
+        queueOptions: { durable: true },
+        noAck: false,
+        prefetchCount: 1,
+      },
+    });
+  }
+
+  // OCR results from the worker (docs/design/ocr-worker-design.md): acknowledged once stored in MongoDB.
+  if (isOcrEnabled(configService)) {
+    app.connectMicroservice<MicroserviceOptions>({
+      transport: Transport.RMQ,
+      options: {
+        urls: [rabbitMqUrl(configService)],
+        queue: OCR_RESULTS_QUEUE,
         queueOptions: { durable: true },
         noAck: false,
         prefetchCount: 1,

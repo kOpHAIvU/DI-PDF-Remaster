@@ -18,6 +18,7 @@ import { AccessTokensModule } from './module/access-tokens/access-tokens.module'
 import { AnnotationsModule } from './module/annotations/annotations.module';
 import { LibraryModule } from './module/library/library.module';
 import { NotificationsModule } from './module/notifications/notifications.module';
+import { OcrModule } from './module/ocr/ocr.module';
 import { PdfFilesModule } from './module/pdf-files/pdf-files.module';
 import { RecentDocumentModule } from './module/recent-document/recent-document.module';
 import { SearchModule } from './module/search/search.module';
@@ -70,6 +71,7 @@ import { UserModule } from './module/user/user.module';
     TrashModule,
     SearchModule,
     NotificationsModule,
+    OcrModule,
   ],
   controllers: [AppController],
   providers: [

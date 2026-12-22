@@ -1,0 +1,10 @@
+{
+  "pattern": "ocr.finished",
+  "data": {
+    "jobId": "6f1c2b9e-4a7d-4c1e-9b8a-0d2f3e4a5b6c",
+    "fileId": "65f0c0ffee0000000000abcd",
+    "status": "no_text",
+    "pages": [],
+    "skippedPages": 12
+  }
+}
