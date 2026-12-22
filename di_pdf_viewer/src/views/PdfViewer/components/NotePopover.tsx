@@ -25,7 +25,7 @@ import { MentionTextarea } from './MentionTextarea';
 import { NotePopoverProps } from './types';
 
 /**
- * A sticky note's text (spec 11.6), anchored to its icon: editable for editors, read-only for viewers. Cancel on a
+ * A sticky note's text, anchored to its icon: editable for editors, read-only for viewers. Cancel on a
  * note that was never given text deletes it. Editors can @mention people who can open the file.
  */
 export function NotePopover({ engine, note, readOnly, authorName, pdfId, onClose }: NotePopoverProps) {

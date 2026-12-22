@@ -8,7 +8,7 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { DEFAULT_DEMO_TOOL, DEMO_TOOLS } from './constants';
 
 /**
- * The guest home's "Try it" card (first-visit design spec 4): four tools applied to the sign-in page's sample page.
+ * The guest home's "Try it" card: four tools applied to the sign-in page's sample page.
  * Nothing is sent or stored. The page itself is decorative; the hint line says what changed.
  */
 export function GuestDemo() {

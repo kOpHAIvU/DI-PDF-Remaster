@@ -29,7 +29,7 @@ export interface ToolRailProps {
   signatures: string[];
   /** The signed-in user's name, written on the date stamp. */
   authorName: string;
-  /** Another floating surface (menu, style editor, note) is open: the panel hides (spec 11.2, principle 2). */
+  /** Another floating surface (menu, style editor, note) is open: the panel hides. */
   suppressed: boolean;
   /** A panel opened: the page closes menus and the style editor. */
   onPanelOpen: () => void;
@@ -41,7 +41,7 @@ export interface ToolStatusPillProps {
   tool: ToolId;
   /** A picture is armed and follows the pointer. */
   placing: boolean;
-  /** A text markup tool is on and the page under the pointer has no text (known issue 14). */
+  /** A text markup tool is on and the page under the pointer has no text. */
   noText?: boolean;
 }
 
@@ -113,7 +113,7 @@ export interface ViewerHeaderProps {
   fileName: string;
   canEdit: boolean;
   canShare: boolean;
-  /** Owner / Edit: the save status line (spec 9.1). */
+  /** Owner / Edit: the save status line. */
   saveStatus: SaveStatusValue;
   /** View / Guest: "Owned by {{name}}" under the file name; empty while loading. */
   ownerName: string;
@@ -129,7 +129,7 @@ export interface ViewerHeaderProps {
   onToggleReview: () => void;
   /** Focus returns here from the Review panel's list (Esc). */
   reviewButtonRef: RefObject<HTMLButtonElement | null>;
-  /** A History version is previewed: its bar holds the one filled button, so Share drops to outline (plan 5.4). */
+  /** A History version is previewed: its bar holds the one filled button, so Share drops to outline. */
   previewing?: boolean;
 }
 

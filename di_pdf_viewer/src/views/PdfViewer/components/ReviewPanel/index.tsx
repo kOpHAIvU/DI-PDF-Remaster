@@ -67,7 +67,7 @@ function ReviewTabs({
 }
 
 /**
- * The Review panel (plan 5.4, 7.5): Annotations and History in one place, opened from the header's Review button or
+ * The Review panel: Annotations and History in one place, opened from the header's Review button or
  * C. Docked on the right from `lg` (a landmark beside the document, not a floating surface), a sheet on tablets and a
  * bottom drawer on phones.
  */

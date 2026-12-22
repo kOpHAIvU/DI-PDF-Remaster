@@ -5,7 +5,7 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { GENERAL_ACCESS_OPTIONS } from './constants';
 import { GeneralAccess as GeneralAccessValue, GeneralAccessProps } from './types';
 
-/** "General access": two radio cards, Restricted and Anyone with the link (spec 6.6, item 4). */
+/** "General access": two radio cards, Restricted and Anyone with the link. */
 export function GeneralAccess({ value, onChange }: GeneralAccessProps) {
   const { t } = useTranslation();
 

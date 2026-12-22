@@ -25,7 +25,7 @@ import type { ToolId } from '~/lib/pdf-engine';
 import { FitMode } from '../types';
 import { RailGroup, RailItem } from './types';
 
-/** Fit items at the top of the zoom menu (spec 6.3). */
+/** Fit items at the top of the zoom menu. */
 export const FIT_MODE_OPTIONS: readonly { value: FitMode; icon: typeof faExpand; labelKey: string }[] = [
   { value: 'fitWidth', icon: faArrowsLeftRight, labelKey: 'viewer.fitWidth' },
   { value: 'fitPage', icon: faExpand, labelKey: 'viewer.fitPage' },
@@ -43,7 +43,7 @@ export const SHAPE_TOOLS: readonly { tool: ToolId; icon: IconDefinition; labelKe
   { tool: 'arrow', icon: faArrowRight, labelKey: 'annotation.shapes.arrow', iconClass: '-rotate-45' },
 ];
 
-/** Markup tools in the Highlight panel (spec 11.4). */
+/** Markup tools in the Highlight panel. */
 export const MARKUP_TOOLS: readonly { tool: ToolId; icon: IconDefinition; labelKey: string }[] = [
   { tool: 'highlight', icon: faHighlighter, labelKey: 'shortcuts.items.highlight' },
   { tool: 'underline', icon: faUnderline, labelKey: 'shortcuts.items.underline' },
@@ -51,7 +51,7 @@ export const MARKUP_TOOLS: readonly { tool: ToolId; icon: IconDefinition; labelK
   { tool: 'squiggly', icon: faWaveSquare, labelKey: 'shortcuts.items.squiggly' },
 ];
 
-/** Pens in the Draw panel (spec 11.5). */
+/** Pens in the Draw panel. */
 export const DRAW_TOOLS: readonly { tool: ToolId; icon: IconDefinition; labelKey: string }[] = [
   { tool: 'pen', icon: faPen, labelKey: 'annotation.pens.pen' },
   { tool: 'highlighterPen', icon: faHighlighter, labelKey: 'annotation.pens.highlighter' },
@@ -59,7 +59,7 @@ export const DRAW_TOOLS: readonly { tool: ToolId; icon: IconDefinition; labelKey
 ];
 
 /**
- * The tool rail (spec 11.2), in its three groups. Each item covers some tools: choosing the item picks `tool`, and
+ * The tool rail, in its three groups. Each item covers some tools: choosing the item picks `tool`, and
  * it shows as active while any of `tools` is on. `key` is the shortcut shown in its tooltip.
  */
 export const RAIL_GROUPS: readonly (readonly RailGroup[])[] = [
@@ -123,7 +123,7 @@ export const RAIL_GROUPS: readonly (readonly RailGroup[])[] = [
 
 export const RAIL_ITEMS = RAIL_GROUPS.flat();
 
-/** The rail's last group (plan 4.1): undo and redo, with the key shown after Ctrl / ⌘. */
+/** The rail's last group: undo and redo, with the key shown after Ctrl / ⌘. */
 export const HISTORY_BUTTONS = [
   { id: 'undo', labelKey: 'viewer.undo', key: 'Z' },
   { id: 'redo', labelKey: 'viewer.redo', key: 'Y' },
@@ -139,7 +139,7 @@ export const PLACE_HINT_KEYS: Partial<Record<ToolId, string>> = {
   imageStamp: 'viewer.tools.hintStamp',
 };
 
-/** The status pill's next step for each tool (spec 11.2); tools waiting for nothing have none. */
+/** The status pill's next step for each tool; tools waiting for nothing have none. */
 export const TOOL_HINT_KEYS: Partial<Record<ToolId, string>> = {
   highlight: 'viewer.tools.hintHighlight',
   underline: 'viewer.tools.hintHighlight',

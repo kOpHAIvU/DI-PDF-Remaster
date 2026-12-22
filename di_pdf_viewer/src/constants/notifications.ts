@@ -9,7 +9,7 @@ export const NOTIFICATION_FILTER_TYPES: Record<NotificationFilter, NotificationT
   activity: ['annotation.activity', 'file.first_open'],
 };
 
-/** Tabs of the dropdown and of the Notifications page (design spec, sections 4 and 6). */
+/** Tabs of the dropdown and of the Notifications page. */
 export const DROPDOWN_TABS: NotificationFilter[] = ['all', 'unread', 'mentions'];
 export const PAGE_TABS: NotificationFilter[] = ['all', 'unread', 'mentions', 'sharing', 'activity'];
 

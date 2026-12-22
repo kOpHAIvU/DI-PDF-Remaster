@@ -20,7 +20,7 @@ const cut = (text: string) => {
 const excerptKey = (item: AnnotationInfo) => `${item.id}:${item.modified ?? ''}`;
 
 /**
- * The Review panel's Annotations tab (plan 5.3): every annotation on the document, kept live from the engine's
+ * The Review panel's Annotations tab: every annotation on the document, kept live from the engine's
  * `annotations` event (loads, collaborators' rows and the user's own changes), filtered by type, author and text.
  * `active` is whether the panel is open: excerpts of text markups are read only then, and "New" counts from the
  * moment it opened.

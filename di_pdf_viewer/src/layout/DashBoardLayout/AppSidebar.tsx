@@ -30,7 +30,7 @@ import { FolderTreeItem } from './FolderTree';
 import { AppSidebarProps } from './types';
 
 /**
- * Dashboard sidebar (design spec 4): the five sections, the folder tree and the storage bar. Below `md`
+ * Dashboard sidebar: the five sections, the folder tree and the storage bar. Below `md`
  * dsys renders it as a `Sheet`, opened from the header.
  */
 export function AppSidebar({ fullHeight = false }: AppSidebarProps) {

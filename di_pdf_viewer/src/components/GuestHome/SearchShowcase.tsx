@@ -8,7 +8,7 @@ import { modifierKeyLabel } from '~/utils/keyboard';
 import { SHOWCASE_FILES, SHOWCASE_QUERY, SHOWCASE_SNIPPET } from './constants';
 
 /**
- * "Find the PDF from one sentence you remember" (first-visit design spec 4): the copy, and a picture of the search
+ * "Find the PDF from one sentence you remember": the copy, and a picture of the search
  * palette as it looks in the app. The picture is hidden from assistive tech; a sentence describes it instead.
  */
 export function SearchShowcase() {

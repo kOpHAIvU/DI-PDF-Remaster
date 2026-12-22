@@ -2,7 +2,7 @@ import { RefObject, useEffect, useState } from 'react';
 
 import type { AnnotationInfo, PdfEngine } from '~/lib/pdf-engine';
 
-/** View / Guest: clicking a note icon opens it read-only (spec 11.6). Editors open notes by selecting them. */
+/** View / Guest: clicking a note icon opens it read-only. Editors open notes by selecting them. */
 export function useNoteViewer(engine: PdfEngine | null, containerRef: RefObject<HTMLElement | null>, canEdit: boolean) {
   const [note, setNote] = useState<AnnotationInfo | null>(null);
 

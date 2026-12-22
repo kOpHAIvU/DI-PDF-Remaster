@@ -6,7 +6,7 @@ import { hasModifierKey, isTypingTarget } from '~/utils/keyboard';
 import { ViewerShortcutHandlers } from '../types';
 
 /**
- * Viewer keys (spec 6.2, 6.5): Ctrl/⌘ S saves now, "?" opens the shortcuts dialog, and for editors the tool letters,
+ * Viewer keys: Ctrl/⌘ S saves now, "?" opens the shortcuts dialog, and for editors the tool letters,
  * undo / redo, Delete and Esc. Keys typed into a text field (a text box being edited included) are left alone.
  */
 export function useViewerShortcuts(handlers: ViewerShortcutHandlers) {

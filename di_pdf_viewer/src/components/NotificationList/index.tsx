@@ -22,7 +22,7 @@ import { groupNotifications } from '~/utils/notifications';
 import { GROUP_LABEL, SKELETON_ROWS } from './constants';
 import { NotificationListProps } from './types';
 
-/** Rows grouped by day, with the loading, empty and error states (design spec, section 5). */
+/** Rows grouped by day, with the loading, empty and error states. */
 export function NotificationList({
   list,
   filter,

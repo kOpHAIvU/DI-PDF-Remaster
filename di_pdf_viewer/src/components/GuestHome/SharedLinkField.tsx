@@ -6,7 +6,7 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { parseSharedLink } from '~/utils/sharedLink';
 
 /**
- * "Someone sent you a link?" (first-visit plan R3): opens a pasted share link of this app. Anything else shows an
+ * "Someone sent you a link?": opens a pasted share link of this app. Anything else shows an
  * error under the field and goes nowhere.
  */
 export function SharedLinkField() {

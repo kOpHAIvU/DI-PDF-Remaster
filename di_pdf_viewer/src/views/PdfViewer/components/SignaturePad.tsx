@@ -5,7 +5,7 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { SignaturePadProps } from './types';
 
 /**
- * The Draw tab's pad (spec 11.7): white, 160 px tall, with a baseline. Strokes go on a transparent canvas, so the
+ * The Draw tab's pad: white, 160 px tall, with a baseline. Strokes go on a transparent canvas, so the
  * placed signature has no background. `onDrawn` reports whether anything is drawn.
  */
 export function SignaturePad({ canvasRef, ink, onDrawn }: SignaturePadProps) {

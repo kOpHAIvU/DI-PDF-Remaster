@@ -14,7 +14,7 @@ const failureOf = (error: unknown): SaveFailure => {
 };
 
 /**
- * Saves annotation changes with `saveChanges` (per-annotation batches, see `annotationSync.ts`) and reports the save status (spec 9.1, 9.2):
+ * Saves annotation changes with `saveChanges` (per-annotation batches, see `annotationSync.ts`) and reports the save status:
  * Saved → Unsaved after a local change → Saving → Saved, or Failed.
  * - Autosave runs every 10 s, only when something changed, and keeps retrying while Failed.
  *   A 403 (edit access revoked) stops it.
@@ -65,7 +65,7 @@ export function useAnnotationAutosave(saveChanges: SaveChanges | null, enabled: 
     return () => clearInterval(interval);
   }, [enabled, save]);
 
-  // Spec 9.2: warn before closing with unsaved work, and try to send it when the page goes away.
+  // Warn before closing with unsaved work, and try to send it when the page goes away.
   const hasPendingWork = status.state !== 'saved' && status.failure !== 'noAccess';
   useEffect(() => {
     if (!enabled || !hasPendingWork) return undefined;

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { addSignature, loadSignatures, removeSignature } from '~/utils/savedSignatures';
 
-/** The signed-in user's saved signatures in this browser (spec 11.7). */
+/** The signed-in user's saved signatures in this browser. */
 export function useSignatures(userId: string | undefined) {
   const [signatures, setSignatures] = useState<string[]>([]);
 

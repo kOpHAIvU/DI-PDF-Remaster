@@ -453,7 +453,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         onMerged={(file, count) => {
           setMergeFiles(null);
           notifyChanged();
-          // Stays on the dashboard for when the user comes back from the viewer (spec 5.2).
+          // Stays on the dashboard for when the user comes back from the viewer.
           toast.success(t('merge.merged', { count, name: file.fileName }));
           goToFile(file._id);
         }}

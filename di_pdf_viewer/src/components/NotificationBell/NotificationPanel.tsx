@@ -15,7 +15,7 @@ import { NotificationPanelProps } from './types';
 
 /**
  * Inside the bell's dropdown (and the phone drawer): title and Mark all as read, the tabs, the latest 20 grouped Today
- * / Earlier, Settings and "View all notifications" (design spec, sections 4, 5 and 8).
+ * / Earlier, Settings and "View all notifications".
  */
 export function NotificationPanel({ onClose, touch = false }: NotificationPanelProps) {
   const { t } = useTranslation();

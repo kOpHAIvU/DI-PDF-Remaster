@@ -7,7 +7,7 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { NewMenuProps } from './types';
 
 /**
- * My documents' primary action (design spec 5.1): upload a file, import from Google Drive, or make a folder here.
+ * My documents' primary action: upload a file, import from Google Drive, or make a folder here.
  * The ripple (`animate-cta-ripple`, index.css) pauses on hover, focus and while the menu is open.
  */
 export function NewMenu({ folderId, canCreateFolder }: NewMenuProps) {

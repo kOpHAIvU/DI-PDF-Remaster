@@ -1,7 +1,7 @@
 /** A palette swatch: a CSS hex colour, or `null` for "no colour". */
 export interface Swatch {
   value: string | null;
-  /** i18n key of its accessible name (spec 10). */
+  /** i18n key of its accessible name. */
   labelKey: string;
 }
 
@@ -26,7 +26,7 @@ export const FONT_FAMILIES = [
   { value: 'courier', label: 'Courier' },
 ] as const;
 
-/** Font size presets, in points (spec 10); any size from 1 to `MAX_FONT_SIZE` can be typed. */
+/** Font size presets, in points; any size from 1 to `MAX_FONT_SIZE` can be typed. */
 export const FONT_SIZE_PRESETS = [8, 10, 12, 14, 16, 18, 24, 32, 48, 72];
 export const MAX_FONT_SIZE = 512;
 

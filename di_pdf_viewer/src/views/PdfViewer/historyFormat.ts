@@ -8,7 +8,7 @@ type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
-/** Entries under "Today", "Yesterday", then dates (plan 7.5). Entries come newest first. */
+/** Entries under "Today", "Yesterday", then dates. Entries come newest first. */
 export function groupByDay(entries: HistoryEntry[], t: Translate, lang: string, now = new Date()): HistoryDay[] {
   const days: HistoryDay[] = [];
   for (const entry of entries) {

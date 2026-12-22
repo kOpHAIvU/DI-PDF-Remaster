@@ -11,7 +11,7 @@ import { ROUTES } from '~/constants/routes';
 
 import { NavItem } from './types';
 
-/** Sidebar group 1 (design spec 4). `match` decides the active item from the path. */
+/** Sidebar group 1. `match` decides the active item from the path. */
 export const NAV_ITEMS: NavItem[] = [
   { key: 'recent', href: ROUTES.HOME, icon: faClock, labelKey: 'nav.recent', match: (path) => path === ROUTES.HOME },
   {

@@ -20,7 +20,7 @@ import { PREVIEW_CLASS, RANGE_ALL, RANGE_CUSTOM } from './constants';
 import { MergeRowProps } from './types';
 
 /**
- * One file of the merge (spec 5.2): position, preview, name with pages and size, the Pages choice, and Move up,
+ * One file of the merge: position, preview, name with pages and size, the Pages choice, and Move up,
  * Move down and Remove, each named with the file. Below 560 px the Pages control wraps under the name.
  */
 export function MergeRow({

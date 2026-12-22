@@ -3,7 +3,7 @@ import { RefObject, useEffect } from 'react';
 import type { PdfEngine } from '~/lib/pdf-engine';
 
 /**
- * The eraser (spec 11.5): while it is on, pressing and dragging over the document deletes each ink stroke the
+ * The eraser: while it is on, pressing and dragging over the document deletes each ink stroke the
  * pointer crosses. Pointer events are caught before the engine sees them, so nothing is selected or moved.
  */
 export function useEraser(engine: PdfEngine | null, containerRef: RefObject<HTMLElement | null>, active: boolean) {

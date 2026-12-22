@@ -4,7 +4,7 @@ import { annotationService } from '~/services/annotationService';
 import { HistoryEntry } from '~/services/types';
 
 /**
- * The History tab's timeline (plan 7.5): loaded when the tab is shown, paged with Load more, and reloaded when the
+ * The History tab's timeline: loaded when the tab is shown, paged with Load more, and reloaded when the
  * server says the history grew (`history:changed`, after anyone's save or restore). `stale()` is that signal.
  */
 export function useAnnotationHistory(pdfId: string | undefined, shared: string | null, enabled: boolean) {

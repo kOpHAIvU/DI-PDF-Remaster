@@ -3,7 +3,7 @@
  * types; the EmbedPDF adapter in `./embedpdf` implements them. Names are ours, not EmbedPDF's.
  */
 
-/** Every annotation tool the viewer offers (spec 11.1). `select` is the resting state. */
+/** Every annotation tool the viewer offers. `select` is the resting state. */
 export type ToolId =
   | 'select'
   | 'highlight'
@@ -52,7 +52,7 @@ export interface ToolStyle {
   fontColor: string;
 }
 
-/** Tools that place a picture: a saved signature, a preset stamp or an uploaded image (spec 11.7, 11.8). */
+/** Tools that place a picture: a saved signature, a preset stamp or an uploaded image. */
 export type ImageToolId = 'signature' | 'stamp' | 'imageStamp';
 
 /** A picture to place: PNG or JPEG bytes, its width on the page in points, and its pixel size (for the aspect). */
@@ -100,7 +100,7 @@ export interface HistoryState {
 }
 
 /**
- * One stored annotation (backend contract, decision section 4). `data` is one engine bundle row, opaque to the app;
+ * One stored annotation. `data` is one engine bundle row, opaque to the app;
  * `resources` names the uploaded bytes it carries (role → SHA-256).
  */
 export interface StoredAnnotation {
@@ -179,7 +179,7 @@ export interface PdfEngine {
   find(text: string, page?: number): Promise<boolean>;
   /** Removes the highlights `find` drew. */
   clearFind(): void;
-  /** Can change while the document is open (fixes viewer known issue 3). */
+  /** Can change while the document is open. */
   setReadOnly(readOnly: boolean): void;
   setTool(tool: ToolId): void;
   getTool(): ToolId;

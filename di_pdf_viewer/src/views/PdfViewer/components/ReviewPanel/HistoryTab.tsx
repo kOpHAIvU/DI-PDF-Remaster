@@ -19,7 +19,7 @@ import { HistoryTabProps } from './types';
 import { groupByDay } from '../../historyFormat';
 
 /**
- * The History tab (plan 7.5): a timeline grouped by day, newest first; the newest entry is "Current". Selecting an
+ * The History tab: a timeline grouped by day, newest first; the newest entry is "Current". Selecting an
  * older entry previews it; Load more pages back.
  */
 export function HistoryTab({ history, previewId, busy, meId, liveIds, onSelect, onRestoreOne }: HistoryTabProps) {

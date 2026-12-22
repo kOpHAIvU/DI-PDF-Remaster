@@ -41,7 +41,7 @@ import { useFileDrop } from '~/views/DashBoard/hooks/useFileDrop';
 import { FilesBreadcrumb } from './FilesBreadcrumb';
 import { FilesViewProps, FolderMeta } from './types';
 
-/** My documents (`/files`) and a folder (`/files/<id>`): sub-folders, then your files in it (design spec 6.1). */
+/** My documents (`/files`) and a folder (`/files/<id>`): sub-folders, then your files in it. */
 export function FilesView({ folderId }: FilesViewProps) {
   const { t } = useTranslation();
   const library = useLibrary();

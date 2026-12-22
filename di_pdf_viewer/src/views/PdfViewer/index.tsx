@@ -99,7 +99,7 @@ function PdfViewer() {
     shared,
     session.sync,
     () => {
-      // Someone else's file went to Trash while it was open: say so and leave (spec 6.4).
+      // Someone else's file went to Trash while it was open: say so and leave.
       if (isOwner(pdfData?.access)) return;
       toast.error(t('trash.trashedByOwner'));
       goHome();
@@ -166,7 +166,7 @@ function PdfViewer() {
   const editingNote = menus.editing?.kind === 'note' ? menus.editing : null;
   const annotationList = useAnnotationList(engine, profile?.fullName ?? null, reviewOpen);
 
-  // Selecting on the page shows its row (plan 5.4).
+  // Selecting on the page shows its row.
   useEffect(() => {
     if (session.selection.length > 0 && !previewEntry) setReviewTab('annotations');
   }, [session.selection, previewEntry]);
@@ -248,7 +248,7 @@ function PdfViewer() {
               <NotificationBell />
               <AccountMenu
                 onShowShortcuts={() => setShortcutsOpen(true)}
-                // Logging out saves unsaved annotations first (spec 6.4).
+                // Logging out saves unsaved annotations first.
                 onBeforeLogout={canEdit && autosave.hasPendingWork ? () => autosave.save() : undefined}
               />
             </>

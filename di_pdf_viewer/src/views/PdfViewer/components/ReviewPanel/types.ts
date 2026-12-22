@@ -6,7 +6,7 @@ import type { HistoryChange, HistoryEntry } from '~/services/types';
 
 import type { AnnotationHistory } from '../../hooks/useAnnotationHistory';
 
-/** How the panel's Type filter groups annotation kinds (plan 5.3). */
+/** How the panel's Type filter groups annotation kinds. */
 export type KindGroup = 'note' | 'markup' | 'drawing' | 'shape' | 'text' | 'stamp';
 
 export interface KindGroupInfo {

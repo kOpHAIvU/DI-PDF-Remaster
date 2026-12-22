@@ -2,7 +2,7 @@ import type { EmailFrequency, NotificationType } from '~/services/types';
 
 import type { SettingsSection } from './types';
 
-/** Rows of "What to notify me about", by section (design spec, section 7). */
+/** Rows of "What to notify me about", by section. */
 export const SETTINGS_SECTIONS: SettingsSection[] = [
   {
     titleKey: 'notificationSettings.sections.sharing',

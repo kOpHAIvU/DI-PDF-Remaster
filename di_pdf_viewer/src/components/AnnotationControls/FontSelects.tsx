@@ -15,7 +15,7 @@ import { FONT_FAMILIES, FONT_SIZE_PRESETS, MAX_FONT_SIZE } from '~/utils/annotat
 
 import { FontSelectsProps } from './types';
 
-/** Font family menu, and a size field with presets: type any size, or pick one (spec 10). */
+/** Font family menu, and a size field with presets: type any size, or pick one. */
 export function FontSelects({ fontFamily, fontSize, onFontFamilyChange, onFontSizeChange }: FontSelectsProps) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState(String(fontSize));

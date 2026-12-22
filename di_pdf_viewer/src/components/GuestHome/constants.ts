@@ -18,7 +18,7 @@ import { MARK_CLOSE, MARK_OPEN } from '~/constants/organize';
 
 import { DemoTool, Feature, FooterColumn, ShowcaseFile } from './types';
 
-/** The guest home's demo (first-visit design spec 4): tools in toolbar order, and the one shown first. */
+/** The guest home's demo: tools in toolbar order, and the one shown first. */
 export const DEMO_TOOLS: DemoTool[] = [
   { id: 'highlight', icon: faHighlighter },
   { id: 'note', icon: faNoteSticky },

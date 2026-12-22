@@ -167,11 +167,11 @@ export function createEngine({
   // is compared against this. Off until the saved rows are loaded, so the PDF's own annotations aren't saved as rows.
   let knownIds = new Set<string>();
   let tracking = false;
-  // Drawing order per annotation id (known issue 13): higher is in front. Saved with each row.
+  // Drawing order per annotation id: higher is in front. Saved with each row.
   const orderById = new Map<string, number>();
   const textByPage = new Map<number, Promise<boolean>>();
   let historyState: HistoryState = { canUndo: false, canRedo: false };
-  // The rows the document had when a preview began, put back by `endPreview` (phase 4 history).
+  // The rows the document had when a preview began, put back by `endPreview`.
   let previewSnapshot: SerializedAnnotation[] | null = null;
   let readOnlyWanted = false;
 
@@ -604,7 +604,7 @@ export function createEngine({
         tool: 'free-text',
         select: true,
       });
-      // Start typing in it, as a click with the Text tool does (spec 7.3).
+      // Start typing in it, as a click with the Text tool does.
       annotation.text.begin(created.ref);
       return (created as unknown as EngineAnnotation).nm;
     },

@@ -11,7 +11,7 @@ import { AnnotationSync } from '../annotationSync';
 import { RESTORE_UNDO_MS } from '../constants';
 
 /**
- * Previewing a History entry and restoring (plan 7.4, 7.5). While previewing, the engine shows that version
+ * Previewing a History entry and restoring. While previewing, the engine shows that version
  * read-only, pending edits are saved first, and collaborators' changes wait until the preview ends. A restore is saved
  * on the server and comes back to every open copy over the socket, this one included; its toast offers Undo, which
  * restores the version that was current before it.

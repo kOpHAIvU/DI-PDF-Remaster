@@ -6,7 +6,7 @@ import { AnnotationOp, AnnotationsChangedEvent } from '~/services/types';
  * Keeps one open file's annotations in step with the server (docs/design/pdf-engine-decision.md, section 4):
  * - remembers which annotations changed since the last save, and the version of each as the server last said;
  * - `save()` sends only those, uploading new image resources first;
- * - a 409 is a quiet merge: the server's row replaces ours and the save still counts as done (spec 9.1);
+ * - a 409 is a quiet merge: the server's row replaces ours and the save still counts as done;
  * - a collaborator's saved change replaces ours too, and drops our unsaved change to that annotation.
  */
 export function createAnnotationSync(pdfId: string, shared: string | null, engine: PdfEngine) {
@@ -15,7 +15,7 @@ export function createAnnotationSync(pdfId: string, shared: string | null, engin
   // Resources the server has: those named by loaded rows, and those uploaded since.
   const uploaded = new Set<string>();
   let socketId: string | null = null;
-  // While a history version is previewed, collaborators' changes wait here and apply when it ends (plan 7.4).
+  // While a history version is previewed, collaborators' changes wait here and apply when it ends.
   let held: AnnotationsChangedEvent[] | null = null;
 
   const loadResource = (hash: string) => annotationService.getResource(pdfId, hash, shared);

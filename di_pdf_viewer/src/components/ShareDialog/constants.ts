@@ -2,7 +2,7 @@ import { faEarthAsia, faEye, faLock, faPen } from '@fortawesome/free-solid-svg-i
 
 import { ACCESS } from '~/services/types';
 
-/** People search debounce (spec 6.6, was 500 ms). */
+/** People search debounce. */
 export const SEARCH_DEBOUNCE_MS = 300;
 
 /** Most people listed under the search field. */
