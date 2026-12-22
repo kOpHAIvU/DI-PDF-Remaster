@@ -68,3 +68,6 @@ export const NOTIFICATION_EVENTS = {
   READ: 'notification:read',
   COUNT: 'notification:count',
 } as const;
+
+/** `POST /auth/tokens` refusal when 10 tokens are active (`di_pdf_backend` `TOO_MANY_ACCESS_TOKENS_MESSAGE`). */
+export const ACCESS_TOKEN_LIMIT_ERROR = 'You can have at most 10 active access tokens. Revoke one first.';

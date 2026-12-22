@@ -1,4 +1,4 @@
-import { faBell, faHouse, faKey, faKeyboard, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
+import { faBell, faCode, faHouse, faKey, faKeyboard, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import {
   Avatar,
   AvatarFallback,
@@ -22,6 +22,7 @@ import {
 import Link from 'next/link';
 import { Suspense, useCallback, useState } from 'react';
 
+import { AccessTokensDialog } from '~/components/AccessTokensDialog';
 import { ChangePasswordDialog } from '~/components/ChangePasswordDialog';
 import { LANGUAGE_OPTIONS, LANGUAGES } from '~/constants/language';
 import { ROUTES } from '~/constants/routes';
@@ -37,8 +38,8 @@ import { ACCOUNT_THEME_OPTIONS, SHORTCUTS_KEY_LABEL } from './constants';
 import { AccountMenuProps } from './types';
 
 /**
- * The avatar button and its menu, shared by the app header and the viewer header: account, dashboard,
- * keyboard shortcuts, theme, language, notification settings, change password and log out. `?account=password`
+ * The avatar button and its menu, shared by the app header and the viewer header: account, dashboard, keyboard
+ * shortcuts, theme, language, settings (notifications, access tokens, change password) and log out. `?account=password`
  * opens the change-password dialog (security notifications link there). Theme and language choices keep the menu open so
  * the change can be seen.
  */
@@ -48,6 +49,7 @@ export function AccountMenu({ onShowShortcuts, onBeforeLogout }: AccountMenuProp
   const { theme, setTheme } = useTheme();
   const { goHome } = useAppNavigate();
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [isManagingTokens, setIsManagingTokens] = useState(false);
   // Google accounts have no password to change.
   const canChangePassword = !!profile && profile.accountType !== 'GMAIL';
   const language = LANGUAGE_OPTIONS.find((option) => option.code === i18n.language)?.code ?? LANGUAGE_OPTIONS[0].code;
@@ -152,11 +154,18 @@ export function AccountMenu({ onShowShortcuts, onBeforeLogout }: AccountMenuProp
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
 
+          <DropdownMenuLabel className="text-xs font-medium text-muted-foreground">
+            {t('account.settings')}
+          </DropdownMenuLabel>
           <DropdownMenuItem asChild>
             <Link href={ROUTES.NOTIFICATION_SETTINGS}>
               <Icon icon={faBell} />
               {t('notificationSettings.menu')}
             </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setIsManagingTokens(true)}>
+            <Icon icon={faCode} />
+            {t('accessTokens.menu')}
           </DropdownMenuItem>
           {canChangePassword && (
             <DropdownMenuItem onSelect={() => setIsChangingPassword(true)}>
@@ -164,6 +173,7 @@ export function AccountMenu({ onShowShortcuts, onBeforeLogout }: AccountMenuProp
               {t('changePassword.menu')}
             </DropdownMenuItem>
           )}
+          <DropdownMenuSeparator />
           <DropdownMenuItem variant="destructive" onSelect={() => void handleLogout()}>
             <Icon icon={faRightFromBracket} />
             {t('common.logout')}
@@ -172,6 +182,7 @@ export function AccountMenu({ onShowShortcuts, onBeforeLogout }: AccountMenuProp
       </DropdownMenu>
 
       <ChangePasswordDialog open={isChangingPassword} onClose={() => setIsChangingPassword(false)} />
+      <AccessTokensDialog open={isManagingTokens} onClose={() => setIsManagingTokens(false)} />
       {/* Waits for the profile, which says whether the account has a password to change. */}
       {profile && (
         <Suspense fallback={null}>
