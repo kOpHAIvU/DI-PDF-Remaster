@@ -11,7 +11,7 @@ if the design changes.
 | **Wireframe** | "Notifications wireframe" design canvas (claude.ai artifact `M1D1hJQYCGKtSYqFwgiFMH`, owner's account): 1 · Bell + dropdown, 2 · Dropdown states, 3 · /notifications page, 4 · Notification settings, 5 · Phone, 6 · Emails. Boards 1–5 have a Dark tweak; 1, 3 and 4 are clickable in Play |
 | **Plan, behaviour and API** | [notifications-and-email.md](../notifications-and-email.md) (requirements R1–R18, events, data, phasing) |
 | **Builds on** | `components/Header`, `components/AccountMenu`, the Dashboard shell and sidebar, `mail/templates/invite.hbs` |
-| **Design rules** | `.claude/skills/ui-ux-design`, `i18n` |
+| **Design rules** | `.claude/skills/ui-ux-design`, `web-design-guidelines`, `i18n` |
 | **dsys version** | 0.5.1 (the `di_pdf_viewer/dsys` submodule on `develop`) |
 
 **Which source wins.** Code is what ships, this spec is the agreed design, the canvas is the sketch it came from.

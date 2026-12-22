@@ -11,7 +11,7 @@ the same PR if the design changes.
 | **Wireframe** | "Find and organize documents: wireframe" design canvas (claude.ai artifact `AisHPzjfEkZx5HqM6ku4j6`, owner's account), artboards 1–6 |
 | **Behaviour, API and Elasticsearch** | [find-and-organize-documents.md](../find-and-organize-documents.md) (data model, endpoints, index, sync, access rules, scenarios S1–S18) |
 | **Builds on** | [recent-documents-redesign.md](../recent-documents-redesign.md) (cards, list rows, selection bar, actions menu), share dialog in [viewer-redesign-spec.md](./viewer-redesign-spec.md) 6.6 |
-| **Design rules** | `.claude/skills/ui-ux-design` |
+| **Design rules** | `.claude/skills/ui-ux-design`, `unslop` (polish mode), `web-design-guidelines` |
 
 **Which source wins.** Code is what ships, this spec is the agreed design, the canvas is the sketch it came from.
 If code and spec disagree, treat it as a bug in one of them and fix it in the same PR. If the canvas disagrees with
