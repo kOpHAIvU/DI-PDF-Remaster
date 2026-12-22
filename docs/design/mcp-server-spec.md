@@ -4,6 +4,7 @@
 |---|---|
 | **Status** | Draft, 2026-12-22. Nothing is built |
 | **How it is built** | [mcp-server-design.md](./mcp-server-design.md) |
+| **Wireframe** | "DI-PDF access tokens wireframe" design canvas (claude.ai artifact `2qR8j3NjRmDxPFrVXgyoKr`, owner's account): **Desktop**, **Phone** and **Tiếng Việt** pages. Each board has a Dark tweak; the account menu and list boards are clickable in Play |
 | **Builds on** | [../find-and-organize-documents.md](../find-and-organize-documents.md) (search, lists, folders), [../file-roles-scenarios.md](../file-roles-scenarios.md) (who may open what), [pdf-engine-decision.md](./pdf-engine-decision.md) (annotation rows) |
 
 ## 1. Problem
@@ -26,7 +27,7 @@ This need is an assumption: there is no user research behind it yet. Phase 1 is 
 - I ask "which of my PDFs mentions the refund policy?" and get the file, the page and a link.
 - I ask for a summary of a contract that was shared with me, without its owner being told I opened it.
 - I ask what my colleagues commented on a report, and get the notes by page.
-- I revoke the assistant's access from Settings, and it stops working at once.
+- I revoke the assistant's access from the account menu, and it stops working at once.
 - I ask about a scanned PDF and am told it has no readable text, rather than getting an invented answer.
 
 **Not in phase 1**
@@ -84,7 +85,7 @@ Each phase ships on its own.
 | Phase | Contents | Depends on |
 |---|---|---|
 | **0. Prototype** | The Python package with the six tools, using a pasted JWT and `GET /pdf-files/:id`. For development only: it has the side effects of [design, section 4](./mcp-server-design.md) | — |
-| **1. Read** | Access tokens, `/content` route, settings page, published package | 0 |
+| **1. Read** | Access tokens, `/content` route, access tokens dialog, published package | 0 |
 | **2. Organize** | `write` scope; create folder, move, rename, star, upload, merge | 1 |
 | **3. Annotate** | Add notes and highlights that appear live in the viewer | 2, and the check below |
 | **4. Share** | Invite a person, move to Trash; each confirmed by the user | 2 |

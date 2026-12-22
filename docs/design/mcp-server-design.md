@@ -4,7 +4,8 @@
 |---|---|
 | **Status** | Draft, 2026-12-22. Nothing is built |
 | **What and why** | [mcp-server-spec.md](./mcp-server-spec.md): goals, tools, risks, phases, open questions |
-| **New code** | `di_pdf_mcp/` (Python), access tokens and one route in `di_pdf_backend`, one settings page in `di_pdf_viewer` |
+| **Wireframe** | "DI-PDF access tokens wireframe" design canvas (claude.ai artifact `2qR8j3NjRmDxPFrVXgyoKr`, owner's account): **Desktop**, **Phone** and **Tiếng Việt** pages. Each board has a Dark tweak; the account menu and list boards are clickable in Play |
+| **New code** | `di_pdf_mcp/` (Python), access tokens and one route in `di_pdf_backend`, one dialog in `di_pdf_viewer` |
 
 ## 1. How it works
 
@@ -74,7 +75,7 @@ and users who sign in with Google have no password to exchange for one. Users cr
 | Scope | `read` in phase 1. `write` is added with phase 2 |
 | Expiry | 30, 90 (default) or 365 days |
 | Per user | At most 10 active |
-| Revoked | From Settings, at once. All of them on password change and password reset |
+| Revoked | From the access tokens dialog, at once. All of them on password change and password reset |
 | Last used | Updated at most once an hour per token |
 
 | Route | Does | Called with |
@@ -105,17 +106,34 @@ shared file it **notifies the owner**. An assistant reading files must do neithe
 
 It reuses the Redis-cached presigned URL of `getPdf`; that step moves into a shared private method.
 
-## 5. Settings page (frontend)
+## 5. Access tokens dialog (frontend)
 
-**Settings → Access tokens**, next to Notifications.
+**Account menu → Settings → Access tokens**, next to Notifications. It opens as a dialog over the current page, like
+Change password: there is no route and no sidebar item. "Settings" is a new group label in the menu, so the 401 message
+in section 2 matches what the user sees.
 
-- **List:** name, last 4 characters, created, last used, expiry, **Revoke** (asks first).
-- **Create:** name and expiry. The token is then shown once with **Copy**, a warning that it won't be shown again, and
-  a ready-to-paste client configuration.
-- **Notice before creating:** "Apps with this token can read every document you can open. The text they read is sent to
-  the AI provider you use with them."
-- **Empty state:** one sentence on what tokens are for, and a link to the setup guide.
-- Strings in English and Vietnamese (namespace `accessTokens`), components from `@vulh/dsys`.
+One dialog with three steps, not stacked dialogs:
+
+1. **List:** name, last 4 characters, created, last used, expiry, and **Revoke**. Below it, "2 of 10 active tokens" and
+   **Create token**. A long list scrolls while the button stays visible.
+2. **Create:** name (required) and expiry. **Back** returns to the list. Notice before creating: "Apps with this token
+   can read every document you can open. The text they read is sent to the AI provider you use with them."
+3. **Shown once:** the token with **Copy**, a warning that it won't be shown again, and a ready-to-paste client
+   configuration. **Done** returns to the list.
+
+| Case | Behaviour |
+|---|---|
+| Revoke | Asks first in an `AlertDialog` on top. Esc closes only that one |
+| Closing | X, Esc or a click outside, except in step 3: only **Done** closes it, so the token isn't lost by accident |
+| Focus on opening | The dialog itself, never the first **Revoke** button |
+| Expiring soon / expired | Badge with the days left / "Expired". Expired tokens stay listed until the user picks **Remove**, which doesn't ask |
+| Empty | One sentence on what tokens are for and **Create token**. The setup guide link is in the dialog's description |
+| List or create fails | Message in the dialog. The list has **Try again**; the form keeps what was typed |
+| 10 active tokens | **Create token** is disabled, and a message says to revoke one first |
+| Change password dialog | Warns that active tokens will be revoked too ([open question 4](./mcp-server-spec.md)) |
+
+Strings in English and Vietnamese (namespace `accessTokens`), components from `@vulh/dsys`. The layout is the same on
+phones.
 
 ## 6. Python package (`di_pdf_mcp/`)
 
@@ -170,6 +188,6 @@ Client configuration once published:
 |---|---|
 | Python | Each tool through the SDK's in-process `Client` with a mocked API: paging, page ranges, T1–T7, every error row. Fixtures: text, Vietnamese, scanned, encrypted, damaged, over 20 pages. The token is absent from S3 requests, logs and errors |
 | Backend | Token hashing, expiry, revoke, limit of 10, revoked on password change and reset. Token refused on an undecorated route and on `PUT /annotations/:id/batch`. `/content` leaves Recent and notifications untouched |
-| Frontend | Create, copy, revoke, empty and error states; the secret is gone after closing |
+| Frontend | Create, copy, revoke, empty and error states; the secret is gone after **Done**; Esc and a click outside don't close the shown-once step |
 | CI | New `mcp-ci.yml` for changes in `di_pdf_mcp/`: `ruff`, `pytest`, build, on Python 3.11 and the latest version |
 | Manual | Setup from the README on Windows and macOS, in Claude Desktop and Claude Code |
