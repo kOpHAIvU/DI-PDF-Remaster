@@ -510,3 +510,29 @@ export interface FilePerson {
   fullName: string;
   avatar: string | null;
 }
+
+/** What a personal access token may do (`di_pdf_backend` `AccessTokenScope`). Phase 1 only issues `read`. */
+export type AccessTokenScope = 'read';
+
+/** A personal access token as listed to its owner. Never carries the secret. */
+export interface AccessToken {
+  id: string;
+  name: string;
+  lastFour: string;
+  scope: AccessTokenScope;
+  createdAt: string;
+  expiresAt: string;
+  lastUsedAt: string | null;
+}
+
+/** `GET /auth/tokens`. */
+export interface AccessTokenList {
+  items: AccessToken[];
+  /** Most tokens that may be active at once. */
+  limit: number;
+}
+
+/** `POST /auth/tokens`: the only answer that carries the secret. */
+export interface CreatedAccessToken extends AccessToken {
+  token: string;
+}
