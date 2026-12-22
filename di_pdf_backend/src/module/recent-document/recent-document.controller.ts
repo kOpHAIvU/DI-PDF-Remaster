@@ -2,6 +2,8 @@ import { Controller, Get, Post, Body, Param, Delete, Query, Request } from '@nes
 
 import { PaginationDto2 } from '@/common/dto/pagination2.dto';
 import { AuthenticatedRequest } from '@/common/types/request.types';
+import { AllowAccessToken } from '@/module/access-tokens/access-token.decorator';
+import { AccessTokenScope } from '@/module/access-tokens/access-tokens.types';
 
 import { RequireFileRole } from '../pdf-files/file-access.decorator';
 import { FileRole } from '../pdf-files/file-access.types';
@@ -19,6 +21,7 @@ export class RecentDocumentController {
   }
 
   @Get()
+  @AllowAccessToken(AccessTokenScope.READ)
   findAll(@Query() page: PaginationDto2, @Request() req: AuthenticatedRequest) {
     return this.recentDocumentService.findAll(page, req?.user?._id);
   }

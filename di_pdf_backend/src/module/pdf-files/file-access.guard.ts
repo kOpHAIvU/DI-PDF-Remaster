@@ -13,7 +13,8 @@ import { PdfFile } from './schemas/pdf-file.schema';
  * Checks the caller's role on a file before the handler runs. Attach it with `@RequireFileRole(...)`.
  *
  * Runs after the global `JwtAuthGuard`, so `req.user` is set for signed-in callers (and may be undefined on
- * `@Public()` routes). A `?shared=<token>` query is honoured only on routes declared with `allowShareLink`.
+ * `@Public()` routes). A `?shared=<token>` query is honoured only on routes declared with `allowShareLink`, and never
+ * for a request made with an access token.
  * On success the loaded file and the resolved role are put on `req.fileContext` for `@CurrentFile()`.
  */
 @Injectable()
@@ -37,8 +38,11 @@ export class FileAccessGuard implements CanActivate {
     // A file in Trash is gone for everyone until it is restored (Trash routes don't go through this guard).
     if (!file || file.trashedAt) throw new NotFoundException(FILE_NOT_FOUND);
 
+    // Access tokens (the MCP server) read with the user's own access only: a link opened while signed in would
+    // change the stored access (spec, section 2).
     const token = req.query.shared;
-    const shared = requirement.allowShareLink && typeof token === 'string' && token ? token : null;
+    const linksAllowed = requirement.allowShareLink && !req.user?.accessToken;
+    const shared = linksAllowed && typeof token === 'string' && token ? token : null;
     const resolved = resolveFileAccess(file, req.user?._id, shared);
 
     if (!meetsFileRole(resolved.access, requirement.role)) {
