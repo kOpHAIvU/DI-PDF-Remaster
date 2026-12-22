@@ -32,9 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: |
-            di_pdf_backend/package.json
-            .github/scripts
+          fetch-depth: 0 # the release number counts merges into production
+          sparse-checkout: .github/scripts
       - id: version
         run: node .github/scripts/app-version.mjs di_pdf_backend
         env:
