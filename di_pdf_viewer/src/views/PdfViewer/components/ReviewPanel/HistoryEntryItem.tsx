@@ -8,7 +8,7 @@ import { HistoryEntryItemProps } from './types';
 import { changeChips, initialsOf, kindLabel, timeRange } from '../../historyFormat';
 
 /**
- * One timeline entry (plan 7.5): avatar on the connecting line, who ("You" for yourself), the time range, a summary
+ * One timeline entry: avatar on the connecting line, who ("You" for yourself), the time range, a summary
  * and change chips. Selecting it previews that version and lists its changes; a deleted annotation that isn't back
  * has Restore.
  */

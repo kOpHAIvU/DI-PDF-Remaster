@@ -51,9 +51,7 @@ const higherAccess = (a: GrantableAccess | undefined, b: GrantableAccess | undef
 
 export interface ResolvedAccess {
   access: FileAccess | undefined;
-  /** Role stored in `sharedWith` for this user, if any. */
   storedAccess: GrantableAccess | undefined;
-  /** The matching share link, if a valid token was given. */
   link: { token: string; access: GrantableAccess } | undefined;
   /** A token was given but it doesn't match any link. */
   invalidToken: boolean;

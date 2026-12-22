@@ -4,7 +4,6 @@ import { useTranslation } from '~/hooks/useTranslation';
 
 import { FEATURES } from './constants';
 
-/** "What you get with an account" (first-visit design spec 4): six tiles, each ending with where it lives. */
 export function FeatureGrid() {
   const { t } = useTranslation();
 

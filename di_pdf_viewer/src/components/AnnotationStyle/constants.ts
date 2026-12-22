@@ -2,7 +2,7 @@ import type { AnnotationKind, ToolId, ToolStyle } from '~/lib/pdf-engine';
 
 import { StyleVariant } from './types';
 
-/** What the form falls back to for a field the engine hasn't reported. Text boxes start fully opaque (spec 10). */
+/** What the form falls back to for a field the engine hasn't reported. Text boxes start fully opaque. */
 export const STYLE_FALLBACK: ToolStyle = {
   color: '#e53935',
   fill: null,

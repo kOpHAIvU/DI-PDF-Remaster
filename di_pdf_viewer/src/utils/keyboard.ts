@@ -2,10 +2,8 @@
 export const isApplePlatform = () =>
   typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
 
-/** The label for the shortcut modifier key: `⌘` on Apple platforms, `Ctrl` elsewhere. */
 export const modifierKeyLabel = () => (isApplePlatform() ? '⌘' : 'Ctrl');
 
-/** Ctrl, or ⌘ on Apple platforms, is held. */
 export const hasModifierKey = (event: KeyboardEvent) => (isApplePlatform() ? event.metaKey : event.ctrlKey);
 
 /** The event comes from a place where typing a letter means text, not a shortcut. */

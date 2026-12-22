@@ -1,6 +1,5 @@
 import { RefObject, useEffect, useRef } from 'react';
 
-/** Calls `onReachEnd` when the sentinel element scrolls into view. */
 export function useInfiniteScroll(sentinelRef: RefObject<Element | null>, onReachEnd: () => void, enabled = true) {
   const callback = useRef(onReachEnd);
   callback.current = onReachEnd;

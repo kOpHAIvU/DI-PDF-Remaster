@@ -23,6 +23,14 @@ const noInlineDefinitions = [
 ].flatMap((node) => [`Program > ${node}`, `Program > ExportNamedDeclaration > ${node}`])
   .map((selector) => ({ selector, message: INLINE_DEFINITION_MESSAGE }));
 
+// [type-safety] Casts that switch the compiler off. See .claude/skills/type-safety/SKILL.md.
+const UNSAFE_CAST_MESSAGE =
+  '[type-safety] This cast turns type checking off. Fix the type instead (see .claude/skills/type-safety).';
+const noUnsafeCasts = [
+  "TSAsExpression[expression.type='TSAsExpression'][expression.typeAnnotation.type='TSUnknownKeyword']",
+  "TSAsExpression[typeAnnotation.type='TSNeverKeyword']",
+].map((selector) => ({ selector, message: UNSAFE_CAST_MESSAGE }));
+
 export default tseslint.config(
   {
     ignores: ['eslint.config.mjs', 'dist/**', 'node_modules/**', 'coverage/**', '**/*.js'],
@@ -71,7 +79,8 @@ export default tseslint.config(
       radix: 'off',
 
       // --- TypeScript ---
-      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-explicit-any': 'error',
+      'no-restricted-syntax': ['error', ...noUnsafeCasts],
       '@typescript-eslint/no-inferrable-types': 'off',
       '@typescript-eslint/no-require-imports': 'off',
       '@typescript-eslint/no-floating-promises': 'warn',
@@ -114,6 +123,8 @@ export default tseslint.config(
   {
     files: ['**/*.spec.ts', 'test/**/*.ts'],
     rules: {
+      // Partial test doubles need `as unknown as T`.
+      'no-restricted-syntax': 'off',
       '@typescript-eslint/unbound-method': 'off',
       '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/no-unsafe-argument': 'off',
@@ -121,6 +132,6 @@ export default tseslint.config(
   },
   {
     files: ['src/**/*.service.ts', 'src/**/*.module.ts', 'src/**/*.controller.ts', 'src/**/*.gateway.ts', 'src/main.ts'],
-    rules: { 'no-restricted-syntax': ['error', ...noInlineDefinitions] },
+    rules: { 'no-restricted-syntax': ['error', ...noInlineDefinitions, ...noUnsafeCasts] },
   },
 );

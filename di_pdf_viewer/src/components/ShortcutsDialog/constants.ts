@@ -3,7 +3,7 @@ import { ShortcutItem } from './types';
 /** Placeholder for Ctrl / ⌘ in `keys`. */
 export const MOD_KEY = 'MOD';
 
-/** Tool keys (`TOOL_KEYS` in `src/lib/pdf-engine/keymap.ts`, spec 11.2); change both together. */
+/** Tool keys (`TOOL_KEYS` in `src/lib/pdf-engine/keymap.ts`); change both together. */
 export const TOOL_SHORTCUTS: readonly ShortcutItem[] = [
   { labelKey: 'shortcuts.items.select', keys: ['P'] },
   { labelKey: 'shortcuts.items.highlight', keys: ['H'] },

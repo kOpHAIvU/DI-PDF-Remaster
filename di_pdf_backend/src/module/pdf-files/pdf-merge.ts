@@ -19,7 +19,7 @@ export const MERGE_UPLOAD_OPTIONS: MulterOptions = {
   },
 };
 
-/** An error that names the plan's part it concerns (0-based), so the dialog can mark that row (spec section 4). */
+/** An error that names the plan's part it concerns (0-based), so the dialog can mark that row. */
 export const partError = (status: number, message: string, part: number, detail?: Record<string, unknown>) =>
   new HttpException({ statusCode: status, message, part, ...detail }, status);
 
@@ -45,7 +45,6 @@ export function parsePageRange(text: string | undefined, pageCount: number): num
   return pages;
 }
 
-/** An S3 body (stream or SDK v3 body) as bytes. */
 export async function bodyToBuffer(body: unknown): Promise<Buffer> {
   const sdkBody = body as { transformToByteArray?: () => Promise<Uint8Array> };
   if (typeof sdkBody?.transformToByteArray === 'function') return Buffer.from(await sdkBody.transformToByteArray());

@@ -11,7 +11,7 @@ import { SHARE_TOAST_MS, UNDO_TOAST_MS } from './constants';
 import { InviteRole } from './types';
 
 /**
- * State and server calls behind the share dialog (spec 6.6). Every change saves at once: invites and role changes
+ * State and server calls behind the share dialog. Every change saves at once: invites and role changes
  * are sent straight away, general access too, and a removal is sent when its Undo toast closes, so Undo needs no
  * second request (and sends no second invitation email).
  */
@@ -23,7 +23,7 @@ export function useShareDialog(file: PdfData, onChanged: () => void) {
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
   const onChangedRef = useRef(onChanged);
   onChangedRef.current = onChanged;
-  // The server's message (file-roles B, C) when it sent one.
+  // The server's message when it sent one.
   const errorText = useCallback((error: unknown) => getErrorMessage(error) ?? t('popup.permissionUpdateFailed'), [t]);
 
   const setPersonPending = (userId: string, isPending: boolean) =>
@@ -46,7 +46,7 @@ export function useShareDialog(file: PdfData, onChanged: () => void) {
     }
   }, [file._id, errorText]);
 
-  /** The server drops every invited person and both links (file-roles B4); mirror that here. */
+  /** The server drops every invited person and both links; mirror that here. */
   const restrict = useCallback(async () => {
     try {
       await pdfService.setPublic(file._id, false);
@@ -63,7 +63,7 @@ export function useShareDialog(file: PdfData, onChanged: () => void) {
     }
   }, [file._id, t, errorText]);
 
-  /** One request per person (file-roles C10). Returns the people the server refused, with its message shown. */
+  /** One request per person. Returns the people the server refused, with its message shown. */
   const invite = useCallback(
     async (users: UserSummary[], role: InviteRole) => {
       const results = await Promise.allSettled(

@@ -2,7 +2,6 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
 import type { AnnotationInfo, Point, ToolId } from '~/lib/pdf-engine';
 
-/** Spec 9.1: what the header's save status line shows. */
 export type SaveState = 'saved' | 'unsaved' | 'saving' | 'failed';
 
 /**
@@ -31,13 +30,13 @@ export interface ViewerShortcutHandlers {
   onTool?: (tool: ToolId) => void;
   onUndo?: () => void;
   onRedo?: () => void;
-  /** Delete / Backspace: removes the selection (spec 10). */
+  /** Delete / Backspace: removes the selection. */
   onDelete?: () => void;
-  /** C: opens or closes the Review panel (plan 5.4). Everyone. */
+  /** C: opens or closes the Review panel. Everyone. */
   onToggleReview?: () => void;
   /** Esc: clears the selection, then goes back to Select. */
   onEscape?: () => void;
-  /** Ctrl / ⌘ D, C, V (spec 7.2, 7.3). Each answers whether it handled the key; if not, the browser's own runs. */
+  /** Ctrl / ⌘ D, C, V. Each answers whether it handled the key; if not, the browser's own runs. */
   onDuplicate?: () => boolean;
   onCopy?: () => boolean;
   onPaste?: () => boolean;
@@ -49,7 +48,6 @@ export type MenuTarget =
 
 export interface MenuState {
   target: MenuTarget;
-  /** Window coordinates of the pointer. */
   x: number;
   y: number;
   /** A long-press on a phone shows the bottom sheet instead of the menu. */
@@ -64,7 +62,6 @@ export interface MenuItem {
   shortcut?: string;
   disabled?: boolean;
   destructive?: boolean;
-  /** Draws a separator above this row. */
   separated?: boolean;
   onSelect?: () => void;
   /** A submenu (desktop) or extra rows (sheet). */

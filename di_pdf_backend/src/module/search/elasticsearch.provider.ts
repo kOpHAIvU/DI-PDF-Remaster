@@ -4,7 +4,6 @@ import { ConfigService } from '@nestjs/config';
 
 import { ELASTICSEARCH_CLIENT } from './search.constants';
 
-/** One client for the app, from `ELASTICSEARCH_NODE` and (in production) `ELASTICSEARCH_API_KEY`. */
 export const elasticsearchProvider: Provider = {
   provide: ELASTICSEARCH_CLIENT,
   inject: [ConfigService],

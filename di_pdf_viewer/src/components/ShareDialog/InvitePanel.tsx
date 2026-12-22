@@ -9,7 +9,7 @@ import { ROLE_OPTIONS } from './constants';
 import { PeopleSearch } from './PeopleSearch';
 import { InvitePanelProps, InviteRole } from './types';
 
-/** Invite people with a role (spec 6.6, item 2). Only shown while the file is shared with "Anyone with the link". */
+/** Invite people with a role. Only shown while the file is shared with "Anyone with the link". */
 export function InvitePanel({ fileId, ownerId, people, onInvite }: InvitePanelProps) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);

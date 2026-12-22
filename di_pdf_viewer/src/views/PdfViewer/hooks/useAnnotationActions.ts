@@ -12,12 +12,12 @@ import { DELETE_UNDO_MS } from '../constants';
  */
 export function useAnnotationActions(engine: PdfEngine | null) {
   const { t } = useTranslation();
-  // The app clipboard (spec 7.2): ids of copied annotations. Paste duplicates them, so they must still exist.
+  // The app clipboard: ids of copied annotations. Paste duplicates them, so they must still exist.
   const [clipboard, setClipboard] = useState<string[]>([]);
   const clipboardRef = useRef(clipboard);
   clipboardRef.current = clipboard;
 
-  /** Deletes, then offers Undo for 5 s (spec 9.4). Undo is the same as Ctrl+Z. */
+  /** Deletes, then offers Undo for 5 s. Undo is the same as Ctrl+Z. */
   const remove = useCallback(
     (ids: string[]) => {
       if (!engine || ids.length === 0) return;
@@ -48,7 +48,6 @@ export function useAnnotationActions(engine: PdfEngine | null) {
   const sendToBack = useCallback((id: string) => void engine?.reorder(id, 'back'), [engine]);
   const addTextAt = useCallback((page: number, point: Point) => void engine?.createText(page, point), [engine]);
 
-  /** Copy text on a markup's menu (known issue 14): the document text under it. */
   const copyMarkupText = useCallback(
     async (id: string) => {
       if (!engine) return;

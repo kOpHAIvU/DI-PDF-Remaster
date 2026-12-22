@@ -53,7 +53,7 @@ export class PdfCollabGateway implements OnGatewayConnection, OnGatewayDisconnec
       }
     }
     client.data = data;
-    // Personal room for notifications (docs/notifications-and-email.md, R3).
+    // Personal room for notifications (docs/notifications-and-email.md).
     if (data.userId) void client.join(userRoom(data.userId));
   }
 

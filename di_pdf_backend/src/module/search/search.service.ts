@@ -325,7 +325,6 @@ export class SearchService implements OnModuleInit, OnModuleDestroy {
     }));
   }
 
-  /** The caller's own folders whose name contains `q` (at a word start), with their file count and path. */
   private async suggestFolders(userId: string, q: string): Promise<SuggestFolder[]> {
     const folders = await this.folderModel
       .find({

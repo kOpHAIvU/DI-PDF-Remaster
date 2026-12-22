@@ -73,7 +73,6 @@ export class EmailConsumer {
     return this.sendTemplate(to, email.subject, email.template, email.context, email.headers);
   }
 
-  /** Renders the HTML and plain-text parts and sends them with the logo attached. */
   private async sendTemplate(
     to: string,
     subject: string,

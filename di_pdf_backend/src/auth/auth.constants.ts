@@ -3,7 +3,6 @@ export const RESEND_COOLDOWN_SECONDS = 60;
 
 export const RESEND_TOO_SOON_MESSAGE = 'Please wait before requesting another verification link.';
 
-/** How long an activation link works after it is sent (or resent). */
 export const ACTIVATION_CODE_TTL_MINUTES = 10;
 
 export const INVALID_ACTIVATION_MESSAGE = 'Invalid or expired activation code.';
@@ -29,7 +28,6 @@ export const GOOGLE_SIGNIN_ERROR = {
   FAILED: 'google-failed',
 } as const;
 
-/** How long a password-reset link works. */
 export const RESET_TOKEN_TTL_MINUTES = 30;
 
 /** Bytes of randomness in a reset token (sent as hex; only its SHA-256 is stored). */

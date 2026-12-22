@@ -6,7 +6,6 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { SETTINGS_TYPE_LABEL } from './constants';
 import { ChannelRowProps } from './types';
 
-/** One event type with its In app and Email switches. Security is locked on and says why. */
 export function ChannelRow({ type, form, locked, onChange }: ChannelRowProps) {
   const { t } = useTranslation();
   const labelId = useId();

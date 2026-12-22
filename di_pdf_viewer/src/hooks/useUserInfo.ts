@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { UserSummary } from '~/services/types';
 import { userService } from '~/services/userService';
 
-/** User details by id, served from the shared request cache. */
 export function useUserInfo(userId?: string) {
   const [user, setUser] = useState<UserSummary | null>(null);
 

@@ -2,7 +2,6 @@ import { NotificationAvatar } from './NotificationAvatar';
 import { NotificationText } from './NotificationText';
 import { NotificationPartProps } from './types';
 
-/** Body of the toast for a new notification: avatar and one line (the toast adds "View"). */
 export function NotificationToast({ notification }: NotificationPartProps) {
   return (
     <span className="flex items-center gap-3">

@@ -6,7 +6,7 @@ import { PdfFilesService } from '../pdf-files/pdf-files.service';
 import { SearchIndexQueue } from '../search/search-queue.service';
 
 const lean = <T>(value: T) => {
-  const chain = {
+  const chain: Record<string, jest.Mock> = {
     select: jest.fn(() => chain),
     limit: jest.fn(() => chain),
     lean: jest.fn(() => Promise.resolve(value)),

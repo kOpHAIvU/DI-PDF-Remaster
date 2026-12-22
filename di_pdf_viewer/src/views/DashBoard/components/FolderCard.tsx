@@ -10,7 +10,7 @@ import { FolderCardProps } from './types';
 import { useFolderDropTarget } from '../hooks/useFolderDropTarget';
 
 /**
- * A folder of My documents (design spec 5.3): 56 px, name and file count, ⋮ menu. Cards and folders can be dropped on
+ * A folder of My documents: 56 px, name and file count, ⋮ menu. Cards and folders can be dropped on
  * it; the folder itself can be dragged onto another folder.
  */
 export function FolderCard({ folder, isDropTarget, onDropTargetChange }: FolderCardProps) {

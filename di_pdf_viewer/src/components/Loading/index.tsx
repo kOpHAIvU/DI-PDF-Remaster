@@ -2,7 +2,6 @@ import { Spinner, Text } from '@vulh/dsys';
 
 import { useTranslation } from '~/hooks/useTranslation';
 
-/** Full-area loading indicator (dsys Spinner). */
 export function Loading() {
   const { t } = useTranslation();
 

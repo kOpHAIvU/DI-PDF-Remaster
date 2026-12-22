@@ -51,7 +51,7 @@ export class AnnotationsController {
     return await this.annotationsService.batch(file, dto, req.user?._id?.toString() ?? null, socketId || null);
   }
 
-  /** Owner and Edit only: history shows deleted annotations (plan 7.3). */
+  /** Owner and Edit only: history shows deleted annotations. */
   @Get(':id/history')
   @Public()
   @RequireFileRole(FileRole.EDIT, { allowShareLink: true })

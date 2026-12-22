@@ -29,7 +29,6 @@ import { DRAW_TOOLS, MARKUP_TOOLS, SHAPE_TOOLS } from './constants';
 import { SignPanelProps, StampPanelProps, ToolPanelProps } from './types';
 import { useToolStyle } from '../hooks/useToolStyle';
 
-/** The style form for the active tool, under an optional picker of the tools in its group. */
 function StylePanel({
   engine,
   tool,
@@ -102,7 +101,6 @@ export function TextPanel(props: ToolPanelProps) {
   return <StylePanel {...props} />;
 }
 
-/** Saved signatures and "Add signature" (spec 11.7). Clicking one arms placement. */
 export function SignPanel({ engine, signatures, onAdd, onRemove }: SignPanelProps) {
   const { t } = useTranslation();
 
@@ -151,7 +149,7 @@ export function SignPanel({ engine, signatures, onAdd, onRemove }: SignPanelProp
 }
 
 /**
- * Preset stamps, the check and cross marks, the date stamp and an uploaded image (spec 11.8, plan 4.2). Choosing one
+ * Preset stamps, the check and cross marks, the date stamp and an uploaded image. Choosing one
  * arms placement. "Add date" writes today's date after a preset's word.
  */
 export function StampPanel({ engine, authorName }: StampPanelProps) {

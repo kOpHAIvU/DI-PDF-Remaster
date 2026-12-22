@@ -1,4 +1,3 @@
-/** How many people of a shared file the Recent list sends, for the avatar stack. */
 export const SHARING_PREVIEW_COUNT = 3;
 
 /** Only these owner/shared-user fields are read for the Recent list; nothing else leaves the database. */

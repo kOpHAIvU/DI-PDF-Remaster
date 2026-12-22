@@ -10,7 +10,7 @@ import { DocumentPreview } from '~/views/DashBoard/components/DocumentPreview';
 import { SearchResultRowProps } from './types';
 
 /**
- * One result (design spec 6.3): preview, highlighted name, access, where it is, and up to two matches. A match opens
+ * One result: preview, highlighted name, access, where it is, and up to two matches. A match opens
  * the viewer on its page.
  */
 export function SearchResultRow({ item, q, meId }: SearchResultRowProps) {

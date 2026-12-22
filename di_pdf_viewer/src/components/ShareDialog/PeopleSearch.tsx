@@ -26,7 +26,7 @@ import { MAX_SEARCH_RESULTS, SEARCH_DEBOUNCE_MS } from './constants';
 import { PeopleSearchProps } from './types';
 
 /**
- * The invite field (spec 6.6, item 2): picked people become chips, results come from the server. cmdk handles the
+ * The invite field: picked people become chips, results come from the server. cmdk handles the
  * arrow keys and Enter on the field; the results list sits in a popover anchored to it.
  */
 export function PeopleSearch({ fileId, ownerId, people, chips, onAdd, onRemoveChip, inputRef }: PeopleSearchProps) {
@@ -62,7 +62,7 @@ export function PeopleSearch({ fileId, ownerId, people, chips, onAdd, onRemoveCh
     };
   }, [debounced, fileId]);
 
-  // The owner is never listed (file-roles C4); people already picked as chips are left out.
+  // The owner is never listed; people already picked as chips are left out.
   const visible = results
     .filter((user) => user._id !== ownerId && !chips.some((chip) => chip._id === user._id))
     .slice(0, MAX_SEARCH_RESULTS);

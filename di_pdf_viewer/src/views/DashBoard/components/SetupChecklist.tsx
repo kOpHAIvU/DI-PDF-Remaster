@@ -19,7 +19,7 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { SetupChecklistProps } from './types';
 
 /**
- * "Get set up" on Recent (first-visit design spec 5): five first steps with a progress bar. A step ticks itself when
+ * "Get set up" on Recent: five first steps with a progress bar. A step ticks itself when
  * the user has done it; its button starts it. Hide (or Close once all are done) removes the card for good.
  */
 export function SetupChecklist({ steps, doneCount, allDone, onHide }: SetupChecklistProps) {

@@ -98,9 +98,9 @@ export default function EmbedPdfView({
       searchPlugin(),
       annotationPlugin({
         tools: [{ id: 'arrow', extends: 'line', defaults: { lineEndings: ARROW_LINE_ENDINGS } }, ...TOOL_DEFAULTS],
-        // A new annotation is selected without opening the style editor (spec 8.1); the tool stays on (11.3).
+        // A new annotation is selected without opening the style editor; the tool stays on.
         afterCreate: { select: true, tool: 'stay', editText: true },
-      } as never),
+      }),
     ],
     [],
   );
@@ -116,7 +116,7 @@ export default function EmbedPdfView({
       <Viewer
         engine={engine}
         plugins={plugins}
-        initialDocuments={initialDocuments as never}
+        initialDocuments={initialDocuments}
         identity={author ? { displayName: author } : null}
         renderError={(error) => {
           onError?.(error);

@@ -6,7 +6,6 @@ import type { HistoryChange, HistoryEntry } from '~/services/types';
 
 import type { AnnotationHistory } from '../../hooks/useAnnotationHistory';
 
-/** How the panel's Type filter groups annotation kinds (plan 5.3). */
 export type KindGroup = 'note' | 'markup' | 'drawing' | 'shape' | 'text' | 'stamp';
 
 export interface KindGroupInfo {
@@ -25,7 +24,6 @@ export interface AnnotationFilters {
   query: string;
 }
 
-/** Annotations of one page, in the list's order. */
 export interface PageGroup {
   page: number;
   items: AnnotationInfo[];
@@ -78,11 +76,9 @@ export interface AnnotationFilterMenuProps {
   onChange: (filters: AnnotationFilters) => void;
 }
 
-/** What `useAnnotationList` answers. */
 export interface AnnotationListState {
   /** Every annotation, page then top to bottom. */
   items: AnnotationInfo[];
-  /** After the filters, grouped by page. */
   groups: PageGroup[];
   shownCount: number;
   /** Text to show for an annotation: its contents, or the document text under a markup. */
@@ -94,14 +90,12 @@ export interface AnnotationListState {
   clearFilters: () => void;
   activeFilterCount: number;
   kindCounts: Record<KindGroup, number>;
-  /** Other people's names, A to Z. */
   authors: string[];
   me: string | null;
 }
 
 export interface HistoryTabProps {
   history: AnnotationHistory;
-  /** The entry being previewed, if any. */
   previewId: string | null;
   busy: boolean;
   meId: string | null;
@@ -122,13 +116,11 @@ export interface HistoryEntryItemProps {
   onRestoreOne: (change: HistoryChange) => void;
 }
 
-/** A timeline day: "Today", "Yesterday" or a date, with its entries. */
 export interface HistoryDay {
   label: string;
   entries: HistoryEntry[];
 }
 
-/** One chip under an entry: "+ Highlight", "− Note". */
 export interface ChangeChip {
   key: string;
   label: string;

@@ -8,7 +8,6 @@ export type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number];
 
 type Id = Types.ObjectId | string;
 
-/** What a feature hands to `NotificationsService.notify`. */
 export interface NotifyInput {
   type: NotificationType;
   /** Who did it; never notified about their own action. Omit for system notifications. */
@@ -30,7 +29,6 @@ export interface NotificationActorView {
   avatar: string | null;
 }
 
-/** One notification as the API and the socket send it. */
 export interface NotificationView {
   id: string;
   type: NotificationType;
@@ -84,14 +82,12 @@ export interface UnsubscribeResult {
   type: string;
 }
 
-/** Someone who can open a file, as the mention picker and the mention check see them. */
 export interface FilePerson {
   id: string;
   fullName: string;
   avatar: string | null;
 }
 
-/** Files of one owner that the purge deletes soon (`warnTrashExpiring`). */
 export interface TrashOwnerGroup {
   _id: Types.ObjectId;
   count: number;

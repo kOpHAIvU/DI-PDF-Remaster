@@ -7,7 +7,6 @@ import { useMenuItems } from './useMenuItems';
 import { useStyleEditor } from './useStyleEditor';
 import { useViewerContextMenu } from './useViewerContextMenu';
 
-/** Annotation actions, the style editor, and the right-click menu / long-press sheet, wired together. */
 export function useViewerMenus({
   engine,
   viewerRef,

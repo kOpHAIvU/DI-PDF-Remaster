@@ -238,7 +238,6 @@ export class FoldersService {
     });
   }
 
-  /** Every live folder below this one. */
   descendants(folderId: Types.ObjectId) {
     return this.folderModel.find({ ancestors: folderId, trashedAt: null }).lean<FolderLike[]>();
   }

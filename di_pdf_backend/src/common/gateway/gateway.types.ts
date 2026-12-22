@@ -5,7 +5,6 @@ export type JoinPayload = string | { pdfId: string; shared?: string | null };
 
 export interface RoomAccess {
   access: FileAccess;
-  /** Share token used to join. */
   shared: string | null;
 }
 

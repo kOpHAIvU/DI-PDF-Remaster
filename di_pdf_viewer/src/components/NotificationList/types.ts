@@ -9,7 +9,6 @@ export interface NotificationListProps {
   onOpen: (notification: AppNotification) => void;
   /** The page: Today, Yesterday, Earlier this week, then by date. Otherwise Today and Earlier. */
   detailed?: boolean;
-  /** Row menu, on the page. */
   renderActions?: (notification: AppNotification) => ReactNode;
   touch?: boolean;
 }

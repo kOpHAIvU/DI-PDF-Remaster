@@ -8,7 +8,6 @@ type Translate = (key: string, options?: Record<string, unknown>) => string;
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
-/** Entries under "Today", "Yesterday", then dates (plan 7.5). Entries come newest first. */
 export function groupByDay(entries: HistoryEntry[], t: Translate, lang: string, now = new Date()): HistoryDay[] {
   const days: HistoryDay[] = [];
   for (const entry of entries) {
@@ -25,10 +24,8 @@ export function groupByDay(entries: HistoryEntry[], t: Translate, lang: string, 
   return days;
 }
 
-/** The kind an engine subtype is, by name ("Highlight", "Note"). */
 export const kindLabel = (subtype: string | null, t: Translate) => t(KIND_LABEL_KEYS[kindOfSubtype(subtype)]);
 
-/** One chip per change type and kind: "+ Highlight ×2", "− Note". */
 export function changeChips(entry: HistoryEntry, t: Translate): ChangeChip[] {
   const chips = new Map<string, ChangeChip>();
   for (const change of entry.changes) {

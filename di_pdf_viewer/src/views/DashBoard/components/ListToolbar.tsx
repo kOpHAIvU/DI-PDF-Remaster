@@ -17,7 +17,7 @@ import { ListSort, ModifiedWindow, OwnerFilter } from '~/services/types';
 import { LIST_SORT_OPTIONS, MODIFIED_OPTIONS, OWNER_OPTIONS } from './constants';
 import { ListToolbarProps } from './types';
 
-/** Filter chips (Modified, Owner) on the left; sort and the grid/list switch on the right (design spec 5.2). */
+/** Filter chips (Modified, Owner) on the left; sort and the grid/list switch on the right. */
 export function ListToolbar({
   sort,
   order,

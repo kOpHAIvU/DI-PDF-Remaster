@@ -9,6 +9,5 @@ export interface ShortcutsDialogProps {
 export interface ShortcutItem {
   labelKey: string;
   keys: readonly string[];
-  /** Only shown to Owner / Edit. */
   editOnly?: boolean;
 }

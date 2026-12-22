@@ -47,7 +47,7 @@ async function countPages(file: File) {
 }
 
 /**
- * The Merge dialog's state (docs/design/merge-pdf-spec.md 5.2): rows in output order, page ranges, the name, and
+ * The Merge dialog's state (docs/design/merge-pdf-spec.md): rows in output order, page ranges, the name, and
  * the request with its error mapping. A running merge is aborted when the dialog closes.
  */
 export function useMergePlan(open: boolean, initialFiles: LibraryItem[], storageLeft: number | null) {
@@ -66,7 +66,6 @@ export function useMergePlan(open: boolean, initialFiles: LibraryItem[], storage
     urlsRef.current.clear();
   };
 
-  // Each opening starts from the files it was given.
   useEffect(() => {
     if (!open) return undefined;
     setItems(initialFiles.slice(0, MERGE_MAX_FILES).map(fromRow));

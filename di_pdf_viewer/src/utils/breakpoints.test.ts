@@ -4,7 +4,6 @@ import { useBreakpoint, useMediaQuery } from '~/hooks/useBreakpoint';
 
 import { BREAKPOINTS, breakpointForWidth, mediaDown, mediaUp } from './breakpoints';
 
-/** Minimal matchMedia that understands the min-/max-width queries built by `mediaUp` / `mediaDown`. */
 function mockViewport(initialWidth: number) {
   let width = initialWidth;
   const listeners = new Set<() => void>();

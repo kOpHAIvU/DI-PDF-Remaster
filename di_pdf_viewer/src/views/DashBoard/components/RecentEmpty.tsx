@@ -6,7 +6,7 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { RecentEmptyProps } from './types';
 
 /**
- * Recent with no files (first-visit design spec 5): a drop zone that says where uploads go, with the same two sources
+ * Recent with no files: a drop zone that says where uploads go, with the same two sources
  * as New. The whole page stays the drop target (`useFileDrop`); this box only shows where to drop.
  */
 export function RecentEmpty({ onUpload, onImport }: RecentEmptyProps) {

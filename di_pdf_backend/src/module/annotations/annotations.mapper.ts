@@ -2,7 +2,6 @@ import { RevisionRecord } from './annotation-history.types';
 import { StoredAnnotation } from './annotations.types';
 import { Annotation } from './schemas/annotation.schema';
 
-/** A row as the API answers it. */
 export const toStored = (row: Annotation & { createdAt?: Date }): StoredAnnotation => ({
   id: row.annotationId,
   page: row.page,
@@ -30,7 +29,6 @@ export const annotationSubtype = (data: unknown): string | null => {
   return typeof subtype === 'string' ? subtype : null;
 };
 
-/** A history revision as a row the viewer can show. */
 export const revisionToStored = (revision: RevisionRecord): StoredAnnotation => ({
   id: revision.annotationId,
   page: revision.page,

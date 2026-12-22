@@ -5,7 +5,7 @@ import type { AnnotationInfo, PdfEngine } from '~/lib/pdf-engine';
 import { CREATED_SELECT_WINDOW_MS } from '../constants';
 
 /**
- * Which annotation the style editor is open for (spec 8.1): it opens when the user selects one annotation, or from
+ * Which annotation the style editor is open for: it opens when the user selects one annotation, or from
  * "Edit style…" (a note: its popover, also right after it is placed); not when the engine selects a new annotation right after it is drawn, and not when a right-click
  * selects one for its menu (`selectQuietly`).
  */
@@ -20,7 +20,7 @@ export function useStyleEditor(engine: PdfEngine | null, selection: AnnotationIn
     return engine.on('change', (change) => {
       if (change.type !== 'upsert' || !change.created) return;
       createdAt.current.set(change.id, Date.now());
-      // A new note opens straight away, to be written (spec 11.6).
+      // A new note opens straight away, to be written.
       if (engine.get(change.id)?.kind !== 'note') return;
       openOnSelect.current = change.id;
       if (engine.getSelection().some((item) => item.id === change.id)) setEditorId(change.id);
@@ -73,7 +73,7 @@ export function useStyleEditor(engine: PdfEngine | null, selection: AnnotationIn
     [engine],
   );
 
-  /** Closes and deselects; focus goes back to the document (spec 8.2). */
+  /** Closes and deselects; focus goes back to the document. */
   const close = useCallback(() => {
     setEditorId(null);
     engine?.clearSelection();

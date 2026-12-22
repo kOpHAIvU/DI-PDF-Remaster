@@ -26,7 +26,6 @@ const isTimeZone = (zone: string) => {
   }
 };
 
-/** Each person's notification settings (R9), with the defaults filled in, and the signed unsubscribe link (R12). */
 @Injectable()
 export class NotificationPreferencesService {
   constructor(
@@ -34,7 +33,6 @@ export class NotificationPreferencesService {
     private readonly config: ConfigService,
   ) {}
 
-  /** Reads (creating with defaults) the settings of one person. */
   async get(userId: string): Promise<NotificationPreferenceDocument> {
     return this.preferenceModel.findOneAndUpdate(
       { user: new Types.ObjectId(userId) },

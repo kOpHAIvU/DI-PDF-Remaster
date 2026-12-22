@@ -16,6 +16,7 @@ import {
 import { FileFieldsInterceptor, FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 
 import { Public } from '@/common/decorator/customize';
+import { AuthenticatedRequest, PublicRequest } from '@/common/types/request.types';
 
 import { AddLinkPermissionDto } from './dto/add-link-permission.dto';
 import { AddUserPermissionDto } from './dto/add-user-permission.dto';
@@ -40,7 +41,11 @@ export class PdfFilesController {
 
   @Post('upload')
   @UseInterceptors(FileFieldsInterceptor(PDF_UPLOAD_FIELDS, PDF_UPLOAD_OPTIONS))
-  async uploadPdf(@UploadedFiles() files: PdfUploadFiles | undefined, @Request() req, @Body() body: CreatePdfFileDto) {
+  async uploadPdf(
+    @UploadedFiles() files: PdfUploadFiles | undefined,
+    @Request() req: AuthenticatedRequest,
+    @Body() body: CreatePdfFileDto,
+  ) {
     return await this.pdfFilesService.uploadPdf(files?.file?.[0], req.user._id, body, files?.thumbnail?.[0]);
   }
 
@@ -52,7 +57,7 @@ export class PdfFilesController {
   @UseInterceptors(FilesInterceptor(MERGE_FILES_FIELD, MERGE_MAX_FILES, MERGE_UPLOAD_OPTIONS))
   async mergePdfs(
     @UploadedFiles() files: Express.Multer.File[] | undefined,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() body: MergeRequestDto,
   ) {
     return await this.pdfFilesService.mergePdfs(req.user._id, body.plan, files ?? []);
@@ -60,26 +65,26 @@ export class PdfFilesController {
 
   /** Files other people shared with the caller. Declared before `:id` so it isn't read as a file id. */
   @Get('shared')
-  listShared(@Query() query: ListFilesDto, @Request() req) {
+  listShared(@Query() query: ListFilesDto, @Request() req: AuthenticatedRequest) {
     return this.pdfFilesService.listShared(req.user._id, query);
   }
 
   @Get('starred')
-  listStarred(@Query() query: ListFilesDto, @Request() req) {
+  listStarred(@Query() query: ListFilesDto, @Request() req: AuthenticatedRequest) {
     return this.pdfFilesService.listStarred(req.user._id, query);
   }
 
   /** Moves the caller's files and folders into a folder (`targetFolderId: null` for the root), all or nothing. */
   @Patch('move')
-  moveItems(@Body() body: MoveItemsDto, @Request() req) {
+  moveItems(@Body() body: MoveItemsDto, @Request() req: AuthenticatedRequest) {
     return this.pdfFilesService.moveItems(req.user._id, body);
   }
 
   @Get(':id')
   @Public()
   @RequireFileRole(FileRole.READ, { allowShareLink: true })
-  async getPdf(@CurrentFile() fileContext: FileContext, @Request() req) {
-    return await this.pdfFilesService.getPdf(fileContext, req?.user?._id);
+  async getPdf(@CurrentFile() fileContext: FileContext, @Request() req: PublicRequest) {
+    return await this.pdfFilesService.getPdf(fileContext, req.user?._id);
   }
 
   @Patch('public')
@@ -92,7 +97,7 @@ export class PdfFilesController {
   @RequireFileRole(FileRole.OWNER, { from: { in: 'body', key: 'fileId' } })
   async addUserPermission(
     @CurrentFile() { file }: FileContext,
-    @Request() req,
+    @Request() req: AuthenticatedRequest,
     @Body() userPermission: AddUserPermissionDto,
   ) {
     return await this.pdfFilesService.addUserPermission(file, req.user._id, userPermission);
@@ -124,7 +129,6 @@ export class PdfFilesController {
     return this.pdfFilesService.getSharing(file);
   }
 
-  /** Who can open the file (owner and invited people), for the note editor's @mention picker. */
   @Get(':id/people')
   @RequireFileRole(FileRole.READ)
   getPeople(@CurrentFile() { file }: FileContext) {
@@ -147,13 +151,13 @@ export class PdfFilesController {
 
   @Put(':id/star')
   @RequireFileRole(FileRole.READ)
-  star(@CurrentFile() { file }: FileContext, @Request() req) {
+  star(@CurrentFile() { file }: FileContext, @Request() req: AuthenticatedRequest) {
     return this.pdfFilesService.star(file, req.user._id);
   }
 
   /** Only touches the caller's own star, so it needs no access to the file. */
   @Delete(':id/star')
-  unstar(@Param('id') id: string, @Request() req) {
+  unstar(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
     return this.pdfFilesService.unstar(id, req.user._id);
   }
 

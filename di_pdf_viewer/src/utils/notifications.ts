@@ -6,7 +6,6 @@ const DAY = 24 * 60 * 60 * 1000;
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 
-/** Whether a notification belongs in a list with this tab and file filter (for rows that arrive over the socket). */
 export function matchesNotificationFilter(item: AppNotification, filter: NotificationFilter, fileId?: string) {
   if (fileId && item.file?.id !== fileId) return false;
   if (filter === 'unread' && item.read) return false;
@@ -27,7 +26,6 @@ export function notificationHref(item: AppNotification): string {
 
 export interface NotificationGroup {
   key: NotificationGroupKey;
-  /** Day of the group, for `date` groups. */
   date?: Date;
   items: AppNotification[];
 }

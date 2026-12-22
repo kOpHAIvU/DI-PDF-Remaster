@@ -37,7 +37,7 @@ import { ACCOUNT_THEME_OPTIONS, SHORTCUTS_KEY_LABEL } from './constants';
 import { AccountMenuProps } from './types';
 
 /**
- * The avatar button and its menu (spec 6.4), shared by the app header and the viewer header: account, dashboard,
+ * The avatar button and its menu, shared by the app header and the viewer header: account, dashboard,
  * keyboard shortcuts, theme, language, notification settings, change password and log out. `?account=password`
  * opens the change-password dialog (security notifications link there). Theme and language choices keep the menu open so
  * the change can be seen.

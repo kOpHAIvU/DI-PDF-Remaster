@@ -10,7 +10,6 @@ export interface NavItem {
   icon: IconDefinition;
   labelKey: string;
   match: (pathname: string) => boolean;
-  /** Which `/library/counts` number the sidebar shows as its badge (none for Recent). */
   countKey?: keyof LibraryCounts;
 }
 
@@ -22,7 +21,6 @@ export interface FolderTreeItemProps {
   folder: FolderNode;
   index: FolderIndex;
   activeFolderId: string | null;
-  /** Folder being dragged over, highlighted as a drop target. */
   dropTarget: string | null;
   onDropTargetChange: (folderId: string | null) => void;
 }

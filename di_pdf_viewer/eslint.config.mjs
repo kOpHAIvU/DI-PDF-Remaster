@@ -24,6 +24,14 @@ const noInlineDefinitions = ['TSTypeAliasDeclaration', 'TSInterfaceDeclaration',
   .flatMap((node) => [`Program > ${node}`, `Program > ExportNamedDeclaration > ${node}`])
   .map((selector) => ({ selector, message: INLINE_DEFINITION_MESSAGE }));
 
+// [type-safety] Casts that switch the compiler off. See .claude/skills/type-safety/SKILL.md.
+const UNSAFE_CAST_MESSAGE =
+  '[type-safety] This cast turns type checking off. Fix the type instead (see .claude/skills/type-safety).';
+const noUnsafeCasts = [
+  "TSAsExpression[expression.type='TSAsExpression'][expression.typeAnnotation.type='TSUnknownKeyword']",
+  "TSAsExpression[typeAnnotation.type='TSNeverKeyword']",
+].map((selector) => ({ selector, message: UNSAFE_CAST_MESSAGE }));
+
 export default tseslint.config(
   {
     ignores: [
@@ -90,7 +98,8 @@ export default tseslint.config(
       'consistent-return': 'warn',
       'no-return-assign': 'warn',
       camelcase: ['warn', { properties: 'never', ignoreDestructuring: true }],
-      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-explicit-any': 'error',
+      'no-restricted-syntax': ['error', ...noUnsafeCasts],
 
       // --- React ---
       ...reactHooks.configs.recommended.rules,
@@ -173,12 +182,17 @@ export default tseslint.config(
       'src/services/**/*.ts',
     ],
     ignores: ['src/services/types.ts', 'src/services/constants.ts'],
-    rules: { 'no-restricted-syntax': ['error', ...noInlineDefinitions] },
+    rules: { 'no-restricted-syntax': ['error', ...noInlineDefinitions, ...noUnsafeCasts] },
+  },
+  {
+    // Partial test doubles need `as unknown as T`.
+    files: ['src/**/*.test.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': 'off' },
   },
   {
     // `metadata` and the next/font loader must be module-level constants of the root layout (Next.js convention).
     files: ['src/app/layout.tsx'],
-    rules: { 'no-restricted-syntax': 'off' },
+    rules: { 'no-restricted-syntax': ['error', ...noUnsafeCasts] },
   },
   {
     // docs/design/pdf-engine-decision.md: only the adapter may use EmbedPDF; the app goes through `~/lib/pdf-engine`.

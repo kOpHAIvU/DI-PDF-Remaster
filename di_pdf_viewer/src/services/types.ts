@@ -55,7 +55,6 @@ export interface PdfData {
   hasThumbnail: boolean;
 }
 
-/** `GET /pdf-files/:id/sharing` (owner only): what the share dialog needs. */
 export interface SharingResponse {
   _id: string;
   fileName: string;
@@ -80,7 +79,6 @@ export type AnnotationOpResult =
   | { annotationId: string; status: 200; version: number }
   | { annotationId: string; status: 409; version: number; current: StoredAnnotation | null };
 
-/** A saved op as collaborators receive it. */
 export type SavedAnnotationOp =
   { type: 'upsert'; annotation: StoredAnnotation } | { type: 'delete'; id: string; version: number };
 
@@ -98,7 +96,6 @@ export interface AnnotationRequestOptions {
   keepalive?: boolean;
 }
 
-/** Caller's role on a Recent file (`GET /recent-document`). */
 export type RecentAccess = ACCESS.OWNER | ACCESS.EDIT | ACCESS.VIEW;
 
 export type SharingKind = 'private' | 'people' | 'link';
@@ -110,9 +107,7 @@ export interface RecentPerson {
 
 export interface RecentSharing {
   kind: SharingKind;
-  /** People the file is shared with, the owner not counted. */
   peopleCount: number;
-  /** The first few of them, for the avatar stack. */
   people: RecentPerson[];
 }
 
@@ -152,7 +147,6 @@ export interface RequestOptions {
   signal?: AbortSignal;
   /** Let the request outlive the page (used to flush unsaved work on `pagehide`). Body must stay under 64 KB. */
   keepalive?: boolean;
-  /** Extra request headers. */
   headers?: Record<string, string>;
 }
 
@@ -163,7 +157,6 @@ export interface TokenPayload {
 /** `POST /auth/verify-code`: a first activation signs in; opening the link again only says the account is active. */
 export type ActivationResult = TokenPayload | { alreadyActive: true };
 
-/** `POST /auth/resend-activation`: where the new link went. */
 export interface ActivationResend {
   gmail: string;
 }
@@ -202,7 +195,6 @@ export interface PdfResponse {
   };
 }
 
-/** One file of any Dashboard list: the Recent row plus its folder and whether the caller starred it. */
 export interface LibraryItem extends RecentDocument {
   /** Present on every list since the folders release; `null` is the "My documents" root. */
   folderId?: string | null;
@@ -240,7 +232,6 @@ export interface FolderRef {
   name: string;
 }
 
-/** `GET /library/counts`: the sidebar badges (Recent has none). */
 export interface LibraryCounts {
   myFiles: number;
   shared: number;
@@ -367,7 +358,6 @@ export interface SuggestResponse {
   degraded: boolean;
 }
 
-/** One annotation's change in a history entry (`di_pdf_backend` `HistoryChange`). */
 export interface HistoryChange {
   revisionId: string;
   annotationId: string;
@@ -391,7 +381,6 @@ export interface HistoryEntry {
   changes: HistoryChange[];
 }
 
-/** `GET /annotations/:id/history`. */
 export interface HistoryPage {
   entries: HistoryEntry[];
   nextCursor: string | null;
@@ -410,12 +399,10 @@ export interface MergePlan {
   parts: MergePart[];
 }
 
-/** What `POST /pdf-files/merge` answers: the new file, like an upload. */
 export interface MergeResult {
   newPdfFile: { _id: string; fileName: string };
 }
 
-/** The body of a merge error that concerns one input: which one, and its page count for a bad range. */
 export interface MergeErrorBody {
   message?: string;
   part?: number;
@@ -434,7 +421,6 @@ export type NotificationType =
   | 'security.sign_in'
   | 'security.password_changed';
 
-/** Tabs of the dropdown and the Notifications page. */
 export type NotificationFilter = 'all' | 'unread' | 'mentions' | 'sharing' | 'activity';
 
 export interface NotificationActor {
@@ -453,7 +439,6 @@ export interface NotificationPayload {
   count?: number;
   days?: number;
   device?: string;
-  /** Start of the note that mentions the reader. */
   quote?: string;
   /** Sign-in method of a new sign-in: `password` or `google`. */
   method?: string;
@@ -520,7 +505,6 @@ export type NotificationPreferencesUpdate = Partial<
   Pick<NotificationPreferences, 'channels' | 'emailFrequency' | 'summaryHour' | 'timeZone' | 'skipEmailWhenOpen'>
 >;
 
-/** Someone who can open a file, for the @mention picker. */
 export interface FilePerson {
   id: string;
   fullName: string;

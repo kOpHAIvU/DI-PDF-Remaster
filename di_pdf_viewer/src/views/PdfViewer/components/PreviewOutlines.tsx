@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { PreviewOutlinesProps } from './types';
 
 /**
- * Outlines what a previewed History entry added or changed (plan 7.5), in success colour, measured from the engine
+ * Outlines what a previewed History entry added or changed, in success colour, measured from the engine
  * and re-measured when the view scrolls or zooms. Purely visual: it lets clicks through.
  */
 export function PreviewOutlines({ engine, ids }: PreviewOutlinesProps) {

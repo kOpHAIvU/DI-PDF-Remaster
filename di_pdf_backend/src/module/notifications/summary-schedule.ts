@@ -22,7 +22,6 @@ export function localTime(now: Date, timeZone: string): { hour: number; weekday:
   }
 }
 
-/** Whether this person's daily or weekly summary is due now (their chosen hour, Mondays for weekly). */
 export function isSummaryDue(
   preference: Pick<NotificationPreference, 'emailFrequency' | 'summaryHour' | 'timeZone' | 'lastSummaryAt'>,
   now: Date,

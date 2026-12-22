@@ -35,7 +35,6 @@ export interface SearchMetadata {
   notes: NoteText[];
 }
 
-/** One Elasticsearch document: one file. */
 export interface SearchDocument extends SearchMetadata {
   textStatus: TextStatus;
   pages: PageText[];
@@ -101,13 +100,11 @@ export interface SuggestResponse {
   degraded: boolean;
 }
 
-/** What the paging cursor carries: the last hit's sort values and how many were already returned. */
 export interface SearchCursor {
   after: (string | number)[];
   seen: number;
 }
 
-/** Search options after validation. */
 export interface SearchOptions {
   q: string;
   in: SearchIn[];
@@ -119,7 +116,6 @@ export interface SearchOptions {
   cursor: SearchCursor | null;
 }
 
-/** The parts of an Elasticsearch hit the service reads. */
 export interface EsInnerHit {
   highlight?: Record<string, string[]>;
   fields?: Record<string, unknown[]>;

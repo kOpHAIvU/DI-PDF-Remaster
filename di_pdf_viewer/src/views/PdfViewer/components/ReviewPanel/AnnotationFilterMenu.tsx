@@ -17,7 +17,6 @@ import { useTranslation } from '~/hooks/useTranslation';
 import { ALL_FILTER, KIND_GROUPS } from './constants';
 import { AnnotationFilterMenuProps, KindGroup } from './types';
 
-/** Filter (plan 5.4): Type and Author, one choice each, with counts. The button shows how many are on. */
 export function AnnotationFilterMenu({
   filters,
   kindCounts,

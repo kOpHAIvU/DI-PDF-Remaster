@@ -29,7 +29,7 @@ import { SignaturePad } from './SignaturePad';
 import { SignatureDialogProps, SignatureTab } from './types';
 
 /**
- * "Add signature" (spec 11.7): draw, type or upload a signature. It is placed as a picture, not a certified digital
+ * "Add signature": draw, type or upload a signature. It is placed as a picture, not a certified digital
  * signature, and the dialog says so.
  */
 export function SignatureDialog({ open, onOpenChange, onPlace }: SignatureDialogProps) {

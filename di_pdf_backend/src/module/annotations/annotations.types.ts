@@ -1,4 +1,3 @@
-/** One annotation as the API answers it. */
 export interface StoredAnnotation {
   id: string;
   page: number;
@@ -14,7 +13,6 @@ export type BatchResult =
   | { annotationId: string; status: 200; version: number }
   | { annotationId: string; status: 409; version: number; current: StoredAnnotation | null };
 
-/** A saved op, as collaborators receive it over the socket. */
 export type SavedOp =
   | { type: 'upsert'; annotation: StoredAnnotation }
   | { type: 'delete'; id: string; version: number };

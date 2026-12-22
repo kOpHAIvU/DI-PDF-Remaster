@@ -22,7 +22,6 @@ const friend = new Types.ObjectId();
 const stranger = new Types.ObjectId();
 const fileId = new Types.ObjectId();
 
-/** `find(...).select(...).lean()` and `findById(...).select(...).lean()` chains resolving to `value`. */
 const chain = (value: unknown) => ({ select: () => ({ lean: () => Promise.resolve(value) }) });
 
 const file = (overrides: object = {}) => ({
@@ -36,7 +35,6 @@ const file = (overrides: object = {}) => ({
   ...overrides,
 });
 
-/** What `create` would return: the row with an id and timestamps. */
 const saved = (rows: Record<string, unknown>[]) =>
   rows.map((row) => ({ _id: new Types.ObjectId(), readAt: null, createdAt: new Date(), ...row }));
 

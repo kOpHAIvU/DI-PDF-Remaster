@@ -108,7 +108,6 @@ export class DocumentItemsService {
     });
   }
 
-  /** The list rows, with owners, the first people of each file, the caller's stars and signed previews. */
   async toItems(rows: ListRow[], userId: string): Promise<LibraryItem[]> {
     if (rows.length === 0) return [];
     const peopleIds = (file: ListFile) =>
@@ -145,7 +144,6 @@ export class DocumentItemsService {
     );
   }
 
-  /** Which of `fileIds` the caller starred. */
   async starredIds(userId: string, fileIds: (Types.ObjectId | string)[]) {
     if (fileIds.length === 0) return new Set<string>();
     const stars = await this.starModel

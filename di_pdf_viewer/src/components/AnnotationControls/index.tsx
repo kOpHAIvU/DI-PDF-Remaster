@@ -7,8 +7,6 @@ import { isSameColor } from '~/utils/annotationColor';
 
 import { ColorSwatchesProps, SegmentedToggleProps, SliderRowProps } from './types';
 
-/** Building blocks shared by the Shape/Text toolbars (DropDown) and the selected-annotation popups (Popup). */
-
 export function SectionLabel({ children }: { children: ReactNode }) {
   return (
     <Text size="xs" weight="medium" className="mt-1">

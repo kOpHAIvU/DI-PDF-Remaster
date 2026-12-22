@@ -1,4 +1,3 @@
-/** The browser's time zone, or UTC. */
 export function browserTimeZone(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -14,7 +13,6 @@ export function timeZoneOptions(current: string): string[] {
   return [...new Set([current, 'UTC', ...zones])].sort((a, b) => a.localeCompare(b));
 }
 
-/** "8:00 AM" / "08:00" for an hour of the day, in the reader's language. */
 export function formatHour(hour: number, language: string): string {
   try {
     return new Intl.DateTimeFormat(language, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(

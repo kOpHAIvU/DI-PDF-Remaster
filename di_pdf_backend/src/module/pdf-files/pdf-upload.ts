@@ -12,7 +12,6 @@ import {
   THUMBNAIL_FIELD,
 } from './pdf-files.constants';
 
-/** Multipart fields of `POST /pdf-files/upload`: one PDF and an optional first-page preview. */
 export const PDF_UPLOAD_FIELDS = [
   { name: PDF_FIELD, maxCount: 1 },
   { name: THUMBNAIL_FIELD, maxCount: 1 },

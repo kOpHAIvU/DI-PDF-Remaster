@@ -2,9 +2,11 @@ import { Controller, Get, Post, Body, UseGuards, Query, Req, Res, UseFilters, Lo
 import { JwtService } from '@nestjs/jwt';
 
 import { Public } from '@/common/decorator/customize';
+import { AuthenticatedRequest, PublicRequest } from '@/common/types/request.types';
 
 import { GOOGLE_SIGNIN_ERROR } from './auth.constants';
 import { AuthService } from './auth.service';
+import { GoogleCallbackRequest } from './auth.types';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { CreateAuthDto } from './dto/create-auth.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
@@ -14,6 +16,8 @@ import { ResetPasswordDto } from './dto/reset-password.dto';
 import { SendLinkDto } from './dto/send-link.dto';
 import { GoogleAuthGuard } from './guards/google-auth/google-auth.guard';
 import { UnauthorizedRedirectFilter } from './passport/unauthorized-exception.filter';
+
+import type { Response } from 'express';
 
 @Controller('auth')
 export class AuthController {
@@ -26,8 +30,8 @@ export class AuthController {
 
   @Post('login')
   @Public()
-  async handleLogin(@Body() loginDto: LoginDto, @Request() req) {
-    return await this.authService.login(loginDto, req.headers?.['user-agent']);
+  async handleLogin(@Body() loginDto: LoginDto, @Request() req: PublicRequest) {
+    return await this.authService.login(loginDto, req.headers['user-agent']);
   }
 
   @Post('register')
@@ -50,12 +54,13 @@ export class AuthController {
 
   @Post('verify-code')
   @Public()
-  verifyCode(@Query() query: any) {
-    return this.authService.verifyCode(query.codeId);
+  verifyCode(@Query('codeId') codeId: unknown) {
+    // A repeated `codeId` arrives as an array: answer it like any other invalid link.
+    return this.authService.verifyCode(typeof codeId === 'string' ? codeId : '');
   }
 
   @Post('change-password')
-  changePassword(@Request() req, @Body() body: ChangePasswordDto) {
+  changePassword(@Request() req: AuthenticatedRequest, @Body() body: ChangePasswordDto) {
     return this.authService.changePassword(req.user._id, body);
   }
 
@@ -82,17 +87,15 @@ export class AuthController {
   @Public()
   @UseGuards(GoogleAuthGuard)
   @UseFilters(UnauthorizedRedirectFilter)
-  async googleCallback(@Req() req, @Res() res) {
-    if (!req.user) {
+  async googleCallback(@Req() req: GoogleCallbackRequest, @Res() res: Response) {
+    const account = req.user?.user ?? req.user?.newUser;
+    if (!account) {
       this.logger.warn('Google authentication failed, redirecting to sign in');
       return res.redirect(`${process.env.FE_URI}/auth/signin?error=${GOOGLE_SIGNIN_ERROR.FAILED}`);
     }
-    const payload = {
-      username: req.user.user?.gmail ? req.user.user?.gmail : req.user.newUser?.gmail,
-      sub: req.user.user?._id ? req.user.user?._id : req.user.newUser?._id,
-    };
+    const payload = { username: account.gmail, sub: account._id };
     const jwt = this.jwtService.sign(payload);
-    await this.authService.googleSignedIn(payload.sub, req.headers?.['user-agent']);
+    await this.authService.googleSignedIn(payload.sub, req.headers['user-agent']);
     res.redirect(`${process.env.FE_URI}/auth/activate?token=${jwt}`);
   }
 }

@@ -5,10 +5,8 @@ export interface NavigateOptions {
   replace?: boolean;
 }
 
-/** One tab of notifications (`useNotificationList`). */
 export interface NotificationListState {
   items: AppNotification[];
-  /** Rows in this tab on the server, for "Showing n of total". */
   total: number;
   hasMore: boolean;
   /** `loading` is the first load (or a reload after a filter change). */

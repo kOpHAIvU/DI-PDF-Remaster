@@ -9,7 +9,7 @@ import { FolderList } from './FolderList';
 import { FolderGridProps } from './types';
 
 /**
- * "Folders" heading and the folders, above the documents (design spec 6.1): cards in grid view, a compact list in list
+ * "Folders" heading and the folders, above the documents: cards in grid view, a compact list in list
  * view. Folders never sit under the documents table's columns, which describe files only.
  */
 export function FolderGrid({ folders, isLoading, view }: FolderGridProps) {

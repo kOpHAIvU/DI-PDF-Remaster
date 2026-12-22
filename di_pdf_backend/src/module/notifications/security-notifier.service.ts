@@ -11,7 +11,7 @@ import { SignInMethod } from './notifications.types';
 import { NotificationType } from './schemas/notification.schema';
 import { User } from '../user/schemas/user.schema';
 
-/** Security notifications (R13): a sign-in from a new device or method, and a password change. Never throw. */
+/** Security notifications: a sign-in from a new device or method, and a password change. Never throw. */
 @Injectable()
 export class SecurityNotifier {
   private readonly logger = new Logger(SecurityNotifier.name);

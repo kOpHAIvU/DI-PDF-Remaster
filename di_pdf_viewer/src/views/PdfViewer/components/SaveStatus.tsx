@@ -5,7 +5,7 @@ import { useTranslation } from '~/hooks/useTranslation';
 
 import { SaveStatusProps } from './types';
 
-/** The header's save status line for Owner / Edit (spec 9.1). Quiet while things work; red with Retry when not. */
+/** The header's save status line for Owner / Edit. Quiet while things work; red with Retry when not. */
 export function SaveStatus({ status, onRetry, className }: SaveStatusProps) {
   const { t } = useTranslation();
   const base = cn('flex min-w-0 items-center gap-1.5 text-xs', className);

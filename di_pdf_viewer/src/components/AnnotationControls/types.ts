@@ -23,7 +23,6 @@ export interface SegmentedToggleProps<T extends string> {
   value: T;
   options: SegmentedToggleOption<T>[];
   onChange: (value: T) => void;
-  /** Accessible name for the whole group. */
   label?: string;
 }
 
@@ -31,7 +30,6 @@ export interface ColorSwatchesProps {
   colors: Swatch[];
   selected: string | null;
   onSelect: (color: string | null) => void;
-  /** Accessible name of the swatch group, e.g. "Fill". */
   label: string;
 }
 
@@ -41,7 +39,6 @@ export interface SliderRowProps {
   unit: string;
   min?: number;
   max?: number;
-  /** Show the line-width icon in front of the slider (stroke / border width). */
   withWidthIcon?: boolean;
   label?: string;
 }

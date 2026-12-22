@@ -1,7 +1,7 @@
 import { MAX_SAVED_SIGNATURES, SIGNATURES_STORAGE_KEY } from '~/constants/annotationImages';
 
 /**
- * Saved signatures (spec 11.7): PNG data URLs in this browser's `localStorage`, per user id, newest first. They only
+ * Saved signatures: PNG data URLs in this browser's `localStorage`, per user id, newest first. They only
  * reach the server as a placed annotation.
  */
 export function loadSignatures(userId: string): string[] {

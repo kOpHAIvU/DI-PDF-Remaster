@@ -3,7 +3,6 @@
  * types; the EmbedPDF adapter in `./embedpdf` implements them. Names are ours, not EmbedPDF's.
  */
 
-/** Every annotation tool the viewer offers (spec 11.1). `select` is the resting state. */
 export type ToolId =
   | 'select'
   | 'highlight'
@@ -24,7 +23,6 @@ export type ToolId =
   | 'stamp'
   | 'imageStamp';
 
-/** What an annotation is, as the style editor and menus name it. */
 export type AnnotationKind =
   | 'rectangle'
   | 'ellipse'
@@ -52,7 +50,6 @@ export interface ToolStyle {
   fontColor: string;
 }
 
-/** Tools that place a picture: a saved signature, a preset stamp or an uploaded image (spec 11.7, 11.8). */
 export type ImageToolId = 'signature' | 'stamp' | 'imageStamp';
 
 /** A picture to place: PNG or JPEG bytes, its width on the page in points, and its pixel size (for the aspect). */
@@ -77,7 +74,6 @@ export interface AnnotationInfo {
   page: number;
   kind: AnnotationKind;
   style: Partial<ToolStyle>;
-  /** A note's text, a text box's text. */
   contents: string | null;
   author: string | null;
   /** When it was last changed (ISO), as the engine records it; null when the PDF didn't say. */
@@ -93,14 +89,13 @@ export interface PageRect {
   h: number;
 }
 
-/** Whether undo and redo can run (the tool rail's buttons follow it). */
 export interface HistoryState {
   canUndo: boolean;
   canRedo: boolean;
 }
 
 /**
- * One stored annotation (backend contract, decision section 4). `data` is one engine bundle row, opaque to the app;
+ * One stored annotation. `data` is one engine bundle row, opaque to the app;
  * `resources` names the uploaded bytes it carries (role → SHA-256).
  */
 export interface StoredAnnotation {
@@ -126,13 +121,11 @@ export type LocalChange = { type: 'upsert'; id: string; created?: boolean } | { 
 /** A collaborator's saved change, applied without an undo step and without being saved again. */
 export type RemoteChange = { type: 'upsert'; annotation: StoredAnnotation } | { type: 'delete'; id: string };
 
-/** Fetches a resource's bytes by hash when loading annotations. */
 export type ResourceLoader = (hash: string) => Promise<Uint8Array>;
 
 export type FitMode = 'fitWidth' | 'fitPage';
 
 export interface HitResult {
-  /** The annotation under the point, if any. */
   annotationId?: string;
   /** 1-based page number, when the point is over a page. */
   page?: number;
@@ -148,7 +141,6 @@ export interface EngineEvents {
   zoom: number;
   /** Annotations moved on screen (scroll, zoom, page change): anchored UI re-measures. */
   viewport: undefined;
-  /** Undo / redo availability changed. */
   history: HistoryState;
   /**
    * The set of annotations changed, whoever changed it: a load, a remote or 409 row, a preview, or the user. `change`
@@ -177,13 +169,11 @@ export interface PdfEngine {
    * otherwise the first after it. Resolves false when nothing matches or the PDF has no text layer.
    */
   find(text: string, page?: number): Promise<boolean>;
-  /** Removes the highlights `find` drew. */
   clearFind(): void;
-  /** Can change while the document is open (fixes viewer known issue 3). */
+  /** Can change while the document is open. */
   setReadOnly(readOnly: boolean): void;
   setTool(tool: ToolId): void;
   getTool(): ToolId;
-  /** Styles the next annotation drawn with `tool` takes. */
   setToolStyle(tool: ToolId, style: Partial<ToolStyle>): void;
   getToolStyle(tool: ToolId): Partial<ToolStyle>;
   hitTest(clientX: number, clientY: number): HitResult;
@@ -233,23 +223,18 @@ export interface PdfEngine {
    * history is cleared when the preview ends, since the document was swapped under it.
    */
   preview(rows: StoredAnnotation[], loadResource: ResourceLoader): Promise<void>;
-  /** Puts the current annotations back after `preview`. */
   endPreview(): Promise<void>;
   isPreviewing(): boolean;
   /** Rows to save for these annotations; those that no longer exist are left out. */
   serialize(ids: string[]): Promise<SerializedAnnotation[]>;
-  /** The PDF with the annotations written in. */
   download(): Promise<Blob>;
   on<K extends keyof EngineEvents>(event: K, fn: (value: EngineEvents[K]) => void): () => void;
 }
 
 export interface PdfEngineViewProps {
-  /** The PDF bytes. */
   file: Blob;
   readOnly: boolean;
-  /** Written as the author of new annotations. */
   author: string | null;
-  /** Dark document area around the pages. */
   dark: boolean;
   onReady: (engine: PdfEngine) => void;
   onError?: (error: unknown) => void;

@@ -18,7 +18,7 @@ import { AnnotationRevision } from './schemas/annotation-revision.schema';
 import { Annotation } from './schemas/annotation.schema';
 
 /**
- * A file's annotation history (plan 7.3): an append-only log of every applied op, the timeline built from it, and
+ * A file's annotation history: an append-only log of every applied op, the timeline built from it, and
  * the annotations as they were after any entry. The rows themselves stay in `annotations`; this never changes them.
  */
 @Injectable()
@@ -123,7 +123,6 @@ export class AnnotationHistoryService {
     }
   }
 
-  /** The revision an entry or a single restore names, in this file. */
   async findRevision(pdfId: string, revisionId: string) {
     if (!Types.ObjectId.isValid(revisionId)) throw new NotFoundException(HISTORY_ENTRY_NOT_FOUND);
     const revision = await this.revisionModel

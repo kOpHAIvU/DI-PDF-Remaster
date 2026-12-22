@@ -67,7 +67,7 @@ const toSelection = (items: TrashItem[]) => ({
 });
 
 /**
- * Trash (`/trash`, design spec 6.4): what you moved here in the last 30 days. Restore brings items back where they
+ * Trash (`/trash`): what you moved here in the last 30 days. Restore brings items back where they
  * were (or to My documents when their folder is gone); Delete forever and Empty trash ask first, because they can't be
  * undone.
  */

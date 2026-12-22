@@ -40,7 +40,7 @@ import { MergeDialogProps } from './types';
 import { useMergePlan } from './useMergePlan';
 
 /**
- * Merge PDFs (docs/design/merge-pdf-spec.md 5.2): files top to bottom with page ranges, add more from your documents
+ * Merge PDFs (docs/design/merge-pdf-spec.md): files top to bottom with page ranges, add more from your documents
  * or the computer, name the result, Merge. A dialog from `sm`, a drawer on phones. Escape or Cancel also aborts a
  * running merge.
  */

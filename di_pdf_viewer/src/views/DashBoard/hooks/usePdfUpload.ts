@@ -11,7 +11,6 @@ import { renderPdfThumbnail } from '~/utils/thumbnail';
 const WARNING_MS = 2000;
 const SUCCESS_MS = 1000;
 
-/** Maps an upload failure to the i18n key of the warning to show. */
 const uploadErrorKey = (error: unknown) => {
   if (!(error instanceof ApiError)) return 'dashboard.errors.uploadFailed';
   switch (error.message) {

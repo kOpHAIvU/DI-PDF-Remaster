@@ -9,8 +9,8 @@
 
 **Live:** https://d2zstczxep4jh2.cloudfront.net
 
-Started as a Lumin 2025 internship project, then rebuilt end to end: a new PDF engine, a Next.js frontend, a NestJS
-backend with queues and search, and an automated pipeline from pull request to production.
+Built end to end in TypeScript: a WebAssembly PDF engine, a Next.js frontend, a NestJS backend with queues and search,
+and an automated pipeline from pull request to production.
 
 ---
 
@@ -95,16 +95,16 @@ Frontend hosting setup: [deploy/README.md](./deploy/README.md).
 
 ### Versions
 
-Every build is labelled `version+commit`, for example `0.1.0+5e0c520`: the version from the app's `package.json` and
-the commit it was built from. CI job names carry the label (`Deploy viewer 0.1.0+5e0c520`).
+Every merge into `production` is a numbered release: `production-1`, `production-2`, and so on. Nothing to bump: the
+number is how many merges `production` has had since numbering began, so both apps get the same one and a deploy run
+again keeps it. A release that changes only one app still uses up a number. Builds from anywhere else are labelled
+`dev+commit`, for example `dev+5e0c520`. CI job names carry the label (`Deploy viewer production-1`).
 
 | Where | How to see it |
 |---|---|
-| Frontend | DevTools console on any page (`DI-PDF viewer 0.1.0+5e0c520 · built …`), or `window.__APP_VERSION__` |
+| Frontend | DevTools console on any page (`DI-PDF viewer production-1 · built …`), or `window.__APP_VERSION__` |
 | Frontend, deployed | `https://<site>/version.json`; the deploy fails if the site does not serve the new label |
 | Backend | `GET /api/version` (no sign-in): version, commit, build and start time |
-
-Release a new version with `npm version patch` (or `minor` / `major`) in the app folder, then commit.
 
 ---
 
