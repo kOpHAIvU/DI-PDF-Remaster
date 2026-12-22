@@ -37,6 +37,7 @@ export function SearchResultRow({ item, q, meId }: SearchResultRowProps) {
         <Text size="xs" variant="muted" className="truncate">
           {location}
           {item.textStatus === 'empty' && ` · ${t('search.scanned')}`}
+          {item.textStatus === 'ocr' && ` · ${t('search.recognised')}`}
         </Text>
         {item.matches.length > 0 && (
           <ul className="mt-1 flex flex-col gap-1.5">
