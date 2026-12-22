@@ -1,0 +1,50 @@
+[project]
+name = "di-pdf-mcp"
+version = "0.1.0"
+description = "An MCP server that lets your AI assistant search and read your DI-PDF documents. Read-only."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "DI-PDF" }]
+keywords = ["mcp", "pdf", "di-pdf", "claude"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Office/Business",
+]
+dependencies = [
+  "mcp>=2.4,<3",
+  "httpx>=0.27,<1",
+  "pypdfium2>=4.30,<6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "respx>=0.21", "ruff>=0.6", "build>=1.2"]
+
+[project.scripts]
+di-pdf-mcp = "di_pdf_mcp.server:main"
+
+[project.urls]
+Source = "https://github.com/kOpHAIvU/DI-PDF-Remaster/tree/production/di_pdf_mcp"
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/di_pdf_mcp"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

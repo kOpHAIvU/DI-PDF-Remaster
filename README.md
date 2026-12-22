@@ -58,7 +58,8 @@ flowchart LR
 |---|---|
 | Frontend: [`di_pdf_viewer`](./di_pdf_viewer/README.md) | Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, EmbedPDF (PDFium / WebAssembly), Socket.io client, i18next, IndexedDB, [`@vulh/dsys`](https://github.com/kOpHAIvU/dsys) UI kit |
 | Backend: [`di_pdf_backend`](./di_pdf_backend/README.md) | NestJS 11, MongoDB (Mongoose 9), Redis, RabbitMQ, Elasticsearch 8, AWS S3, Socket.io, JWT + Google OAuth, Nodemailer |
-| Testing | Vitest + Testing Library (frontend), Jest (backend), Node test runner (CloudFront function) |
+| MCP server: [`di_pdf_mcp`](./di_pdf_mcp/README.md) | Python 3.11+, official MCP SDK, httpx, PDFium (`pypdfium2`); runs on the user's computer, read-only |
+| Testing | Vitest + Testing Library (frontend), Jest (backend), pytest (MCP server), Node test runner (CloudFront function) |
 | Infrastructure | AWS S3 + CloudFront (frontend), Render (backend), MongoDB Atlas, Docker Compose (local) |
 | CI/CD | GitHub Actions, ESLint 9, Prettier, npm audit gate |
 
@@ -77,6 +78,7 @@ flowchart LR
 | **Sharing** | Owner / Editor / Viewer, invite by email, editor and viewer links, public / private switch, read-only guest access |
 | **Collaboration** | Live annotation updates for everyone with the file open |
 | **Notifications** | In-app bell and page, action emails, per-type preferences, one-click unsubscribe |
+| **AI assistants** | Connect Claude Desktop, Claude Code or another MCP client with a read-only access token: search, read pages and notes, with links to the cited page |
 | **Everywhere** | English and Vietnamese, phones and tablets |
 
 ---
@@ -87,6 +89,7 @@ flowchart LR
 |---|---|---|
 | [Viewer CI](./.github/workflows/viewer-ci.yml) | Pull requests and pushes that change the frontend | Lint, type check, unit tests, CloudFront function tests, static export build |
 | [Backend CI](./.github/workflows/backend-ci.yml) | Pull requests and pushes that change the backend | Lint, unit tests, build, checks the `dist/main.js` entry point |
+| [MCP CI](./.github/workflows/mcp-ci.yml) | Pull requests and pushes that change the MCP server | Ruff, pytest and a wheel build on Python 3.11 and the latest |
 | [Dependency audit](./.github/workflows/audit.yml) | Dependency changes, and every Monday | `npm audit` for both apps: a critical advisory fails the job, a high one warns ([details](./.github/scripts/npm-audit-gate.mjs)) |
 | [Viewer deploy](./.github/workflows/viewer-deploy.yml) | Merge to `production`, or by hand | Static export → S3 (hashed assets cached a year, pages revalidated) → publish the CloudFront function → invalidate the cache |
 

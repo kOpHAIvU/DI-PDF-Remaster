@@ -2,6 +2,8 @@ import { ExecutionContext, ForbiddenException, NotFoundException } from '@nestjs
 import { Reflector } from '@nestjs/core';
 import { Model, Types } from 'mongoose';
 
+import { AccessTokenScope } from '@/module/access-tokens/access-tokens.types';
+
 import { FileAccessGuard } from './file-access.guard';
 import { FileAccessRequest, FileRole, FileRoleRequirement } from './file-access.types';
 import { PdfFile } from './schemas/pdf-file.schema';
@@ -33,7 +35,8 @@ function setup(
     file = makeFile(),
     id = fileId,
     shared,
-  }: { user?: Types.ObjectId; file?: unknown; id?: unknown; shared?: string },
+    viaToken = false,
+  }: { user?: Types.ObjectId; file?: unknown; id?: unknown; shared?: string; viaToken?: boolean },
 ) {
   const reflector = { get: jest.fn().mockReturnValue(requirement) } as unknown as Reflector;
   const model = { findById: jest.fn().mockResolvedValue(file) };
@@ -41,7 +44,11 @@ function setup(
     params: { id },
     body: { fileId: id },
     query: shared ? { shared } : {},
-    user: user && { _id: user.toString(), username: 'u' },
+    user: user && {
+      _id: user.toString(),
+      username: 'u',
+      ...(viaToken && { accessToken: { id: 't', name: 'MCP', scope: AccessTokenScope.READ, expiresAt: new Date() } }),
+    },
   } as FileAccessRequest;
   const context = {
     getHandler: () => undefined,
@@ -132,5 +139,13 @@ describe('FileAccessGuard', () => {
     await expect(setup(need(FileRole.READ), { user: stranger, shared: 'view-token' }).run()).rejects.toThrow(
       new ForbiddenException('You have no permission'),
     );
+  });
+
+  it('ignores share links for requests made with an access token', async () => {
+    await expect(setup(viaLink(FileRole.READ), { user: stranger, shared: 'view-token' }).run()).resolves.toBe(true);
+    await expect(
+      setup(viaLink(FileRole.READ), { user: stranger, shared: 'view-token', viaToken: true }).run(),
+    ).rejects.toThrow(new ForbiddenException('You have no permission'));
+    await expect(setup(viaLink(FileRole.READ), { user: viewer, viaToken: true }).run()).resolves.toBe(true);
   });
 });
