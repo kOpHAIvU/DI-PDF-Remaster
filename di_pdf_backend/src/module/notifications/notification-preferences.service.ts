@@ -26,7 +26,7 @@ const isTimeZone = (zone: string) => {
   }
 };
 
-/** Each person's notification settings (R9), with the defaults filled in, and the signed unsubscribe link (R12). */
+/** Each person's notification settings, with the defaults filled in, and the signed unsubscribe link. */
 @Injectable()
 export class NotificationPreferencesService {
   constructor(

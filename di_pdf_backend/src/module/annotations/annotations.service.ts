@@ -84,8 +84,8 @@ export class AnnotationsService {
   }
 
   /**
-   * After a save: the owner hears about new annotations (grouped per file and hour, R14), and people newly
-   * @mentioned in a note who can open the file are told right away (R16).
+   * After a save: the owner hears about new annotations (grouped per file and hour), and people newly
+   * @mentioned in a note who can open the file are told right away.
    */
   private async notifyAnnotations(
     file: PdfFileDocument,
@@ -284,7 +284,7 @@ export class AnnotationsService {
     return await this.awsService.getFile(`${RESOURCE_PREFIX}${hash}`);
   }
 
-  /** Owner or Edit (checked by `FileAccessGuard`). The timeline, newest first (plan 7.3). */
+  /** Owner or Edit (checked by `FileAccessGuard`). The timeline, newest first. */
   async listHistory(file: PdfFileDocument, query: HistoryQueryDto): Promise<HistoryPage> {
     return await this.history.list(file._id.toString(), query.limit ?? HISTORY_DEFAULT_LIMIT, query.cursor);
   }

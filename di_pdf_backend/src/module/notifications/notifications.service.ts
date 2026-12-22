@@ -74,7 +74,7 @@ export class NotificationsService {
   }
 
   /**
-   * Someone other than the owner opened the file: the owner hears about it the first time only (R15). Never throws.
+   * Someone other than the owner opened the file: the owner hears about it the first time only. Never throws.
    */
   async recordOpen(file: Pick<PdfFile, 'ownerId'> & { _id: Types.ObjectId }, userId: string) {
     if (sameId(file.ownerId, userId) || !Types.ObjectId.isValid(userId)) return;

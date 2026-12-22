@@ -45,7 +45,7 @@ export interface HistoryChange {
 }
 
 /**
- * One line of the timeline (plan 7.3): consecutive saves by one person within `HISTORY_GROUP_MS`. `id` is its newest
+ * One line of the timeline: consecutive saves by one person within `HISTORY_GROUP_MS`. `id` is its newest
  * revision, which the state and restore routes take.
  */
 export interface HistoryEntry {

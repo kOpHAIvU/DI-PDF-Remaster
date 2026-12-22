@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 
 /**
- * One-click unsubscribe links (docs/notifications-and-email.md, R12): `<base64url(userId:type)>.<hmac>`, signed with
+ * One-click unsubscribe links (docs/notifications-and-email.md): `<base64url(userId:type)>.<hmac>`, signed with
  * the server secret so a link can't be changed to unsubscribe someone else or from another type. `type` is a
  * notification type, `summary` (the daily or weekly summary) or `all`.
  */

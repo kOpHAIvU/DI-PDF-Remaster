@@ -65,7 +65,7 @@ export class NotificationsController {
     return this.preferences.setMuted(req.user._id, id, false);
   }
 
-  /** From an email, without signing in: the signed token says who and what (R12). */
+  /** From an email, without signing in: the signed token says who and what. */
   @Post('unsubscribe')
   @Public()
   @HttpCode(200)

@@ -73,7 +73,7 @@ const formatDate = (iso: string | undefined, locale: string, timeZone?: string, 
   }
 };
 
-/** Subject and template context of one notification email (design spec, section 9), in the recipient's language. */
+/** Subject and template context of one notification email, in the recipient's language. */
 export function buildNotificationEmail(job: NotificationEmailJob, links: EmailLinks): BuiltEmail {
   const copy = emailCopy(job.language);
   const actor = person(job.actor, copy.someone);

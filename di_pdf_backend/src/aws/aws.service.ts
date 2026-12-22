@@ -42,7 +42,7 @@ export class AwsService {
     });
 
     const response = await this.s3Client.send(command);
-    return response.Body; // Đây là stream
+    return response.Body;
   }
 
   async uploadFileAndGetPresignedUrl(
@@ -59,7 +59,6 @@ export class AwsService {
     });
     await this.s3Client.send(putCommand);
 
-    // Tạo presigned URL để truy cập file có hạn
     const getCommand = new GetObjectCommand({
       Bucket: this.bucketName,
       Key: key,

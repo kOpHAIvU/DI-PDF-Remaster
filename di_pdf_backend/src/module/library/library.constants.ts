@@ -9,7 +9,7 @@ export const MAX_FOLDERS_PER_USER = 500;
 /** Page size of the My documents, Shared with me and Starred lists (same as Recent). */
 export const LIST_PAGE_SIZE = 12;
 
-/** Error messages the folder dialogs match (design spec, section 11). */
+/** Error messages the folder dialogs match. */
 export const FOLDER_NAME_TAKEN = 'FOLDER_NAME_TAKEN';
 export const FOLDER_NAME_INVALID = 'FOLDER_NAME_INVALID';
 export const FOLDER_CYCLE = 'FOLDER_CYCLE';

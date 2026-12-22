@@ -468,7 +468,7 @@ export class PdfFilesService {
 
     if (userId) {
       await this.updateRecent(file._id, userId);
-      // The owner hears about the first time each person opens a file they shared (R15).
+      // The owner hears about the first time each person opens a file they shared.
       await this.notifications.recordOpen(file, userId.toString());
     }
 

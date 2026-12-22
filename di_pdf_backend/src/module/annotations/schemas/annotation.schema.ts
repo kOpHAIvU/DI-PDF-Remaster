@@ -33,7 +33,7 @@ export class Annotation {
   version: number;
 
   /**
-   * Drawing order on its page, higher in front (known issue 13). The client sends it; rows saved before it existed
+   * Drawing order on its page, higher in front. The client sends it; rows saved before it existed
    * read as their creation time (`toStored`), which keeps their old stacking.
    */
   @Prop({ type: Number })

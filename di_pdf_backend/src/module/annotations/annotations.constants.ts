@@ -3,7 +3,7 @@ export const MAX_BATCH_OPS = 200;
 
 export const ANNOTATION_ID_MAX_LENGTH = 128;
 
-/** Largest image a stamp or signature may upload (decision: `MAX_STAMP_IMAGE_BYTES`). */
+/** Largest image a stamp or signature may upload. */
 export const MAX_STAMP_IMAGE_BYTES = 2_000_000;
 
 /** Multipart field of `POST /annotations/:pdfId/resources`. */
@@ -33,7 +33,7 @@ export const DUPLICATE_KEY = 11000;
 /** Socket event the server sends to a file's room after a saved batch or restore, so an open History tab refreshes. */
 export const HISTORY_CHANGED_EVENT = 'history:changed';
 
-/** How long annotation history is kept (plan 7.3; a guess until real batch counts are known). */
+/** How long annotation history is kept. */
 export const HISTORY_RETENTION_DAYS = 90;
 export const HISTORY_RETENTION_SECONDS = HISTORY_RETENTION_DAYS * 24 * 60 * 60;
 

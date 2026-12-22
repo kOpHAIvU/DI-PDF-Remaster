@@ -1,8 +1,7 @@
 /**
  * One-off clean-up after the move to per-annotation storage (docs/design/pdf-engine-decision.md, section 4).
  * Deletes the old one-per-file `{ pdfId, xfdf }` documents from the `annotations` collection. The viewer no longer
- * reads them (they have no `annotationId`), so this only frees space; the annotations in them are dropped, which the
- * decision allows for this demo.
+ * reads them (they have no `annotationId`), so this only frees space. The annotations in them are not migrated.
  *
  *   MONGODB_URI=... npx ts-node scripts/drop-xfdf-annotations.ts          # count only
  *   MONGODB_URI=... npx ts-node scripts/drop-xfdf-annotations.ts --apply  # delete
